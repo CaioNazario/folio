@@ -21,10 +21,16 @@ impl Workspace {
     ) -> Result<Document> {
         let source = inbox_file(inbox, file_name)?;
         let moved = move_with_suffix(&source, &dest.resolve(self.root()))?;
-        let path = RelativePath::from_absolute(self.root(), &moved)?;
         self.update_index_after_disk(|conn| record_last_destination(conn, dest));
-        self.index_file(&path)?
-            .ok_or_else(|| Error::io(&moved, std::io::ErrorKind::InvalidData))
+        self.index_arrived(&moved)
+    }
+
+    /// Indexes the file that just arrived at `path`, inside the workspace,
+    /// with a new id.
+    pub(crate) fn index_arrived(&self, path: &Path) -> Result<Document> {
+        let relative = RelativePath::from_absolute(self.root(), path)?;
+        self.index_file(&relative)?
+            .ok_or_else(|| Error::io(path, std::io::ErrorKind::InvalidData))
     }
 }
 

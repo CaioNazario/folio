@@ -74,9 +74,10 @@ Para documentos que estão em qualquer lugar do disco: um pendrive, outra pasta,
 - **Destino:** depois da seleção, o mesmo dropdown do "Mover para…", com o último destino usado no topo. Soltar os arquivos sobre um projeto ou pasta da árvore já define o destino.
 - **Copia, não move:** a origem pode ser um pendrive ou a pasta de outro app, e o Folio não mexe em arquivo fora do workspace sem o usuário pedir. A cópia segue a garantia 2 da spec 01: temporário, sincronização, publicação sem sobrescrita, sufixo em colisão.
 - **Arquivos que não são documento** na seleção são ignorados, e o toast avisa: "2 arquivos ignorados: o Folio não abre esse formato".
-- **Arquivo que já está no workspace:** não é copiado; o toast avisa "Este documento já está no workspace" e o Folio o seleciona na árvore.
+- **Arquivo que já está no workspace:** não é copiado; o toast avisa "Este documento já está no workspace" e o Folio o seleciona na árvore. Não é erro: numa seleção com vários arquivos, os outros seguem.
 - **Arquivo que está na pasta da Entrada:** é movido, como no "Mover para…" da Entrada, para não existir duas versões.
 - Ao terminar, os documentos importados entram no índice com ids novos; com um só, ele abre no Reader.
+- **Resultado:** o core devolve um relatório com os documentos importados, quantos arquivos foram ignorados por não serem documento e os caminhos dos que já estavam no workspace; a interface monta os toasts a partir dele. Um erro de disco num arquivo interrompe a importação, e os arquivos anteriores já importados ficam no workspace.
 
 ## Erros
 
@@ -84,7 +85,6 @@ Para documentos que estão em qualquer lugar do disco: um pendrive, outra pasta,
 |---|---|
 | `InboxNotFound` | A pasta da Entrada não existe |
 | `InboxDocumentNotFound` | O arquivo da Entrada sumiu antes da ação (carrega o nome do arquivo: ele não tem id) |
-| `AlreadyInWorkspace` | Importar um arquivo que já está no workspace |
 
 Mais os das specs 01 e 04 (`AlreadyExists`, `CopyMismatch`, `DocumentNotFound`...).
 

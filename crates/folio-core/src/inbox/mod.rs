@@ -3,12 +3,14 @@
 
 mod changes;
 mod destination;
+mod import;
 mod list;
 mod location;
 mod move_in;
 mod watch;
 
 pub use changes::ListingTracker;
+pub use import::ImportReport;
 pub use list::{InboxDocument, list_inbox};
 pub use location::{default_inbox_dir, inbox_is_hidden};
 pub use watch::{InboxWatcher, watch_inbox};
