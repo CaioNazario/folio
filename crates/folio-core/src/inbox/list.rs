@@ -67,8 +67,10 @@ fn inbox_document(path: &Path, file_name: &OsStr) -> Result<Option<InboxDocument
     let Some(format) = document_format(file_name) else {
         return Ok(None);
     };
+    let Some(facts) = read_facts(path)? else {
+        return Ok(None);
+    };
     let signature = check_signature(format, path);
-    let facts = FileFacts::read(path)?;
     Ok(Some(InboxDocument {
         file_name: os_bytes::as_bytes(file_name).to_vec(),
         name: file_name.to_string_lossy().into_owned(),
@@ -78,6 +80,16 @@ fn inbox_document(path: &Path, file_name: &OsStr) -> Result<Option<InboxDocument
         size: facts.size,
         modified_at: facts.modified_at,
     }))
+}
+
+/// The facts of `path`; `None` when the file is gone since the folder was
+/// listed (a browser renaming it): the next batch of events relists it.
+fn read_facts(path: &Path) -> Result<Option<FileFacts>> {
+    match FileFacts::read(path) {
+        Ok(facts) => Ok(Some(facts)),
+        Err(Error::Io { source, .. }) if source.kind() == std::io::ErrorKind::NotFound => Ok(None),
+        Err(error) => Err(error),
+    }
 }
 
 #[cfg(test)]
@@ -230,6 +242,18 @@ mod tests {
 
         assert_eq!(crate::integrity::test_support::snapshot(dir.path()), before);
         assert!(!dir.path().join(".folio").exists());
+    }
+
+    #[test]
+    fn list_inbox_skips_file_gone_before_it_is_read() {
+        // The folder listed the name, then the browser renamed the file
+        // before it was read.
+        let dir = tempfile::tempdir().unwrap();
+        let gone = dir.path().join("Edital.pdf");
+
+        let doc = inbox_document(&gone, OsStr::new("Edital.pdf")).unwrap();
+
+        assert_eq!(doc, None);
     }
 
     #[test]

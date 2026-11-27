@@ -26,6 +26,7 @@ A Entrada mostra os documentos da pasta Downloads sem transformá-la em workspac
 - **Downloads em andamento não aparecem.** Os navegadores baixam para um nome temporário e renomeiam no fim; o Folio esconde:
   - arquivos com extensão de download em andamento: `.part` (Firefox), `.crdownload` (Chrome, Chromium, Brave, Edge), `.download` (Safari), `.partial`, `.opdownload` (Opera);
   - o arquivo `X` enquanto existir ao lado um `X.part` ou `X.crdownload`: o Firefox cria o arquivo final vazio antes de terminar, e ele apareceria como documento inválido.
+- **Arquivo que some durante a listagem** (o navegador o renomeia entre a leitura da pasta e a do arquivo) é pulado, sem falhar a listagem: o rename dispara o watcher, e o próximo lote mostra o nome novo.
 - **Ordem:** o mais recente primeiro (`modified_at`), porque o que acabou de baixar é o que o usuário procura.
 
 ### Atualização ao vivo
