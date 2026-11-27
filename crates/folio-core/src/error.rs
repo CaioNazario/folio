@@ -3,6 +3,41 @@ use std::path::{Path, PathBuf};
 
 use crate::readers::ReadError;
 
+/// The document a reader error is about: one of the workspace, by id, or
+/// a file of the inbox, which has no id (spec 09).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum DocumentRef {
+    Workspace(uuid::Uuid),
+    Inbox(PathBuf),
+}
+
+impl From<uuid::Uuid> for DocumentRef {
+    fn from(id: uuid::Uuid) -> Self {
+        Self::Workspace(id)
+    }
+}
+
+/// A workspace document's error compares to its id.
+impl PartialEq<uuid::Uuid> for DocumentRef {
+    fn eq(&self, id: &uuid::Uuid) -> bool {
+        *self == Self::Workspace(*id)
+    }
+}
+
+/// The id, or the file name of an inbox file: what the bridge sends.
+impl std::fmt::Display for DocumentRef {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Workspace(id) => id.fmt(f),
+            Self::Inbox(path) => path
+                .file_name()
+                .unwrap_or_default()
+                .to_string_lossy()
+                .fmt(f),
+        }
+    }
+}
+
 /// Failures the core reports, kept distinct so the UI can explain the cause.
 ///
 /// The messages are for logs only: the UI picks its own text per variant.
@@ -37,13 +72,13 @@ pub enum Error {
     #[error("document not found: {0}")]
     DocumentNotFound(uuid::Uuid),
     #[error("document does not match its format: {0}")]
-    InvalidDocument(uuid::Uuid),
+    InvalidDocument(DocumentRef),
     #[error("the reader could not build document {0}")]
-    ReadFailed(uuid::Uuid),
+    ReadFailed(DocumentRef),
     #[error("document {0} is protected by password")]
-    PasswordRequired(uuid::Uuid),
+    PasswordRequired(DocumentRef),
     #[error("wrong password for document {0}")]
-    WrongPassword(uuid::Uuid),
+    WrongPassword(DocumentRef),
     #[error("conversion of {0} to {1:?} is not available")]
     ConversionUnavailable(uuid::Uuid, crate::documents::Format),
     #[error("conversion of document {0} was cancelled")]
@@ -91,16 +126,23 @@ impl Error {
         }
     }
 
-    /// A reader failure on the document `id`. The technical reason only
-    /// goes to the log.
+    /// A reader failure on the workspace document `id`. The technical reason
+    /// only goes to the log.
     pub fn read(id: uuid::Uuid, error: ReadError) -> Self {
         match error {
-            ReadError::PasswordRequired => Self::PasswordRequired(id),
-            ReadError::WrongPassword => Self::WrongPassword(id),
             ReadError::Cancelled => Self::ConversionCancelled(id),
-            ReadError::Failed(_) => {
-                log::warn!("cannot read document {id}: {error}");
-                Self::ReadFailed(id)
+            error => Self::read_document(id.into(), error),
+        }
+    }
+
+    /// A reader failure on `doc`, outside a conversion: nothing cancels it.
+    pub fn read_document(doc: DocumentRef, error: ReadError) -> Self {
+        match error {
+            ReadError::PasswordRequired => Self::PasswordRequired(doc),
+            ReadError::WrongPassword => Self::WrongPassword(doc),
+            ReadError::Cancelled | ReadError::Failed(_) => {
+                log::warn!("cannot read document {doc}: {error}");
+                Self::ReadFailed(doc)
             }
         }
     }

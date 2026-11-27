@@ -27,4 +27,4 @@ mod testing;
 pub mod workspace;
 pub mod writers;
 
-pub use error::{Error, Result};
+pub use error::{DocumentRef, Error, Result};

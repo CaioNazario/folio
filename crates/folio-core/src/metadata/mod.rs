@@ -21,7 +21,7 @@ impl Workspace {
     pub fn document_metadata(&self, id: Uuid) -> Result<Option<Metadata>> {
         let doc = self.document(id)?;
         if !doc.valid {
-            return Err(Error::InvalidDocument(id));
+            return Err(Error::InvalidDocument(id.into()));
         }
         if doc.protected {
             return Ok(None);

@@ -72,6 +72,15 @@ impl<'a> ImageResolver<'a> {
     }
 }
 
+/// What the image at `url` becomes in a document outside the workspace, a
+/// file of the inbox: no local file is read, and a web image keeps its link.
+pub(crate) fn outside_workspace_image(url: &str) -> ImageOutcome {
+    match href_scheme(url) {
+        Some(scheme) => foreign(&scheme, url),
+        None => unshown(Unshown::Outside),
+    }
+}
+
 /// An address with a scheme is never read: web images are not downloaded
 /// (spec 07), and anything else is not an image Folio shows.
 fn foreign(scheme: &str, url: &str) -> ImageOutcome {

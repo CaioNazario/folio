@@ -34,7 +34,7 @@ impl Workspace {
     pub(crate) fn open_valid(&self, id: Uuid) -> Result<(Document, File, PathBuf)> {
         let doc = self.document(id)?;
         if !doc.valid {
-            return Err(Error::InvalidDocument(id));
+            return Err(Error::InvalidDocument(id.into()));
         }
         let full = doc.path.resolve(self.root());
         let file = File::open(&full).map_err(|e| self.open_error(&doc, &full, e))?;

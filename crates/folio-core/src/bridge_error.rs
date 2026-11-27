@@ -61,6 +61,8 @@ pub enum BridgeError {
     DocumentNotFound {
         id: String,
     },
+    /// In this and the other reader errors, `id` is the document id, or
+    /// the file name of a file of the inbox, which has no id (spec 09).
     InvalidDocument {
         id: String,
     },
@@ -288,7 +290,11 @@ mod tests {
     fn bridge_error_carries_document_id() {
         let id = uuid::Uuid::from_u128(7);
 
-        let bridged = [Error::DocumentNotFound(id), Error::InvalidDocument(id)].map(bridged);
+        let bridged = [
+            Error::DocumentNotFound(id),
+            Error::InvalidDocument(id.into()),
+        ]
+        .map(bridged);
 
         let id = "00000000-0000-0000-0000-000000000007";
         assert_eq!(
@@ -305,7 +311,7 @@ mod tests {
         let id = uuid::Uuid::from_u128(7);
 
         assert_eq!(
-            bridged(Error::ReadFailed(id)),
+            bridged(Error::ReadFailed(id.into())),
             json!({ "kind": "ReadFailed", "id": "00000000-0000-0000-0000-000000000007" })
         );
     }
@@ -346,10 +352,24 @@ mod tests {
     }
 
     #[test]
+    fn bridge_error_of_inbox_document_carries_its_file_name() {
+        let doc = crate::DocumentRef::Inbox("/home/ana/Downloads/Edital.pdf".into());
+
+        assert_eq!(
+            bridged(Error::PasswordRequired(doc)),
+            json!({ "kind": "PasswordRequired", "id": "Edital.pdf" })
+        );
+    }
+
+    #[test]
     fn bridge_error_of_password_errors_carries_document_id() {
         let id = uuid::Uuid::from_u128(7);
 
-        let bridged = [Error::PasswordRequired(id), Error::WrongPassword(id)].map(bridged);
+        let bridged = [
+            Error::PasswordRequired(id.into()),
+            Error::WrongPassword(id.into()),
+        ]
+        .map(bridged);
 
         let id = "00000000-0000-0000-0000-000000000007";
         assert_eq!(

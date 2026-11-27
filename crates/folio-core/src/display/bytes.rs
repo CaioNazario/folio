@@ -3,29 +3,43 @@
 //! protected DOCX is decrypted in memory; a protected PDF goes as it is,
 //! since pdf.js asks for its password.
 
+use std::fs::File;
 use std::io::Read;
+use std::path::Path;
 
 use uuid::Uuid;
 
 use crate::documents::Format;
 use crate::readers::docx_package_bytes;
 use crate::workspace::Workspace;
-use crate::{Error, Result};
+use crate::{DocumentRef, Error, Result};
 
 impl Workspace {
     /// The bytes of the PDF or DOCX document `id`; `password` opens a
     /// protected DOCX.
     pub fn document_bytes(&self, id: Uuid, password: Option<&str>) -> Result<Vec<u8>> {
-        let (doc, mut file, full) = self.open_valid(id)?;
-        let mut bytes = Vec::new();
-        file.read_to_end(&mut bytes)
-            .map_err(|e| Error::io(&full, e))?;
-        if doc.format != Format::Docx {
-            return Ok(bytes);
-        }
-        let package = docx_package_bytes(&bytes, password).map_err(|e| Error::read(id, e))?;
-        Ok(package.into_owned())
+        let (doc, file, full) = self.open_valid(id)?;
+        reader_bytes(file, &full, doc.format, password, id.into())
     }
+}
+
+/// The bytes of `file`, open at `path`, the PDF or DOCX file of `doc`: a
+/// protected DOCX is decrypted with `password`.
+pub(crate) fn reader_bytes(
+    mut file: File,
+    path: &Path,
+    format: Format,
+    password: Option<&str>,
+    doc: DocumentRef,
+) -> Result<Vec<u8>> {
+    let mut bytes = Vec::new();
+    file.read_to_end(&mut bytes)
+        .map_err(|e| Error::io(path, e))?;
+    if format != Format::Docx {
+        return Ok(bytes);
+    }
+    let package = docx_package_bytes(&bytes, password).map_err(|e| Error::read_document(doc, e))?;
+    Ok(package.into_owned())
 }
 
 #[cfg(test)]
