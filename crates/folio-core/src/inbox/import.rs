@@ -5,6 +5,7 @@ use std::ffi::OsStr;
 use std::fs::File;
 use std::path::{Path, PathBuf};
 
+use super::destination::record_last_destination;
 use crate::Result;
 use crate::documents::Document;
 use crate::documents::index::document_format;
@@ -54,6 +55,9 @@ impl Workspace {
         let mut report = ImportReport::default();
         for source in sources {
             report.add(self.import_one(source, dest, inbox)?);
+        }
+        if !report.imported.is_empty() {
+            self.update_index_after_disk(|conn| record_last_destination(conn, dest));
         }
         Ok(report)
     }
@@ -213,5 +217,34 @@ mod tests {
         let moved = s.workspace.root().join("Faculdade/Edital.txt");
         assert_eq!(fs::read_to_string(moved).unwrap(), "edital");
         assert!(!downloaded.exists());
+    }
+
+    #[test]
+    fn import_records_last_destination() {
+        let s = setup();
+        let source = s.pendrive.join("Aula.txt");
+        fs::write(&source, "aula").unwrap();
+
+        s.import(std::slice::from_ref(&source));
+
+        assert_eq!(s.workspace.last_destination().unwrap(), Some(s.dest));
+    }
+
+    #[test]
+    fn import_keeps_last_destination_when_nothing_was_imported() {
+        let s = setup();
+        fs::create_dir(s.workspace.root().join("Notas")).unwrap();
+        let notas = RelativePath::from_bytes("Notas").unwrap();
+        let [aula, foto] = ["Aula.txt", "foto.jpg"].map(|name| s.pendrive.join(name));
+        for source in [&aula, &foto] {
+            fs::write(source, "x").unwrap();
+        }
+        s.import(&[aula]);
+
+        s.workspace
+            .import_documents(&[foto], &notas, &s.inbox)
+            .unwrap();
+
+        assert_eq!(s.workspace.last_destination().unwrap(), Some(s.dest));
     }
 }
