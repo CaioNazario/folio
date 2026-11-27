@@ -31,7 +31,7 @@ A Entrada mostra os documentos da pasta Downloads sem transformá-la em workspac
 ### Atualização ao vivo
 
 - Um watcher do filesystem (crate `notify`, com o debouncer `notify-debouncer-full`) observa **só a pasta da Entrada**, sem recursão, enquanto o app está aberto.
-- A cada lote de eventos (debounce de 500 ms), o core relista a pasta e avisa a interface por evento se algo mudou. Relistar um diretório é barato e evita interpretar evento por evento.
+- A cada lote de eventos (debounce de 500 ms), o core relista a pasta e avisa a interface por evento se a lista mudou em relação à última enviada; o evento leva a lista nova. Relistar um diretório é barato e evita interpretar evento por evento. Um erro ao relistar vai para o log, e a interface fica com a última lista.
 - O download que termina aparece sozinho: o rename final do navegador dispara o watcher.
 - Ao abrir o app, a Entrada é listada do zero; não há estado guardado entre execuções.
 

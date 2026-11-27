@@ -39,6 +39,7 @@ typst-pdf = "0.15"
 unicode-normalization = "0.1.26"
 uuid = { version = "1.29.2", features = ["serde", "v7"] }
 zip = { version = "9.6.0", default-features = false, features = ["deflate-flate2-zlib-rs"] }
+notify-debouncer-full = "0.8"
 
 [lints]
 workspace = true
