@@ -49,7 +49,7 @@ Documentos da Entrada não estão em nenhum índice e não têm id estável. A i
 | Abrir | Abre no Reader (spec 07), como pré-visualização: não entra nos recentes, não guarda posição, não tem favorito nem conversão. O Reader recebe a origem do documento: um documento do workspace, pelo id, ou um arquivo da Entrada, pelo nome |
 | **Mover para…** | Escolhe um projeto ou pasta do workspace e **move** o arquivo (nunca copia, para não existir duas versões do mesmo documento). Usa a operação de mover da spec 04: sem sobrescrita, sufixo em colisão; entre filesystems diferentes, cópia conferida por hash antes de remover a origem (spec 01). O documento entra no índice com id novo, e o toast confirma "Movido para Faculdade/TCC" |
 | Mostrar na pasta | Spec 10 |
-| Mover para lixeira | Spec 01 |
+| Mover para lixeira | Spec 01: vai para a lixeira do sistema, e com a lixeira indisponível o arquivo fica onde está. Não exige workspace aberto |
 
 **Pré-visualização:** o core lê o arquivo direto da pasta da Entrada, com as regras de exibição da spec 07 (texto, HTML do Markdown, bytes de PDF e DOCX, senha de DOCX protegido). O arquivo está fora do workspace, então um Markdown da Entrada não embute imagem local: ela vira o espaço reservado de imagem de fora do workspace, e uma imagem remota mantém o link. Os erros do leitor (`InvalidDocument`, `ReadFailed`, `PasswordRequired`, `WrongPassword`) levam o nome do arquivo no lugar do id.
 
