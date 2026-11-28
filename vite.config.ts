@@ -2,7 +2,7 @@ import { fileURLToPath, URL } from 'node:url'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { viteStaticCopy } from 'vite-plugin-static-copy'
-import { defineConfig } from 'vitest/config'
+import { configDefaults, defineConfig } from 'vitest/config'
 
 // Files pdf.js loads at run time, served from pdfjs/ (specs/07-reader.md,
 // "PDF"). Without WebAssembly, only the JavaScript decoders are needed.
@@ -40,5 +40,7 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     setupFiles: ['./src/test-setup.ts'],
+    // Worktrees of parallel agents are copies of the repo, with their own tests.
+    exclude: [...configDefaults.exclude, '.claude/**'],
   },
 })

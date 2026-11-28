@@ -8,7 +8,8 @@ import tseslint from 'typescript-eslint'
 
 // Limites de tamanho do AGENTS.md ("Regras de código" e "Frontend"). Não altere.
 export default defineConfig([
-  globalIgnores(['dist', 'target', 'src-tauri', 'src/lib/bindings', 'Design']),
+  // `.claude`: worktrees of parallel agents, each one a copy of the repo.
+  globalIgnores(['dist', 'target', 'src-tauri', 'src/lib/bindings', 'Design', '.claude']),
   {
     files: ['**/*.{ts,tsx}'],
     extends: [

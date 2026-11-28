@@ -10,6 +10,9 @@ node_modules/
 *.local
 *.log
 
+# Worktrees de agentes paralelos do Claude Code
+/.claude/worktrees/
+
 # Editores e sistema
 .vscode/*
 !.vscode/extensions.json
