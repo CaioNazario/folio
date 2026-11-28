@@ -62,6 +62,18 @@ export const pt = {
     moved: 'Movido para {{destination}}',
     trashed: '{{name}} foi para a lixeira',
   },
+  import: {
+    title: 'Importar para…',
+    close: 'Fechar',
+    destinations: 'Destinos',
+    filter: 'Documentos',
+    done_one: 'Importado para {{destination}}',
+    done_other: '{{count, number}} documentos importados para {{destination}}',
+    skipped_one: '1 arquivo ignorado: o Folio não abre esse formato',
+    skipped_other: '{{count, number}} arquivos ignorados: o Folio não abre esse formato',
+    alreadyInWorkspace_one: 'Este documento já está no workspace',
+    alreadyInWorkspace_other: '{{count, number}} documentos já estão no workspace',
+  },
   preferences: {
     theme: {
       light: 'Tema claro',

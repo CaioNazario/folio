@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import type { FolderRef } from '../types'
 import { cn } from '@/lib/utils'
 
 type NavRowProps = {
@@ -10,13 +11,19 @@ type NavRowProps = {
   expanded?: boolean
   /** The row of the view open in the main area. */
   current?: boolean
+  /** A project or folder that receives files dropped on it (specs/09-entrada.md). */
+  drop?: FolderRef
 }
 
 // Sidebar navigation row (Design/specs/06-components.md). The main action is a
 // button covering the row; trailing controls (pin, counts) sit beside it.
-export function NavRow({ label, onClick, children, trailing, className, expanded, current }: NavRowProps) {
+export function NavRow({ label, onClick, children, trailing, className, expanded, current, drop }: NavRowProps) {
   return (
-    <div className={cn('group relative flex items-center gap-2 rounded-12 px-2 py-[5px] hover:bg-hover', className)}>
+    <div
+      data-drop-path={drop && JSON.stringify(drop.path)}
+      data-drop-name={drop?.name}
+      className={cn('group relative flex items-center gap-2 rounded-12 px-2 py-[5px] hover:bg-hover', className)}
+    >
       <button
         type="button"
         aria-label={label}

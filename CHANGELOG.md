@@ -8,6 +8,7 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 
 - Inbox: the documents of the Downloads folder, most recent first, in a new sidebar row and view. A finished download shows up by itself, and the folder can be changed from the view's header.
 - A file of the inbox opens in the Reader as a preview, without becoming a recent. "Move to…" moves it into a project or folder, with the last destination on top, and it can also go to the trash.
+- Import documents from anywhere: "Import document" and the Home card open the file picker, and files dropped on the window are imported too, straight into a project or folder when dropped on it. Files that are not documents are ignored, a file already in the workspace is left alone, and a single imported document opens in the Reader.
 - Converting a PDF keeps its images: they are extracted in reading order, and a scanned PDF becomes a document of images (Closes #1).
 - Converting a PDF to DOCX keeps the font and size of the body and the size, font and weight of each heading level.
 

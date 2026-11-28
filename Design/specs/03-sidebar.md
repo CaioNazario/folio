@@ -14,7 +14,7 @@ Container: `padding: 12px 12px 8px`, coluna, gap 8px.
 - Borda 1px `--line-6`, raio 14, fundo `--surf-2`, texto `--tx-1` 13/500
 - Hover: fundo `--line-3`, borda `--line-9`
 - Ícone: Lucide `plus` 15px, stroke 3, cor `--plus`
-- Clique: abre o seletor de arquivos da importação (`specs/09-entrada.md`); até o command existir, fica sem ação. No protótipo ia para a Home, que agora abre pelo logo (3.1)
+- Clique: abre o seletor de arquivos da importação (`specs/09-entrada.md`). No protótipo ia para a Home, que agora abre pelo logo (3.1)
 
 ### Campo de busca
 - `padding: 7px 10px`, gap 8px, raio 14, fundo `--surf-1`, borda 1px `--surf-4`

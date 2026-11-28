@@ -23,6 +23,7 @@ export function ProjectRow({ folder, open, pinned, onToggle, onTogglePin }: Proj
       label={folder.name}
       expanded={open}
       onClick={onToggle}
+      drop={folder}
       className="mb-px py-1.5"
       trailing={
         <>

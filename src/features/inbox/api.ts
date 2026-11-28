@@ -24,6 +24,24 @@ export function setInboxDir(dir: string): Promise<void> {
   return invoke("set_inbox_dir", { dir });
 }
 
+// System file picker of the import: several files, the four formats;
+// empty when cancelled (specs/09-entrada.md, "Importação").
+export async function pickImportFiles(filterName: string): Promise<string[]> {
+  const extensions = ["pdf", "docx", "md", "txt"];
+  const chosen = await open({ multiple: true, filters: [{ name: filterName, extensions }] });
+  return Array.isArray(chosen) ? chosen : [];
+}
+
+/** Where files were dropped on the window, in physical pixels. */
+export type DropPoint = { x: number; y: number };
+
+// Files dropped from the file manager onto the window (Tauri's drag-drop).
+export function onFilesDropped(handler: (paths: string[], point: DropPoint) => void): Promise<UnlistenFn> {
+  return listen<{ paths: string[]; position: DropPoint }>("tauri://drag-drop", ({ payload }) =>
+    handler(payload.paths, payload.position),
+  );
+}
+
 // System folder picker for "Trocar pasta"; null when cancelled.
 export async function pickInboxDir(): Promise<string | null> {
   const chosen = await open({ directory: true });

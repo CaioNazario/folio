@@ -19,7 +19,7 @@ Grid de 3 colunas iguais, gap 10, margin-top 32.
 | file-plus | Converter arquivo | PDF, Markdown, TXT ou DOCX |
 | folder-plus | Novo projeto | Agrupe documentos por contexto |
 
-Os cards não têm ação no protótipo. No produto, cada um ganha a sua com o command correspondente: Importar (`specs/09-entrada.md`), Converter (`specs/08-conversao.md`) e Novo projeto (`specs/03-workspace.md`); até lá, ficam visíveis e sem ação.
+Os cards não têm ação no protótipo. No produto, cada um ganha a sua com o command correspondente: Importar (`specs/09-entrada.md`, já ligado: abre o seletor de arquivos), Converter (`specs/08-conversao.md`) e Novo projeto (`specs/03-workspace.md`); até lá, ficam visíveis e sem ação.
 
 ## Continuar de onde parou
 - Cabeçalho (margin-top 40): flex, `align-items: baseline`, `space-between`

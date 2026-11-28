@@ -61,6 +61,18 @@ export const en = {
     moved: 'Moved to {{destination}}',
     trashed: '{{name}} moved to the trash',
   },
+  import: {
+    title: 'Import to…',
+    close: 'Close',
+    destinations: 'Destinations',
+    filter: 'Documents',
+    done_one: 'Imported to {{destination}}',
+    done_other: '{{count, number}} documents imported to {{destination}}',
+    skipped_one: '1 file ignored: Folio does not open that format',
+    skipped_other: '{{count, number}} files ignored: Folio does not open that format',
+    alreadyInWorkspace_one: 'This document is already in the workspace',
+    alreadyInWorkspace_other: '{{count, number}} documents are already in the workspace',
+  },
   preferences: {
     theme: {
       light: 'Light theme',
