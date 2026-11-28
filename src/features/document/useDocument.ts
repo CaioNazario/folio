@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { DocumentRef } from '@/features/sidebar/types'
 import { openDocument, recordOpened } from './api'
-import { failedContent, loadContent, toOpenDocument } from './documentData'
+import { failedContent, loadContent, toOpenDocument, workspaceSource } from './documentData'
 import type { OpenDocument, StageContent } from './types'
 
 type Loaded = { key: string; document: OpenDocument | null; content: StageContent }
@@ -18,7 +18,7 @@ const SHOWN: StageContent['status'][] = ['text', 'html', 'pdf', 'docx']
 async function load(id: string, password: string | null): Promise<Omit<Loaded, 'key'>> {
   try {
     const document = toOpenDocument(await openDocument(id))
-    return { document, content: await loadContent(document, password) }
+    return { document, content: await loadContent(document, workspaceSource(id), password) }
   } catch (error) {
     return { document: null, content: failedContent(error) }
   }

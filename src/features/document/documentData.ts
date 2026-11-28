@@ -1,4 +1,6 @@
+import type { DisplayText } from '@/lib/bindings/DisplayText'
 import type { DocumentView } from '@/lib/bindings/DocumentView'
+import type { MarkdownContent } from '@/lib/bindings/MarkdownContent'
 import { isBridgeError } from '@/lib/i18n/errors'
 import { getDocumentBytes, getMarkdownContent, getTextContent } from './api'
 import type { OpenDocument, StageContent } from './types'
@@ -18,15 +20,33 @@ export function failedContent(error: unknown): StageContent {
   return { status: 'failed' }
 }
 
+/** Where the stage content of a document comes from. */
+export type ContentSource = {
+  text: () => Promise<DisplayText>
+  markdown: () => Promise<MarkdownContent>
+  bytes: (password: string | null) => Promise<ArrayBuffer>
+}
+
+// A document of the workspace, by id.
+export const workspaceSource = (id: string): ContentSource => ({
+  text: () => getTextContent(id),
+  markdown: () => getMarkdownContent(id),
+  bytes: (password) => getDocumentBytes(id, password),
+})
+
 // The stage content for an opened document, by format. `password` opens a
 // protected DOCX; pdf.js asks for a PDF's itself.
-export async function loadContent(document: OpenDocument, password: string | null = null): Promise<StageContent> {
+export async function loadContent(
+  document: Pick<OpenDocument, 'format' | 'valid'>,
+  source: ContentSource,
+  password: string | null = null,
+): Promise<StageContent> {
   if (!document.valid) return { status: 'invalid' }
   try {
-    if (document.format === 'txt') return { status: 'text', ...(await getTextContent(document.id)) }
-    if (document.format === 'md') return { status: 'html', ...(await getMarkdownContent(document.id)) }
-    if (document.format === 'pdf') return { status: 'pdf', bytes: await getDocumentBytes(document.id) }
-    return { status: 'docx', bytes: await getDocumentBytes(document.id, password) }
+    if (document.format === 'txt') return { status: 'text', ...(await source.text()) }
+    if (document.format === 'md') return { status: 'html', ...(await source.markdown()) }
+    if (document.format === 'pdf') return { status: 'pdf', bytes: await source.bytes(null) }
+    return { status: 'docx', bytes: await source.bytes(password) }
   } catch (error) {
     return failedContent(error)
   }
