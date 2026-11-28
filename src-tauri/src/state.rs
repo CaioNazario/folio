@@ -2,12 +2,13 @@
 
 use std::fs;
 use std::path::Path;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 
 use folio_core::clock::SystemClock;
 use folio_core::conversion::ConversionQueue;
 use folio_core::db::GlobalDb;
 use folio_core::ids::UuidV7Ids;
+use folio_core::inbox::InboxWatcher;
 use folio_core::integrity::SystemTrash;
 use folio_core::services::Services;
 use folio_core::workspace::{FolioDirStore, Workspace, WorkspaceSlot};
@@ -20,10 +21,15 @@ pub struct AppState {
     pub slot: WorkspaceSlot,
     /// Conversions, one at a time in the background (spec 08).
     pub conversions: ConversionQueue,
+    /// Watches the inbox folder while the inbox is listed (spec 09).
+    pub inbox_watcher: Mutex<Option<InboxWatcher>>,
 }
 
 /// The event that carries each [`folio_core::conversion::ConversionEvent`].
 pub const CONVERSION_EVENT: &str = "conversion";
+
+/// The event that carries the inbox listing each time it changes.
+pub const INBOX_EVENT: &str = "inbox";
 
 impl AppState {
     /// The open workspace, if any.
@@ -49,6 +55,7 @@ pub fn build(app: &AppHandle) -> Result<AppState, Box<dyn std::error::Error>> {
         services,
         slot: WorkspaceSlot::default(),
         conversions,
+        inbox_watcher: Mutex::default(),
     })
 }
 

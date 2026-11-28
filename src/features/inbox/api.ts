@@ -1,0 +1,69 @@
+import { invoke } from "@tauri-apps/api/core";
+import { listen, type UnlistenFn } from "@tauri-apps/api/event";
+import type { Document } from "@/lib/bindings/Document";
+import type { DisplayText } from "@/lib/bindings/DisplayText";
+import type { ImportReport } from "@/lib/bindings/ImportReport";
+import type { InboxDocument } from "@/lib/bindings/InboxDocument";
+import type { MarkdownContent } from "@/lib/bindings/MarkdownContent";
+import type { RelativePath } from "@/lib/bindings/RelativePath";
+
+// Wrappers of the inbox commands (specs/09-entrada.md). `fileName` is the
+// raw bytes of the file name, as the listing gives it.
+
+export function getInboxDir(): Promise<string> {
+  return invoke<string>("get_inbox_dir");
+}
+
+export function isInboxHidden(): Promise<boolean> {
+  return invoke<boolean>("is_inbox_hidden");
+}
+
+export function setInboxDir(dir: string): Promise<void> {
+  return invoke("set_inbox_dir", { dir });
+}
+
+// Lists the inbox and starts the live watch: changes arrive as `inbox` events.
+export function listInbox(): Promise<InboxDocument[]> {
+  return invoke<InboxDocument[]>("list_inbox");
+}
+
+export function moveFromInbox(
+  fileName: number[],
+  dest: RelativePath,
+): Promise<Document> {
+  return invoke<Document>("move_from_inbox", { fileName, dest });
+}
+
+export function importDocuments(
+  sources: string[],
+  dest: RelativePath,
+): Promise<ImportReport> {
+  return invoke<ImportReport>("import_documents", { sources, dest });
+}
+
+export function getLastDestination(): Promise<RelativePath | null> {
+  return invoke<RelativePath | null>("get_last_destination");
+}
+
+export function getInboxTextContent(fileName: number[]): Promise<DisplayText> {
+  return invoke<DisplayText>("get_inbox_text_content", { fileName });
+}
+
+export function getInboxMarkdownContent(
+  fileName: number[],
+): Promise<MarkdownContent> {
+  return invoke<MarkdownContent>("get_inbox_markdown_content", { fileName });
+}
+
+export function getInboxDocumentBytes(
+  fileName: number[],
+  password: string | null = null,
+): Promise<ArrayBuffer> {
+  return invoke<ArrayBuffer>("get_inbox_document_bytes", { fileName, password });
+}
+
+export function onInboxChanged(
+  handler: (docs: InboxDocument[]) => void,
+): Promise<UnlistenFn> {
+  return listen<InboxDocument[]>("inbox", (event) => handler(event.payload));
+}

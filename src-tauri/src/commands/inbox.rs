@@ -1,0 +1,162 @@
+//! The inbox and the import (spec 09): listing with a live watcher, moving
+//! files into the workspace and previewing them before they are imported.
+
+use std::path::PathBuf;
+
+use folio_core::display::{DisplayText, MarkdownContent};
+use folio_core::documents::Document;
+use folio_core::inbox::{
+    self, ImportReport, InboxDocument, default_inbox_dir, inbox_is_hidden, watch_inbox,
+};
+use folio_core::paths::{RelativePath, tilde_path};
+use tauri::ipc::Response;
+use tauri::{AppHandle, Emitter, Manager, State};
+
+use super::{CommandResult, bridged, with_workspace};
+use crate::state::{AppState, INBOX_EVENT};
+
+/// The inbox folder: the user's choice, or the default (spec 09).
+fn inbox_dir(app: &AppHandle, state: &AppState) -> folio_core::Result<PathBuf> {
+    let downloads = app.path().download_dir().ok();
+    let default = default_inbox_dir(downloads.as_deref(), &state.services.home);
+    state.services.global.inbox_location(&default)
+}
+
+/// Stops watching the inbox, if it was being watched.
+fn drop_watcher(state: &AppState) {
+    if let Ok(mut watcher) = state.inbox_watcher.lock() {
+        *watcher = None;
+    }
+}
+
+/// Watches `dir` and emits the whole new listing on each change. Live update
+/// is best effort: a failure only goes to the log.
+fn start_watcher(app: &AppHandle, state: &AppState, dir: PathBuf, listing: &[InboxDocument]) {
+    let emitter = app.clone();
+    let on_change = move |docs: Vec<InboxDocument>| {
+        if let Err(error) = emitter.emit(INBOX_EVENT, docs) {
+            log::warn!("cannot emit an inbox event: {error}");
+        }
+    };
+    match watch_inbox(&dir, listing.to_vec(), on_change) {
+        Ok(watcher) => replace_watcher(state, Some(watcher)),
+        Err(error) => log::warn!("cannot watch the inbox: {error}"),
+    }
+}
+
+fn replace_watcher(state: &AppState, watcher: Option<inbox::InboxWatcher>) {
+    if let Ok(mut current) = state.inbox_watcher.lock() {
+        *current = watcher;
+    }
+}
+
+/// The inbox folder as the header shows it, with `~` for the home.
+#[tauri::command]
+pub fn get_inbox_dir(app: AppHandle, state: State<'_, AppState>) -> CommandResult<String> {
+    let dir = inbox_dir(&app, &state).map_err(bridged)?;
+    Ok(tilde_path(&dir, &state.services.home))
+}
+
+/// Whether the inbox lives inside the open workspace, so it is hidden from
+/// the tree. `false` with no workspace open.
+#[tauri::command]
+pub fn is_inbox_hidden(app: AppHandle, state: State<'_, AppState>) -> CommandResult<bool> {
+    let dir = inbox_dir(&app, &state).map_err(bridged)?;
+    let Some(workspace) = state.workspace() else {
+        return Ok(false);
+    };
+    Ok(inbox_is_hidden(&dir, workspace.root()))
+}
+
+/// Chooses the inbox folder; the UI lists again afterwards.
+#[tauri::command]
+pub fn set_inbox_dir(state: State<'_, AppState>, dir: PathBuf) -> CommandResult<()> {
+    drop_watcher(&state);
+    state
+        .services
+        .global
+        .set_inbox_location(&dir)
+        .map_err(bridged)
+}
+
+/// Lists the inbox and starts watching it; changes arrive as `inbox` events.
+#[tauri::command]
+pub fn list_inbox(app: AppHandle, state: State<'_, AppState>) -> CommandResult<Vec<InboxDocument>> {
+    let listed = inbox_dir(&app, &state).and_then(|dir| Ok((inbox::list_inbox(&dir)?, dir)));
+    let (listing, dir) = listed.map_err(|error| {
+        drop_watcher(&state);
+        bridged(error)
+    })?;
+    start_watcher(&app, &state, dir, &listing);
+    Ok(listing)
+}
+
+/// Moves an inbox file into the workspace folder `dest`.
+#[tauri::command(async)]
+pub fn move_from_inbox(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    file_name: Vec<u8>,
+    dest: RelativePath,
+) -> CommandResult<Document> {
+    let dir = inbox_dir(&app, &state).map_err(bridged)?;
+    with_workspace(&state, |workspace| {
+        workspace.move_from_inbox(&dir, &file_name, &dest)
+    })
+}
+
+/// Imports files from anywhere into the workspace folder `dest`.
+#[tauri::command(async)]
+pub fn import_documents(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    sources: Vec<PathBuf>,
+    dest: RelativePath,
+) -> CommandResult<ImportReport> {
+    let dir = inbox_dir(&app, &state).map_err(bridged)?;
+    with_workspace(&state, |workspace| {
+        workspace.import_documents(&sources, &dest, &dir)
+    })
+}
+
+/// The folder of the last import, to offer it again.
+#[tauri::command]
+pub fn get_last_destination(state: State<'_, AppState>) -> CommandResult<Option<RelativePath>> {
+    with_workspace(&state, |workspace| workspace.last_destination())
+}
+
+/// The text of a TXT file of the inbox, for the preview.
+#[tauri::command]
+pub fn get_inbox_text_content(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    file_name: Vec<u8>,
+) -> CommandResult<DisplayText> {
+    let dir = inbox_dir(&app, &state).map_err(bridged)?;
+    inbox::inbox_text_content(&dir, &file_name).map_err(bridged)
+}
+
+/// The HTML of a Markdown file of the inbox, for the preview.
+#[tauri::command]
+pub fn get_inbox_markdown_content(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    file_name: Vec<u8>,
+) -> CommandResult<MarkdownContent> {
+    let dir = inbox_dir(&app, &state).map_err(bridged)?;
+    inbox::inbox_markdown_content(&dir, &file_name).map_err(bridged)
+}
+
+/// The bytes of a PDF or DOCX of the inbox, as raw binary like
+/// `get_document_bytes`.
+#[tauri::command(async)]
+pub fn get_inbox_document_bytes(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    file_name: Vec<u8>,
+    password: Option<String>,
+) -> CommandResult<Response> {
+    let dir = inbox_dir(&app, &state).map_err(bridged)?;
+    let bytes = inbox::inbox_document_bytes(&dir, &file_name, password.as_deref());
+    bytes.map(Response::new).map_err(bridged)
+}

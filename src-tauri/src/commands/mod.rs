@@ -30,12 +30,23 @@ macro_rules! command_list {
             $crate::commands::documents::save_position,
             $crate::commands::conversion::convert_document,
             $crate::commands::conversion::cancel_conversion,
+            $crate::commands::inbox::get_inbox_dir,
+            $crate::commands::inbox::is_inbox_hidden,
+            $crate::commands::inbox::set_inbox_dir,
+            $crate::commands::inbox::list_inbox,
+            $crate::commands::inbox::move_from_inbox,
+            $crate::commands::inbox::import_documents,
+            $crate::commands::inbox::get_last_destination,
+            $crate::commands::inbox::get_inbox_text_content,
+            $crate::commands::inbox::get_inbox_markdown_content,
+            $crate::commands::inbox::get_inbox_document_bytes,
         ]
     };
 }
 
 pub mod conversion;
 pub mod documents;
+pub mod inbox;
 pub mod library;
 pub mod preferences;
 pub mod workspace;
