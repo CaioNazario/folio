@@ -9,6 +9,7 @@ use folio_core::inbox::{
     self, ImportReport, InboxDocument, default_inbox_dir, inbox_is_hidden, watch_inbox,
 };
 use folio_core::paths::{RelativePath, tilde_path};
+use folio_core::workspace::DirEntry;
 use tauri::ipc::Response;
 use tauri::{AppHandle, Emitter, Manager, State};
 
@@ -24,9 +25,7 @@ fn inbox_dir(app: &AppHandle, state: &AppState) -> folio_core::Result<PathBuf> {
 
 /// Stops watching the inbox, if it was being watched.
 fn drop_watcher(state: &AppState) {
-    if let Ok(mut watcher) = state.inbox_watcher.lock() {
-        *watcher = None;
-    }
+    replace_watcher(state, None);
 }
 
 /// Watches `dir` and emits the whole new listing on each change. Live update
@@ -117,6 +116,23 @@ pub fn import_documents(
     with_workspace(&state, |workspace| {
         workspace.import_documents(&sources, &dest, &dir)
     })
+}
+
+/// Sends a file of the inbox to the system trash (spec 01).
+#[tauri::command]
+pub fn trash_from_inbox(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    file_name: Vec<u8>,
+) -> CommandResult<()> {
+    let dir = inbox_dir(&app, &state).map_err(bridged)?;
+    inbox::trash_from_inbox(&*state.services.trash, &dir, &file_name).map_err(bridged)
+}
+
+/// Every project and folder, for the destination dropdown.
+#[tauri::command]
+pub fn get_destinations(state: State<'_, AppState>) -> CommandResult<Vec<DirEntry>> {
+    with_workspace(&state, |workspace| workspace.destinations())
 }
 
 /// The folder of the last import, to offer it again.

@@ -1,6 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import type { Document } from "@/lib/bindings/Document";
+import type { DirEntry } from "@/lib/bindings/DirEntry";
 import type { DisplayText } from "@/lib/bindings/DisplayText";
 import type { ImportReport } from "@/lib/bindings/ImportReport";
 import type { InboxDocument } from "@/lib/bindings/InboxDocument";
@@ -39,6 +40,15 @@ export function importDocuments(
   dest: RelativePath,
 ): Promise<ImportReport> {
   return invoke<ImportReport>("import_documents", { sources, dest });
+}
+
+export function trashFromInbox(fileName: number[]): Promise<void> {
+  return invoke("trash_from_inbox", { fileName });
+}
+
+// Every project and folder, parents first, for the destination dropdown.
+export function getDestinations(): Promise<DirEntry[]> {
+  return invoke<DirEntry[]>("get_destinations");
 }
 
 export function getLastDestination(): Promise<RelativePath | null> {
