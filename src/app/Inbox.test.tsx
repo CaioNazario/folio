@@ -92,3 +92,83 @@ test('the logo leaves the inbox for the Home', async () => {
   expect(main().getByRole('heading', { name: pt.home.title })).toBeInTheDocument()
   expect(inboxRow()).not.toHaveAttribute('aria-current')
 })
+
+const NOTAS: InboxDocument = { ...EDITAL, fileName: [78, 116], name: 'Notas.txt', format: 'txt' }
+const FACULDADE = [70]
+const TCC = [70, 47, 84]
+const DESTINATIONS = {
+  get_destinations: () => [
+    { path: FACULDADE, name: 'Faculdade', kind: 'Folder', icon: null },
+    { path: TCC, name: 'TCC', kind: 'Folder', icon: null },
+  ],
+  get_last_destination: () => null,
+}
+const MOVED = { id: 'd-notas', path: [1], name: 'Notas.txt', format: 'txt', valid: true, protected: false, size: 10, modifiedAt: 0, createdAt: null }
+
+async function moveTo(user: ReturnType<typeof userEvent.setup>, scope: ReturnType<typeof within>, label: string) {
+  await user.click(scope.getAllByRole('button', { name: pt.inbox.move })[0])
+  await user.click(await screen.findByRole('menuitem', { name: label }))
+}
+
+test('opening a file of the inbox previews it without recording anything', async () => {
+  const { calls, user } = await openInbox({
+    list_inbox: () => [NOTAS],
+    get_inbox_text_content: () => ({ text: 'Notas da aula', truncated: false }),
+  })
+  await user.click(main().getByRole('button', { name: /Notas\.txt/ }))
+
+  expect(await main().findByText('Notas da aula')).toBeInTheDocument()
+  expect(main().getByRole('navigation', { name: pt.document.breadcrumb })).toHaveTextContent(pt.inbox.title)
+  expect(calls).toContainEqual({ cmd: 'get_inbox_text_content', args: { fileName: NOTAS.fileName } })
+  expect(calls.map(({ cmd }) => cmd)).not.toContain('record_opened')
+})
+
+test('moving a file puts it in the chosen folder and confirms it', async () => {
+  const { calls, user } = await openInbox({ list_inbox: () => [NOTAS], ...DESTINATIONS, move_from_inbox: () => MOVED })
+  await moveTo(user, main(), 'Faculdade/TCC')
+
+  expect(calls).toContainEqual({ cmd: 'move_from_inbox', args: { fileName: NOTAS.fileName, dest: TCC } })
+  expect(await screen.findByText('Movido para Faculdade/TCC')).toBeInTheDocument()
+})
+
+test('the last destination comes first in the move menu', async () => {
+  const { user } = await openInbox({ list_inbox: () => [NOTAS], ...DESTINATIONS, get_last_destination: () => TCC })
+  await user.click(main().getByRole('button', { name: pt.inbox.move }))
+
+  const items = await screen.findAllByRole('menuitem')
+  expect(screen.getByText(pt.inbox.lastDestination)).toBeInTheDocument()
+  expect(items.map((item) => item.textContent)).toEqual(['Faculdade/TCC', 'Faculdade', 'Faculdade/TCC'])
+})
+
+test('moving the previewed file opens it from the workspace', async () => {
+  const { calls, user } = await openInbox({
+    list_inbox: () => [NOTAS],
+    get_inbox_text_content: () => ({ text: 'Notas da aula', truncated: false }),
+    ...DESTINATIONS,
+    move_from_inbox: () => MOVED,
+  })
+  await user.click(main().getByRole('button', { name: /Notas\.txt/ }))
+  await moveTo(user, main(), 'Faculdade')
+
+  await screen.findByText('Movido para Faculdade')
+  expect(calls).toContainEqual({ cmd: 'open_document', args: { id: 'd-notas' } })
+})
+
+test('trashing a file of the inbox confirms it', async () => {
+  const { calls, user } = await openInbox({ list_inbox: () => [NOTAS] })
+  await user.click(main().getByRole('button', { name: pt.document.more }))
+  await user.click(await screen.findByRole('menuitem', { name: pt.document.trash }))
+
+  expect(calls).toContainEqual({ cmd: 'trash_from_inbox', args: { fileName: NOTAS.fileName } })
+  expect(await screen.findByText('Notas.txt foi para a lixeira')).toBeInTheDocument()
+})
+
+test('a file gone from the inbox before the move is reported', async () => {
+  const gone = () => {
+    throw { kind: 'InboxDocumentNotFound', name: 'Notas.txt' }
+  }
+  const { user } = await openInbox({ list_inbox: () => [NOTAS], ...DESTINATIONS, move_from_inbox: gone })
+  await moveTo(user, main(), 'Faculdade')
+
+  expect(await screen.findByText('Notas.txt não está mais na pasta da Entrada')).toBeInTheDocument()
+})

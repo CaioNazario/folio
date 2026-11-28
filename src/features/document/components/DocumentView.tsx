@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react'
+import { type ReactNode, useCallback, useRef, useState } from 'react'
 import { type PageMove, scrollPage } from '../pageScroll'
 import type { Pager } from '../paged/types'
 import type { DocumentActions, OpenDocument, Reading, StageContent } from '../types'
@@ -13,13 +13,16 @@ type DocumentViewProps = {
   content: StageContent
   reader: ReaderState
   actions: DocumentActions
+  /** A file of the inbox: these controls replace Converter and Mais, and no
+   * reading position is saved (specs/09-entrada.md, "Ações"). */
+  preview?: ReactNode
 }
 
 const SHOWN: StageContent['status'][] = ['text', 'html', 'pdf', 'docx']
 
 // Document view (Design/specs/05-document-view.md): header + stage. Toggling
 // fullscreen closes the menus.
-export function DocumentView({ document, content, reader, actions }: DocumentViewProps) {
+export function DocumentView({ document, content, reader, actions, preview }: DocumentViewProps) {
   const [openMenu, setOpenMenu] = useState<OpenMenu>(null)
   const withMenusClosed: ReaderState = {
     ...reader,
@@ -33,11 +36,12 @@ export function DocumentView({ document, content, reader, actions }: DocumentVie
   // A PDF turns its pages; MD and TXT scroll a screen.
   const turnPage = useCallback((move: PageMove) => (pager.current ? pager.current(move) : scrollPage(page.current, move)), [])
   useReaderShortcuts(withMenusClosed, openMenu !== null, turnPage)
-  const onPosition = useReadingPosition(SHOWN.includes(content.status) ? document.id : null)
+  const saves = !preview && SHOWN.includes(content.status)
+  const onPosition = useReadingPosition(saves ? document.id : null)
   const reading: Reading = { start: document.position, onPosition, pageRef: page, pagerRef: pager }
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <DocumentHeader document={document} actions={actions} openMenu={openMenu} onOpenMenu={setOpenMenu} />
+      <DocumentHeader document={document} actions={actions} openMenu={openMenu} onOpenMenu={setOpenMenu} controls={preview} />
       <Stage
         key={`${document.id}:${content.status}`}
         content={content}

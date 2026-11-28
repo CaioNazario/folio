@@ -56,6 +56,11 @@ export const pt = {
     chooseDir: 'Escolher pasta',
     empty: 'Nenhum documento novo em Downloads.',
     invalid: 'inválido',
+    move: 'Mover para…',
+    lastDestination: 'Último destino',
+    noDestinations: 'Nenhum projeto no workspace',
+    moved: 'Movido para {{destination}}',
+    trashed: '{{name}} foi para a lixeira',
   },
   preferences: {
     theme: {

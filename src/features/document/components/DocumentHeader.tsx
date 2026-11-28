@@ -1,4 +1,4 @@
-import type { Dispatch, SetStateAction } from 'react'
+import type { Dispatch, ReactNode, SetStateAction } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { DocumentActions, OpenDocument } from '../types'
 import { ConvertMenu } from './ConvertMenu'
@@ -16,16 +16,16 @@ type DocumentHeaderProps = {
   actions: DocumentActions
   openMenu: OpenMenu
   onOpenMenu: Dispatch<SetStateAction<OpenMenu>>
+  /** Replace Converter and Mais, as for a file of the inbox. */
+  controls?: ReactNode
 }
 
 // Header (Design/specs/05-document-view.md, 5.1). Converter and Mais are
 // mutually exclusive: opening one closes the other. Closing a menu only clears
 // the state while it is still the open one, since the outside click that
 // closes it may land after the other menu opened.
-export function DocumentHeader({ document, actions, openMenu, onOpenMenu }: DocumentHeaderProps) {
+export function DocumentHeader({ document, actions, openMenu, onOpenMenu, controls }: DocumentHeaderProps) {
   const { t } = useTranslation()
-  const toggle = (menu: Exclude<OpenMenu, null>) => (open: boolean) =>
-    onOpenMenu((current) => nextMenu(current, menu, open))
   return (
     <header className="flex h-14 shrink-0 items-center gap-[14px] border-b border-line-3 px-[18px]">
       <div className="min-w-0">
@@ -48,14 +48,25 @@ export function DocumentHeader({ document, actions, openMenu, onOpenMenu }: Docu
         </div>
       </div>
       <div className="ml-auto flex shrink-0 gap-1.5">
-        <ConvertMenu
-          conversions={document.conversions}
-          open={openMenu === 'convert'}
-          onOpenChange={toggle('convert')}
-          onConvert={actions.onConvert}
-        />
-        <MoreMenu {...actions} open={openMenu === 'more'} onOpenChange={toggle('more')} />
+        {controls ?? <DocumentMenus document={document} actions={actions} openMenu={openMenu} onOpenMenu={onOpenMenu} />}
       </div>
     </header>
+  )
+}
+
+// Converter and Mais of a document of the workspace.
+function DocumentMenus({ document, actions, openMenu, onOpenMenu }: Omit<DocumentHeaderProps, 'controls'>) {
+  const toggle = (menu: Exclude<OpenMenu, null>) => (open: boolean) =>
+    onOpenMenu((current) => nextMenu(current, menu, open))
+  return (
+    <>
+      <ConvertMenu
+        conversions={document.conversions}
+        open={openMenu === 'convert'}
+        onOpenChange={toggle('convert')}
+        onConvert={actions.onConvert}
+      />
+      <MoreMenu {...actions} open={openMenu === 'more'} onOpenChange={toggle('more')} />
+    </>
   )
 }

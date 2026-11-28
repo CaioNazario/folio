@@ -53,6 +53,8 @@ Documentos da Entrada não estão em nenhum índice e não têm id estável. A i
 
 **Pré-visualização:** o core lê o arquivo direto da pasta da Entrada, com as regras de exibição da spec 07 (texto, HTML do Markdown, bytes de PDF e DOCX, senha de DOCX protegido). O arquivo está fora do workspace, então um Markdown da Entrada não embute imagem local: ela vira o espaço reservado de imagem de fora do workspace, e uma imagem remota mantém o link. Os erros do leitor (`InvalidDocument`, `ReadFailed`, `PasswordRequired`, `WrongPassword`) levam o nome do arquivo no lugar do id.
 
+Na pré-visualização, o breadcrumb do Reader mostra "Entrada", e "Mover para…" e o menu Mais da Entrada tomam o lugar de Converter e Mais. Os links do documento não fazem nada: o core só os resolve para documentos do workspace. Mover o arquivo pré-visualizado abre o documento já no workspace; mandá-lo para a lixeira volta para a lista.
+
 O Folio não altera, renomeia nem converte arquivos na Entrada: para converter, o documento precisa estar no workspace.
 
 ### Interface

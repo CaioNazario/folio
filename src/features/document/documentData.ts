@@ -13,7 +13,7 @@ export function toOpenDocument({ document, folders, derived, conversionTargets, 
 // Which stage state a failed load shows (specs/07-reader.md, "Estados do palco").
 export function failedContent(error: unknown): StageContent {
   if (!isBridgeError(error)) return { status: 'failed' }
-  if (error.kind === 'DocumentNotFound') return { status: 'notFound' }
+  if (error.kind === 'DocumentNotFound' || error.kind === 'InboxDocumentNotFound') return { status: 'notFound' }
   if (error.kind === 'InvalidDocument') return { status: 'invalid' }
   if (error.kind === 'PasswordRequired') return { status: 'password', wrong: false }
   if (error.kind === 'WrongPassword') return { status: 'password', wrong: true }

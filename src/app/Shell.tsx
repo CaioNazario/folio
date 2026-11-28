@@ -12,9 +12,10 @@ import { useLinkHandler } from '@/features/document/useLinkHandler'
 import { useReaderState } from '@/features/document/useReaderState'
 import { Home } from '@/features/home/components/Home'
 import type { HomeActions } from '@/features/home/types'
-import { InboxView } from '@/features/inbox/components/InboxView'
+import { InboxArea } from '@/features/inbox/components/InboxArea'
 import { inboxCount } from '@/features/inbox/inboxData'
 import { useInbox } from '@/features/inbox/useInbox'
+import { useInboxArea } from './useInboxArea'
 import { Sidebar } from '@/features/sidebar/components/Sidebar'
 import type { ConversionLink } from '@/lib/bindings/ConversionLink'
 import type { Document } from '@/lib/bindings/Document'
@@ -45,7 +46,8 @@ const PENDING_HOME_ACTIONS: Omit<HomeActions, 'onOpenDocument' | 'onToggleProjec
 // the inbox, or the Home when neither is open.
 export function Shell() {
   const sidebar = useSidebar()
-  const { openRef, inboxOpen, openDocument, openInbox, goHome } = useMainView()
+  const view = useMainView()
+  const { openRef, openDocument, openInbox, goHome } = view
   const inbox = useInbox()
   const { reload, reloadRecents } = sidebar
   const events = useMemo(() => ({ onRecorded: reloadRecents, onNotFound: reload }), [reloadRecents, reload])
@@ -69,9 +71,14 @@ export function Shell() {
   const now = new Date()
   const actions = { onHome: goHome, onImport: noop, onOpenInbox: openInbox, onOpenDocument: openDocument, onTogglePin: sidebar.togglePin }
   const homeActions = { ...PENDING_HOME_ACTIONS, onOpenDocument: openDocument, onToggleProject: sidebar.tree.toggle }
-  const inboxRow = inbox.hidden ? null : { count: inboxCount(inbox.listing), active: inboxOpen }
+  const inboxActions = useInboxArea(view, reload)
+  const inboxRow = inbox.hidden ? null : { count: inboxCount(inbox.listing), active: view.inbox !== null }
   const homeData = { recents: sidebar.data.recents, projects: sidebar.tree.root.folders }
-  const idle = inboxOpen ? <InboxView inbox={inbox} now={now} /> : <Home data={homeData} actions={homeActions} now={now} />
+  const idle = view.inbox ? (
+    <InboxArea inbox={inbox} preview={view.inbox.preview} reader={reader} actions={inboxActions} now={now} />
+  ) : (
+    <Home data={homeData} actions={homeActions} now={now} />
+  )
   return (
     <div className="flex h-screen w-full overflow-hidden bg-bg font-sans text-tx-2">
       <Sidebar data={sidebar.data} tree={sidebar.tree} inbox={inboxRow} actions={actions} selectedId={openRef?.id ?? null} now={now} />

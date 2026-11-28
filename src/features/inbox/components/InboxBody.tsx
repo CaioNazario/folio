@@ -1,14 +1,14 @@
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { errorMessage } from '@/lib/i18n/errors'
-import type { InboxListing } from '../types'
+import type { InboxActions, InboxListing } from '../types'
 import { InboxList } from './InboxList'
 
-type InboxBodyProps = { listing: InboxListing; now: Date; onChooseDir: () => void }
+type InboxBodyProps = { listing: InboxListing; actions: InboxActions; now: Date; onChooseDir: () => void }
 
 // What is under the header: the documents, the empty text, or the missing
 // folder with "Escolher pasta". Nothing while the first listing loads.
-export function InboxBody({ listing, now, onChooseDir }: InboxBodyProps) {
+export function InboxBody({ listing, actions, now, onChooseDir }: InboxBodyProps) {
   const { t } = useTranslation()
   if (listing.status === 'loading') return null
   if (listing.status === 'missing') {
@@ -20,5 +20,5 @@ export function InboxBody({ listing, now, onChooseDir }: InboxBodyProps) {
     )
   }
   if (listing.items.length === 0) return <p className="mt-10 mb-0 text-[13px] text-tx-8">{t('inbox.empty')}</p>
-  return <InboxList items={listing.items} now={now} />
+  return <InboxList items={listing.items} actions={actions} now={now} />
 }

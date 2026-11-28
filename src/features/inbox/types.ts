@@ -1,5 +1,6 @@
 import type { BridgeError } from '@/lib/bindings/BridgeError'
 import type { Format } from '@/lib/bindings/Format'
+import type { RelativePath } from '@/lib/bindings/RelativePath'
 
 // View models of the inbox (specs/09-entrada.md), mapped in inboxData.ts.
 // Its files have no id: the raw bytes of the name identify them to the core.
@@ -10,6 +11,7 @@ export type InboxItem = {
   name: string
   format: Format
   valid: boolean
+  protected: boolean
   size: number
   modifiedAt: Date
 }
@@ -27,4 +29,14 @@ export type InboxModel = {
   hidden: boolean
   listing: InboxListing
   changeDir: () => void
+}
+
+/** A project or folder the file can go to; `label` is its path by names. */
+export type Destination = { key: string; path: RelativePath; label: string }
+
+/** What the user can do with a file of the inbox (specs/09-entrada.md, "Ações"). */
+export type InboxActions = {
+  onOpen: (item: InboxItem) => void
+  onMove: (item: InboxItem, destination: Destination) => void
+  onTrash: (item: InboxItem) => void
 }

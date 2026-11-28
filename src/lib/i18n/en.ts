@@ -55,6 +55,11 @@ export const en = {
     chooseDir: 'Choose folder',
     empty: 'No new documents in Downloads.',
     invalid: 'invalid',
+    move: 'Move to…',
+    lastDestination: 'Last destination',
+    noDestinations: 'No projects in the workspace',
+    moved: 'Moved to {{destination}}',
+    trashed: '{{name}} moved to the trash',
   },
   preferences: {
     theme: {
