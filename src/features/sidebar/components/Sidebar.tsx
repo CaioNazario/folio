@@ -1,17 +1,26 @@
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Logo } from '@/components/ui/logo'
-import type { SidebarActions, SidebarData, TreeView } from '../types'
+import type { SidebarActions, SidebarData, SidebarInbox, TreeView } from '../types'
 import { FavoritesSection } from './FavoritesSection'
+import { InboxRow } from './InboxRow'
 import { ProjectsSection } from './ProjectsSection'
 import { RecentsSection } from './RecentsSection'
 import { SidebarActions as Actions } from './SidebarActions'
 import { SidebarFooter } from './SidebarFooter'
 
-type SidebarProps = { data: SidebarData; tree: TreeView; actions: SidebarActions; selectedId: string | null; now: Date }
+type SidebarProps = {
+  data: SidebarData
+  tree: TreeView
+  /** Null while the inbox folder is inside the workspace. */
+  inbox: SidebarInbox | null
+  actions: SidebarActions
+  selectedId: string | null
+  now: Date
+}
 
 // Sidebar column (Design/specs/02-layout.md and 03-sidebar.md).
-export function Sidebar({ data, tree, actions, selectedId, now }: SidebarProps) {
+export function Sidebar({ data, tree, inbox, actions, selectedId, now }: SidebarProps) {
   const { t } = useTranslation()
   const pinnedKeys = useMemo(() => new Set(data.favorites.map((item) => item.key)), [data.favorites])
   const shared = { pinnedKeys, onOpenDocument: actions.onOpenDocument, onTogglePin: actions.onTogglePin }
@@ -41,6 +50,7 @@ export function Sidebar({ data, tree, actions, selectedId, now }: SidebarProps) 
           onTogglePin={actions.onTogglePin}
         />
         <hr className="mx-2 mt-3 mb-0.5 h-px border-none bg-line-2" />
+        {inbox && <InboxRow inbox={inbox} onOpen={actions.onOpenInbox} />}
         <ProjectsSection {...shared} tree={tree} selectedId={selectedId} />
         <RecentsSection {...shared} recents={data.recents} loaded={data.recentsLoaded} now={now} />
       </div>

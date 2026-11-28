@@ -8,17 +8,20 @@ type NavRowProps = {
   trailing?: ReactNode
   className?: string
   expanded?: boolean
+  /** The row of the view open in the main area. */
+  current?: boolean
 }
 
 // Sidebar navigation row (Design/specs/06-components.md). The main action is a
 // button covering the row; trailing controls (pin, counts) sit beside it.
-export function NavRow({ label, onClick, children, trailing, className, expanded }: NavRowProps) {
+export function NavRow({ label, onClick, children, trailing, className, expanded, current }: NavRowProps) {
   return (
     <div className={cn('group relative flex items-center gap-2 rounded-12 px-2 py-[5px] hover:bg-hover', className)}>
       <button
         type="button"
         aria-label={label}
         aria-expanded={expanded}
+        aria-current={current ? 'page' : undefined}
         onClick={onClick}
         className="absolute inset-0 cursor-pointer rounded-12 outline-none focus-visible:bg-hover"
       />

@@ -1,5 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
+import { open } from "@tauri-apps/plugin-dialog";
 import type { Document } from "@/lib/bindings/Document";
 import type { DirEntry } from "@/lib/bindings/DirEntry";
 import type { DisplayText } from "@/lib/bindings/DisplayText";
@@ -21,6 +22,12 @@ export function isInboxHidden(): Promise<boolean> {
 
 export function setInboxDir(dir: string): Promise<void> {
   return invoke("set_inbox_dir", { dir });
+}
+
+// System folder picker for "Trocar pasta"; null when cancelled.
+export async function pickInboxDir(): Promise<string | null> {
+  const chosen = await open({ directory: true });
+  return typeof chosen === "string" ? chosen : null;
 }
 
 // Lists the inbox and starts the live watch: changes arrive as `inbox` events.

@@ -23,6 +23,9 @@ export type RecentItem = DocumentRef & { project: string | null; size: number; o
 
 export type WorkspaceSummary = { path: string; userName: string; fileCount: number; totalBytes: number }
 
+/** The inbox row; `count` is null until the first listing. */
+export type SidebarInbox = { count: number | null; active: boolean }
+
 export type SidebarData = {
   favorites: FavoriteItem[]
   recents: RecentItem[]
@@ -44,6 +47,7 @@ export type SidebarActions = {
   /** The logo goes back to the Home. */
   onHome: () => void
   onImport: () => void
+  onOpenInbox: () => void
   onOpenDocument: (document: DocumentRef) => void
   onTogglePin: (target: PinTarget) => void
 }

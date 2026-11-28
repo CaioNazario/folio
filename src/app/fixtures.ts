@@ -42,6 +42,13 @@ const LINKS: Record<string, object> = {
   '#nada': { kind: 'Anchor', fragment: 'nada' },
 }
 
+// The inbox of a workspace whose downloads folder has nothing new.
+const INBOX_COMMANDS = {
+  get_inbox_dir: () => '~/Downloads',
+  is_inbox_hidden: () => false,
+  list_inbox: () => [],
+}
+
 export function workspaceCommands(overrides: Record<string, (args: unknown) => unknown> = {}) {
   return {
     open_last_workspace: () => true,
@@ -57,6 +64,7 @@ export function workspaceCommands(overrides: Record<string, (args: unknown) => u
     get_document_bytes: () => new ArrayBuffer(8),
     toggle_favorite_document: () => true,
     follow_link: (args: unknown) => LINKS[(args as { href: string }).href] ?? { kind: 'Ignored' },
+    ...INBOX_COMMANDS,
     ...overrides,
   }
 }

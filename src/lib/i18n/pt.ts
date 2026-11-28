@@ -17,6 +17,7 @@ export const pt = {
     home: 'Ir para Documentos',
     import: 'Importar documento',
     search: 'Pesquisar documentos',
+    inbox: 'Entrada',
     favorites: {
       title: 'Favoritos',
       empty: 'Fixe uma pasta ou documento com o pin para vê-lo aqui.',
@@ -48,6 +49,13 @@ export const pt = {
     documents_one: '{{count, number}} documento',
     documents_other: '{{count, number}} documentos',
     recentMeta: '{{project}} · {{size}}',
+  },
+  inbox: {
+    title: 'Entrada',
+    changeDir: 'Trocar pasta',
+    chooseDir: 'Escolher pasta',
+    empty: 'Nenhum documento novo em Downloads.',
+    invalid: 'inválido',
   },
   preferences: {
     theme: {

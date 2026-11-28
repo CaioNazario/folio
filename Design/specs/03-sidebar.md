@@ -42,6 +42,13 @@ Container: `padding: 12px 12px 8px`, coluna, gap 8px.
 ### Divisor
 1px, `margin: 12px 8px 2px`, `--line-2`
 
+### Entrada
+Não existe no protótipo (`specs/09-entrada.md`, "Interface"). Logo abaixo do divisor, antes de Projetos:
+- [Linha de navegação](06-components.md) com `margin-top: 4px`: ícone Lucide `inbox` 13px `--tx-5`, rótulo "Entrada" 13px `--tx-1` e, à direita, a contagem de documentos em Mono 11px `--tx-1`, como a de Projetos. Sem contagem até a primeira listagem
+- Com a Entrada aberta na área principal, a linha fica selecionada: fundo `--surf-4` e `aria-current="page"`
+- Clique: abre a Entrada na área principal
+- Some quando a pasta da Entrada está dentro do workspace aberto
+
 ### Projetos
 Cabeçalho: flex `space-between`, `padding: 10px 8px 6px`. Rótulo "Projetos" + contagem em Mono 11px `--tx-1` ("4").
 

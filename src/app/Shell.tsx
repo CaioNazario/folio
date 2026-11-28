@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useMemo } from 'react'
 import { ToastViewport } from '@/components/ui/toast'
 import { ProtectedConvertDialog } from '@/features/conversion/components/ProtectedConvertDialog'
 import { useConversions } from '@/features/conversion/useConversions'
@@ -12,11 +12,14 @@ import { useLinkHandler } from '@/features/document/useLinkHandler'
 import { useReaderState } from '@/features/document/useReaderState'
 import { Home } from '@/features/home/components/Home'
 import type { HomeActions } from '@/features/home/types'
+import { InboxView } from '@/features/inbox/components/InboxView'
+import { inboxCount } from '@/features/inbox/inboxData'
+import { useInbox } from '@/features/inbox/useInbox'
 import { Sidebar } from '@/features/sidebar/components/Sidebar'
-import type { DocumentRef } from '@/features/sidebar/types'
 import type { ConversionLink } from '@/lib/bindings/ConversionLink'
 import type { Document } from '@/lib/bindings/Document'
 import { useSidebar } from '@/features/sidebar/useSidebar'
+import { useMainView } from './useMainView'
 
 const noop = () => undefined
 
@@ -39,41 +42,44 @@ const PENDING_HOME_ACTIONS: Omit<HomeActions, 'onOpenDocument' | 'onToggleProjec
 
 // Window shell (Design/specs/02-layout.md): sidebar + main area, which
 // anchors the toast over every view. The main area shows the open document,
-// or the Home when there is none.
+// the inbox, or the Home when neither is open.
 export function Shell() {
   const sidebar = useSidebar()
-  const [openRef, setOpenRef] = useState<DocumentRef | null>(null)
+  const { openRef, inboxOpen, openDocument, openInbox, goHome } = useMainView()
+  const inbox = useInbox()
   const { reload, reloadRecents } = sidebar
   const events = useMemo(() => ({ onRecorded: reloadRecents, onNotFound: reload }), [reloadRecents, reload])
   const { document, content, retry, submitPassword, password } = useDocument(openRef, events)
   // A finished conversion opens the derivative, which the sidebar now lists.
   const openDerivative = useCallback(
     ({ id, name }: Document) => {
-      setOpenRef({ id, name })
+      openDocument({ id, name })
       reload()
     },
-    [reload],
+    [openDocument, reload],
   )
   const conversion = useConvertAction(document, useConversions(openDerivative))
   const reader = useReaderState()
-  const onLink = useLinkHandler(openRef?.id ?? null, setOpenRef)
+  const onLink = useLinkHandler(openRef?.id ?? null, openDocument)
   const properties = useProperties(openRef?.id ?? null)
   const openLinked = ({ document: linked }: ConversionLink) => {
     properties.close()
-    setOpenRef({ id: linked.id, name: linked.name })
+    openDocument({ id: linked.id, name: linked.name })
   }
   const now = new Date()
-  const actions = { onHome: () => setOpenRef(null), onImport: noop, onOpenDocument: setOpenRef, onTogglePin: sidebar.togglePin }
-  const homeActions = { ...PENDING_HOME_ACTIONS, onOpenDocument: setOpenRef, onToggleProject: sidebar.tree.toggle }
+  const actions = { onHome: goHome, onImport: noop, onOpenInbox: openInbox, onOpenDocument: openDocument, onTogglePin: sidebar.togglePin }
+  const homeActions = { ...PENDING_HOME_ACTIONS, onOpenDocument: openDocument, onToggleProject: sidebar.tree.toggle }
+  const inboxRow = inbox.hidden ? null : { count: inboxCount(inbox.listing), active: inboxOpen }
   const homeData = { recents: sidebar.data.recents, projects: sidebar.tree.root.folders }
+  const idle = inboxOpen ? <InboxView inbox={inbox} now={now} /> : <Home data={homeData} actions={homeActions} now={now} />
   return (
     <div className="flex h-screen w-full overflow-hidden bg-bg font-sans text-tx-2">
-      <Sidebar data={sidebar.data} tree={sidebar.tree} actions={actions} selectedId={openRef?.id ?? null} now={now} />
+      <Sidebar data={sidebar.data} tree={sidebar.tree} inbox={inboxRow} actions={actions} selectedId={openRef?.id ?? null} now={now} />
       <main className="relative flex min-w-0 flex-1 flex-col">
         {document ? (
           <DocumentView document={document} content={content} reader={reader} actions={{ ...PENDING_ACTIONS, onConvert: conversion.onConvert, onRetry: retry, onLink, onPassword: submitPassword, onProperties: properties.open }} />
         ) : (
-          <Home data={homeData} actions={homeActions} now={now} />
+          idle
         )}
         <ProtectedConvertDialog open={conversion.dialogOpen} knownPassword={password} onConfirm={conversion.confirm} onClose={conversion.close} />
         <PropertiesDialog properties={properties.properties} onClose={properties.close} onOpenDocument={openLinked} />

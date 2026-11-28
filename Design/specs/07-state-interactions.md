@@ -3,7 +3,7 @@
 ## Estado
 | Chave | Tipo | Inicial | Descrição |
 |---|---|---|---|
-| view | 'home' \| 'doc' | 'doc' | View da área principal. No produto começa em `home`: `doc` só com um documento aberto |
+| view | 'home' \| 'doc' | 'doc' | View da área principal. No produto começa em `home`: `doc` só com um documento aberto, e `inbox` com a Entrada aberta (`specs/09-entrada.md`) |
 | sel | string | 'v3' | Id do item aberto na timeline |
 | full | boolean | false | Modo fullscreen do palco |
 | convertOpen | boolean | false | Dropdown Converter aberto |

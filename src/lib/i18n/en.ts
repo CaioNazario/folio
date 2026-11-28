@@ -16,6 +16,7 @@ export const en = {
     home: 'Go to Documents',
     import: 'Import document',
     search: 'Search documents',
+    inbox: 'Inbox',
     favorites: {
       title: 'Favorites',
       empty: 'Pin a folder or document to see it here.',
@@ -47,6 +48,13 @@ export const en = {
     documents_one: '{{count, number}} document',
     documents_other: '{{count, number}} documents',
     recentMeta: '{{project}} · {{size}}',
+  },
+  inbox: {
+    title: 'Inbox',
+    changeDir: 'Change folder',
+    chooseDir: 'Choose folder',
+    empty: 'No new documents in Downloads.',
+    invalid: 'invalid',
   },
   preferences: {
     theme: {
