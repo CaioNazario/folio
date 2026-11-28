@@ -9,7 +9,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import type { DocumentFormat } from '../types'
-import { FormatChip } from './FormatChip'
+import { FormatChip } from '@/components/ui/format-chip'
 
 type ConvertMenuProps = {
   conversions: DocumentFormat[]
