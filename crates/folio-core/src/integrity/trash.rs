@@ -33,7 +33,7 @@ impl Trash for SystemTrash {
 mod tests {
     use super::*;
     use crate::integrity::test_support::write_file;
-    use crate::testing::RecordingTrash;
+    use crate::testing::{BrokenTrash, RecordingTrash};
 
     #[test]
     fn delete_sends_path_to_trash() {
@@ -44,14 +44,6 @@ mod tests {
         delete_to_trash(&trash, &path).unwrap();
 
         assert_eq!(trash.sent(), [path]);
-    }
-
-    struct BrokenTrash;
-
-    impl Trash for BrokenTrash {
-        fn send(&self, _path: &Path) -> std::result::Result<(), String> {
-            Err("sem lixeira neste ponto de montagem".into())
-        }
     }
 
     #[test]

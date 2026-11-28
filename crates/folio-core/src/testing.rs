@@ -55,3 +55,12 @@ impl Trash for RecordingTrash {
         Ok(())
     }
 }
+
+/// A trash that always fails, as when the mount point has none.
+pub struct BrokenTrash;
+
+impl Trash for BrokenTrash {
+    fn send(&self, _path: &Path) -> Result<(), String> {
+        Err("sem lixeira neste ponto de montagem".into())
+    }
+}
