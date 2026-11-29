@@ -59,6 +59,7 @@ O Android 15 desenha o app atrás da barra de status e da barra de navegação (
 
 - **Alvos:** todo controle tocável tem pelo menos 44×44 px de área de toque. O desenho pode ser menor, com a área crescendo por padding.
 - **Linhas da gaveta:** padding vertical de 10px em vez de 5 ou 6, e nome em 15px em vez de 13. Ícones, cores e recuos da árvore não mudam.
+- **Sem barras de rolagem:** a rolagem por toque dispensa as barras, que ficam escondidas (`scrollbar-width: none`). Uma barra clássica ocupa largura e, em certos zooms, fazia a página do PDF ajustada à largura piscar: a barra aparecia, a página encolhia, a barra sumia.
 - **Sem hover:** os estados de hover não valem no toque. O fundo de toque (`:active`) usa a mesma cor do hover de cada componente.
 - **Botão de pin:** só aparece em quem é favorito (opacidade 1, `--nav-accent`), porque a revelação por hover (`06-components.md`) não existe no toque. Fixar e desafixar ficam no menu de toque longo.
 - **Menu de contexto:** um toque longo numa linha (os 700 ms do menu de contexto do Radix, ou o `contextmenu` que o WebView dispara) abre o menu que o clique direito abre no desktop (`specs/10-compartilhamento.md`, "Onde as ações aparecem"), com o mesmo item de favorito no topo: "Adicionar aos favoritos" ou "Remover dos favoritos". Mover o dedo antes do tempo cancela, porque aí é rolagem.

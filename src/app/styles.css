@@ -14,6 +14,13 @@
   box-shadow: 0 0 0 100vmax color-mix(in srgb, var(--bg) 60%, transparent);
 }
 
+/* Touch scrolls without scrollbars, as phones do. A classic scrollbar also
+   takes width: at some zooms a PDF page fitted to the width made it appear
+   and vanish in a loop, and the page flickered. */
+[data-layout='drawer'] * {
+  scrollbar-width: none;
+}
+
 @theme {
   --animate-sheet-in: sheet-in 260ms cubic-bezier(0.32, 0.72, 0.34, 1);
 
