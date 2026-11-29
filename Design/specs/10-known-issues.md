@@ -19,14 +19,14 @@ Pontos do protótipo para decidir ou corrigir na implementação.
 10. Breadcrumb fixo em "Faculdade". **Resolvido:** vem das pastas do documento aberto (`05-document-view.md`)
 11. Contagens de projeto e o número "4" ao lado de Projetos são fixos. **Resolvido:** vêm do workspace (`03-sidebar.md`)
 12. Fechar menus com clique fora ou Esc. **Resolvido:** os menus fecham com clique fora e com Esc (`05-document-view.md`)
-13. Persistência de tema, favoritos e pastas abertas
+13. Persistência de tema, favoritos e pastas abertas. **Resolvido:** tema, idioma e favoritos persistem; as pastas abertas da árvore não, por decisão do mantenedor (29/11/2026): cada abertura do app começa com a árvore fechada
 
 ## Lacunas de fluxo
 14. Arquivos fora da timeline não abrem: o leitor continua no último item. **Resolvido:** todo documento abre no leitor (`specs/07-reader.md`)
 15. Derivados criados pela conversão não aparecem na árvore da sidebar. **Resolvido:** a sidebar lista de novo quando a conversão termina, e o derivado abre (`specs/08-conversao.md`)
 16. Não há UI de timeline nem de diff na v5, mas os tokens e o modelo de dados existem. Decidir se entra. **Resolvido:** fica fora da 0.1.0 (`specs/00-visao-geral.md`, "Fora do escopo"); os tokens continuam reservados
 17. Sem estados de loading, erro (ex.: conversão falhou) ou vazio para projetos e recentes. **Resolvido para projetos e recentes:** texto de vazio depois da primeira resposta e erro no toast (`03-sidebar.md`); o erro de conversão fica com a conversão (`specs/08-conversao.md`)
-18. Sem animação de entrada ou saída em dropdowns e toast
+18. Sem animação de entrada ou saída em dropdowns e toast. **Resolvido:** continua sem na 0.1.0, como o protótipo; a ideia está em `ideias.md`
 
 ## Responsividade
 19. Grids da Home com colunas fixas (3 e 4): usar auto-fill. **Resolvido:** os grids usam auto-fill (`04-home.md`)

@@ -78,3 +78,11 @@ Cada ideia diz de onde veio, o que já existe e o que falta decidir.
 **O que já existe:** a leitura de arquivo fora do workspace da pré-visualização da Entrada (`inbox_text_content` e afins, hoje presos à pasta da Entrada) e o botão de recolher a sidebar.
 
 **A decidir:** se o core ganha uma leitura de arquivo externo genérica (por caminho) ou se reaproveita a da Entrada.
+
+## Animação nos menus e no toast
+
+**De onde veio:** pendência 18 de `Design/specs/10-known-issues.md`; adiada pelo mantenedor em 29/11/2026. Hoje dropdowns, menus de contexto, diálogos e o toast aparecem e somem na hora, como no protótipo.
+
+**Ideia:** um fade curto (por volta de 120 ms) na entrada e na saída, com as durações de motion de `Design/specs/01-tokens.md`.
+
+**A decidir:** a duração, se há também um leve deslocamento ou escala, e se vale para os diálogos.
