@@ -30,4 +30,4 @@ Pontos do protótipo para decidir ou corrigir na implementação.
 
 ## Responsividade
 19. Grids da Home com colunas fixas (3 e 4): usar auto-fill. **Resolvido:** os grids usam auto-fill (`04-home.md`)
-20. A sidebar encolhe até 196px, mas não colapsa. Definir o comportamento em janelas estreitas
+20. A sidebar encolhe até 196px, mas não colapsa. Definir o comportamento em janelas estreitas. **Adiado** para depois da 0.1.0 (29/11/2026): a sidebar já recolhe à mão (`02-layout.md`, "Recolher a sidebar"); se ela também recolhe sozinha fica em `ideias.md`

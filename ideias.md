@@ -86,3 +86,11 @@ Cada ideia diz de onde veio, o que já existe e o que falta decidir.
 **Ideia:** um fade curto (por volta de 120 ms) na entrada e na saída, com as durações de motion de `Design/specs/01-tokens.md`.
 
 **A decidir:** a duração, se há também um leve deslocamento ou escala, e se vale para os diálogos.
+
+## Sidebar em janelas estreitas
+
+**De onde veio:** pendência 20 de `Design/specs/10-known-issues.md` ("a sidebar encolhe até 196px, mas não colapsa"); adiada pelo mantenedor em 29/11/2026, depois da 0.1.0. Hoje a sidebar pode ser recolhida à mão, pelo botão do header ou com `Ctrl+B` (`Design/specs/02-layout.md`, "Recolher a sidebar"); a janela tem largura mínima de 800px.
+
+**Ideia:** decidir se o recolher manual basta ou se a sidebar recolhe sozinha abaixo de uma largura de janela.
+
+**A decidir:** se recolhe sozinha; a partir de qual largura; se volta sozinha quando a janela alarga, e o que acontece se o usuário recolheu ou abriu à mão nesse meio-tempo.
