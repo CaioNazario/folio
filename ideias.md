@@ -117,3 +117,13 @@ Cada ideia diz de onde veio, o que já existe e o que falta decidir.
 **A decidir:**
 - O acesso a pastas do usuário: "acesso a todos os arquivos" (`MANAGE_EXTERNAL_STORAGE`) com um seletor de pasta dentro do app, que mantém o core com caminhos mas é restrito na Play Store, ou SAF (`ACTION_OPEN_DOCUMENT_TREE`), que exige reescrever a camada de armazenamento. Sem um dos dois, nem o workspace sai da pasta privada nem a Entrada lê o `Download/` público.
 - Se o workspace padrão no Android passa a ser `Documents/Folio` público, para sobreviver à desinstalação do app.
+
+## A Entrada do Android em Documentos
+
+**De onde veio:** o mantenedor, em 29/11/2026, testando o Folio no Android: a Entrada deveria ficar em Documentos, não em Downloads.
+
+**O que existe hoje:** o padrão da Entrada é a pasta de downloads que o Tauri dá; no Android, a `Download` privada do app (`Android/data/<pacote>/files/Download`). A pasta é uma preferência do banco global (`set_inbox_dir`), então muda sem rebuild, mas o botão "Trocar pasta" fica escondido no Android, sem seletor de pasta (`Design/specs/12-android.md`).
+
+**A decidir:**
+- De onde a Entrada do Android puxa: a `Documents` privada do app (onde já fica o workspace `Folio`), uma subpasta dela, ou a `Documents`/`Download` pública, que depende do acesso a todos os arquivos (ver "Arquivos do Android").
+- Se o padrão muda só no Android (`default_inbox_dir`) ou também no desktop.
