@@ -8,6 +8,11 @@ use tauri::{App, Manager};
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        // First, as the plugin asks: a second start only focuses this window
+        // (spec 03, "Abertura"), so two windows never share a workspace.
+        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+            focus_main_window(app)
+        }))
         .plugin(tauri_plugin_os::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
@@ -15,6 +20,16 @@ pub fn run() {
         .invoke_handler(commands())
         .run(tauri::generate_context!())
         .expect("error while building tauri application");
+}
+
+/// Brings the window forward, unminimized.
+fn focus_main_window(app: &tauri::AppHandle) {
+    let Some(window) = app.webview_windows().into_values().next() else {
+        return;
+    };
+    if let Err(error) = window.unminimize().and_then(|()| window.set_focus()) {
+        log::warn!("cannot focus the window: {error}");
+    }
 }
 
 /// Every command the UI can invoke.

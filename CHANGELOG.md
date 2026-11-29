@@ -16,6 +16,7 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 - Drag a document of the sidebar onto a folder to move it there: the folder under the cursor lights up, a closed folder opens when the cursor rests on it, the list scrolls near its edges, and Esc cancels. Dragged out of the window, the document becomes a copy for the file manager or a messaging app.
 - The sidebar can be collapsed to a narrow strip, from a button in its header or with Ctrl+B, leaving the width of the window to the document.
 - "Convert file" on the Home finds a document of the workspace folder by folder and converts it, as from the Reader.
+- Starting Folio again focuses the window already open, instead of opening a second one on the same workspace.
 - A right click on a document of the sidebar (tree, favorites, recents) or of the inbox opens its menu: rename, show in folder, properties and trash.
 - A right click on a project or folder renames it, shows it in the file manager or sends it to the trash, after a confirmation.
 - Projects and folders can get an icon from a list of 15, chosen in their menu; it shows in the tree and on the project cards of the Home.
