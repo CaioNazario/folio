@@ -4,6 +4,8 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-11-29
+
 ### Added
 
 - Folio has its own icon, the symbol of its logo, in the window, the taskbar and the app launcher.
