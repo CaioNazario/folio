@@ -1,0 +1,65 @@
+# Folio
+
+**A local document reader and manager.** Folio organizes, reads and converts your documents without making you jump between apps, and without locking them into a format of its own: every document stays a regular file on disk, which opens in any other program and can be sent, copied or backed up as usual.
+
+Folio works like a vault. You open it on a folder, and that folder becomes your workspace: each folder at its top level is a project, and everything inside is just files and folders on disk. Folio keeps only what it understands about them (identities, favorites, recent documents, icons, which file was converted from which) in a SQLite database inside the workspace, in a hidden `.folio/` folder. Delete that database and no document is lost.
+
+Everything runs locally and offline. There is no account, no cloud and no telemetry.
+
+## Features
+
+- **Read** PDF, Word (DOCX), Markdown and plain text in one reader, with zoom, page navigation, full screen, and each document reopening where you stopped.
+- **Convert** between those four formats in any direction (12 conversions). The new file is created next to the original, which is never changed, and Folio remembers where it came from. Conversions keep headings, lists, emphasis and images, and run in the background with progress and cancel.
+- **Organize** the workspace from the sidebar: projects and folders, custom icons, favorites, recent documents, rename, move by dragging, and send to the trash (never a permanent delete).
+- **Find** any document by name, ignoring accents and case, with format filters.
+- **Inbox:** the documents in your Downloads folder, live as downloads finish, ready to preview and move into a project.
+- **Import** documents from anywhere with the file picker or by dropping them on the window.
+- **Share** a document as the real file: show it in the file manager, copy it to the clipboard, or drag it out to a file manager or a messaging app.
+- **Properties:** file facts, the document's own metadata (title, author, pages) and its conversions, with a warning when the original changed after a conversion.
+- Interface in English and Portuguese, light and dark themes.
+
+Folio does not edit documents, and it does not search inside them yet.
+
+## Platform
+
+Folio 0.1 runs on **Linux** (developed and tested on Arch with Hyprland, under Wayland). It is built with Rust, Tauri 2 and React, and its architecture is ready for Windows and Android, which are planned but not available yet.
+
+## Install
+
+### From a release
+
+Download the AppImage, `.deb` or `.rpm` from the [releases page](https://github.com/CaioNazario/folio/releases).
+
+### From source
+
+You need:
+
+- [Rust](https://rustup.rs/) 1.90 or newer
+- [Node.js](https://nodejs.org/) 22 or newer, with npm
+- WebKitGTK 4.1 and the other [Tauri prerequisites for Linux](https://v2.tauri.app/start/prerequisites/#linux) (Arch: `webkit2gtk-4.1`; Debian and Ubuntu: `libwebkit2gtk-4.1-dev`)
+
+Then, from the repository:
+
+```sh
+./install.sh
+```
+
+It builds Folio in release mode and installs it for your user under `~/.local`: the `folio` binary, its icon and an entry in the app launcher. `PREFIX=/some/path ./install.sh` installs somewhere else, `./install.sh --no-build` installs a build you already made, and `./install.sh --uninstall` removes it, leaving your documents and settings in place.
+
+On the first run, Folio asks where to create the workspace, with `~/Documents/Folio` preselected. Any existing folder of documents works too: Folio only adds the hidden `.folio/` folder to it.
+
+## Development
+
+```sh
+npm ci
+npm run tauri dev    # run the app with hot reload
+just check           # formatting, lints, Rust and frontend tests, type check
+```
+
+The business logic lives in `crates/folio-core`, a plain Rust crate with no dependency on Tauri, testable without starting the app. `src-tauri` is a thin bridge of commands, and `src/` is the React interface. The expected behavior of each part is written in `specs/` (backend) and `Design/specs/` (interface), in Portuguese; `AGENTS.md` describes how the project is worked on, and `CHANGELOG.md` lists what changed in each version.
+
+Contributions are welcome as pull requests to the `dev` branch, with `just check` passing.
+
+## License
+
+Folio is free software, licensed under the [GNU General Public License v3.0 or later](LICENSE).
