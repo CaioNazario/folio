@@ -73,7 +73,7 @@ export function Shell() {
   const newProject = useNewProject(reload)
   const now = new Date()
   const actions = { onHome: goHome, onImport: importing.pick, onOpenInbox: openInbox, onOpenDocument: openDocument, onTogglePin: sidebar.togglePin }
-  const homeActions = { ...PENDING_HOME_ACTIONS, onImport: importing.pick, onNewProject: newProject.start, onOpenDocument: openDocument, onToggleProject: sidebar.tree.toggle }
+  const homeActions = { ...PENDING_HOME_ACTIONS, onImport: importing.pick, onNewProject: () => newProject.start(), onOpenDocument: openDocument, onToggleProject: sidebar.tree.toggle }
   const inboxActions = useInboxArea(view, reload)
   const inboxRow = inbox.hidden ? null : { count: inboxCount(inbox.listing), active: view.inbox !== null }
   const homeData = { recents: sidebar.data.recents, projects: sidebar.tree.root.folders }
@@ -94,7 +94,7 @@ export function Shell() {
         <ProtectedConvertDialog open={conversion.dialogOpen} knownPassword={password} onConfirm={conversion.confirm} onClose={conversion.close} />
         <PropertiesDialog properties={properties.properties} onClose={properties.close} onOpenDocument={openLinked} />
         <ImportDialog open={importing.asking} onChoose={importing.choose} onClose={importing.close} />
-        <NewProjectDialog open={newProject.asking} name={newProject.name} error={newProject.error} onNameChange={newProject.setName} onCreate={newProject.create} onClose={newProject.close} />
+        <NewProjectDialog prompt={newProject} />
         <ToastViewport />
       </main>
     </div>

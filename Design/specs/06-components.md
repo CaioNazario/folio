@@ -43,6 +43,11 @@ Fundo `--pop`, borda 1px `--bar`, raio 18, padding 5, sombra `--shadow-2`, z-ind
 - Fecha com `Esc`, clique fora ou o botão Fechar; o foco volta para quem abriu
 - Sem animação de entrada ou saída
 
+## Diálogo de nome
+- Dialog (acima) com um formulário: o campo do nome, com rótulo acessível, foco e texto selecionado ao abrir, e o botão primário à direita, desabilitado com o campo vazio. `Enter` envia.
+- Sufixo opcional logo depois do campo, Mono 12px `--tx-8`, que não se edita (a extensão de um documento ao renomear).
+- Quem valida o nome é o core: um nome recusado mostra o motivo abaixo do campo, 12px `--danger`, e o diálogo continua aberto. Fechar descarta o que foi digitado.
+
 ## Toast
 - Absoluto: `left: 50%; bottom: 26px; transform: translateX(-50%)`, z-index 60
 - Flex, gap 11, `padding: 10px 14px`, raio 18, fundo `--pop`, borda 1px `--bar`, sombra `--shadow-2`
