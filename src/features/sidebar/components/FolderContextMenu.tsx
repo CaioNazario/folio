@@ -1,6 +1,7 @@
 import { type ReactNode, useContext } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuTrigger } from '@/components/ui/context-menu'
+import { MenuSheetTitle } from '@/components/ui/menu-sheet-title'
 import { FolderMenuContext } from '../folderMenu'
 import type { FolderRef } from '../types'
 import { IconPicker } from './IconPicker'
@@ -21,6 +22,7 @@ export function FolderContextMenu({ folder, pin, children }: FolderContextMenuPr
         <div>{children}</div>
       </ContextMenuTrigger>
       <ContextMenuContent>
+        <MenuSheetTitle>{folder.name}</MenuSheetTitle>
         <PinMenuItem pin={pin} />
         <ContextMenuItem onSelect={() => actions.onRename(folder)}>{t('document.rename')}</ContextMenuItem>
         <ContextMenuItem onSelect={() => actions.onShowInFolder(folder)}>{t('document.showInFolder')}</ContextMenuItem>

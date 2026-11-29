@@ -19,13 +19,14 @@ type ConvertMenuProps = {
 }
 
 // "Converter" dropdown (Design/specs/05-document-view.md, 5.2). Lists only the
-// conversions available for the open document.
+// conversions available for the open document. In Android's drawer layout
+// its button hides, and "Converter para…" of Mais opens it (12-android.md).
 export function ConvertMenu({ conversions, open, onOpenChange, onConvert }: ConvertMenuProps) {
   const { t } = useTranslation()
   return (
     <DropdownMenu open={open} onOpenChange={onOpenChange} modal={false}>
       <DropdownMenuTrigger asChild disabled={conversions.length === 0}>
-        <Button variant="text" className="gap-1.5">
+        <Button variant="text" className="gap-1.5 drawer:hidden">
           {t('document.convert')}
           <ChevronDown size={13} className="text-tx-7" />
         </Button>

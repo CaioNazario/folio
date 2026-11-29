@@ -66,15 +66,15 @@ O Android 15 desenha o app atrás da barra de status e da barra de navegação (
 
 ## Menus em folha inferior
 
-No layout de gaveta, o menu Mais, o dropdown Converter e o menu de contexto abrem como folha inferior em vez de dropdown ancorado:
+No layout de gaveta, todo menu (Mais, Converter, menu de contexto, idioma) abre como folha inferior em vez de dropdown ancorado. Os menus continuam os do Radix, com foco, `Esc` e clique fora; o `styles.css` cola o wrapper do popper no rodapé, e os menus ficam modais, para um toque fora não atravessar para a linha de trás:
 
 - Painel com a aparência do dropdown (`06-components.md`): fundo `--pop`, borda 1px `--bar`, sombra `--shadow-2`, padding 5. Raio 18 só nos cantos de cima.
 - Largura inteira, colado embaixo, acima de `env(safe-area-inset-bottom)`, altura máxima de 70% da tela com rolagem interna, z-index 40.
-- Fundo escurecido igual ao da gaveta. Tocar nele fecha a folha.
+- Fundo escurecido igual ao da gaveta (`--bg` com 60%). Tocar nele fecha a folha.
 - Itens com altura mínima de 48px, `padding: 12px 14px`, 15px. Chips de formato e cores (`--danger` em "Mover para lixeira") como no desktop.
-- No topo, o nome do documento ou da pasta a que o menu se refere, em 12px `--tx-8`, no lugar do cabeçalho "Converter para" quando é o Converter.
+- No topo, o nome do documento, da pasta ou do arquivo da Entrada a que o menu se refere, em 12px `--tx-8`, `padding: 8px 14px 6px`. O Converter mantém o cabeçalho "Converter para".
 - Desliza de baixo em 260ms `cubic-bezier(.32,.72,.34,1)`.
-- Um submenu (Ícone, no menu de pasta) troca o conteúdo da folha em vez de abrir ao lado, com um botão `arrow-left` "Voltar" no topo. A grade de ícones fica 4×4 com células de 48×48.
+- Um submenu (Ícone, no menu de pasta) abre como outra folha por cima da primeira. O voltar do sistema fecha o menu inteiro. A grade de ícones fica 4×4 com células de 48×48.
 
 ## Telas
 
@@ -89,7 +89,7 @@ No layout de gaveta, o menu Mais, o dropdown Converter e o menu de contexto abre
 
 ### Visualização de documento (05)
 - Barra superior: "Abrir menu", o nome do documento e o botão "Mais" (44×44, ícone `ellipsis-vertical` 20px `--tx-1`, sem borda nem fundo). O breadcrumb e o badge somem: o caminho continua em Propriedades.
-- "Converter" vira o primeiro item do menu Mais, "Converter para…". Ele troca a folha pela lista do dropdown Converter (5.2), com a nota de rodapé e o "Voltar" no topo. Sem formatos disponíveis, o item aparece desabilitado.
+- "Converter" vira o primeiro item do menu Mais, "Converter para…". Ele fecha o Mais e abre a folha do Converter (5.2), com o cabeçalho e a nota de rodapé. Sem formatos disponíveis, o item aparece desabilitado.
 - O palco fica sempre como no fullscreen (5.4): sem padding, borda nem raio. O botão fullscreen some.
 - A toolbar continua, com página e zoom.
 - **Pinça:** o gesto de pinça ajusta o zoom do leitor, dentro dos mesmos limites dos botões (50% a 300%). O zoom de página do WebView fica desligado, para a pinça não ampliar a interface inteira.

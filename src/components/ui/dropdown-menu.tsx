@@ -1,12 +1,17 @@
 import { DropdownMenu as DropdownMenuPrimitive } from 'radix-ui'
 import type * as React from 'react'
 import { cn } from '@/lib/utils'
+import { useDrawer } from './drawer-context'
 import { MENU_CONTENT, MENU_ITEM } from './menu-styles'
 
 // Dropdown (Design/specs/06-components.md). Radix closes it on outside click
 // and Esc (10-known-issues.md #12). No enter or exit animation.
 
-const DropdownMenu = DropdownMenuPrimitive.Root
+// Modal on touch, like the context menu (Design/specs/12-android.md).
+function DropdownMenu({ modal, ...props }: React.ComponentProps<typeof DropdownMenuPrimitive.Root>) {
+  const touch = useDrawer().enabled
+  return <DropdownMenuPrimitive.Root modal={touch || modal} {...props} />
+}
 const DropdownMenuTrigger = DropdownMenuPrimitive.Trigger
 const DropdownMenuGroup = DropdownMenuPrimitive.Group
 

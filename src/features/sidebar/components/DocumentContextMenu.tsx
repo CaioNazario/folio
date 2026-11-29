@@ -1,6 +1,7 @@
 import { type ReactNode, useContext } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuTrigger } from '@/components/ui/context-menu'
+import { MenuSheetTitle } from '@/components/ui/menu-sheet-title'
 import { DocumentMenuContext } from '../documentMenu'
 import { DocumentDragContext } from '../rowContexts'
 import type { DocumentRef } from '../types'
@@ -21,6 +22,7 @@ export function DocumentContextMenu({ document, pin, children }: DocumentContext
         <div onPointerDown={startDrag ? (event) => startDrag(event, document) : undefined}>{children}</div>
       </ContextMenuTrigger>
       <ContextMenuContent>
+        <MenuSheetTitle>{document.name}</MenuSheetTitle>
         <PinMenuItem pin={pin} />
         <ContextMenuItem onSelect={() => actions.onRename(document)}>{t('document.rename')}</ContextMenuItem>
         <ContextMenuItem onSelect={() => actions.onShowInFolder(document)}>{t('document.showInFolder')}</ContextMenuItem>

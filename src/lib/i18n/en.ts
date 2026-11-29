@@ -170,6 +170,7 @@ export const en = {
     derived: 'derived',
     convert: 'Convert',
     convertTo: 'Convert to',
+    convertMenu: 'Convert to…',
     convertNote: 'The original is kept. The new file is created next to it.',
     formats: {
       pdf: 'PDF',

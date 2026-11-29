@@ -18,7 +18,7 @@ export function IconPicker({ current, onPick }: IconPickerProps) {
   return (
     <ContextMenuSub>
       <ContextMenuSubTrigger>{t('folders.icon')}</ContextMenuSubTrigger>
-      <ContextMenuSubContent className="grid min-w-0 grid-cols-4 gap-1">
+      <ContextMenuSubContent className="grid min-w-0 grid-cols-4 gap-1 drawer:justify-items-center">
         {CHOICES.map(({ name, Icon }) => (
           <ContextMenuItem
             key={name ?? 'default'}
@@ -26,7 +26,7 @@ export function IconPicker({ current, onPick }: IconPickerProps) {
             title={t(`folders.icons.${name ?? 'default'}`)}
             aria-current={name === current ? 'true' : undefined}
             onSelect={() => onPick(name)}
-            className={cn('size-[30px] justify-center p-0 text-icon', name === current && 'border border-nav-accent')}
+            className={cn('size-[30px] justify-center p-0 text-icon drawer:size-12 drawer:min-h-0 drawer:p-0', name === current && 'border border-nav-accent')}
           >
             <Icon size={15} aria-hidden="true" />
           </ContextMenuItem>

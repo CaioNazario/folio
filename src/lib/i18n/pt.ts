@@ -171,6 +171,7 @@ export const pt = {
     derived: 'derivado',
     convert: 'Converter',
     convertTo: 'Converter para',
+    convertMenu: 'Converter para…',
     convertNote: 'O original é preservado. O novo arquivo é criado ao lado dele.',
     formats: {
       pdf: 'PDF',

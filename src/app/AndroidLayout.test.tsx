@@ -114,3 +114,17 @@ test('the menu of a favorite unpins it', async () => {
 
   expect((await screen.findAllByRole('menuitem'))[0]).toHaveTextContent(pt.sidebar.pin.remove)
 })
+
+test('in the document view, Mais holds "Converter para…", which opens the conversions', async () => {
+  const user = await renderApp()
+  await user.click(menuButton())
+  await user.click(within(projects()).getByRole('button', { name: 'Leia-me.txt' }))
+  await screen.findByRole('heading', { name: 'Leia-me.txt' })
+
+  await user.click(screen.getByRole('button', { name: pt.document.more }))
+  const items = await screen.findAllByRole('menuitem')
+  expect(items[0]).toHaveTextContent(pt.document.convertMenu)
+
+  await user.click(items[0])
+  expect(await screen.findByRole('menuitem', { name: new RegExp(pt.document.formats.pdf) })).toBeInTheDocument()
+})

@@ -4,6 +4,26 @@
    data-layout="drawer" on the <html>, like the theme sets data-theme. */
 @custom-variant drawer (&:where([data-layout='drawer'], [data-layout='drawer'] *));
 
+/* In the drawer layout every menu is a bottom sheet over the dimmed page
+   (Design/specs/12-android.md, "Menus em folha inferior"): Radix positions
+   the wrapper of its popper, so here the wrapper sticks to the bottom. */
+[data-layout='drawer'] [data-radix-popper-content-wrapper] {
+  inset: auto 0 0 0 !important;
+  transform: none !important;
+  min-width: 0 !important;
+  box-shadow: 0 0 0 100vmax color-mix(in srgb, var(--bg) 60%, transparent);
+}
+
+@theme {
+  --animate-sheet-in: sheet-in 260ms cubic-bezier(0.32, 0.72, 0.34, 1);
+
+  @keyframes sheet-in {
+    from {
+      transform: translateY(100%);
+    }
+  }
+}
+
 /*
  * Tokens do design: Design/specs/01-tokens.md (valores do <style> do protótipo
  * Design/Folio v5.dc.html). O tema é o atributo data-theme no <html>; dark é o

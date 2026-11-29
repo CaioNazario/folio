@@ -69,7 +69,13 @@ function DocumentMenus({ document, actions, openMenu, onOpenMenu }: Omit<Documen
         onOpenChange={toggle('convert')}
         onConvert={actions.onConvert}
       />
-      <MoreMenu {...actions} open={openMenu === 'more'} onOpenChange={toggle('more')} />
+      <MoreMenu
+        {...actions}
+        title={document.name}
+        open={openMenu === 'more'}
+        onOpenChange={toggle('more')}
+        onOpenConvert={document.conversions.length > 0 ? () => onOpenMenu('convert') : null}
+      />
     </>
   )
 }
