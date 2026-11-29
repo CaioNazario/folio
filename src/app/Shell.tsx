@@ -68,7 +68,7 @@ export function Shell() {
     properties.close()
     openDocument({ id: linked.id, name: linked.name })
   }
-  const importing = useImportFlow(view, reload)
+  const importing = useImportFlow(view, reload, sidebar.tree.reveal)
   const now = new Date()
   const actions = { onHome: goHome, onImport: importing.pick, onOpenInbox: openInbox, onOpenDocument: openDocument, onTogglePin: sidebar.togglePin }
   const homeActions = { ...PENDING_HOME_ACTIONS, onImport: importing.pick, onOpenDocument: openDocument, onToggleProject: sidebar.tree.toggle }
@@ -82,7 +82,7 @@ export function Shell() {
   )
   return (
     <div className="flex h-screen w-full overflow-hidden bg-bg font-sans text-tx-2">
-      <Sidebar data={sidebar.data} tree={sidebar.tree} inbox={inboxRow} actions={actions} selectedId={openRef?.id ?? null} now={now} />
+      <Sidebar data={sidebar.data} tree={sidebar.tree} inbox={inboxRow} actions={actions} selectedId={view.selectedId} now={now} />
       <main className="relative flex min-w-0 flex-1 flex-col">
         {document ? (
           <DocumentView document={document} content={content} reader={reader} actions={{ ...PENDING_ACTIONS, onConvert: conversion.onConvert, onRetry: retry, onLink, onPassword: submitPassword, onProperties: properties.open }} />

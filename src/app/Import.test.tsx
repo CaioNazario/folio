@@ -8,7 +8,7 @@ import type { ImportReport } from '@/lib/bindings/ImportReport'
 import { pt } from '@/lib/i18n/pt'
 import { mockCommands } from '@/test-utils'
 import { App } from './App'
-import { workspaceCommands } from './fixtures'
+import { FACULDADE_CONTENTS, ROOT, workspaceCommands } from './fixtures'
 
 // The import (specs/09-entrada.md, "Importação"): by the file picker or by
 // dropping files on the window, then the destination.
@@ -60,6 +60,18 @@ test('the toast tells what was ignored and what was already in the workspace', a
 
   const text = '2 arquivos ignorados: o Folio não abre esse formato · Este documento já está no workspace'
   expect(await screen.findByText(text)).toBeInTheDocument()
+})
+
+test('a file already in the workspace is selected in the tree, its folder opened', async () => {
+  const v3 = [70, 47, 86]
+  const faculdade = { ...FACULDADE_CONTENTS, documents: [{ ...FACULDADE_CONTENTS.documents[0], path: v3 }] }
+  const listDir = (args: unknown) => ((args as { parent: number[] | null }).parent ? faculdade : ROOT)
+  await importInto('Faculdade', { import_documents: () => report({ alreadyInWorkspace: [v3] }), list_dir: listDir })
+
+  const sidebar = within(screen.getByRole('complementary', { name: pt.shell.sidebar }))
+  const projects = within(sidebar.getByRole('region', { name: pt.sidebar.projects }))
+  const row = await projects.findByRole('button', { name: 'Trabalho v3.txt' })
+  expect(row).toHaveAttribute('aria-current', 'page')
 })
 
 test('cancelling the picker imports nothing', async () => {

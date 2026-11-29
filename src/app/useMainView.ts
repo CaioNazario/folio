@@ -10,13 +10,18 @@ type InboxOpen = { preview: InboxItem | null }
 export function useMainView() {
   const [openRef, setOpenRef] = useState<DocumentRef | null>(null)
   const [inbox, setInbox] = useState<InboxOpen | null>(null)
+  const [highlighted, setHighlighted] = useState<string | null>(null)
   const show = useCallback((ref: DocumentRef | null, inboxOpen: InboxOpen | null) => {
     setOpenRef(ref)
     setInbox(inboxOpen)
+    setHighlighted(null)
   }, [])
   const openDocument = useCallback((ref: DocumentRef) => show(ref, null), [show])
   const openInbox = useCallback(() => show(null, { preview: null }), [show])
   const openPreview = useCallback((item: InboxItem) => show(null, { preview: item }), [show])
   const goHome = useCallback(() => show(null, null), [show])
-  return { openRef, inbox, openDocument, openInbox, openPreview, goHome }
+  // The tree selects a document without opening it (specs/09-entrada.md,
+  // "Importação"), until the main area changes.
+  const selectedId = highlighted ?? openRef?.id ?? null
+  return { openRef, inbox, selectedId, openDocument, openInbox, openPreview, goHome, highlight: setHighlighted }
 }

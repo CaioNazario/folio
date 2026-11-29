@@ -5,8 +5,18 @@ import type { RelativePath } from '@/lib/bindings/RelativePath'
 import type { WorkspaceSummary as SummaryBinding } from '@/lib/bindings/WorkspaceSummary'
 import type { FavoriteItem, PinTarget, RecentItem, TreeLevel, WorkspaceSummary } from './types'
 
-// Paths are raw bytes: compared and keyed as given, never built here.
+// Paths are raw bytes: compared and keyed as given, never built here. They
+// are only cut at `/` (byte 47), which no component contains, to find the
+// folders above one.
 export const pathKey = (path: RelativePath) => `dir:${path.join(',')}`
+
+const SLASH = 47
+
+export const samePath = (a: RelativePath, b: RelativePath) => a.length === b.length && a.every((byte, at) => byte === b[at])
+
+/** The folders above `path`, outermost first. */
+export const parentPaths = (path: RelativePath): RelativePath[] =>
+  path.flatMap((byte, at) => (byte === SLASH ? [path.slice(0, at)] : []))
 
 export const pinKey = (target: PinTarget) => (target.kind === 'document' ? `doc:${target.id}` : pathKey(target.path))
 
