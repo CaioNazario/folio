@@ -1,5 +1,6 @@
 import { renderAsync } from 'docx-preview'
 import type { PageMove } from '../pageScroll'
+import { fillsStage } from '../paged/fill'
 import type { OpenPaged, PagedEvents } from '../paged/types'
 import { watchWidth } from '../paged/watchWidth'
 import { revokeBlobUrls } from './blobUrls'
@@ -12,6 +13,9 @@ const OPTIONS = { inWrapper: false, breakPages: true, ignoreLastRenderedPageBrea
 
 /** Space around the pages, in px; the display styles the host with it (p-3). */
 export const DOCX_GUTTER = 12
+
+/** The gutter around pages: none where a page fills the stage. */
+const gutter = () => (fillsStage() ? 0 : DOCX_GUTTER)
 
 type View = { container: HTMLDivElement; host: HTMLElement; pages: HTMLElement[]; zoom: number }
 
@@ -27,14 +31,14 @@ function applyZoom(view: View) {
   const [first] = view.pages
   if (!first) return
   const page = view.pages[pageAt(view.container, view.pages)]
-  const fit = (view.container.clientWidth - 2 * DOCX_GUTTER) / declaredWidth(first)
+  const fit = (view.container.clientWidth - 2 * gutter()) / declaredWidth(first)
   view.host.style.zoom = String((fit * view.zoom) / 100)
-  scrollToPage(view.container, page, DOCX_GUTTER)
+  scrollToPage(view.container, page, gutter())
 }
 
 function goTo(view: View, index: number) {
   const page = view.pages[Math.min(Math.max(index, 0), view.pages.length - 1)]
-  if (page) scrollToPage(view.container, page, DOCX_GUTTER)
+  if (page) scrollToPage(view.container, page, gutter())
 }
 
 function turnPage(view: View, move: PageMove) {

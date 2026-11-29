@@ -35,7 +35,7 @@ export function Page({ zoom, children, initialScroll, onScrollFraction, pageRef 
       ref={element}
       style={style}
       onScroll={onScroll}
-      className="@container flex h-[97%] w-[97%] flex-col overflow-y-auto rounded-7 border border-paper-edge bg-paper px-[4.6cqw] py-[3.6cqw] font-serif text-paper-tx shadow-page"
+      className="@container flex h-[97%] w-[97%] flex-col overflow-y-auto rounded-7 border border-paper-edge drawer:size-full drawer:rounded-none drawer:border-0 bg-paper px-[4.6cqw] py-[3.6cqw] font-serif text-paper-tx shadow-page"
     >
       {children}
     </article>

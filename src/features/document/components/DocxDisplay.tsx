@@ -25,7 +25,7 @@ type DocxDisplayProps = {
 // column (gutter DOCX_GUTTER), on the paper tokens. Images keep their size:
 // the preflight's max-width would shrink floating ones to nothing (spike S4).
 const PAGES =
-  '[&>div]:flex [&>div]:flex-col [&>div]:items-center [&>div]:gap-3 [&>div]:p-3 [&_section.docx]:shrink-0 [&_section.docx]:isolate [&_section.docx]:bg-paper [&_section.docx]:shadow-page [&_img]:max-w-none'
+  '[&>div]:flex [&>div]:flex-col [&>div]:items-center [&>div]:gap-3 [&>div]:p-3 drawer:[&>div]:gap-1 drawer:[&>div]:p-0 [&_section.docx]:shrink-0 [&_section.docx]:isolate [&_section.docx]:bg-paper [&_section.docx]:shadow-page [&_img]:max-w-none'
 
 // DOCX on the stage (specs/07-reader.md, "DOCX"): docx-preview pages in
 // continuous scroll, with the loading and failure states over them.

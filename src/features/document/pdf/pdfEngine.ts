@@ -2,6 +2,7 @@ import { PDFJS_OPTIONS, pdfjs } from './pdfjs'
 import 'pdfjs-dist/web/pdf_viewer.css'
 import { EventBus, PDFLinkService, PDFViewer } from 'pdfjs-dist/web/pdf_viewer.mjs'
 import type { PageMove } from '../pageScroll'
+import { fillsStage } from '../paged/fill'
 import type { OpenPaged, PagedEvents, PagedStart } from '../paged/types'
 import { watchWidth } from '../paged/watchWidth'
 import { type ContentBox, fitZoom } from '../zoom'
@@ -16,7 +17,8 @@ function createViewer(container: HTMLDivElement): Viewer {
   // Named explicitly: pdf.js would take the container's first child, which
   // may be an element it left there in an earlier session.
   const pages = container.querySelector<HTMLDivElement>('.pdfViewer') ?? undefined
-  const viewer = new PDFViewer({ container, viewer: pages, eventBus, linkService })
+  // Without borders, pdf.js fits 'page-width' to the whole stage width.
+  const viewer = new PDFViewer({ container, viewer: pages, eventBus, linkService, removePageBorders: fillsStage() })
   linkService.setViewer(viewer)
   return { eventBus, linkService, viewer }
 }

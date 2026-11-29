@@ -50,7 +50,7 @@ export function Stage({ content, format, reading, reader, actions }: StageProps)
         )}
         <div
           ref={area}
-          className={cn('flex min-h-0 flex-1 touch-pan-x touch-pan-y items-center justify-center overflow-hidden', MOTION, reader.fullscreen ? 'p-1' : 'p-2', 'drawer:p-1')}
+          className={cn('flex min-h-0 flex-1 touch-pan-x touch-pan-y items-center justify-center overflow-hidden', MOTION, reader.fullscreen ? 'p-1' : 'p-2', 'drawer:p-0')}
         >
           <StageBody
             content={content}

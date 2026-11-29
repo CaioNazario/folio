@@ -22,8 +22,10 @@ type PdfDisplayProps = {
 }
 
 // pdf.js styles its pages with these variables; the page follows the paper
-// tokens (Design/specs/05-document-view.md, 5.5).
-const PAGES = '[--page-border:1px_solid_var(--paper-edge)] [--page-margin:12px_auto] [&_.page]:shadow-page'
+// tokens (Design/specs/05-document-view.md, 5.5). In Android's drawer layout
+// the pages touch the stage edges, and a short document sits in the middle
+// (12-android.md).
+const PAGES = '[--page-border:1px_solid_var(--paper-edge)] [--page-margin:12px_auto] [&_.page]:shadow-page drawer:[--page-margin:0_auto_4px] drawer:[&_.pdfViewer]:flex drawer:[&_.pdfViewer]:min-h-full drawer:[&_.pdfViewer]:flex-col drawer:[&_.pdfViewer]:justify-center'
 
 // PDF on the stage (specs/07-reader.md, "PDF"): pdf.js pages in continuous
 // scroll, with the password, loading and failure states over them.
