@@ -8,6 +8,7 @@ Borda 1px `--line-6`, fundo `--surf-2`, fonte herdada. Hover: fundo `--line-3` (
 | Converter | 6px 12px | 12 | 12.5 `--tx-2` |
 | Ícone (Mais) | 30×29 | 12 | ícone 15 `--tx-3` |
 | Ícone pequeno (fullscreen) | 26×24, fundo `--pop` | 10 | ícone 13 `--tx-3` |
+| Perigo (confirmar lixeira de pasta) | 6px 12px | 12 | 12.5 `--danger` |
 
 ## Campo de texto
 Mesma família do botão secundário: borda 1px `--line-6`, fundo `--surf-2`, raio 12, `padding: 6px 10px`, 13px `--tx-1`, placeholder `--tx-8`. Foco: borda `--line-9`, sem anel. Com erro: borda `--danger`, e a mensagem abaixo do campo em 12px `--danger`.

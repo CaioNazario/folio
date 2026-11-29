@@ -82,6 +82,22 @@ export const en = {
     },
     created: 'Project {{name}} created',
   },
+  folders: {
+    renameDialog: {
+      title: 'Rename folder',
+      name: 'Folder name',
+      submit: 'Rename',
+      close: 'Close',
+    },
+    renamed: 'Renamed to {{name}}',
+    trashDialog: {
+      title: 'Move to the trash',
+      body: '{{name}} and everything inside go to the system trash, where they can be restored from.',
+      confirm: 'Move to trash',
+      close: 'Close',
+    },
+    trashed: '{{name}} moved to the trash',
+  },
   preferences: {
     theme: {
       light: 'Light theme',

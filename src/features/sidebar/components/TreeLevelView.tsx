@@ -3,6 +3,7 @@ import { pinKey } from '../sidebarData'
 import type { SidebarActions, TreeLevel, TreeView } from '../types'
 import { DocumentContextMenu } from './DocumentContextMenu'
 import { FileRow } from './FileRow'
+import { FolderContextMenu } from './FolderContextMenu'
 import { ProjectRow } from './ProjectRow'
 
 export type TreeLevelProps = Pick<SidebarActions, 'onOpenDocument' | 'onTogglePin'> & {
@@ -24,13 +25,15 @@ export function TreeLevelView(props: TreeLevelProps) {
         const children = tree.children.get(folder.key)
         return (
           <div key={folder.key}>
-            <ProjectRow
-              folder={folder}
-              open={open}
-              pinned={pinnedKeys.has(folder.key)}
-              onToggle={() => tree.toggle(folder)}
-              onTogglePin={() => onTogglePin({ kind: 'folder', path: folder.path })}
-            />
+            <FolderContextMenu folder={folder}>
+              <ProjectRow
+                folder={folder}
+                open={open}
+                pinned={pinnedKeys.has(folder.key)}
+                onToggle={() => tree.toggle(folder)}
+                onTogglePin={() => onTogglePin({ kind: 'folder', path: folder.path })}
+              />
+            </FolderContextMenu>
             {open && (
               <div className="ml-[7px] border-l border-line-3 pl-px">
                 {folder.otherWorkspace && <p className="m-0 py-[5px] pl-[25px] text-[12px] text-tx-8">{t('sidebar.otherWorkspace')}</p>}

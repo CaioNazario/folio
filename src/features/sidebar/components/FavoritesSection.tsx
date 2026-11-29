@@ -4,6 +4,7 @@ import { SectionLabel } from '@/components/ui/section-label'
 import type { FavoriteItem, FolderRef } from '../types'
 import { DocumentContextMenu } from './DocumentContextMenu'
 import { EmptyNote } from './EmptyNote'
+import { FolderContextMenu } from './FolderContextMenu'
 import { NavRow, RowName } from './NavRow'
 import { PinButton } from './PinButton'
 
@@ -32,7 +33,12 @@ export function FavoritesSection({ favorites, onOpenFile, onToggleFolder, onTogg
             <RowName>{name}</RowName>
           </NavRow>
         )
-        if (target.kind === 'folder') return row
+        if (target.kind === 'folder')
+          return (
+            <FolderContextMenu key={key} folder={{ path: target.path, name }}>
+              {row}
+            </FolderContextMenu>
+          )
         return (
           <DocumentContextMenu key={key} document={{ id: target.id, name }}>
             {row}

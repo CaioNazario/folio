@@ -12,6 +12,7 @@ const buttonVariants = cva(
         import:
           'w-full justify-start gap-[9px] rounded-14 px-[10px] py-2 text-[13px] font-medium text-tx-1 hover:border-line-9',
         text: 'gap-[7px] rounded-12 px-3 py-1.5 text-[12.5px] text-tx-2',
+        danger: 'gap-[7px] rounded-12 px-3 py-1.5 text-[12.5px] text-danger',
         icon: 'h-[29px] w-[30px] justify-center rounded-12 text-tx-3 [&_svg]:size-[15px]',
         iconSmall: 'h-6 w-[26px] justify-center rounded-10 bg-pop text-tx-3 hover:bg-hover-3 [&_svg]:size-[13px]',
       },

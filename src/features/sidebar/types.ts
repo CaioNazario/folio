@@ -51,6 +51,13 @@ export type DocumentMenuActions = {
   onTrash: (document: DocumentRef) => void
 }
 
+/** The context menu of a project or folder row (specs/10-compartilhamento.md). */
+export type FolderMenuActions = {
+  onRename: (folder: FolderRef) => void
+  onShowInFolder: (folder: FolderRef) => void
+  onTrash: (folder: FolderRef) => void
+}
+
 export type SidebarActions = {
   /** The logo goes back to the Home. */
   onHome: () => void
@@ -59,4 +66,5 @@ export type SidebarActions = {
   onOpenDocument: (document: DocumentRef) => void
   onTogglePin: (target: PinTarget) => void
   documentMenu: DocumentMenuActions
+  folderMenu: FolderMenuActions
 }

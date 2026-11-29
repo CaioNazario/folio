@@ -81,6 +81,16 @@ Estado inicial: todas as pastas fechadas. A contagem ao lado de "Projetos" é o 
 
 Vazio (não está no protótipo): workspace sem projetos e sem documentos na raiz mostra "Este workspace ainda não tem documentos.", no estilo do vazio de Favoritos. O texto só aparece depois que a raiz foi listada, para não piscar durante o carregamento.
 
+### Menu de pasta
+
+Clique direito numa linha de projeto ou pasta, da árvore ou dos Favoritos (`specs/10-compartilhamento.md`, "Onde as ações aparecem"), no dropdown de `06-components.md`:
+
+1. **Renomear** (`specs/03-workspace.md`, "Operações em projetos e pastas"): o [diálogo de nome](06-components.md#diálogo-de-nome) "Renomear pasta", com o nome inteiro no campo. Renomeada, a árvore lista de novo e o toast confirma "Renomeado para {nome}".
+2. **Mostrar na pasta:** o gerenciador de arquivos abre o próprio diretório.
+3. **Mover para lixeira** (cor `--danger`): pede confirmação, porque leva tudo o que está dentro. O Dialog "Mover para a lixeira" diz "{nome} e tudo o que está dentro vão para a lixeira do sistema, de onde podem ser restaurados." e tem o botão "Mover para lixeira" na variante Perigo. Confirmado, a pasta sai da árvore e o toast confirma "{nome} foi para a lixeira".
+
+Depois de renomear ou mandar para a lixeira, o documento aberto é lido de novo: o caminho dele pode ter mudado, ou ele pode ter ido junto para a lixeira (o palco mostra então "não está mais no disco", `specs/07-reader.md`).
+
 ### Recentes
 - Rótulo "Recentes"
 - Linha: `padding: 5px 8px`, raio 12, gap 8, hover `--hover`

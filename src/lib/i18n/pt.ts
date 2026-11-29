@@ -83,6 +83,22 @@ export const pt = {
     },
     created: 'Projeto {{name}} criado',
   },
+  folders: {
+    renameDialog: {
+      title: 'Renomear pasta',
+      name: 'Nome da pasta',
+      submit: 'Renomear',
+      close: 'Fechar',
+    },
+    renamed: 'Renomeado para {{name}}',
+    trashDialog: {
+      title: 'Mover para a lixeira',
+      body: '{{name}} e tudo o que está dentro vão para a lixeira do sistema, de onde podem ser restaurados.',
+      confirm: 'Mover para lixeira',
+      close: 'Fechar',
+    },
+    trashed: '{{name}} foi para a lixeira',
+  },
   preferences: {
     theme: {
       light: 'Tema claro',

@@ -4,6 +4,7 @@
 use std::path::Path;
 
 use folio_core::Error;
+use folio_core::paths::RelativePath;
 use tauri::{AppHandle, State};
 use tauri_plugin_opener::OpenerExt;
 use uuid::Uuid;
@@ -21,6 +22,19 @@ pub fn show_document_in_folder(
 ) -> CommandResult<()> {
     let file = with_workspace(&state, |workspace| workspace.document_file(id))?;
     reveal(&app, &file)
+}
+
+/// Opens the project or folder at `path` in the file manager (spec 10).
+#[tauri::command]
+pub fn show_dir_in_folder(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    path: RelativePath,
+) -> CommandResult<()> {
+    let dir = with_workspace(&state, |workspace| workspace.dir_file(&path))?;
+    app.opener()
+        .open_path(dir.to_string_lossy(), None::<&str>)
+        .map_err(|e| bridged(Error::io(&dir, std::io::Error::other(e.to_string()))))
 }
 
 /// Shows `file` in the file manager.

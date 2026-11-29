@@ -26,6 +26,9 @@ import type { Document } from '@/lib/bindings/Document'
 import { useSidebar } from '@/features/sidebar/useSidebar'
 import { useMainView } from './useMainView'
 import { forDocument, useDocumentFiles } from './useDocumentFiles'
+import { useFolderMenu } from './useFolderMenu'
+import { RenameFolderDialog } from '@/features/folders/components/RenameFolderDialog'
+import { TrashFolderDialog } from '@/features/folders/components/TrashFolderDialog'
 import { RenameDocumentDialog } from '@/features/document/components/RenameDocumentDialog'
 
 const noop = () => undefined
@@ -72,9 +75,10 @@ export function Shell() {
   const importing = useImportFlow(view, reload, sidebar.tree.reveal)
   const newProject = useNewProject(reload)
   const files = useDocumentFiles(view, reload)
+  const folders = useFolderMenu(view, reload)
   const now = new Date()
   const documentMenu = { onRename: files.onRename, onShowInFolder: files.onShowInFolder, onProperties: ({ id }: DocumentRef) => properties.open(id), onTrash: files.onTrash }
-  const actions = { documentMenu, onHome: goHome, onImport: importing.pick, onOpenInbox: openInbox, onOpenDocument: openDocument, onTogglePin: sidebar.togglePin }
+  const actions = { documentMenu, folderMenu: folders.menu, onHome: goHome, onImport: importing.pick, onOpenInbox: openInbox, onOpenDocument: openDocument, onTogglePin: sidebar.togglePin }
   const homeActions = { ...PENDING_HOME_ACTIONS, onImport: importing.pick, onNewProject: () => newProject.start(), onOpenDocument: openDocument, onToggleProject: sidebar.tree.toggle }
   const inboxActions = useInboxArea(view, reload)
   const inboxRow = inbox.hidden ? null : { count: inboxCount(inbox.listing), active: view.inbox !== null }
@@ -98,6 +102,8 @@ export function Shell() {
         <ImportDialog open={importing.asking} onChoose={importing.choose} onClose={importing.close} />
         <NewProjectDialog prompt={newProject} />
         <RenameDocumentDialog prompt={files.rename.prompt} extension={files.rename.extension} />
+        <RenameFolderDialog prompt={folders.rename.prompt} />
+        <TrashFolderDialog folder={folders.trash.asking} onConfirm={folders.trash.confirm} onClose={folders.trash.close} />
         <ToastViewport />
       </main>
     </div>

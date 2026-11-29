@@ -66,3 +66,51 @@ test('Propriedades from the menu of a tree row opens that document properties', 
 
   expect(calls).toContainEqual({ cmd: 'get_properties', args: { id: 'd-readme' } })
 })
+
+const faculdadeRow = (sidebar: ReturnType<typeof within>) => section(sidebar, pt.sidebar.projects).getByRole('button', { name: 'Faculdade' })
+
+test('a folder of the tree opens its menu with rename, show and trash', async () => {
+  const { sidebar } = await renderApp()
+
+  fireEvent.contextMenu(faculdadeRow(sidebar))
+
+  const items = (await screen.findAllByRole('menuitem')).map((item) => item.textContent)
+  expect(items).toEqual([pt.document.rename, pt.document.showInFolder, pt.document.trash])
+})
+
+test('renaming a folder sends its whole new name', async () => {
+  const { calls, sidebar, user } = await renderApp({ rename_dir: () => [77] })
+  fireEvent.contextMenu(faculdadeRow(sidebar))
+  await user.click(await screen.findByRole('menuitem', { name: pt.document.rename }))
+
+  const dialog = within(screen.getByRole('dialog', { name: pt.folders.renameDialog.title }))
+  const field = dialog.getByRole('textbox', { name: pt.folders.renameDialog.name })
+  expect(field).toHaveValue('Faculdade')
+  await user.clear(field)
+  await user.type(field, 'Mestrado')
+  await user.click(dialog.getByRole('button', { name: pt.folders.renameDialog.submit }))
+
+  expect(calls).toContainEqual({ cmd: 'rename_dir', args: { path: [70], newName: 'Mestrado' } })
+  expect(await screen.findByText('Renomeado para Mestrado')).toBeInTheDocument()
+})
+
+test('trashing a folder asks first, then sends it to the trash', async () => {
+  const { calls, sidebar, user } = await renderApp({ trash_dir: () => null })
+  fireEvent.contextMenu(faculdadeRow(sidebar))
+  await user.click(await screen.findByRole('menuitem', { name: pt.document.trash }))
+
+  expect(calls.some(({ cmd }) => cmd === 'trash_dir')).toBe(false)
+  const dialog = within(screen.getByRole('dialog', { name: pt.folders.trashDialog.title }))
+  await user.click(dialog.getByRole('button', { name: pt.folders.trashDialog.confirm }))
+
+  expect(calls).toContainEqual({ cmd: 'trash_dir', args: { path: [70] } })
+  expect(await screen.findByText('Faculdade foi para a lixeira')).toBeInTheDocument()
+})
+
+test('Mostrar na pasta on a folder opens that folder', async () => {
+  const { calls, sidebar, user } = await renderApp({ show_dir_in_folder: () => null })
+  fireEvent.contextMenu(faculdadeRow(sidebar))
+  await user.click(await screen.findByRole('menuitem', { name: pt.document.showInFolder }))
+
+  expect(calls).toContainEqual({ cmd: 'show_dir_in_folder', args: { path: [70] } })
+})

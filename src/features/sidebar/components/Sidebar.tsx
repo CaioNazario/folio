@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Logo } from '@/components/ui/logo'
 import { DocumentMenuContext } from '../documentMenu'
+import { FolderMenuContext } from '../folderMenu'
 import type { SidebarActions, SidebarData, SidebarInbox, TreeView } from '../types'
 import { FavoritesSection } from './FavoritesSection'
 import { InboxRow } from './InboxRow'
@@ -44,6 +45,7 @@ export function Sidebar({ data, tree, inbox, actions, selectedId, now }: Sidebar
       </header>
       <Actions onImport={actions.onImport} />
       <DocumentMenuContext.Provider value={actions.documentMenu}>
+      <FolderMenuContext.Provider value={actions.folderMenu}>
       <div className="min-h-0 flex-1 overflow-y-auto px-2 pt-1.5 pb-3">
         <FavoritesSection
           favorites={data.favorites}
@@ -56,6 +58,7 @@ export function Sidebar({ data, tree, inbox, actions, selectedId, now }: Sidebar
         <ProjectsSection {...shared} tree={tree} selectedId={selectedId} />
         <RecentsSection {...shared} recents={data.recents} loaded={data.recentsLoaded} now={now} />
       </div>
+      </FolderMenuContext.Provider>
       </DocumentMenuContext.Provider>
       <SidebarFooter workspace={data.workspace} />
     </aside>
