@@ -29,6 +29,8 @@ macro_rules! command_list {
             $crate::commands::documents::get_properties,
             $crate::commands::documents::follow_link,
             $crate::commands::documents::save_position,
+            $crate::commands::document_ops::rename_document,
+            $crate::commands::document_ops::trash_document,
             $crate::commands::conversion::convert_document,
             $crate::commands::conversion::cancel_conversion,
             $crate::commands::inbox::get_inbox_dir,
@@ -49,6 +51,7 @@ macro_rules! command_list {
 
 pub mod conversion;
 pub mod dirs;
+pub mod document_ops;
 pub mod documents;
 pub mod inbox;
 pub mod library;

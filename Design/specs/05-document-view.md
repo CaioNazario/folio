@@ -44,7 +44,11 @@ Posição: absoluta, `top: 38px; right: 0`, largura 186, z-index 40. Itens `padd
 4. Propriedades (não está no protótipo; `specs/07-reader.md`)
 5. Mover para lixeira (cor `--danger`)
 
-"Adicionar tag", do protótipo, fica fora da 0.1.0. Nenhum item tem ação no protótipo.
+"Adicionar tag", do protótipo, fica fora da 0.1.0. Nenhum item tem ação no protótipo. No produto:
+
+- **Renomear** (`specs/04-documentos.md`, "Operações"): abre o [diálogo de nome](06-components.md#diálogo-de-nome) "Renomear", com o nome sem a extensão no campo e a extensão como sufixo, que não muda. Renomeado, o documento continua aberto com o nome novo, a sidebar mostra o nome novo e o toast confirma "Renomeado para {nome}".
+- **Mover para lixeira** (`specs/01-integridade.md`): sem confirmação, porque a lixeira do sistema restaura o arquivo. O documento sai da sidebar, a área principal volta para a Home e o toast confirma "{nome} foi para a lixeira". Com a lixeira indisponível, o toast de erro avisa e o arquivo fica onde está.
+- **Mostrar na pasta** e **Copiar arquivo:** `specs/10-compartilhamento.md`.
 
 ## 5.4 Palco (stage)
 Wrapper: `flex:1; min-width:0; padding: 20px` (0 no fullscreen), coluna, `overflow:hidden`.

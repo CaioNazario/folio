@@ -24,15 +24,15 @@ import type { ConversionLink } from '@/lib/bindings/ConversionLink'
 import type { Document } from '@/lib/bindings/Document'
 import { useSidebar } from '@/features/sidebar/useSidebar'
 import { useMainView } from './useMainView'
+import { useOpenDocumentFiles } from './useOpenDocumentFiles'
+import { RenameDocumentDialog } from '@/features/document/components/RenameDocumentDialog'
 
 const noop = () => undefined
 
-// Menu actions arrive with their commands (specs 04 and 10).
-const PENDING_ACTIONS: Omit<DocumentActions, 'onRetry' | 'onLink' | 'onPassword' | 'onProperties' | 'onConvert'> = {
-  onRename: noop,
+// Showing and copying the file arrive with spec 10.
+const PENDING_ACTIONS: Pick<DocumentActions, 'onShowInFolder' | 'onCopyFile'> = {
   onShowInFolder: noop,
   onCopyFile: noop,
-  onTrash: noop,
 }
 
 // Converting a file from the disk waits for a spec (ideias.md), and the full
@@ -71,6 +71,7 @@ export function Shell() {
   }
   const importing = useImportFlow(view, reload, sidebar.tree.reveal)
   const newProject = useNewProject(reload)
+  const files = useOpenDocumentFiles(document, view, reload)
   const now = new Date()
   const actions = { onHome: goHome, onImport: importing.pick, onOpenInbox: openInbox, onOpenDocument: openDocument, onTogglePin: sidebar.togglePin }
   const homeActions = { ...PENDING_HOME_ACTIONS, onImport: importing.pick, onNewProject: () => newProject.start(), onOpenDocument: openDocument, onToggleProject: sidebar.tree.toggle }
@@ -87,7 +88,7 @@ export function Shell() {
       <Sidebar data={sidebar.data} tree={sidebar.tree} inbox={inboxRow} actions={actions} selectedId={view.selectedId} now={now} />
       <main className="relative flex min-w-0 flex-1 flex-col">
         {document ? (
-          <DocumentView document={document} content={content} reader={reader} actions={{ ...PENDING_ACTIONS, onConvert: conversion.onConvert, onRetry: retry, onLink, onPassword: submitPassword, onProperties: properties.open }} />
+          <DocumentView document={document} content={content} reader={reader} actions={{ ...PENDING_ACTIONS, onRename: files.onRename, onTrash: files.onTrash, onConvert: conversion.onConvert, onRetry: retry, onLink, onPassword: submitPassword, onProperties: properties.open }} />
         ) : (
           idle
         )}
@@ -95,6 +96,7 @@ export function Shell() {
         <PropertiesDialog properties={properties.properties} onClose={properties.close} onOpenDocument={openLinked} />
         <ImportDialog open={importing.asking} onChoose={importing.choose} onClose={importing.close} />
         <NewProjectDialog prompt={newProject} />
+        <RenameDocumentDialog prompt={files.rename.prompt} extension={files.rename.extension} />
         <ToastViewport />
       </main>
     </div>

@@ -127,6 +127,14 @@ export const pt = {
     copyFile: 'Copiar arquivo',
     properties: 'Propriedades',
     trash: 'Mover para lixeira',
+    renameDialog: {
+      title: 'Renomear',
+      name: 'Nome',
+      submit: 'Renomear',
+      close: 'Fechar',
+    },
+    renamed: 'Renomeado para {{name}}',
+    trashed: '{{name}} foi para a lixeira',
     propertiesDialog: {
       close: 'Fechar',
       loadFailed: 'Não foi possível carregar as propriedades',

@@ -126,6 +126,14 @@ export const en = {
     copyFile: 'Copy file',
     properties: 'Properties',
     trash: 'Move to trash',
+    renameDialog: {
+      title: 'Rename',
+      name: 'Name',
+      submit: 'Rename',
+      close: 'Close',
+    },
+    renamed: 'Renamed to {{name}}',
+    trashed: '{{name}} moved to the trash',
     propertiesDialog: {
       close: 'Close',
       loadFailed: 'Could not load the properties',

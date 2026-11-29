@@ -51,3 +51,9 @@ export async function loadContent(
     return failedContent(error)
   }
 }
+
+/** The name split before its extension, which renaming keeps (specs/04-documentos.md, "Operações"). */
+export function splitExtension(name: string): { stem: string; extension: string } {
+  const at = name.lastIndexOf('.')
+  return at > 0 ? { stem: name.slice(0, at), extension: name.slice(at) } : { stem: name, extension: '' }
+}

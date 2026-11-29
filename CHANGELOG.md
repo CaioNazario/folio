@@ -10,6 +10,7 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 - A file of the inbox opens in the Reader as a preview, without becoming a recent. "Move to…" moves it into a project or folder, with the last destination on top, and it can also go to the trash.
 - Import documents from anywhere: "Import document" and the Home card open the file picker, and files dropped on the window are imported too, straight into a project or folder when dropped on it. Files that are not documents are ignored, a file already in the workspace is left alone and selected in the tree, and a single imported document opens in the Reader.
 - "New project" on the Home creates a project at the workspace root: a dialog asks for the name, and a name that is taken or not allowed shows why.
+- The open document can be renamed, keeping its extension, and sent to the trash from its More menu.
 - Converting a PDF keeps its images: they are extracted in reading order, and a scanned PDF becomes a document of images (Closes #1).
 - Converting a PDF to DOCX keeps the font and size of the body and the size, font and weight of each heading level.
 

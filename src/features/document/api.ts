@@ -1,5 +1,6 @@
 import { invoke } from '@tauri-apps/api/core'
 import type { DisplayText } from '@/lib/bindings/DisplayText'
+import type { Document } from '@/lib/bindings/Document'
 import type { DocumentProperties } from '@/lib/bindings/DocumentProperties'
 import type { DocumentView } from '@/lib/bindings/DocumentView'
 import type { LinkTarget } from '@/lib/bindings/LinkTarget'
@@ -8,6 +9,15 @@ import type { ReadingPosition } from '@/lib/bindings/ReadingPosition'
 
 export function openDocument(id: string): Promise<DocumentView> {
   return invoke<DocumentView>('open_document', { id })
+}
+
+// Renames keeping the extension (specs/04-documentos.md, "Operações").
+export function renameDocument(id: string, newStem: string): Promise<Document> {
+  return invoke<Document>('rename_document', { id, newStem })
+}
+
+export function trashDocument(id: string): Promise<void> {
+  return invoke('trash_document', { id })
 }
 
 export function getTextContent(id: string): Promise<DisplayText> {
