@@ -1,10 +1,10 @@
 import type { DocumentRef } from '@/features/sidebar/types'
-import { useRenameDocument, useShowInFolder, useTrashDocument } from '@/features/document/useDocumentFiles'
+import { useCopyFile, useRenameDocument, useShowInFolder, useTrashDocument } from '@/features/document/useDocumentFiles'
 import type { useMainView } from './useMainView'
 
 type MainView = ReturnType<typeof useMainView>
 
-// Renaming, trashing and showing a document, and what that does to the
+// Renaming, trashing, showing and copying a document, and what that does to the
 // window: the open document, renamed, opens again under its new name;
 // trashed, it leaves for the Home.
 export function useDocumentFiles(view: MainView, reloadSidebar: () => void) {
@@ -17,7 +17,7 @@ export function useDocumentFiles(view: MainView, reloadSidebar: () => void) {
     if (isOpen(id)) view.goHome()
     reloadSidebar()
   })
-  return { rename, onRename: rename.start, onTrash, onShowInFolder: useShowInFolder() }
+  return { rename, onRename: rename.start, onTrash, onShowInFolder: useShowInFolder(), onCopyFile: useCopyFile() }
 }
 
 /** The menu actions of a document, given the document they act on. */

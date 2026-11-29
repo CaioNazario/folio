@@ -71,3 +71,46 @@ test('Mostrar na pasta asks the core to show the open document in the file manag
 
   expect(calls).toContainEqual({ cmd: 'show_document_in_folder', args: { id: 'd-readme' } })
 })
+
+test('Copiar arquivo puts the open document file on the clipboard', async () => {
+  const { calls } = await openMenuItem(pt.document.copyFile, { copy_document_file: () => null })
+
+  expect(calls).toContainEqual({ cmd: 'copy_document_file', args: { id: 'd-readme' } })
+  expect(await screen.findByText(pt.document.copied)).toBeInTheDocument()
+})
+
+test('without a clipboard to serve, Copiar arquivo says so', async () => {
+  const unavailable = () => {
+    throw { kind: 'ClipboardUnavailable' }
+  }
+  await openMenuItem(pt.document.copyFile, { copy_document_file: unavailable })
+
+  expect(await screen.findByText(pt.errors.ClipboardUnavailable)).toBeInTheDocument()
+})
+
+async function openReadme(overrides: Parameters<typeof workspaceCommands>[0]) {
+  const calls = mockCommands(workspaceCommands(overrides))
+  const user = userEvent.setup()
+  render(<App preferences={DEFAULT_PREFERENCES} />)
+  const sidebar = within(await screen.findByRole('complementary', { name: pt.shell.sidebar }))
+  await user.click(await sidebar.findByRole('button', { name: 'Leia-me.txt' }))
+  await screen.findByText('Conteúdo do trabalho')
+  return { calls, user }
+}
+
+test('Ctrl+C copies the file of the selected document', async () => {
+  const { calls, user } = await openReadme({ copy_document_file: () => null })
+
+  await user.keyboard('{Control>}c{/Control}')
+
+  expect(calls).toContainEqual({ cmd: 'copy_document_file', args: { id: 'd-readme' } })
+})
+
+test('Ctrl+C in a text field copies text, not the file', async () => {
+  const { calls, user } = await openReadme({ copy_document_file: () => null })
+
+  await user.click(screen.getByRole('searchbox', { name: pt.sidebar.search }))
+  await user.keyboard('{Control>}c{/Control}')
+
+  expect(calls.some(({ cmd }) => cmd === 'copy_document_file')).toBe(false)
+})

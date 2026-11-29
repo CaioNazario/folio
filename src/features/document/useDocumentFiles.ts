@@ -4,7 +4,7 @@ import { useToast } from '@/components/ui/toast-context'
 import type { Document } from '@/lib/bindings/Document'
 import { useNamePrompt } from '@/lib/useNamePrompt'
 import { useReportError } from '@/lib/useReportError'
-import { renameDocument, showDocumentInFolder, trashDocument } from './api'
+import { copyDocumentFile, renameDocument, showDocumentInFolder, trashDocument } from './api'
 import { splitExtension } from './documentData'
 import type { OpenDocument } from './types'
 
@@ -35,6 +35,18 @@ export function useRenameDocument(onRenamed: (document: Document) => void) {
 export function useShowInFolder() {
   const report = useReportError()
   return ({ id }: Target) => void showDocumentInFolder(id).catch(report)
+}
+
+// "Copiar arquivo" (specs/10-compartilhamento.md): the file on the clipboard,
+// to paste in the file manager or a messaging app.
+export function useCopyFile() {
+  const { t } = useTranslation()
+  const { show } = useToast()
+  const report = useReportError()
+  return ({ id }: Pick<Target, 'id'>) =>
+    void copyDocumentFile(id)
+      .then(() => show(t('document.copied')))
+      .catch(report)
 }
 
 // "Mover para lixeira": straight to the system trash, which can restore it.

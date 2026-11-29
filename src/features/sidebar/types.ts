@@ -48,6 +48,7 @@ export type TreeView = {
 export type DocumentMenuActions = {
   onRename: (document: DocumentRef) => void
   onShowInFolder: (document: DocumentRef) => void
+  onCopyFile: (document: DocumentRef) => void
   onProperties: (document: DocumentRef) => void
   onTrash: (document: DocumentRef) => void
 }

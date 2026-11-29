@@ -6,7 +6,6 @@ import { useConvertAction } from '@/features/conversion/useConvertAction'
 import { DocumentView } from '@/features/document/components/DocumentView'
 import { PropertiesDialog } from '@/features/document/components/PropertiesDialog'
 import { useProperties } from '@/features/document/properties/useProperties'
-import type { DocumentActions } from '@/features/document/types'
 import type { DocumentRef } from '@/features/sidebar/types'
 import { useDocument } from '@/features/document/useDocument'
 import { useLinkHandler } from '@/features/document/useLinkHandler'
@@ -27,16 +26,12 @@ import { useSidebar } from '@/features/sidebar/useSidebar'
 import { useMainView } from './useMainView'
 import { forDocument, useDocumentFiles } from './useDocumentFiles'
 import { useFolderMenu } from './useFolderMenu'
+import { useCopyShortcut } from './useCopyShortcut'
 import { RenameFolderDialog } from '@/features/folders/components/RenameFolderDialog'
 import { TrashFolderDialog } from '@/features/folders/components/TrashFolderDialog'
 import { RenameDocumentDialog } from '@/features/document/components/RenameDocumentDialog'
 
 const noop = () => undefined
-
-// Copying the file waits for spike S8 (specs/10-compartilhamento.md).
-const PENDING_ACTIONS: Pick<DocumentActions, 'onCopyFile'> = {
-  onCopyFile: noop,
-}
 
 // Converting a file from the disk waits for a spec (ideias.md), and the full
 // recents list for its command (spec 06).
@@ -76,8 +71,9 @@ export function Shell() {
   const newProject = useNewProject(reload)
   const files = useDocumentFiles(view, reload)
   const folders = useFolderMenu(view, reload)
+  useCopyShortcut(view.selectedId, files.onCopyFile)
   const now = new Date()
-  const documentMenu = { onRename: files.onRename, onShowInFolder: files.onShowInFolder, onProperties: ({ id }: DocumentRef) => properties.open(id), onTrash: files.onTrash }
+  const documentMenu = { onRename: files.onRename, onShowInFolder: files.onShowInFolder, onCopyFile: files.onCopyFile, onProperties: ({ id }: DocumentRef) => properties.open(id), onTrash: files.onTrash }
   const actions = { documentMenu, folderMenu: folders.menu, onHome: goHome, onImport: importing.pick, onOpenInbox: openInbox, onOpenDocument: openDocument, onTogglePin: sidebar.togglePin }
   const homeActions = { ...PENDING_HOME_ACTIONS, onImport: importing.pick, onNewProject: () => newProject.start(), onOpenDocument: openDocument, onToggleProject: sidebar.tree.toggle }
   const inboxActions = useInboxArea(view, reload)
@@ -93,7 +89,7 @@ export function Shell() {
       <Sidebar data={sidebar.data} tree={sidebar.tree} inbox={inboxRow} actions={actions} selectedId={view.selectedId} now={now} />
       <main className="relative flex min-w-0 flex-1 flex-col">
         {document ? (
-          <DocumentView document={document} content={content} reader={reader} actions={{ ...PENDING_ACTIONS, onRename: forDocument(document, files.onRename), onTrash: forDocument(document, files.onTrash), onShowInFolder: forDocument(document, files.onShowInFolder), onConvert: conversion.onConvert, onRetry: retry, onLink, onPassword: submitPassword, onProperties: forDocument(document, ({ id }) => properties.open(id)) }} />
+          <DocumentView document={document} content={content} reader={reader} actions={{ onCopyFile: forDocument(document, files.onCopyFile), onRename: forDocument(document, files.onRename), onTrash: forDocument(document, files.onTrash), onShowInFolder: forDocument(document, files.onShowInFolder), onConvert: conversion.onConvert, onRetry: retry, onLink, onPassword: submitPassword, onProperties: forDocument(document, ({ id }) => properties.open(id)) }} />
         ) : (
           idle
         )}

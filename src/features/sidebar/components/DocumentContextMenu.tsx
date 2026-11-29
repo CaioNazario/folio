@@ -20,6 +20,7 @@ export function DocumentContextMenu({ document, children }: DocumentContextMenuP
       <ContextMenuContent>
         <ContextMenuItem onSelect={() => actions.onRename(document)}>{t('document.rename')}</ContextMenuItem>
         <ContextMenuItem onSelect={() => actions.onShowInFolder(document)}>{t('document.showInFolder')}</ContextMenuItem>
+        <ContextMenuItem onSelect={() => actions.onCopyFile(document)}>{t('document.copyFile')}</ContextMenuItem>
         <ContextMenuItem onSelect={() => actions.onProperties(document)}>{t('document.properties')}</ContextMenuItem>
         <ContextMenuItem variant="danger" onSelect={() => actions.onTrash(document)}>
           {t('document.trash')}

@@ -23,6 +23,9 @@ pub struct AppState {
     pub conversions: ConversionQueue,
     /// Watches the inbox folder while the inbox is listed (spec 09).
     pub inbox_watcher: Mutex<Option<InboxWatcher>>,
+    /// Created on the first "Copiar arquivo" and kept while the app runs:
+    /// on Wayland, the app that copied serves the clipboard (spec 10).
+    pub clipboard: Mutex<Option<arboard::Clipboard>>,
 }
 
 /// The event that carries each [`folio_core::conversion::ConversionEvent`].
@@ -56,6 +59,7 @@ pub fn build(app: &AppHandle) -> Result<AppState, Box<dyn std::error::Error>> {
         slot: WorkspaceSlot::default(),
         conversions,
         inbox_watcher: Mutex::default(),
+        clipboard: Mutex::default(),
     })
 }
 

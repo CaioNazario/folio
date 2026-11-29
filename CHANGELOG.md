@@ -12,6 +12,7 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 - "New project" on the Home creates a project at the workspace root: a dialog asks for the name, and a name that is taken or not allowed shows why.
 - The open document can be renamed, keeping its extension, and sent to the trash from its More menu.
 - "Show in folder" opens the file manager with the document selected, from the More menu of the open document and of a file in the inbox.
+- "Copy file" puts the document on the clipboard, to paste in the file manager or a messaging app, from the More menu, the right-click menu or Ctrl+C on the selected document.
 - A right click on a document of the sidebar (tree, favorites, recents) or of the inbox opens its menu: rename, show in folder, properties and trash.
 - A right click on a project or folder renames it, shows it in the file manager or sends it to the trash, after a confirmation.
 - Projects and folders can get an icon from a list of 15, chosen in their menu; it shows in the tree and on the project cards of the Home.

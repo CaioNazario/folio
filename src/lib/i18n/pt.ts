@@ -170,6 +170,7 @@ export const pt = {
     },
     renamed: 'Renomeado para {{name}}',
     trashed: '{{name}} foi para a lixeira',
+    copied: 'Arquivo copiado',
     propertiesDialog: {
       close: 'Fechar',
       loadFailed: 'Não foi possível carregar as propriedades',

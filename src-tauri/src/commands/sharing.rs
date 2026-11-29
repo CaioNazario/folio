@@ -1,7 +1,7 @@
 //! Handing documents to the system (spec 10). The frontend sends an id; the
 //! core resolves the path, which never crosses the bridge.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use folio_core::Error;
 use folio_core::paths::RelativePath;
@@ -35,6 +35,28 @@ pub fn show_dir_in_folder(
     app.opener()
         .open_path(dir.to_string_lossy(), None::<&str>)
         .map_err(|e| bridged(Error::io(&dir, std::io::Error::other(e.to_string()))))
+}
+
+/// Puts the document `id` on the clipboard as a file (`text/uri-list`), to
+/// paste in the file manager or a messaging app (spec 10, "Copiar arquivo").
+#[tauri::command]
+pub fn copy_document_file(state: State<'_, AppState>, id: Uuid) -> CommandResult<()> {
+    let file = with_workspace(&state, |workspace| workspace.document_file(id))?;
+    copy_file(&state, file).map_err(bridged)
+}
+
+/// Sets `file` on the clipboard kept in the app state, creating it once.
+fn copy_file(state: &AppState, file: PathBuf) -> folio_core::Result<()> {
+    let unavailable = |e: arboard::Error| Error::ClipboardUnavailable(e.to_string());
+    let mut kept = state
+        .clipboard
+        .lock()
+        .map_err(|_| Error::ClipboardUnavailable("clipboard lock poisoned".into()))?;
+    if kept.is_none() {
+        *kept = Some(arboard::Clipboard::new().map_err(unavailable)?);
+    }
+    let clipboard = kept.as_mut().expect("created above");
+    clipboard.set().file_list(&[file]).map_err(unavailable)
 }
 
 /// Shows `file` in the file manager.

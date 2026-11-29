@@ -169,6 +169,7 @@ export const en = {
     },
     renamed: 'Renamed to {{name}}',
     trashed: '{{name}} moved to the trash',
+    copied: 'File copied',
     propertiesDialog: {
       close: 'Close',
       loadFailed: 'Could not load the properties',

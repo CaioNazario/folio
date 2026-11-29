@@ -21,6 +21,11 @@ export function showDocumentInFolder(id: string): Promise<void> {
   return invoke('show_document_in_folder', { id })
 }
 
+// The file goes on the clipboard, served by the app while it runs.
+export function copyDocumentFile(id: string): Promise<void> {
+  return invoke('copy_document_file', { id })
+}
+
 export function trashDocument(id: string): Promise<void> {
   return invoke('trash_document', { id })
 }

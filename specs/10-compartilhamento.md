@@ -20,7 +20,13 @@ Resolver antes de implementar a parte que cada spike bloqueia. O resultado vai p
 4. Depois de trocar de janela e voltar (no Wayland, o conteúdo some se o app que copiou não estiver mais servindo o clipboard)
 5. Repetir num ambiente X11, para o Linux fora do Omarchy
 
-**Resultado:** pendente. Se não funcionar de forma confiável, "Copiar arquivo" sai da 0.1.0 no Linux.
+**Resultado (28/11/2026):** passou no Omarchy (Hyprland). O `arboard` 3.7 com `wayland-data-control` oferece `text/uri-list` (mais os tipos de texto), e o Nautilus não exigiu `x-special/gnome-copied-files`:
+
+1. Nautilus: colar cria a cópia; colar de novo pergunta se sobrescreve, que é o comportamento dele.
+2. WhatsApp Web, no Brave: colar na caixa de mensagem vira anexo, com o nome do arquivo.
+3. Trocar de janela e voltar: o clipboard continua servido enquanto o processo que copiou está aberto.
+
+Não testados: Thunar, Telegram Desktop e Firefox (não instalados no ambiente de teste) e X11.
 
 ### S9 · Arrastar para fora no WebKitGTK/Wayland
 
@@ -43,7 +49,7 @@ Resolver antes de implementar a parte que cada spike bloqueia. O resultado vai p
 |---|---|---|
 | Mostrar na pasta | Sim | Não se aplica |
 | Arrastar para fora | Sim, se o S9 passar | Não se aplica |
-| Copiar arquivo | Sim, se o S8 passar | Não se aplica |
+| Copiar arquivo | Sim (S8 passou) | Não se aplica |
 | Compartilhar via… | Não se aplica | Share sheet nativo com `FileProvider`, especificado com a versão Android |
 
 **O frontend nunca recebe caminho.** Toda ação é um command que recebe o id do documento (ou o nome, na Entrada, spec 09); o core resolve o caminho e o `src-tauri` chama o plugin do lado do Rust. Por isso as capabilities do webview não liberam as APIs JavaScript do `plugin-opener` nem do clipboard.
@@ -70,7 +76,8 @@ Resolver antes de implementar a parte que cada spike bloqueia. O resultado vai p
 
 - Coloca o documento no clipboard como `text/uri-list` (`file:///…`), pelo `arboard`, para colar no gerenciador de arquivos ou num app de mensagens.
 - **No Wayland, o Folio precisa continuar servindo o clipboard:** o objeto do `arboard` vive no estado do app enquanto ele estiver aberto. Fechar o Folio esvazia o clipboard; o toast diz "Arquivo copiado".
-- Item do menu Mais e atalho `Ctrl+C` com um documento selecionado na árvore (fora de campos de texto e sem texto selecionado no palco, onde `Ctrl+C` copia o texto).
+- Item do menu Mais, do menu de contexto dos documentos, e atalho `Ctrl+C` com um documento selecionado na árvore: o documento aberto, ou o que a importação destacou (fora de campos de texto e sem texto selecionado no palco, onde `Ctrl+C` copia o texto).
+- Sem clipboard para servir (compositor sem data-control), o toast de erro diz `ClipboardUnavailable`.
 
 ## Onde as ações aparecem
 

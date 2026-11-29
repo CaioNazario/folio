@@ -26,7 +26,7 @@ test('a document of the tree opens its menu with the items of the More menu', as
   fireEvent.contextMenu(section(sidebar, pt.sidebar.projects).getByRole('button', { name: 'Leia-me.txt' }))
 
   const items = (await screen.findAllByRole('menuitem')).map((item) => item.textContent)
-  expect(items).toEqual([pt.document.rename, pt.document.showInFolder, pt.document.properties, pt.document.trash])
+  expect(items).toEqual([pt.document.rename, pt.document.showInFolder, pt.document.copyFile, pt.document.properties, pt.document.trash])
 })
 
 test('trashing from the menu of a tree row sends that document to the trash', async () => {
