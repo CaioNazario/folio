@@ -19,7 +19,13 @@ Grid de 3 colunas iguais, gap 10, margin-top 32.
 | file-plus | Converter arquivo | PDF, Markdown, TXT ou DOCX |
 | folder-plus | Novo projeto | Agrupe documentos por contexto |
 
-Os cards não têm ação no protótipo. No produto, cada um ganha a sua com o command correspondente: Importar (`specs/09-entrada.md`, já ligado: abre o seletor de arquivos), Converter (`specs/08-conversao.md`) e Novo projeto (`specs/03-workspace.md`); até lá, ficam visíveis e sem ação.
+Os cards não têm ação no protótipo. No produto:
+
+- **Importar arquivos:** abre o seletor de arquivos (`specs/09-entrada.md`, "Importação").
+- **Novo projeto** (`specs/03-workspace.md`, "Criar projeto"): abre o diálogo "Novo projeto" (Dialog de `06-components.md`) com o campo do nome (rótulo acessível "Nome do projeto", com foco ao abrir) e o botão "Criar", à direita, desabilitado com o campo vazio. `Enter` também cria.
+  - Um nome que o core recusa (já existe, inválido) mostra o motivo abaixo do campo, 12px `--danger`, e o diálogo continua aberto.
+  - Criado, o diálogo fecha, o projeto aparece na árvore e o toast confirma "Projeto {nome} criado". Fechar o diálogo descarta o nome digitado.
+- **Converter arquivo:** visível e sem ação. Converter um arquivo do disco espera uma spec (`ideias.md`); hoje a conversão parte do documento aberto (`05-document-view.md`).
 
 ## Continuar de onde parou
 - Cabeçalho (margin-top 40): flex, `align-items: baseline`, `space-between`

@@ -17,6 +17,8 @@ import { InboxArea } from '@/features/inbox/components/InboxArea'
 import { inboxCount } from '@/features/inbox/inboxData'
 import { useInbox } from '@/features/inbox/useInbox'
 import { useImportFlow, useInboxArea } from './useInboxArea'
+import { NewProjectDialog } from '@/features/projects/components/NewProjectDialog'
+import { useNewProject } from '@/features/projects/useNewProject'
 import { Sidebar } from '@/features/sidebar/components/Sidebar'
 import type { ConversionLink } from '@/lib/bindings/ConversionLink'
 import type { Document } from '@/lib/bindings/Document'
@@ -33,11 +35,10 @@ const PENDING_ACTIONS: Omit<DocumentActions, 'onRetry' | 'onLink' | 'onPassword'
   onTrash: noop,
 }
 
-// Conversion, new project and the full recents list arrive with their
-// commands (specs 03, 06 and 08).
-const PENDING_HOME_ACTIONS: Omit<HomeActions, 'onOpenDocument' | 'onToggleProject' | 'onImport'> = {
+// Converting a file from the disk waits for a spec (ideias.md), and the full
+// recents list for its command (spec 06).
+const PENDING_HOME_ACTIONS: Omit<HomeActions, 'onOpenDocument' | 'onToggleProject' | 'onImport' | 'onNewProject'> = {
   onConvert: noop,
-  onNewProject: noop,
   onSeeAllRecents: noop,
 }
 
@@ -69,9 +70,10 @@ export function Shell() {
     openDocument({ id: linked.id, name: linked.name })
   }
   const importing = useImportFlow(view, reload, sidebar.tree.reveal)
+  const newProject = useNewProject(reload)
   const now = new Date()
   const actions = { onHome: goHome, onImport: importing.pick, onOpenInbox: openInbox, onOpenDocument: openDocument, onTogglePin: sidebar.togglePin }
-  const homeActions = { ...PENDING_HOME_ACTIONS, onImport: importing.pick, onOpenDocument: openDocument, onToggleProject: sidebar.tree.toggle }
+  const homeActions = { ...PENDING_HOME_ACTIONS, onImport: importing.pick, onNewProject: newProject.start, onOpenDocument: openDocument, onToggleProject: sidebar.tree.toggle }
   const inboxActions = useInboxArea(view, reload)
   const inboxRow = inbox.hidden ? null : { count: inboxCount(inbox.listing), active: view.inbox !== null }
   const homeData = { recents: sidebar.data.recents, projects: sidebar.tree.root.folders }
@@ -92,6 +94,7 @@ export function Shell() {
         <ProtectedConvertDialog open={conversion.dialogOpen} knownPassword={password} onConfirm={conversion.confirm} onClose={conversion.close} />
         <PropertiesDialog properties={properties.properties} onClose={properties.close} onOpenDocument={openLinked} />
         <ImportDialog open={importing.asking} onChoose={importing.choose} onClose={importing.close} />
+        <NewProjectDialog open={newProject.asking} name={newProject.name} error={newProject.error} onNameChange={newProject.setName} onCreate={newProject.create} onClose={newProject.close} />
         <ToastViewport />
       </main>
     </div>

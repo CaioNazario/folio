@@ -20,6 +20,7 @@ macro_rules! command_list {
             $crate::commands::library::toggle_favorite_dir,
             $crate::commands::library::get_recent_documents,
             $crate::commands::library::get_workspace_summary,
+            $crate::commands::dirs::create_project,
             $crate::commands::documents::record_opened,
             $crate::commands::documents::get_text_content,
             $crate::commands::documents::open_document,
@@ -47,6 +48,7 @@ macro_rules! command_list {
 }
 
 pub mod conversion;
+pub mod dirs;
 pub mod documents;
 pub mod inbox;
 pub mod library;

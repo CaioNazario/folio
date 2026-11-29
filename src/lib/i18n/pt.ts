@@ -74,6 +74,15 @@ export const pt = {
     alreadyInWorkspace_one: 'Este documento já está no workspace',
     alreadyInWorkspace_other: '{{count, number}} documentos já estão no workspace',
   },
+  projects: {
+    new: {
+      title: 'Novo projeto',
+      name: 'Nome do projeto',
+      create: 'Criar',
+      close: 'Fechar',
+    },
+    created: 'Projeto {{name}} criado',
+  },
   preferences: {
     theme: {
       light: 'Tema claro',

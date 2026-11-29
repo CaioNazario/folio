@@ -73,6 +73,15 @@ export const en = {
     alreadyInWorkspace_one: 'This document is already in the workspace',
     alreadyInWorkspace_other: '{{count, number}} documents are already in the workspace',
   },
+  projects: {
+    new: {
+      title: 'New project',
+      name: 'Project name',
+      create: 'Create',
+      close: 'Close',
+    },
+    created: 'Project {{name}} created',
+  },
   preferences: {
     theme: {
       light: 'Light theme',
