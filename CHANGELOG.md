@@ -14,6 +14,7 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 - "Show in folder" opens the file manager with the document selected, from the More menu of the open document and of a file in the inbox.
 - "Copy file" puts the document on the clipboard, to paste in the file manager or a messaging app, from the More menu, the right-click menu or Ctrl+C on the selected document.
 - Drag a document of the sidebar onto a folder to move it there: the folder under the cursor lights up, a closed folder opens when the cursor rests on it, the list scrolls near its edges, and Esc cancels. Dragged out of the window, the document becomes a copy for the file manager or a messaging app.
+- The sidebar can be collapsed to a narrow strip, from a button in its header or with Ctrl+B, leaving the width of the window to the document.
 - A right click on a document of the sidebar (tree, favorites, recents) or of the inbox opens its menu: rename, show in folder, properties and trash.
 - A right click on a project or folder renames it, shows it in the file manager or sends it to the trash, after a confirmation.
 - Projects and folders can get an icon from a list of 15, chosen in their menu; it shows in the tree and on the project cards of the Home.

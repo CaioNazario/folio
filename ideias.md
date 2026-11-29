@@ -56,3 +56,25 @@ Cada ideia diz de onde veio, o que já existe e o que falta decidir.
 **Opções:**
 - **Tags** (preferida): o documento continua num lugar só e aparece em vários contextos. "Adicionar tag" está fora da 0.1.0.
 - **"Copiar para…"** no menu Mais: cópia explícita para outro destino. O risco é ter duas versões que divergem sem aviso.
+
+## Abrir pelo sistema ("preview")
+
+**De onde veio:** o mantenedor, em 29/11/2026. Com o Folio definido como app padrão para documentos, abrir um arquivo pelo sistema (gerenciador de arquivos, navegador) o mostra direto no leitor. Hoje o app não recebe o arquivo dessa forma, e o `tauri-plugin-single-instance` que a spec 03 cita não está instalado.
+
+**Ideia:**
+- Aberto por um arquivo, o Folio mostra o documento no leitor com a **sidebar recolhida**, com o botão para mostrá-la de volta (o mesmo do layout, `Design/specs/02-layout.md`). Aberto pelo menu de apps, mostra a sidebar, como sempre.
+
+**Recomendações para a spec:**
+
+| Situação | Recomendação |
+|---|---|
+| Arquivo dentro do workspace | Abre como documento normal: entra nos recentes, guarda a posição, aparece selecionado na árvore |
+| Arquivo fora do workspace (Downloads, pendrive, anexo) | Abre como a pré-visualização da Entrada: só leitura, sem recentes, com "Importar para…" |
+| Folio já aberto | Foca a janela e abre o arquivo nela, sem segunda janela (`tauri-plugin-single-instance`) |
+| Sem workspace ainda (primeira execução) | Mostra o arquivo mesmo assim; a escolha do workspace fica para quando a sidebar abrir |
+| Virar app padrão | O `install.sh` registra o Folio para PDF, DOCX, MD e TXT (`MimeType` no `.desktop`); o usuário escolhe no sistema se ele é o padrão |
+| Sidebar recolhida pelo botão, fora do preview | Não é lembrada: toda abertura normal mostra a sidebar |
+
+**O que já existe:** a leitura de arquivo fora do workspace da pré-visualização da Entrada (`inbox_text_content` e afins, hoje presos à pasta da Entrada) e o botão de recolher a sidebar.
+
+**A decidir:** se o core ganha uma leitura de arquivo externo genérica (por caminho) ou se reaproveita a da Entrada.

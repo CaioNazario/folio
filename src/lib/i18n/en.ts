@@ -6,6 +6,8 @@ export const en = {
     name: 'Folio',
   },
   shell: {
+    collapseSidebar: 'Collapse sidebar',
+    expandSidebar: 'Show sidebar',
     sidebar: 'Sidebar',
   },
   common: {

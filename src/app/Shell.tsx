@@ -27,6 +27,8 @@ import { useMainView } from './useMainView'
 import { forDocument, useDocumentFiles } from './useDocumentFiles'
 import { useFolderMenu } from './useFolderMenu'
 import { useCopyShortcut } from './useCopyShortcut'
+import { useSidebarToggle } from './useSidebarToggle'
+import { SidebarRail } from '@/features/sidebar/components/SidebarRail'
 import { RenameFolderDialog } from '@/features/folders/components/RenameFolderDialog'
 import { TrashFolderDialog } from '@/features/folders/components/TrashFolderDialog'
 import { RenameDocumentDialog } from '@/features/document/components/RenameDocumentDialog'
@@ -72,6 +74,7 @@ export function Shell() {
   const files = useDocumentFiles(view, reload)
   const folders = useFolderMenu(view, reload)
   useCopyShortcut(view.selectedId, files.onCopyFile)
+  const sidebarToggle = useSidebarToggle()
   const now = new Date()
   const documentMenu = { onRename: files.onRename, onShowInFolder: files.onShowInFolder, onCopyFile: files.onCopyFile, onProperties: ({ id }: DocumentRef) => properties.open(id), onTrash: files.onTrash }
   const actions = { documentMenu, folderMenu: folders.menu, documentDrag: files.drag, onHome: goHome, onImport: importing.pick, onOpenInbox: openInbox, onOpenDocument: openDocument, onTogglePin: sidebar.togglePin }
@@ -86,7 +89,8 @@ export function Shell() {
   )
   return (
     <div className="flex h-screen w-full overflow-hidden bg-bg font-sans text-tx-2">
-      <Sidebar data={sidebar.data} tree={sidebar.tree} inbox={inboxRow} actions={actions} selectedId={view.selectedId} now={now} />
+      <Sidebar data={sidebar.data} tree={sidebar.tree} inbox={inboxRow} actions={actions} selectedId={view.selectedId} now={now} collapsed={!sidebarToggle.open} onCollapse={sidebarToggle.toggle} />
+      {!sidebarToggle.open && <SidebarRail onExpand={sidebarToggle.toggle} />}
       <main className="relative flex min-w-0 flex-1 flex-col">
         {document ? (
           <DocumentView document={document} content={content} reader={reader} actions={{ onCopyFile: forDocument(document, files.onCopyFile), onRename: forDocument(document, files.onRename), onTrash: forDocument(document, files.onTrash), onShowInFolder: forDocument(document, files.onShowInFolder), onConvert: conversion.onConvert, onRetry: retry, onLink, onPassword: submitPassword, onProperties: forDocument(document, ({ id }) => properties.open(id)) }} />

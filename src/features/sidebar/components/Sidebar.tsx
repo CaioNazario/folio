@@ -1,5 +1,7 @@
+import { PanelLeftClose } from 'lucide-react'
 import { useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Button } from '@/components/ui/button'
 import { Logo } from '@/components/ui/logo'
 import { useDocumentDrag } from '../useDocumentDrag'
 import { DragGhost } from './DragGhost'
@@ -20,10 +22,13 @@ type SidebarProps = {
   actions: SidebarActions
   selectedId: string | null
   now: Date
+  /** Collapsed, it stays mounted but hidden, so it comes back as it was. */
+  collapsed: boolean
+  onCollapse: () => void
 }
 
 // Sidebar column (Design/specs/02-layout.md and 03-sidebar.md).
-export function Sidebar({ data, tree, inbox, actions, selectedId, now }: SidebarProps) {
+export function Sidebar({ data, tree, inbox, actions, selectedId, now, collapsed, onCollapse }: SidebarProps) {
   const { t } = useTranslation()
   const pinnedKeys = useMemo(() => new Set(data.favorites.map((item) => item.key)), [data.favorites])
   const shared = { pinnedKeys, onOpenDocument: actions.onOpenDocument, onTogglePin: actions.onTogglePin }
@@ -33,7 +38,8 @@ export function Sidebar({ data, tree, inbox, actions, selectedId, now }: Sidebar
   return (
     <aside
       aria-label={t('shell.sidebar')}
-      className="flex min-w-[196px] flex-[0_0_min(272px,24vw)] flex-col border-r border-surf-4 bg-bg"
+      hidden={collapsed}
+      className="flex min-w-[196px] flex-[0_0_min(272px,24vw)] flex-col border-r border-surf-4 bg-bg [&[hidden]]:hidden"
     >
       <header className="flex h-[46px] shrink-0 items-center gap-[9px] border-b border-line-1 px-[14px] text-tx-1">
         <button
@@ -45,6 +51,9 @@ export function Sidebar({ data, tree, inbox, actions, selectedId, now }: Sidebar
         >
           <Logo />
         </button>
+        <Button variant="iconSmall" className="ml-auto" title={t('shell.collapseSidebar')} aria-label={t('shell.collapseSidebar')} onClick={onCollapse}>
+          <PanelLeftClose />
+        </Button>
       </header>
       <Actions onImport={actions.onImport} />
       <RowContexts documentMenu={actions.documentMenu} folderMenu={actions.folderMenu} drag={drag}>
