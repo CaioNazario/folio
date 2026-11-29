@@ -39,4 +39,5 @@ export type InboxActions = {
   onOpen: (item: InboxItem) => void
   onMove: (item: InboxItem, destination: Destination) => void
   onTrash: (item: InboxItem) => void
+  onShowInFolder: (item: InboxItem) => void
 }

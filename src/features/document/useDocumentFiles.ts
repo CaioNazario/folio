@@ -3,7 +3,7 @@ import { useToast } from '@/components/ui/toast-context'
 import type { Document } from '@/lib/bindings/Document'
 import { useNamePrompt } from '@/lib/useNamePrompt'
 import { useReportError } from '@/lib/useReportError'
-import { renameDocument, trashDocument } from './api'
+import { renameDocument, showDocumentInFolder, trashDocument } from './api'
 import { splitExtension } from './documentData'
 import type { OpenDocument } from './types'
 
@@ -23,6 +23,13 @@ export function useRenameDocument(target: Target | null, onRenamed: (document: D
   )
   const { stem, extension } = splitExtension(target?.name ?? '')
   return { prompt, extension, start: () => prompt.start(stem) }
+}
+
+// "Mostrar na pasta" (specs/10-compartilhamento.md): the file manager opens
+// with the document selected.
+export function useShowInFolder() {
+  const report = useReportError()
+  return ({ id }: Target) => void showDocumentInFolder(id).catch(report)
 }
 
 // "Mover para lixeira": straight to the system trash, which can restore it.

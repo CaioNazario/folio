@@ -1,10 +1,10 @@
 import type { OpenDocument } from '@/features/document/types'
-import { useRenameDocument, useTrashDocument } from '@/features/document/useDocumentFiles'
+import { useRenameDocument, useShowInFolder, useTrashDocument } from '@/features/document/useDocumentFiles'
 import type { useMainView } from './useMainView'
 
 type MainView = ReturnType<typeof useMainView>
 
-// What renaming or trashing the open document does to the window: a renamed
+// Renaming, trashing and showing the open document, and what that does to the window: a renamed
 // document opens again under its new name; a trashed one leaves for the Home.
 export function useOpenDocumentFiles(document: OpenDocument | null, view: MainView, reloadSidebar: () => void) {
   const rename = useRenameDocument(document, ({ id, name }) => {
@@ -15,8 +15,12 @@ export function useOpenDocumentFiles(document: OpenDocument | null, view: MainVi
     view.goHome()
     reloadSidebar()
   })
+  const show = useShowInFolder()
   const onTrash = () => {
     if (document) trash(document)
   }
-  return { rename, onRename: rename.start, onTrash }
+  const onShowInFolder = () => {
+    if (document) show(document)
+  }
+  return { rename, onRename: rename.start, onTrash, onShowInFolder }
 }

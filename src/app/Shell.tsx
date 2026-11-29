@@ -29,9 +29,8 @@ import { RenameDocumentDialog } from '@/features/document/components/RenameDocum
 
 const noop = () => undefined
 
-// Showing and copying the file arrive with spec 10.
-const PENDING_ACTIONS: Pick<DocumentActions, 'onShowInFolder' | 'onCopyFile'> = {
-  onShowInFolder: noop,
+// Copying the file waits for spike S8 (specs/10-compartilhamento.md).
+const PENDING_ACTIONS: Pick<DocumentActions, 'onCopyFile'> = {
   onCopyFile: noop,
 }
 
@@ -88,7 +87,7 @@ export function Shell() {
       <Sidebar data={sidebar.data} tree={sidebar.tree} inbox={inboxRow} actions={actions} selectedId={view.selectedId} now={now} />
       <main className="relative flex min-w-0 flex-1 flex-col">
         {document ? (
-          <DocumentView document={document} content={content} reader={reader} actions={{ ...PENDING_ACTIONS, onRename: files.onRename, onTrash: files.onTrash, onConvert: conversion.onConvert, onRetry: retry, onLink, onPassword: submitPassword, onProperties: properties.open }} />
+          <DocumentView document={document} content={content} reader={reader} actions={{ ...PENDING_ACTIONS, onRename: files.onRename, onTrash: files.onTrash, onShowInFolder: files.onShowInFolder, onConvert: conversion.onConvert, onRetry: retry, onLink, onPassword: submitPassword, onProperties: properties.open }} />
         ) : (
           idle
         )}

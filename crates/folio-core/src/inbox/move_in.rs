@@ -36,7 +36,7 @@ impl Workspace {
 
 /// The path of the file `file_name` of the inbox folder, checked before any
 /// action: a plain name, and still on disk (spec 09, "Identidade").
-pub(crate) fn inbox_file(inbox: &Path, file_name: &[u8]) -> Result<PathBuf> {
+pub fn inbox_file(inbox: &Path, file_name: &[u8]) -> Result<PathBuf> {
     check_plain_file_name(file_name)?;
     let path = inbox.join(os_bytes::from_bytes(file_name));
     if std::fs::symlink_metadata(&path).is_err() {

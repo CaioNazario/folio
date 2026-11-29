@@ -53,7 +53,8 @@ Resolver antes de implementar a parte que cada spike bloqueia. O resultado vai p
 ### Mostrar na pasta
 
 - Abre o gerenciador de arquivos com o documento selecionado: `reveal_item_in_dir` do `tauri-plugin-opener`, que no Linux usa a interface D-Bus `org.freedesktop.FileManager1` (Nautilus, Thunar, Dolphin).
-- Sem essa interface, abre a pasta do documento, sem seleção.
+- Sem essa interface, abre a pasta do documento, sem seleção: o plugin recorre ao portal `org.freedesktop.portal.OpenURI` (`OpenDirectory`).
+- Na Entrada (spec 09), o arquivo é indicado pelo nome, como nas outras ações dela.
 - Num link simbólico (spec 04), mostra o link, no workspace, não o arquivo real.
 - Para projeto ou pasta, abre o próprio diretório.
 - É o item "Abrir pasta no sistema" do menu Mais (`Design/specs/05-document-view.md`), com o texto trocado para "Mostrar na pasta", que diz melhor o que acontece.

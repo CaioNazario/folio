@@ -9,7 +9,7 @@ export function ItemControls({ item, actions }: ItemControlsProps) {
   return (
     <div className="flex shrink-0 items-center gap-1.5">
       <MoveMenu onMove={(destination) => actions.onMove(item, destination)} />
-      <ItemMenu onTrash={() => actions.onTrash(item)} />
+      <ItemMenu onShowInFolder={() => actions.onShowInFolder(item)} onTrash={() => actions.onTrash(item)} />
     </div>
   )
 }

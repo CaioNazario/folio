@@ -176,3 +176,15 @@ pub fn get_inbox_document_bytes(
     let bytes = inbox::inbox_document_bytes(&dir, &file_name, password.as_deref());
     bytes.map(Response::new).map_err(bridged)
 }
+
+/// Opens the file manager with the inbox file `file_name` selected (spec 10).
+#[tauri::command]
+pub fn show_inbox_file_in_folder(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    file_name: Vec<u8>,
+) -> CommandResult<()> {
+    let dir = inbox_dir(&app, &state).map_err(bridged)?;
+    let file = inbox::inbox_file(&dir, &file_name).map_err(bridged)?;
+    super::sharing::reveal(&app, &file)
+}

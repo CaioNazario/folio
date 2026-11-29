@@ -102,3 +102,8 @@ export function onInboxChanged(
 ): Promise<UnlistenFn> {
   return listen<InboxDocument[]>("inbox", (event) => handler(event.payload));
 }
+
+// Opens the file manager with the file selected (specs/10-compartilhamento.md).
+export function showInboxFileInFolder(fileName: number[]): Promise<void> {
+  return invoke("show_inbox_file_in_folder", { fileName });
+}

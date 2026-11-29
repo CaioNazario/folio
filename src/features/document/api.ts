@@ -16,6 +16,11 @@ export function renameDocument(id: string, newStem: string): Promise<Document> {
   return invoke<Document>('rename_document', { id, newStem })
 }
 
+// The core finds the file; the path never reaches the UI (specs/10-compartilhamento.md).
+export function showDocumentInFolder(id: string): Promise<void> {
+  return invoke('show_document_in_folder', { id })
+}
+
 export function trashDocument(id: string): Promise<void> {
   return invoke('trash_document', { id })
 }

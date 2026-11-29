@@ -3,13 +3,10 @@ import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 
-type ItemMenuProps = { onTrash: () => void }
+type ItemMenuProps = { onShowInFolder: () => void; onTrash: () => void }
 
-const noop = () => undefined
-
-// The "Mais" menu of a file of the inbox. "Mostrar na pasta" arrives with its
-// command (specs/10-compartilhamento.md), like in the Reader's menu.
-export function ItemMenu({ onTrash }: ItemMenuProps) {
+// The "Mais" menu of a file of the inbox (specs/09-entrada.md, "Ações").
+export function ItemMenu({ onShowInFolder, onTrash }: ItemMenuProps) {
   const { t } = useTranslation()
   return (
     <DropdownMenu modal={false}>
@@ -19,7 +16,7 @@ export function ItemMenu({ onTrash }: ItemMenuProps) {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-[186px]">
-        <DropdownMenuItem onSelect={noop}>{t('document.showInFolder')}</DropdownMenuItem>
+        <DropdownMenuItem onSelect={onShowInFolder}>{t('document.showInFolder')}</DropdownMenuItem>
         <DropdownMenuItem variant="danger" onSelect={onTrash}>
           {t('document.trash')}
         </DropdownMenuItem>

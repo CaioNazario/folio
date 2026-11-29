@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { useToast } from '@/components/ui/toast-context'
 import type { Document } from '@/lib/bindings/Document'
 import { useReportError } from '@/lib/useReportError'
-import { moveFromInbox, trashFromInbox } from './api'
+import { moveFromInbox, showInboxFileInFolder, trashFromInbox } from './api'
 import type { Destination, InboxActions, InboxItem } from './types'
 
 export type InboxEvents = {
@@ -12,7 +12,14 @@ export type InboxEvents = {
   onTrashed: (item: InboxItem) => void
 }
 
-// Moving and trashing a file of the inbox, confirmed by a toast. The inbox
+// Showing a file of the inbox in the file manager (specs/10-compartilhamento.md).
+function useShowInboxFile() {
+  const report = useReportError()
+  return (item: InboxItem) => void showInboxFileInFolder(item.fileName).catch(report)
+}
+
+// Moving and trashing a file of the inbox, confirmed by a toast, and showing
+// it in the file manager. The inbox
 // relists by itself: the file leaving its folder wakes the watcher.
 export function useInboxActions(events: InboxEvents): InboxActions {
   const { t } = useTranslation()
@@ -32,5 +39,5 @@ export function useInboxActions(events: InboxEvents): InboxActions {
         events.onTrashed(item)
       })
       .catch(report)
-  return { onOpen: events.onOpen, onMove, onTrash }
+  return { onOpen: events.onOpen, onMove, onTrash, onShowInFolder: useShowInboxFile() }
 }

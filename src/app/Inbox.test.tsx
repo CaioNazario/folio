@@ -163,6 +163,14 @@ test('trashing a file of the inbox confirms it', async () => {
   expect(await screen.findByText('Notas.txt foi para a lixeira')).toBeInTheDocument()
 })
 
+test('Mostrar na pasta shows a file of the inbox in the file manager', async () => {
+  const { calls, user } = await openInbox({ list_inbox: () => [NOTAS], show_inbox_file_in_folder: () => null })
+  await user.click(main().getByRole('button', { name: pt.document.more }))
+  await user.click(await screen.findByRole('menuitem', { name: pt.document.showInFolder }))
+
+  expect(calls).toContainEqual({ cmd: 'show_inbox_file_in_folder', args: { fileName: NOTAS.fileName } })
+})
+
 test('a file gone from the inbox before the move is reported', async () => {
   const gone = () => {
     throw { kind: 'InboxDocumentNotFound', name: 'Notas.txt' }

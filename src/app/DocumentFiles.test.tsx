@@ -65,3 +65,9 @@ test('Mover para lixeira sends the open document to the trash and goes back to t
   expect(await screen.findByText('Leia-me.txt foi para a lixeira')).toBeInTheDocument()
   expect(screen.getByRole('heading', { name: pt.home.title })).toBeInTheDocument()
 })
+
+test('Mostrar na pasta asks the core to show the open document in the file manager', async () => {
+  const { calls } = await openMenuItem(pt.document.showInFolder, { show_document_in_folder: () => null })
+
+  expect(calls).toContainEqual({ cmd: 'show_document_in_folder', args: { id: 'd-readme' } })
+})

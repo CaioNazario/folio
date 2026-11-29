@@ -15,6 +15,7 @@ pub use changes::ListingTracker;
 pub use import::ImportReport;
 pub use list::{InboxDocument, list_inbox};
 pub use location::{default_inbox_dir, inbox_is_hidden};
+pub use move_in::inbox_file;
 pub use preview::{inbox_document_bytes, inbox_markdown_content, inbox_text_content};
 pub use trash::trash_from_inbox;
 pub use watch::{InboxWatcher, watch_inbox};

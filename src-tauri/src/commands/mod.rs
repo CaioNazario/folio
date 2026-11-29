@@ -31,6 +31,8 @@ macro_rules! command_list {
             $crate::commands::documents::save_position,
             $crate::commands::document_ops::rename_document,
             $crate::commands::document_ops::trash_document,
+            $crate::commands::sharing::show_document_in_folder,
+            $crate::commands::inbox::show_inbox_file_in_folder,
             $crate::commands::conversion::convert_document,
             $crate::commands::conversion::cancel_conversion,
             $crate::commands::inbox::get_inbox_dir,
@@ -56,6 +58,7 @@ pub mod documents;
 pub mod inbox;
 pub mod library;
 pub mod preferences;
+pub mod sharing;
 pub mod workspace;
 
 use folio_core::Error;
