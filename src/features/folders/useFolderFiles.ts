@@ -4,7 +4,7 @@ import { useToast } from '@/components/ui/toast-context'
 import type { FolderRef } from '@/features/sidebar/types'
 import { useNamePrompt } from '@/lib/useNamePrompt'
 import { useReportError } from '@/lib/useReportError'
-import { renameDir, showDirInFolder, trashDir } from './api'
+import { renameDir, setDirIcon, showDirInFolder, trashDir } from './api'
 
 // "Renomear" on a project or folder (Design/specs/03-sidebar.md): its whole
 // name, in the name dialog.
@@ -40,6 +40,12 @@ export function useTrashFolder(onTrashed: () => void) {
   }
   const confirm = () => asking && void trashDir(asking.path).then(() => trashed(asking)).catch(report)
   return { asking, start: setAsking, confirm, close: () => setAsking(null) }
+}
+
+// "Ícone": applied as soon as it is chosen.
+export function useSetFolderIcon(onChanged: () => void) {
+  const report = useReportError()
+  return (folder: FolderRef, icon: string | null) => void setDirIcon(folder.path, icon).then(onChanged).catch(report)
 }
 
 // "Mostrar na pasta": the file manager opens the directory itself.

@@ -44,7 +44,7 @@ Os cards não têm ação no protótipo. No produto:
 - Rótulo "Projetos" (margin-top 36, mesmo estilo de rótulo da home)
 - Grid de 4 colunas, gap 10, margin-top 12
 - Card: mesmo estilo do card de ação
-  - Ícone `folder` 16px `--icon`
+  - Ícone `folder` 16px `--icon`, ou o ícone escolhido para o projeto (`03-sidebar.md`, "Ícone de projeto e pasta")
   - Nome (margin-top 12): 13/500
   - Contagem (margin-top 2): Mono 11px `--tx-10`, "{n} documentos"
 - Clique: abre/fecha o projeto na sidebar (não muda de view)

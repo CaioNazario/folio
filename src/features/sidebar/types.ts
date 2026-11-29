@@ -12,7 +12,8 @@ export type PinTarget = { kind: 'document'; id: string } | { kind: 'folder'; pat
 
 export type FavoriteItem = { key: string; name: string; target: PinTarget }
 
-export type TreeFolder = FolderRef & { key: string; count: number; otherWorkspace: boolean }
+/** `icon` is the Lucide name chosen for it, null for the default folder. */
+export type TreeFolder = FolderRef & { key: string; count: number; otherWorkspace: boolean; icon: string | null }
 
 export type TreeDocument = DocumentRef & { valid: boolean }
 
@@ -55,6 +56,7 @@ export type DocumentMenuActions = {
 export type FolderMenuActions = {
   onRename: (folder: FolderRef) => void
   onShowInFolder: (folder: FolderRef) => void
+  onIcon: (folder: FolderRef, icon: string | null) => void
   onTrash: (folder: FolderRef) => void
 }
 

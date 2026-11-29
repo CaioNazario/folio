@@ -25,6 +25,19 @@ pub fn trash_dir(state: State<'_, AppState>, path: RelativePath) -> CommandResul
     with_workspace(&state, |workspace| workspace.delete_dir(&path))
 }
 
+/// Gives the project or folder at `path` the icon `icon`, a Lucide name from
+/// the frontend's list; `null` goes back to the default folder.
+#[tauri::command]
+pub fn set_dir_icon(
+    state: State<'_, AppState>,
+    path: RelativePath,
+    icon: Option<String>,
+) -> CommandResult<()> {
+    with_workspace(&state, |workspace| {
+        workspace.set_icon(&path, icon.as_deref())
+    })
+}
+
 /// Creates the project `name` at the workspace root and returns its path.
 #[tauri::command]
 pub fn create_project(state: State<'_, AppState>, name: String) -> CommandResult<RelativePath> {

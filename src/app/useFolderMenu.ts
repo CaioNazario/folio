@@ -1,4 +1,4 @@
-import { useRenameFolder, useShowFolder, useTrashFolder } from '@/features/folders/useFolderFiles'
+import { useRenameFolder, useSetFolderIcon, useShowFolder, useTrashFolder } from '@/features/folders/useFolderFiles'
 import type { useMainView } from './useMainView'
 
 type MainView = ReturnType<typeof useMainView>
@@ -13,6 +13,6 @@ export function useFolderMenu(view: MainView, reloadSidebar: () => void) {
   }
   const rename = useRenameFolder(changed)
   const trash = useTrashFolder(changed)
-  const menu = { onRename: rename.start, onShowInFolder: useShowFolder(), onTrash: trash.start }
+  const menu = { onRename: rename.start, onShowInFolder: useShowFolder(), onIcon: useSetFolderIcon(reloadSidebar), onTrash: trash.start }
   return { rename, trash, menu }
 }

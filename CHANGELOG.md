@@ -14,6 +14,7 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 - "Show in folder" opens the file manager with the document selected, from the More menu of the open document and of a file in the inbox.
 - A right click on a document of the sidebar (tree, favorites, recents) or of the inbox opens its menu: rename, show in folder, properties and trash.
 - A right click on a project or folder renames it, shows it in the file manager or sends it to the trash, after a confirmation.
+- Projects and folders can get an icon from a list of 15, chosen in their menu; it shows in the tree and on the project cards of the Home.
 - Converting a PDF keeps its images: they are extracted in reading order, and a scanned PDF becomes a document of images (Closes #1).
 - Converting a PDF to DOCX keeps the font and size of the body and the size, font and weight of each heading level.
 

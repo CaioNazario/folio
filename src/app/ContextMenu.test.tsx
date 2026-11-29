@@ -5,7 +5,7 @@ import { DEFAULT_PREFERENCES } from '@/features/preferences/api'
 import { pt } from '@/lib/i18n/pt'
 import { mockCommands } from '@/test-utils'
 import { App } from './App'
-import { workspaceCommands } from './fixtures'
+import { FACULDADE_CONTENTS, ROOT, workspaceCommands } from './fixtures'
 
 // Right click on a document row (specs/10-compartilhamento.md, "Onde as
 // ações aparecem").
@@ -69,13 +69,31 @@ test('Propriedades from the menu of a tree row opens that document properties', 
 
 const faculdadeRow = (sidebar: ReturnType<typeof within>) => section(sidebar, pt.sidebar.projects).getByRole('button', { name: 'Faculdade' })
 
-test('a folder of the tree opens its menu with rename, show and trash', async () => {
+test('a folder of the tree opens its menu with rename, show, icon and trash', async () => {
   const { sidebar } = await renderApp()
 
   fireEvent.contextMenu(faculdadeRow(sidebar))
 
   const items = (await screen.findAllByRole('menuitem')).map((item) => item.textContent)
-  expect(items).toEqual([pt.document.rename, pt.document.showInFolder, pt.document.trash])
+  expect(items).toEqual([pt.document.rename, pt.document.showInFolder, pt.folders.icon, pt.document.trash])
+})
+
+test('choosing an icon in the folder menu gives it to the folder', async () => {
+  const { calls, sidebar, user } = await renderApp({ set_dir_icon: () => null })
+  fireEvent.contextMenu(faculdadeRow(sidebar))
+  await user.click(await screen.findByRole('menuitem', { name: pt.folders.icon }))
+  // A click without the pointer's path: in jsdom, leaving the trigger closes the submenu.
+  fireEvent.click(await screen.findByRole('menuitem', { name: pt.folders.icons['book-open'] }))
+
+  expect(calls).toContainEqual({ cmd: 'set_dir_icon', args: { path: [70], icon: 'book-open' } })
+})
+
+test('a folder with an icon shows it in the tree', async () => {
+  const withIcon = { ...ROOT, folders: [{ ...ROOT.folders[0], icon: 'graduation-cap' }] }
+  const listDir = (args: unknown) => ((args as { parent: number[] | null }).parent ? FACULDADE_CONTENTS : withIcon)
+  const { sidebar } = await renderApp({ list_dir: listDir })
+
+  expect(faculdadeRow(sidebar).parentElement?.querySelector('.lucide-graduation-cap')).not.toBeNull()
 })
 
 test('renaming a folder sends its whole new name', async () => {

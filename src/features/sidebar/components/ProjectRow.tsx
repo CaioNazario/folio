@@ -33,7 +33,7 @@ export function ProjectRow({ folder, open, pinned, onToggle, onTogglePin }: Proj
       }
     >
       <ChevronRight size={12} aria-hidden="true" className={cn('shrink-0 text-tx-1', open && 'rotate-90')} />
-      <FolderIcon open={open} />
+      <FolderIcon open={open} icon={folder.icon} />
       <RowName>{folder.name}</RowName>
     </NavRow>
   )

@@ -3,8 +3,10 @@ import { useTranslation } from 'react-i18next'
 import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuTrigger } from '@/components/ui/context-menu'
 import { FolderMenuContext } from '../folderMenu'
 import type { FolderRef } from '../types'
+import { IconPicker } from './IconPicker'
 
-type FolderContextMenuProps = { folder: FolderRef; children: ReactNode }
+/** `icon` is the folder's current icon, when the row knows it. */
+type FolderContextMenuProps = { folder: FolderRef & { icon?: string | null }; children: ReactNode }
 
 // Right click on a project or folder row (specs/10-compartilhamento.md, "Onde
 // as ações aparecem"; Design/specs/03-sidebar.md, "Menu de pasta").
@@ -20,6 +22,7 @@ export function FolderContextMenu({ folder, children }: FolderContextMenuProps) 
       <ContextMenuContent>
         <ContextMenuItem onSelect={() => actions.onRename(folder)}>{t('document.rename')}</ContextMenuItem>
         <ContextMenuItem onSelect={() => actions.onShowInFolder(folder)}>{t('document.showInFolder')}</ContextMenuItem>
+        <IconPicker current={folder.icon ?? null} onPick={(icon) => actions.onIcon(folder, icon)} />
         <ContextMenuItem variant="danger" onSelect={() => actions.onTrash(folder)}>
           {t('document.trash')}
         </ContextMenuItem>

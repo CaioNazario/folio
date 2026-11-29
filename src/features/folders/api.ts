@@ -11,6 +11,11 @@ export function trashDir(path: RelativePath): Promise<void> {
   return invoke('trash_dir', { path })
 }
 
+// A Lucide name from the closed list, or null for the default folder.
+export function setDirIcon(path: RelativePath, icon: string | null): Promise<void> {
+  return invoke('set_dir_icon', { path, icon })
+}
+
 // Opens the directory in the file manager (specs/10-compartilhamento.md).
 export function showDirInFolder(path: RelativePath): Promise<void> {
   return invoke('show_dir_in_folder', { path })

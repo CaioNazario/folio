@@ -28,6 +28,7 @@ export function toTreeLevel(contents: DirContents): TreeLevel {
       name: entry.name,
       count: entry.documentCount,
       otherWorkspace: entry.kind === 'OtherWorkspace',
+      icon: entry.icon,
     })),
     documents: contents.documents.map(({ id, name, valid }) => ({ id, name, valid })),
   }

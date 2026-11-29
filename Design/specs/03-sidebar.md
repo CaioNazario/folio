@@ -87,9 +87,36 @@ Clique direito numa linha de projeto ou pasta, da árvore ou dos Favoritos (`spe
 
 1. **Renomear** (`specs/03-workspace.md`, "Operações em projetos e pastas"): o [diálogo de nome](06-components.md#diálogo-de-nome) "Renomear pasta", com o nome inteiro no campo. Renomeada, a árvore lista de novo e o toast confirma "Renomeado para {nome}".
 2. **Mostrar na pasta:** o gerenciador de arquivos abre o próprio diretório.
-3. **Mover para lixeira** (cor `--danger`): pede confirmação, porque leva tudo o que está dentro. O Dialog "Mover para a lixeira" diz "{nome} e tudo o que está dentro vão para a lixeira do sistema, de onde podem ser restaurados." e tem o botão "Mover para lixeira" na variante Perigo. Confirmado, a pasta sai da árvore e o toast confirma "{nome} foi para a lixeira".
+3. **Ícone:** ver "Ícone de projeto e pasta".
+4. **Mover para lixeira** (cor `--danger`): pede confirmação, porque leva tudo o que está dentro. O Dialog "Mover para a lixeira" diz "{nome} e tudo o que está dentro vão para a lixeira do sistema, de onde podem ser restaurados." e tem o botão "Mover para lixeira" na variante Perigo. Confirmado, a pasta sai da árvore e o toast confirma "{nome} foi para a lixeira".
 
 Depois de renomear ou mandar para a lixeira, o documento aberto é lido de novo: o caminho dele pode ter mudado, ou ele pode ter ido junto para a lixeira (o palco mostra então "não está mais no disco", `specs/07-reader.md`).
+
+### Ícone de projeto e pasta
+
+Lista fechada do `specs/03-workspace.md` ("Ícones"): o core guarda o nome Lucide, e esta é a lista.
+
+| Nome Lucide | Rótulo |
+|---|---|
+| (nenhum) `folder` | Pasta (o padrão) |
+| `book-open` | Livro |
+| `graduation-cap` | Estudos |
+| `briefcase` | Trabalho |
+| `file-text` | Documento |
+| `scale` | Jurídico |
+| `receipt` | Recibos |
+| `heart-pulse` | Saúde |
+| `house` | Casa |
+| `plane` | Viagem |
+| `camera` | Fotos |
+| `music` | Música |
+| `code` | Código |
+| `star` | Importante |
+| `users` | Pessoas |
+| `wallet` | Finanças |
+
+- **Escolha:** o item "Ícone" do menu de pasta abre um submenu ao lado (chevron `chevron-right` 13px `--tx-5` no item), com a grade 4×4: células 30×30, raio 12, ícone 15px `--icon`, hover e foco `--hover-3`, rótulo como `title` e nome acessível. O ícone atual tem borda 1px `--nav-accent`. A escolha vale na hora e fecha o menu; "Pasta" volta ao padrão.
+- **Onde aparece:** na linha da árvore, no lugar do ícone de pasta, com as mesmas cores (aberto `--nav-accent`, fechado `--icon`) e sem o crossfade; e no card do projeto na Home (`04-home.md`). Um nome fora da lista aparece como a pasta padrão.
 
 ### Recentes
 - Rótulo "Recentes"

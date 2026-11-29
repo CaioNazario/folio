@@ -23,6 +23,7 @@ macro_rules! command_list {
             $crate::commands::dirs::create_project,
             $crate::commands::dirs::rename_dir,
             $crate::commands::dirs::trash_dir,
+            $crate::commands::dirs::set_dir_icon,
             $crate::commands::sharing::show_dir_in_folder,
             $crate::commands::documents::record_opened,
             $crate::commands::documents::get_text_content,
