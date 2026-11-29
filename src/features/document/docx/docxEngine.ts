@@ -2,6 +2,7 @@ import { renderAsync } from 'docx-preview'
 import type { PageMove } from '../pageScroll'
 import type { OpenPaged, PagedEvents } from '../paged/types'
 import { watchWidth } from '../paged/watchWidth'
+import { revokeBlobUrls } from './blobUrls'
 import { declaredWidth, dropEmptyPages, pageAt, scrollToPage } from './docxPages'
 import { fixUndrawableImages } from './undrawableImages'
 
@@ -85,6 +86,7 @@ function show(view: View, page: number | null, events: PagedEvents) {
 function closeSession(session: { closed: boolean; stops: (() => void)[] }, host: HTMLElement) {
   session.closed = true
   session.stops.forEach((stop) => stop())
+  revokeBlobUrls(host)
   host.remove()
 }
 
@@ -95,7 +97,8 @@ export const openDocx: OpenPaged = (container, bytes, start, events) => {
   const view: View = { container, host, pages: [], zoom: start.zoom }
   const session = { closed: false, stops: [] as (() => void)[] }
   renderPages(host, bytes).then((pages) => {
-    if (session.closed) return
+    // Closed while rendering: the URLs created since the close are freed here.
+    if (session.closed) return revokeBlobUrls(host)
     view.pages = pages
     session.stops = show(view, start.page, events)
   }, events.onFailed)

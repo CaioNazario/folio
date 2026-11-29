@@ -29,6 +29,7 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 
 - Words separated by a tab in a DOCX no longer run together when it is converted.
 - On Linux, Folio gives back to the system the memory a conversion used, instead of staying at around 400 MB after converting a large PDF.
+- Closing a DOCX frees its images and fonts: each opening used to keep them in memory until the app was closed.
 - Text copied or extracted from a PDF made by a conversion no longer runs words together on tightly justified lines.
 - Long words in a table with many columns no longer run into the next cell when converting to PDF.
 

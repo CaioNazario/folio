@@ -16,8 +16,12 @@ function placeholder(img: HTMLImageElement): HTMLElement {
   return span
 }
 
+// The docx-preview URL leaves the page with the image it is replaced by, so
+// it is freed here (blobUrls.ts frees the ones still in the page).
 export async function fixUndrawableImage(img: HTMLImageElement, read: ReadImage) {
-  const bytes = await read(img.src).catch(() => new ArrayBuffer(0))
+  const src = img.src
+  const bytes = await read(src).catch(() => new ArrayBuffer(0))
+  if (src.startsWith('blob:')) URL.revokeObjectURL(src)
   const bitmap = emfBitmap(bytes)
   if (bitmap) img.src = URL.createObjectURL(new Blob([bitmap], { type: 'image/bmp' }))
   else img.replaceWith(placeholder(img))

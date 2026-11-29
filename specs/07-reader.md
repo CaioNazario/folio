@@ -147,6 +147,7 @@ arquivo ─▶ core ──┤
 - **Senha:** o core recusa os bytes com `PasswordRequired`, e o palco mostra o estado Senha. A senha volta no `get_document_bytes`; com a errada, o core responde `WrongPassword` e o erro aparece no campo. A senha vive só no estado do documento aberto: trocar de documento a descarta.
 - **Links:** `#marcador` (sumário, referências cruzadas) rola até o marcador no próprio documento. Os outros vão para o `follow_link`, como no MD.
 - **Falha:** se o `docx-preview` não consegue renderizar, o palco mostra Falha ao exibir, e o erro vai para o console.
+- **Memória:** o `docx-preview` serve as imagens, as fontes embutidas e os marcadores de lista como URLs `blob:` e nunca as revoga; cada uma prende os bytes no WebKit enquanto o app estiver aberto (+11 a 19 MB por abertura de um DOCX de 6,6 MB). Ao fechar o documento, o frontend revoga todas as URLs `blob:` da página; se a renderização terminar depois do fechamento, revoga as que vieram depois. A imagem trocada pelo BMP ou pelo espaço reservado tem a URL revogada na troca.
 
 ### Arquivos grandes
 
