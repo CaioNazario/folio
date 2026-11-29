@@ -24,7 +24,7 @@ import type { ConversionLink } from '@/lib/bindings/ConversionLink'
 import type { Document } from '@/lib/bindings/Document'
 import { useSidebar } from '@/features/sidebar/useSidebar'
 import { useMainView } from './useMainView'
-import { useOpenDocumentFiles } from './useOpenDocumentFiles'
+import { forDocument, useDocumentFiles } from './useDocumentFiles'
 import { RenameDocumentDialog } from '@/features/document/components/RenameDocumentDialog'
 
 const noop = () => undefined
@@ -63,14 +63,14 @@ export function Shell() {
   const conversion = useConvertAction(document, useConversions(openDerivative))
   const reader = useReaderState()
   const onLink = useLinkHandler(openRef?.id ?? null, openDocument)
-  const properties = useProperties(openRef?.id ?? null)
+  const properties = useProperties()
   const openLinked = ({ document: linked }: ConversionLink) => {
     properties.close()
     openDocument({ id: linked.id, name: linked.name })
   }
   const importing = useImportFlow(view, reload, sidebar.tree.reveal)
   const newProject = useNewProject(reload)
-  const files = useOpenDocumentFiles(document, view, reload)
+  const files = useDocumentFiles(view, reload)
   const now = new Date()
   const actions = { onHome: goHome, onImport: importing.pick, onOpenInbox: openInbox, onOpenDocument: openDocument, onTogglePin: sidebar.togglePin }
   const homeActions = { ...PENDING_HOME_ACTIONS, onImport: importing.pick, onNewProject: () => newProject.start(), onOpenDocument: openDocument, onToggleProject: sidebar.tree.toggle }
@@ -87,7 +87,7 @@ export function Shell() {
       <Sidebar data={sidebar.data} tree={sidebar.tree} inbox={inboxRow} actions={actions} selectedId={view.selectedId} now={now} />
       <main className="relative flex min-w-0 flex-1 flex-col">
         {document ? (
-          <DocumentView document={document} content={content} reader={reader} actions={{ ...PENDING_ACTIONS, onRename: files.onRename, onTrash: files.onTrash, onShowInFolder: files.onShowInFolder, onConvert: conversion.onConvert, onRetry: retry, onLink, onPassword: submitPassword, onProperties: properties.open }} />
+          <DocumentView document={document} content={content} reader={reader} actions={{ ...PENDING_ACTIONS, onRename: forDocument(document, files.onRename), onTrash: forDocument(document, files.onTrash), onShowInFolder: forDocument(document, files.onShowInFolder), onConvert: conversion.onConvert, onRetry: retry, onLink, onPassword: submitPassword, onProperties: forDocument(document, ({ id }) => properties.open(id)) }} />
         ) : (
           idle
         )}

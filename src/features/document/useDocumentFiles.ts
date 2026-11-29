@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useToast } from '@/components/ui/toast-context'
 import type { Document } from '@/lib/bindings/Document'
@@ -11,9 +12,10 @@ type Target = Pick<OpenDocument, 'id' | 'name'>
 
 // "Renomear" (Design/specs/05-document-view.md, 5.3): the name without its
 // extension, which stays as it is.
-export function useRenameDocument(target: Target | null, onRenamed: (document: Document) => void) {
+export function useRenameDocument(onRenamed: (document: Document) => void) {
   const { t } = useTranslation()
   const { show } = useToast()
+  const [target, setTarget] = useState<Target | null>(null)
   const prompt = useNamePrompt(
     (stem) => (target ? renameDocument(target.id, stem) : Promise.reject(new Error('no document'))),
     (document: Document) => {
@@ -21,8 +23,11 @@ export function useRenameDocument(target: Target | null, onRenamed: (document: D
       onRenamed(document)
     },
   )
-  const { stem, extension } = splitExtension(target?.name ?? '')
-  return { prompt, extension, start: () => prompt.start(stem) }
+  const start = (document: Target) => {
+    setTarget(document)
+    prompt.start(splitExtension(document.name).stem)
+  }
+  return { prompt, extension: splitExtension(target?.name ?? '').extension, start }
 }
 
 // "Mostrar na pasta" (specs/10-compartilhamento.md): the file manager opens
@@ -33,15 +38,15 @@ export function useShowInFolder() {
 }
 
 // "Mover para lixeira": straight to the system trash, which can restore it.
-export function useTrashDocument(onTrashed: () => void) {
+export function useTrashDocument(onTrashed: (document: Target) => void) {
   const { t } = useTranslation()
   const { show } = useToast()
   const report = useReportError()
-  return ({ id, name }: Target) =>
-    void trashDocument(id)
+  return (document: Target) =>
+    void trashDocument(document.id)
       .then(() => {
-        show(t('document.trashed', { name }))
-        onTrashed()
+        show(t('document.trashed', { name: document.name }))
+        onTrashed(document)
       })
       .catch(report)
 }
