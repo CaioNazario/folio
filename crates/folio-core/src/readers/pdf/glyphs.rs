@@ -105,12 +105,13 @@ impl<'a> Device<'a> for Collector<'a> {
             f64::from(raster.height()),
         );
         let bounds = props.transform.transform_rect_bbox(pixels);
-        let png = images::encode(&raster);
-        let found = png.map(|png| PageImage {
+        let encoded = images::encode(&raster);
+        let found = encoded.map(|(bytes, mime)| PageImage {
             after: self.glyphs.len(),
             width: bounds.width(),
             height: bounds.height(),
-            png,
+            bytes,
+            mime,
         });
         self.images
             .extend(found.filter(|image| !image.is_ornament()));

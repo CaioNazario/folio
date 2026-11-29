@@ -237,6 +237,32 @@ pub fn pdf_with_soft_masked_image() -> Vec<u8> {
     writer.finish()
 }
 
+/// A 2 × 2 JPEG in RGB and the same in CMYK.
+pub const RGB_JPEG: &[u8] = include_bytes!("../../../tests/fixtures/pdf/rgb-2x2.jpg");
+pub const CMYK_JPEG: &[u8] = include_bytes!("../../../tests/fixtures/pdf/cmyk-2x2.jpg");
+
+/// A PDF whose page draws `jpeg` as a 2 × 2 DCT image, 100 pt square. The
+/// image dictionary also has `entries` (color space, decode array...);
+/// `{mask}` in them names a 2 × 2 gray image, for a soft mask, and `{icc}`
+/// an RGB ICC profile.
+pub fn pdf_with_jpeg(jpeg: &[u8], entries: &str) -> Vec<u8> {
+    let mut writer = Writer::default();
+    let gray = "/Type /XObject /Subtype /Image /Width 2 /Height 2 /ColorSpace /DeviceGray /BitsPerComponent 8";
+    let mask = writer.stream(gray, &[0, 85, 170, 255]);
+    let icc = writer.stream("/N 3 /Alternate /DeviceRGB", b"not a real profile");
+    let entries = entries
+        .replace("{mask}", &format!("{mask} 0 R"))
+        .replace("{icc}", &format!("{icc} 0 R"));
+    let dict = format!(
+        "/Type /XObject /Subtype /Image /Width 2 /Height 2 /BitsPerComponent 8 /Filter /DCTDecode {entries}"
+    );
+    let image = writer.stream(&dict, jpeg);
+    let resources = format!("/XObject << /Im1 {image} 0 R >>");
+    let content = b"q 100 0 0 100 100 400 cm /Im1 Do Q".to_vec();
+    writer.document(&[content], &resources, "<< >>");
+    writer.finish()
+}
+
 /// Finishes `writer` with one page that draws a form XObject, which shows
 /// `text` in `font`, declared only by the form as `/FX`.
 fn form_document(mut writer: Writer, font: usize, text: &str) -> Vec<u8> {

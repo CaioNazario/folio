@@ -50,8 +50,8 @@ pub fn blocks_of(pages: Vec<PageContent>) -> (Vec<Block>, Typography) {
 
 fn image_block(image: PageImage) -> Block {
     Block::Image {
-        bytes: image.png,
-        mime: "image/png".to_string(),
+        bytes: image.bytes,
+        mime: image.mime.to_string(),
         alt: String::new(),
     }
 }
