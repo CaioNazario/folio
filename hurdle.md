@@ -1,0 +1,60 @@
+# Hurdles
+
+Coisas que já nos morderam e como resolvemos. Leia antes de começar uma tarefa na área. Quando algo morder e a solução aparecer, registre aqui no mesmo commit da correção. Se ainda não há solução, o lugar é o `notes/`, não este arquivo.
+
+Formato: **sintoma**, **causa**, **solução**.
+
+## Máquina e build
+
+### Compilar derruba o terminal
+
+- **Sintoma:** durante `cargo build` ou `just check`, o terminal (Warp) fecha de repente, levando os agentes junto.
+- **Causa:** a máquina de desenvolvimento tem 8 núcleos e 15 GB de RAM. Duas compilações completas em paralelo (duas worktrees ou dois agentes) esgotam CPU e memória.
+- **Solução:**
+  - Limite os jobs e a prioridade: `CARGO_BUILD_JOBS=4 nice -n 10 just check`. Com outra compilação rodando, use 2 jobs.
+  - Não rode duas compilações completas ao mesmo tempo.
+
+### Worktree de agente quebra o lint e os testes
+
+- **Sintoma:** o ESLint falha com centenas de erros ("multiple candidate TSConfigRootDirs"), inclusive em arquivos do `src/` que não mudaram, e o Vitest roda testes em dobro.
+- **Causa:** as worktrees dos agentes paralelos ficam em `.claude/worktrees/`, dentro do repositório, e o ESLint e o Vitest varrem a pasta.
+- **Solução:**
+  - `.claude` está nos `ignores` do `eslint.config.js` e no `exclude` do `vite.config.ts`.
+  - `/.claude/worktrees/` está no `.gitignore`.
+  - Não remova essas entradas.
+
+## Testes do frontend
+
+### Teste estoura o tempo sob carga
+
+- **Sintoma:** um teste do Vitest, como o `App.test.tsx`, falha por timeout no `just check`, mas passa sozinho.
+- **Causa:** a CPU está saturada por uma compilação em paralelo (load acima de 10).
+- **Solução:** rode o teste sozinho, ou com `--maxWorkers=2`, para confirmar. Só investigue se ele falhar com a máquina livre.
+
+### Command sem mock vira `null`
+
+- **Sintoma:** `TypeError` longe da causa, como `Cannot read properties of null (reading 'trim')`.
+- **Causa:** o `mockIPC` devolve `null` para todo command que o teste não declarou.
+- **Solução:** declare o mock de cada command que o fluxo chama. Os da Entrada estão juntos em `INBOX_COMMANDS` (`src/app/fixtures.ts`).
+
+### jsdom não tem `elementFromPoint`
+
+- **Sintoma:** o teste de soltar arquivos sobre a árvore quebra com `document.elementFromPoint is not a function`.
+- **Causa:** o jsdom não faz layout e não implementa a função.
+- **Solução:** troque a função por um stub no próprio teste, como o `dropOn` de `src/app/Import.test.tsx` faz.
+
+## Tauri e WebKitGTK
+
+### A posição do drag-and-drop vem em pixels físicos
+
+- **Sintoma:** soltar arquivos sobre um projeto da árvore cai no elemento errado em telas com escala diferente de 1.
+- **Causa:** o evento `tauri://drag-drop` entrega `position` em pixels físicos, e o DOM trabalha em pixels CSS.
+- **Solução:** divida a posição por `window.devicePixelRatio` antes do `elementFromPoint` (`src/features/inbox/dropTarget.ts`).
+
+## Ponte Rust ↔ TypeScript
+
+### Variante de erro nova quebra o `tsc -b`
+
+- **Sintoma:** depois de criar uma variante em `Error`/`BridgeError`, o `tsc -b` falha nos dicionários de idioma.
+- **Causa:** a seção `errors` dos dicionários usa `satisfies ErrorMessages`, que exige uma mensagem por variante. É proposital: nenhum erro chega à tela sem texto.
+- **Solução:** escreva a mensagem em `src/lib/i18n/pt.ts` e `src/lib/i18n/en.ts` no mesmo commit da variante.

@@ -14,6 +14,14 @@ O Folio é um leitor e gerenciador local de documentos (Rust + Tauri 2 + React).
 - **Não leia o PRD (`PRD — Folio V1 (2).md`) por conta própria**, nem para tirar dúvida: as specs já trazem o que vale. Ele só é lido quando o mantenedor pedir.
 - **A cada release minor ou major** (`X.Y.0` ou `X.0.0`), antes do commit `chore(release)`, lembre o mantenedor de comparar o direcionamento atual do projeto com o PRD e pergunte se deve lê-lo. O objetivo é acompanhar a evolução e ver onde o projeto se afastou do PRD.
 
+## Ideias e hurdles
+
+- **`ideias.md`:** comportamentos futuros que surgiram durante o desenvolvimento e ficaram fora da 0.1.0. Não é spec: nada dali é implementado sem antes virar spec. Quando o mantenedor adiar uma ideia ("fica para depois", "a não ser que apareça numa spec"), registre-a lá com a origem e o que falta decidir.
+  - Ao fechar a 0.1.0, antes do commit `chore(release)`, lembre o mantenedor de analisar o `ideias.md` com ele, junto com o lembrete do PRD.
+- **`hurdle.md`:** o que já nos mordeu (build, testes, Tauri, WebKitGTK, ambiente) e como foi resolvido. Leia a seção da área antes de começar.
+  - Quando algo morder e a solução aparecer, registre no `hurdle.md`, no formato sintoma, causa, solução, no mesmo commit da correção.
+  - Sem solução ainda, o lugar é o `notes/`.
+
 ## Arquitetura, repositório e CI
 
 Toda a lógica vive num crate Rust puro, testável sem subir o app; o Tauri é só a ponte entre a UI e esse core.
@@ -62,7 +70,7 @@ Duas branches permanentes, as mesmas para todas as plataformas. Plataformas se s
 
 **Release:**
 
-1. Em release minor ou major, o lembrete do PRD (ver "PRD") vem antes deste passo.
+1. Em release minor ou major, o lembrete do PRD (ver "PRD") e o do `ideias.md` (ver "Ideias e hurdles") vêm antes deste passo.
 2. Na `dev`, um commit `chore(release): X.Y.Z` move `[Unreleased]` para `[X.Y.Z] - AAAA-MM-DD` no `CHANGELOG.md` e troca a versão no `package.json` (`npm version X.Y.Z --no-git-tag-version`) e no `Cargo.toml`.
 3. Tag anotada `vX.Y.Z` nesse commit; push da `dev` e da tag.
 4. O workflow `release` (`.github/workflows/release.yml`), disparado pela tag:
