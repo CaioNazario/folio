@@ -53,6 +53,9 @@ pub enum Error {
     CopyMismatch(PathBuf),
     #[error("no workspace is open")]
     NoWorkspaceOpen,
+    /// The reason is for the log only (spec 10, "Copiar arquivo").
+    #[error("cannot serve the clipboard: {0}")]
+    ClipboardUnavailable(String),
     #[error("workspace is already open in another window")]
     WorkspaceInUse,
     #[error("workspace not found: {0}")]

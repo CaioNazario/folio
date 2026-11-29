@@ -22,6 +22,7 @@ pub mod readers;
 pub mod recents;
 pub mod search;
 pub mod services;
+pub mod sharing;
 #[cfg(test)]
 mod testing;
 pub mod workspace;

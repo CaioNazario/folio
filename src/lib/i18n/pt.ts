@@ -219,6 +219,7 @@ export const pt = {
     CopyMismatch: 'A cópia de {{path}} não confere com o original. Nada foi removido.',
     WorkspaceInUse: 'Este workspace já está aberto em outra janela',
     NoWorkspaceOpen: 'Nenhum workspace aberto',
+    ClipboardUnavailable: 'Não foi possível copiar: a área de transferência não está disponível',
     WorkspaceNotFound: 'Workspace não encontrado: {{path}}',
     InboxNotFound: 'Pasta não encontrada: {{path}}',
     InboxDocumentNotFound: '{{name}} não está mais na pasta da Entrada',

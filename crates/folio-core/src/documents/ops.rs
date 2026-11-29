@@ -55,7 +55,7 @@ impl Workspace {
     }
 
     /// The document with `id`, as long as its file (or link) is still on disk.
-    fn document_on_disk(&self, id: Uuid) -> Result<Document> {
+    pub(crate) fn document_on_disk(&self, id: Uuid) -> Result<Document> {
         let doc = self.document(id)?;
         if fs::symlink_metadata(doc.path.resolve(self.root())).is_err() {
             return Err(Error::DocumentNotFound(id));

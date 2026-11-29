@@ -32,6 +32,7 @@ pub enum BridgeError {
         path: String,
     },
     NoWorkspaceOpen,
+    ClipboardUnavailable,
     WorkspaceInUse,
     WorkspaceNotFound {
         path: String,
@@ -118,6 +119,7 @@ impl From<&Error> for BridgeError {
         path_only(error)
             .or_else(|| document_only(error))
             .or_else(|| conversion(error))
+            .or_else(|| kind_only(error))
             .unwrap_or_else(|| with_other_data(error))
     }
 }
@@ -173,6 +175,19 @@ fn conversion(error: &Error) -> Option<BridgeError> {
     Some(bridged)
 }
 
+/// The errors that carry nothing but their kind.
+fn kind_only(error: &Error) -> Option<BridgeError> {
+    let bridged = match error {
+        Error::NoWorkspaceOpen => BridgeError::NoWorkspaceOpen,
+        Error::ClipboardUnavailable(_) => BridgeError::ClipboardUnavailable,
+        Error::WorkspaceInUse => BridgeError::WorkspaceInUse,
+        Error::InvalidPosition => BridgeError::InvalidPosition,
+        Error::MoveIntoItself => BridgeError::MoveIntoItself,
+        _ => return None,
+    };
+    Some(bridged)
+}
+
 fn with_other_data(error: &Error) -> BridgeError {
     match error {
         Error::AlreadyExists(path) => BridgeError::AlreadyExists {
@@ -188,10 +203,6 @@ fn with_other_data(error: &Error) -> BridgeError {
         Error::InvalidPath(reason) => BridgeError::InvalidPath {
             reason: reason.clone(),
         },
-        Error::NoWorkspaceOpen => BridgeError::NoWorkspaceOpen,
-        Error::WorkspaceInUse => BridgeError::WorkspaceInUse,
-        Error::InvalidPosition => BridgeError::InvalidPosition,
-        Error::MoveIntoItself => BridgeError::MoveIntoItself,
         _ => unreachable!("other errors are bridged by the functions above"),
     }
 }
@@ -431,6 +442,13 @@ mod tests {
 
             assert_eq!(bridged(error), json!({ "kind": kind, "path": path }));
         }
+    }
+
+    #[test]
+    fn bridge_error_of_clipboard_unavailable_has_only_its_kind() {
+        let error = Error::ClipboardUnavailable("no data-control protocol".into());
+
+        assert_eq!(bridged(error), json!({ "kind": "ClipboardUnavailable" }));
     }
 
     #[test]

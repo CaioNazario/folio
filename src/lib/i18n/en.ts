@@ -218,6 +218,7 @@ export const en = {
     CopyMismatch: 'The copy of {{path}} does not match the original. Nothing was removed.',
     WorkspaceInUse: 'This workspace is already open in another window',
     NoWorkspaceOpen: 'No workspace is open',
+    ClipboardUnavailable: 'Could not copy: the clipboard is not available',
     WorkspaceNotFound: 'Workspace not found: {{path}}',
     InboxNotFound: 'Folder not found: {{path}}',
     InboxDocumentNotFound: '{{name}} is no longer in the Inbox folder',
