@@ -94,12 +94,12 @@ Mais os das specs 01 e 04 (`AlreadyExists`, `CopyMismatch`, `DocumentNotFound`..
 
 ## Critérios de aceite
 
-- [ ] A Entrada lista os documentos do primeiro nível da pasta de downloads, do mais recente para o mais antigo, sem criar `.folio/` nem gravar nada lá.
-- [ ] Um download que termina aparece na Entrada sem ação do usuário.
-- [ ] Durante um download no Firefox e no Chrome, nem o arquivo temporário nem o arquivo final vazio aparecem.
-- [ ] "Mover para…" tira o arquivo da Downloads e o coloca no destino, inclusive entre filesystems, sem sobrescrever.
-- [ ] Abrir pela Entrada não cria recente nem posição.
-- [ ] A Entrada some quando a pasta de downloads está dentro do workspace aberto.
-- [ ] Importar pelo seletor e arrastando copia para o destino; a origem fica intacta.
-- [ ] Importar ignora arquivos que não são documento e avisa quantos.
-- [ ] Importar um arquivo da pasta da Entrada move, em vez de copiar.
+- [x] A Entrada lista os documentos do primeiro nível da pasta de downloads, do mais recente para o mais antigo, sem criar `.folio/` nem gravar nada lá.
+- [x] Um download que termina aparece na Entrada sem ação do usuário.
+- [x] Durante um download no Firefox e no Chrome, nem o arquivo temporário nem o arquivo final vazio aparecem.
+- [x] "Mover para…" tira o arquivo da Downloads e o coloca no destino, inclusive entre filesystems, sem sobrescrever.
+- [x] Abrir pela Entrada não cria recente nem posição.
+- [x] A Entrada some quando a pasta de downloads está dentro do workspace aberto.
+- [x] Importar pelo seletor e arrastando copia para o destino; a origem fica intacta.
+- [x] Importar ignora arquivos que não são documento e avisa quantos.
+- [x] Importar um arquivo da pasta da Entrada move, em vez de copiar.
