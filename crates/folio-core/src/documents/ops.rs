@@ -43,6 +43,20 @@ impl Workspace {
         self.document(id)
     }
 
+    /// [`Workspace::move_document`] for a drag: dropping the document on the
+    /// folder it is already in does nothing and gives `None` (spec 10,
+    /// "Arrastar para mover").
+    pub fn move_document_if_elsewhere(
+        &self,
+        id: Uuid,
+        parent: Option<&RelativePath>,
+    ) -> Result<Option<Document>> {
+        if self.document(id)?.path.parent().as_ref() == parent {
+            return Ok(None);
+        }
+        self.move_document(id, parent).map(Some)
+    }
+
     /// Sends the document to the system trash. It leaves the interface and
     /// stays missing in the index, so restoring it brings back its id
     /// (spec 05).
@@ -183,6 +197,24 @@ mod tests {
         assert_eq!(moved.path, rel("Arquivo/Trabalho (1).pdf"));
         let kept = std::fs::read(workspace.root().join("Arquivo/Trabalho.pdf")).unwrap();
         assert_eq!(kept, b"o que ja estava");
+    }
+
+    #[test]
+    fn move_document_if_elsewhere_does_nothing_when_dropped_on_its_own_folder() {
+        let env = TestEnv::new();
+        let workspace = env.open_workspace();
+        let id = indexed(&workspace, "Faculdade/Trabalho.pdf");
+
+        let moved = workspace
+            .move_document_if_elsewhere(id, Some(&rel("Faculdade")))
+            .unwrap();
+
+        assert_eq!(moved, None);
+        assert_eq!(
+            workspace.document(id).unwrap().path,
+            rel("Faculdade/Trabalho.pdf")
+        );
+        assert!(!workspace.root().join("Faculdade/Trabalho (1).pdf").exists());
     }
 
     /// A symlink at `link` (inside the workspace) pointing to `target`, indexed.

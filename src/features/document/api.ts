@@ -28,9 +28,9 @@ export function copyDocumentFile(id: string): Promise<void> {
 }
 
 // Into a project or folder (null: the workspace root), with a suffix when
-// the name is taken there.
-export function moveDocument(id: string, parent: RelativePath | null): Promise<Document> {
-  return invoke<Document>('move_document', { id, parent })
+// the name is taken there; null when it was already there.
+export function moveDocument(id: string, parent: RelativePath | null): Promise<Document | null> {
+  return invoke<Document | null>('move_document', { id, parent })
 }
 
 // The system drag of the file, once the drag leaves the window.

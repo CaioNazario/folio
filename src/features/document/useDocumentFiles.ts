@@ -51,7 +51,8 @@ export function useCopyFile() {
 }
 
 // Dropping a document on a folder moves it there (specs/10-compartilhamento.md,
-// "Arrastar para mover"), confirmed by a toast.
+// "Arrastar para mover"), confirmed by a toast; on the folder it is already
+// in, nothing happens.
 export function useMoveDocument(onMoved: (document: Document) => void) {
   const { t } = useTranslation()
   const { show } = useToast()
@@ -59,6 +60,7 @@ export function useMoveDocument(onMoved: (document: Document) => void) {
   return ({ id }: Target, folder: { path: RelativePath; name: string }) =>
     void moveDocument(id, folder.path)
       .then((moved) => {
+        if (!moved) return
         show(t('document.moved', { destination: folder.name }))
         onMoved(moved)
       })

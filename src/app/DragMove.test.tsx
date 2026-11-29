@@ -76,3 +76,14 @@ test('resting on a closed folder opens it', async () => {
   await waitFor(() => expect(calls).toContainEqual({ cmd: 'list_dir', args: { parent: [70] } }), { timeout: 2000 })
   fireEvent.keyDown(window, { key: 'Escape' })
 })
+
+test('dropping a document on the folder it is already in says nothing', async () => {
+  const { calls, readme } = await renderTree({ move_document: () => null })
+
+  press(readme)
+  moveTo(40, 60)
+  fireEvent.pointerUp(window, { clientX: 40, clientY: 60 })
+
+  await waitFor(() => expect(calls).toContainEqual({ cmd: 'move_document', args: { id: 'd-readme', parent: [70] } }))
+  expect(screen.queryByText('Movido para Faculdade')).not.toBeInTheDocument()
+})

@@ -20,15 +20,16 @@ pub fn rename_document(
 }
 
 /// Moves the document `id` into the project or folder `parent` (the root
-/// for `null`), with a suffix when the name is taken there (spec 04).
+/// for `null`), with a suffix when the name is taken there (spec 04);
+/// `null` when it was already there, which a drop leaves as it is (spec 10).
 #[tauri::command]
 pub fn move_document(
     state: State<'_, AppState>,
     id: Uuid,
     parent: Option<RelativePath>,
-) -> CommandResult<Document> {
+) -> CommandResult<Option<Document>> {
     with_workspace(&state, |workspace| {
-        workspace.move_document(id, parent.as_ref())
+        workspace.move_document_if_elsewhere(id, parent.as_ref())
     })
 }
 
