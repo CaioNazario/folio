@@ -24,36 +24,6 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 - Projects and folders can get an icon from a list of 15, chosen in their menu; it shows in the tree and on the project cards of the Home.
 - Converting a PDF keeps its images: they are extracted in reading order, and a scanned PDF becomes a document of images (Closes #1).
 - Converting a PDF to DOCX keeps the font and size of the body and the size, font and weight of each heading level.
-
-### Fixed
-
-- Words separated by a tab in a DOCX no longer run together when it is converted.
-- On Linux, Folio gives back to the system the memory a conversion used, instead of staying at around 400 MB after converting a large PDF.
-- Closing a DOCX frees its images and fonts: each opening used to keep them in memory until the app was closed.
-- Text copied or extracted from a PDF made by a conversion no longer runs words together on tightly justified lines.
-- Long words in a table with many columns no longer run into the next cell when converting to PDF.
-
-### Changed
-
-- Converting a large PDF needs less memory at its peak: the original's bytes are freed before the new file is written.
-- Converting a PDF is faster and makes smaller files: a JPEG image the PDF shows as it is stays a JPEG, instead of being decoded and saved again as PNG.
-- The toast's dot is green when something worked and red when something went wrong.
-- Cards and lists (Home cards, "Continue where you left off", the inbox, the workspace setup) have a 2 px outline in a lighter tone, which shows in the dark theme.
-- Folio is now licensed under the GPL-3.0-or-later (previously MIT).
-
-### Security
-
-- The app window has a content security policy: documents cannot load anything from the network.
-- Links clicked in a document are opened by the backend; the window itself can no longer open URLs.
-
-### Fixed
-
-- Reloading the window no longer fails with "workspace already open in another window".
-- Opening a document that is gone from disk removes it from the sidebar, recents and favorites instead of leaving it listed.
-- The scrollbar hover and the avatar letter follow the light theme.
-
-### Added
-
 - Convert the open document to PDF, Word, Markdown or plain text from the Converter menu. The new file is created next to the original, which is never changed, and opens when ready. Conversions run in the background one at a time, show their progress and can be cancelled; converting a password-protected document warns that the copy will have no password.
 - Converting a Markdown document keeps its local images in the Word and PDF copies; web images are not downloaded and become links.
 - Interface in Portuguese and English, following the system language.
@@ -75,3 +45,27 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 - Links to a heading inside a Markdown document scroll to that heading.
 - Projects and Recent in the sidebar say when they are empty.
 - Properties dialog, from the More menu: file facts, the document's own metadata (title, author, pages and more) and its conversions, with warnings when the original or the converted file changed; a converted document opens from there.
+
+### Changed
+
+- Converting a large PDF needs less memory at its peak: the original's bytes are freed before the new file is written.
+- Converting a PDF is faster and makes smaller files: a JPEG image the PDF shows as it is stays a JPEG, instead of being decoded and saved again as PNG.
+- The toast's dot is green when something worked and red when something went wrong.
+- Cards and lists (Home cards, "Continue where you left off", the inbox, the workspace setup) have a 2 px outline in a lighter tone, which shows in the dark theme.
+- Folio is now licensed under the GPL-3.0-or-later (previously MIT).
+
+### Fixed
+
+- Words separated by a tab in a DOCX no longer run together when it is converted.
+- On Linux, Folio gives back to the system the memory a conversion used, instead of staying at around 400 MB after converting a large PDF.
+- Closing a DOCX frees its images and fonts: each opening used to keep them in memory until the app was closed.
+- Text copied or extracted from a PDF made by a conversion no longer runs words together on tightly justified lines.
+- Long words in a table with many columns no longer run into the next cell when converting to PDF.
+- Reloading the window no longer fails with "workspace already open in another window".
+- Opening a document that is gone from disk removes it from the sidebar, recents and favorites instead of leaving it listed.
+- The scrollbar hover and the avatar letter follow the light theme.
+
+### Security
+
+- The app window has a content security policy: documents cannot load anything from the network.
+- Links clicked in a document are opened by the backend; the window itself can no longer open URLs.
