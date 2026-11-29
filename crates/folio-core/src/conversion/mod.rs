@@ -41,13 +41,7 @@ impl Workspace {
         password: Option<&str>,
         control: &Control,
     ) -> Result<Document> {
-        let (original, bytes) = self.read_original(id, target)?;
-        control.report(Stage::Reading, None);
-        let mut images = ImageResolver::new(self, &original.path);
-        let model = read_model(original.format, &bytes, password, control, &mut |url| {
-            images.lookup(url)
-        })
-        .map_err(|e| Error::read(id, e))?;
+        let (original, model) = self.model_of(id, target, password, control)?;
         control.report(Stage::Writing, None);
         let published = self.publish(&original, target, &model, control)?;
         let path = RelativePath::from_absolute(self.root(), &published)?;
@@ -57,6 +51,27 @@ impl Workspace {
         let original = self.index_file(&original.path)?.unwrap_or(original);
         self.record_conversion(&original, &derivative);
         Ok(derivative)
+    }
+
+    /// The original `id` and its model. The original's bytes are freed
+    /// here, before the derivative is written: a large PDF would otherwise
+    /// stay in memory next to the model and the writer's output.
+    fn model_of(
+        &self,
+        id: Uuid,
+        target: Format,
+        password: Option<&str>,
+        control: &Control,
+    ) -> Result<(Document, DocumentModel)> {
+        let (original, bytes) = self.read_original(id, target)?;
+        control.report(Stage::Reading, None);
+        let mut images = ImageResolver::new(self, &original.path);
+        let model = read_model(original.format, &bytes, password, control, &mut |url| {
+            images.lookup(url)
+        })
+        .map_err(|e| Error::read(id, e))?;
+        drop(images);
+        Ok((original, model))
     }
 
     /// The original `id` and its bytes, once it is known to convert to

@@ -35,6 +35,7 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 
 ### Changed
 
+- Converting a large PDF needs less memory at its peak: the original's bytes are freed before the new file is written.
 - The toast's dot is green when something worked and red when something went wrong.
 - Cards and lists (Home cards, "Continue where you left off", the inbox, the workspace setup) have a 2 px outline in a lighter tone, which shows in the dark theme.
 - Folio is now licensed under the GPL-3.0-or-later (previously MIT).
