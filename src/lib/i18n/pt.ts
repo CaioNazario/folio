@@ -46,6 +46,7 @@ export const pt = {
       newProject: { title: 'Novo projeto', description: 'Agrupe documentos por contexto' },
     },
     continue: 'Continuar de onde parou',
+    allRecents: 'Recentes',
     seeAll: 'Ver tudo',
     projects: 'Projetos',
     documents_one: '{{count, number}} documento',

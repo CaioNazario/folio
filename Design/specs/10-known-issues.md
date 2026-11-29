@@ -13,7 +13,7 @@ Pontos do protótipo para decidir ou corrigir na implementação.
 
 ## Sem comportamento no protótipo
 6. Busca
-7. Cards de ação da Home e "Ver tudo"
+7. Cards de ação da Home e "Ver tudo". **Resolvido:** os três cards e "Ver tudo" têm ação (`04-home.md`)
 8. Itens do menu Mais (Renomear, Adicionar tag, Abrir pasta no sistema, Mover para lixeira). **Resolvido:** itens e comportamento em `05-document-view.md` e `specs/10-compartilhamento.md`; "Adicionar tag" fica fora da 0.1.0
 9. Toolbar do palco: "página 1 de 4 · 100%" é estático (sem paginação nem zoom). **Resolvido:** a toolbar mostra o zoom real; a paginação chega com PDF e DOCX (`05-document-view.md`)
 10. Breadcrumb fixo em "Faculdade". **Resolvido:** vem das pastas do documento aberto (`05-document-view.md`)

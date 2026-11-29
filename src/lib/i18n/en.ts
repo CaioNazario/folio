@@ -45,6 +45,7 @@ export const en = {
       newProject: { title: 'New project', description: 'Group documents by context' },
     },
     continue: 'Continue where you left off',
+    allRecents: 'Recents',
     seeAll: 'See all',
     projects: 'Projects',
     documents_one: '{{count, number}} document',

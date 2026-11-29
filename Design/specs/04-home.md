@@ -36,7 +36,7 @@ Os cards não têm ação no protótipo. No produto:
 ## Continuar de onde parou
 - Cabeçalho (margin-top 40): flex, `align-items: baseline`, `space-between`
   - Rótulo "Continuar de onde parou": 11/600, uppercase, 0.08em, `--tx-9`
-  - "Ver tudo": 12px `--tx-8`, cursor pointer, sem ação
+  - "Ver tudo": 12px `--tx-8`, cursor pointer. Abre na área principal a view "Recentes": o mesmo container da Home, o título "Recentes" (26px / 600) e a lista abaixo, com todos os recentes que o core guarda (até 100, `specs/06-busca-favoritos-recentes.md`), do mais recente para o mais antigo. Sem recentes: "Os documentos que você abrir aparecem aqui." O logo volta para a Home.
 - Lista (margin-top 12): borda 2px `--line-8`, raio 18, `overflow:hidden`
 - Linha: flex, gap 12, `padding: 12px 14px`, `border-bottom: 1px solid --line-3`, fundo `--surf-2`. Hover: `--hover-2`
   - Nome 13px

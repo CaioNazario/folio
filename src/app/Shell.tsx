@@ -13,7 +13,7 @@ import { useDocument } from '@/features/document/useDocument'
 import { useLinkHandler } from '@/features/document/useLinkHandler'
 import { useReaderState } from '@/features/document/useReaderState'
 import { Home } from '@/features/home/components/Home'
-import type { HomeActions } from '@/features/home/types'
+import { RecentsPage } from '@/features/home/components/RecentsPage'
 import { ImportDialog } from '@/features/inbox/components/ImportDialog'
 import { InboxArea } from '@/features/inbox/components/InboxArea'
 import { inboxCount } from '@/features/inbox/inboxData'
@@ -34,13 +34,6 @@ import { SidebarRail } from '@/features/sidebar/components/SidebarRail'
 import { RenameFolderDialog } from '@/features/folders/components/RenameFolderDialog'
 import { TrashFolderDialog } from '@/features/folders/components/TrashFolderDialog'
 import { RenameDocumentDialog } from '@/features/document/components/RenameDocumentDialog'
-
-const noop = () => undefined
-
-// The full recents list waits for its command (spec 06).
-const PENDING_HOME_ACTIONS: Pick<HomeActions, 'onSeeAllRecents'> = {
-  onSeeAllRecents: noop,
-}
 
 // Window shell (Design/specs/02-layout.md): sidebar + main area, which
 // anchors the toast over every view. The main area shows the open document,
@@ -80,15 +73,13 @@ export function Shell() {
   const now = new Date()
   const documentMenu = { onRename: files.onRename, onShowInFolder: files.onShowInFolder, onCopyFile: files.onCopyFile, onProperties: ({ id }: DocumentRef) => properties.open(id), onTrash: files.onTrash }
   const actions = { documentMenu, folderMenu: folders.menu, documentDrag: files.drag, onHome: goHome, onImport: importing.pick, onOpenInbox: openInbox, onOpenDocument: openDocument, onTogglePin: sidebar.togglePin }
-  const homeActions = { ...PENDING_HOME_ACTIONS, onConvert: homeConvert.picker.start, onImport: importing.pick, onNewProject: () => newProject.start(), onOpenDocument: openDocument, onToggleProject: sidebar.tree.toggle }
+  const homeActions = { onSeeAllRecents: view.openRecents, onConvert: homeConvert.picker.start, onImport: importing.pick, onNewProject: () => newProject.start(), onOpenDocument: openDocument, onToggleProject: sidebar.tree.toggle }
   const inboxActions = useInboxArea(view, reload)
   const inboxRow = inbox.hidden ? null : { count: inboxCount(inbox.listing), active: view.inbox !== null }
   const homeData = { recents: sidebar.data.recents, projects: sidebar.tree.root.folders }
-  const idle = view.inbox ? (
-    <InboxArea inbox={inbox} preview={view.inbox.preview} reader={reader} actions={inboxActions} now={now} />
-  ) : (
-    <Home data={homeData} actions={homeActions} now={now} />
-  )
+  let idle = <Home data={homeData} actions={homeActions} now={now} />
+  if (view.recents) idle = <RecentsPage now={now} onOpenDocument={openDocument} />
+  if (view.inbox) idle = <InboxArea inbox={inbox} preview={view.inbox.preview} reader={reader} actions={inboxActions} now={now} />
   return (
     <div className="flex h-screen w-full overflow-hidden bg-bg font-sans text-tx-2">
       <Sidebar data={sidebar.data} tree={sidebar.tree} inbox={inboxRow} actions={actions} selectedId={view.selectedId} now={now} collapsed={!sidebarToggle.open} onCollapse={sidebarToggle.toggle} />
