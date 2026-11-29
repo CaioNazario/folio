@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
-# Builds Folio from this repository and installs it for the current user
-# (Linux): the binary, the icon and a launcher entry.
+# Installs Folio for the current user (Linux): the binary, the icon and a
+# launcher entry. From a clone of the source (the dev branch) it builds Folio
+# first; from a clone of the main branch it installs the binary built there.
 #
-#   ./install.sh               build in release mode and install
+#   ./install.sh               build (source only) and install
 #   ./install.sh --no-build    install the release binary already built
 #   ./install.sh --uninstall   remove what this script installed
 #
@@ -17,6 +18,13 @@ ICONS=$PREFIX/share/icons/hicolor
 DESKTOP=$PREFIX/share/applications/$ID.desktop
 ICON_SIZES=(32x32:32x32.png 64x64:64x64.png 128x128:128x128.png 256x256:128x128@2x.png 512x512:icon.png scalable:icon.svg)
 
+# The source has a Cargo workspace; the main branch has only the build.
+if [ -f "$ROOT/Cargo.toml" ]; then
+  SOURCE=1 BUILT=$ROOT/target/release/folio ICON_DIR=$ROOT/src-tauri/icons
+else
+  SOURCE=0 BUILT=$ROOT/folio ICON_DIR=$ROOT/icons
+fi
+
 fail() {
   echo "install.sh: $*" >&2
   exit 1
@@ -28,14 +36,20 @@ require() {
   done
 }
 
+# Building needs WebKitGTK's development files; running needs only the library.
 check_webkit() {
-  command -v pkg-config >/dev/null || return 0
-  pkg-config --exists webkit2gtk-4.1 || fail "WebKitGTK 4.1 not found (Arch: webkit2gtk-4.1, Debian/Ubuntu: libwebkit2gtk-4.1-dev)"
+  if [ "$SOURCE" = 1 ]; then
+    ! command -v pkg-config >/dev/null || pkg-config --exists webkit2gtk-4.1 ||
+      fail "WebKitGTK 4.1 not found (Arch: webkit2gtk-4.1, Debian/Ubuntu: libwebkit2gtk-4.1-dev)"
+    return 0
+  fi
+  ! command -v ldconfig >/dev/null || ldconfig -p | grep 'libwebkit2gtk-4\.1\.so' >/dev/null ||
+    fail "WebKitGTK 4.1 not found (Arch: webkit2gtk-4.1, Debian/Ubuntu: libwebkit2gtk-4.1-0)"
 }
 
 build() {
+  [ "$SOURCE" = 1 ] || return 0
   require cargo npm
-  check_webkit
   cd "$ROOT"
   [ -d node_modules ] || npm ci
   npm run tauri build -- --no-bundle
@@ -44,7 +58,7 @@ build() {
 install_icons() {
   for entry in "${ICON_SIZES[@]}"; do
     local file=${entry#*:}
-    install -Dm644 "$ROOT/src-tauri/icons/$file" "$ICONS/${entry%%:*}/apps/$ID.${file##*.}"
+    install -Dm644 "$ICON_DIR/$file" "$ICONS/${entry%%:*}/apps/$ID.${file##*.}"
   done
 }
 
@@ -70,9 +84,8 @@ refresh_caches() {
 }
 
 install_app() {
-  local built=$ROOT/target/release/folio
-  [ -x "$built" ] || fail "$built not found; run without --no-build"
-  install -Dm755 "$built" "$BIN"
+  [ -x "$BUILT" ] || fail "$BUILT not found; run without --no-build"
+  install -Dm755 "$BUILT" "$BIN"
   install_icons
   write_desktop_entry
   refresh_caches
@@ -91,8 +104,8 @@ uninstall_app() {
 
 [ "$(uname -s)" = Linux ] || fail "only Linux is supported for now"
 case "${1:-}" in
-  "") build && install_app ;;
-  --no-build) install_app ;;
+  "") check_webkit && build && install_app ;;
+  --no-build) check_webkit && install_app ;;
   --uninstall) uninstall_app ;;
-  *) sed -n '2,9p' "$0"; exit 2 ;;
+  *) sed -n '2,10p' "$0"; exit 2 ;;
 esac

@@ -9,7 +9,7 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 ### Added
 
 - Folio has its own icon, the symbol of its logo, in the window, the taskbar and the app launcher.
-- `install.sh` builds Folio from the repository and installs it for the current user on Linux, with its icon and an entry in the app launcher; `--uninstall` removes it and keeps documents and settings.
+- `install.sh` installs Folio for the current user on Linux, with its icon and an entry in the app launcher: from the source it builds Folio first, and from the `main` branch, which holds only the built app of the latest release, it installs without building. `--uninstall` removes it and keeps documents and settings.
 - Inbox: the documents of the Downloads folder, most recent first, in a new sidebar row and view. A finished download shows up by itself, and the folder can be changed from the view's header.
 - A file of the inbox opens in the Reader as a preview, without becoming a recent. "Move to…" moves it into a project or folder, with the last destination on top, and it can also go to the trash.
 - Import documents from anywhere: "Import document" and the Home card open the file picker, and files dropped on the window are imported too, straight into a project or folder when dropped on it. Files that are not documents are ignored, a file already in the workspace is left alone and selected in the tree, and a single imported document opens in the Reader.

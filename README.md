@@ -30,6 +30,18 @@ Folio 0.1 runs on **Linux** (developed and tested on Arch with Hyprland, under W
 
 Download the AppImage, `.deb` or `.rpm` from the [releases page](https://github.com/CaioNazario/folio/releases).
 
+### From the main branch, without building
+
+The `main` branch holds only the built app of the latest release: the binary, its icons and the install script. It needs WebKitGTK 4.1 installed (Arch: `webkit2gtk-4.1`; Debian and Ubuntu: `libwebkit2gtk-4.1-0`).
+
+```sh
+git clone --depth 1 --branch main https://github.com/CaioNazario/folio.git
+cd folio
+./install.sh
+```
+
+The same commands with `git pull` instead of `git clone` update it later.
+
 ### From source
 
 You need:
@@ -38,7 +50,7 @@ You need:
 - [Node.js](https://nodejs.org/) 22 or newer, with npm
 - WebKitGTK 4.1 and the other [Tauri prerequisites for Linux](https://v2.tauri.app/start/prerequisites/#linux) (Arch: `webkit2gtk-4.1`; Debian and Ubuntu: `libwebkit2gtk-4.1-dev`)
 
-Then, from the repository:
+Then, from a clone of the repository (its default branch, `dev`, has the source):
 
 ```sh
 ./install.sh
