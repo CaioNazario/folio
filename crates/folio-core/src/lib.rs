@@ -2,6 +2,8 @@
 //!
 //! This crate does not depend on Tauri and is testable without running the app.
 
+#![forbid(unsafe_code)]
+
 pub mod bridge_error;
 pub mod clock;
 pub mod conversion;

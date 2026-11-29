@@ -1,5 +1,6 @@
 #[macro_use]
 mod commands;
+mod memory;
 mod state;
 
 use tauri::ipc::Invoke;
@@ -7,6 +8,8 @@ use tauri::{App, Manager};
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    // Before any thread allocates (spec 08, "Execução").
+    memory::tune_allocator();
     tauri::Builder::default()
         // First, as the plugin asks: a second start only focuses this window
         // (spec 03, "Abertura"), so two windows never share a workspace.

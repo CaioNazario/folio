@@ -29,5 +29,8 @@ tauri-plugin-single-instance = "2"
 drag = "2"
 arboard = { version = "3.7", default-features = false, features = ["wayland-data-control"] }
 
+[target.'cfg(all(target_os = "linux", target_env = "gnu"))'.dependencies]
+libc = "0.2"
+
 [lints]
 workspace = true

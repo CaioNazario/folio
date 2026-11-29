@@ -11,7 +11,9 @@ license = "GPL-3.0-or-later"
 repository = "https://github.com/CaioNazario/folio"
 
 [workspace.lints.rust]
-unsafe_code = "forbid"
+# deny, not forbid: src-tauri/src/memory.rs is the one module allowed to call
+# glibc. folio-core keeps forbid in its lib.rs.
+unsafe_code = "deny"
 
 [workspace.lints.clippy]
 # Limite em clippy.toml (too-many-lines-threshold). Com -D warnings, quebra o just check.

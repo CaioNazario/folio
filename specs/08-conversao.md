@@ -149,6 +149,7 @@ A dificuldade vem quase toda do leitor. Sair de PDF é difícil porque o leitor 
 - **Progresso:** o core informa a etapa (lendo, escrevendo) e, quando dá para medir, a fração: na 0.1.0, só as páginas lidas de um PDF, a única leitura longa. A escrita não tem fração: o Typst compila o PDF de uma vez, e os outros escritores são rápidos. Os eventos da fila (`Queued`, `Started`, `Progress`, `Finished`, `Failed`, `Cancelled`, por id do pedido) saem por um canal que o `src-tauri` repassa à interface. A interface mostra um toast que não some sozinho enquanto a conversão roda: "Convertendo {nome} para {formato}… 40%", com "Cancelar". Itens na fila aparecem como "Na fila".
 - **Cancelar:** o core confere o pedido de cancelamento entre as páginas de um PDF lido e logo antes de publicar o derivado. Cancelada, a conversão descarta o temporário, não registra relação e não abre nada; o toast confirma "Conversão cancelada". Um item na fila sai dela sem começar.
 - Fechar o app com conversão em andamento a interrompe; o temporário é limpo na próxima abertura (spec 01).
+- **Memória:** ao fim de cada pedido (concluído, com falha ou cancelado), o app devolve ao sistema a memória que a conversão liberou, para não ficar no patamar do pico depois dela. No Linux com glibc, isso é o `malloc_trim`, e o app também fixa o limite de `mmap` do alocador em 128 KiB na abertura, para que os buffers grandes de uma conversão não fragmentem as arenas. Nas outras plataformas, o alocador fica como está.
 
 ## Imagens
 

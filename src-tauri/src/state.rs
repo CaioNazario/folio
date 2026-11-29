@@ -5,7 +5,7 @@ use std::path::Path;
 use std::sync::{Arc, Mutex};
 
 use folio_core::clock::SystemClock;
-use folio_core::conversion::ConversionQueue;
+use folio_core::conversion::{ConversionEvent, ConversionQueue};
 use folio_core::db::GlobalDb;
 use folio_core::ids::UuidV7Ids;
 use folio_core::inbox::InboxWatcher;
@@ -13,6 +13,8 @@ use folio_core::integrity::SystemTrash;
 use folio_core::services::Services;
 use folio_core::workspace::{FolioDirStore, Workspace, WorkspaceSlot};
 use tauri::{AppHandle, Emitter, Manager};
+
+use crate::memory;
 
 /// The app's shared state, managed by Tauri.
 pub struct AppState {
@@ -48,19 +50,32 @@ pub fn build(app: &AppHandle) -> Result<AppState, Box<dyn std::error::Error>> {
     let data_dir = paths.data_dir()?.join("folio");
     fs::create_dir_all(&data_dir)?;
     let services = services(&paths.home_dir()?, &data_dir)?;
-    let emitter = app.clone();
-    let conversions = ConversionQueue::new(move |event| {
-        if let Err(error) = emitter.emit(CONVERSION_EVENT, event) {
-            log::warn!("cannot emit a conversion event: {error}");
-        }
-    });
     Ok(AppState {
         services,
         slot: WorkspaceSlot::default(),
-        conversions,
+        conversions: ConversionQueue::new(conversion_emitter(app.clone())),
         inbox_watcher: Mutex::default(),
         clipboard: Mutex::default(),
     })
+}
+
+/// Forwards each conversion event to the UI. A job that ended has freed its
+/// document model and bytes: that memory goes back to the system.
+fn conversion_emitter(app: AppHandle) -> impl Fn(ConversionEvent) + Send + Sync + 'static {
+    move |event| {
+        let ended = matches!(
+            event,
+            ConversionEvent::Finished { .. }
+                | ConversionEvent::Failed { .. }
+                | ConversionEvent::Cancelled { .. }
+        );
+        if let Err(error) = app.emit(CONVERSION_EVENT, event) {
+            log::warn!("cannot emit a conversion event: {error}");
+        }
+        if ended {
+            memory::release_free_memory();
+        }
+    }
 }
 
 fn services(home: &Path, data_dir: &Path) -> folio_core::Result<Services> {

@@ -58,6 +58,14 @@ Formato: **sintoma**, **causa**, **solução**.
 - **Solução:** centralizar pelo layout, que o motor alinha em pixel inteiro: o Dialog fica dentro do overlay com `grid place-items-center`; o toast usa `inset-x-0 mx-auto w-fit`. Não use `-translate-1/2` para centralizar caixa com texto.
 - **Mesmo caso no arraste:** o rótulo que segue o cursor borrava com `translate`, porque o Wayland entrega a posição do cursor com casas decimais. Ele usa `left/top` arredondados (`ghostPosition`); por ser `fixed`, não recalcula o layout do resto.
 
+## Memória
+
+### A RAM do app não volta depois de uma conversão
+
+- **Sintoma:** o processo do app (sem o WebKit) passa de ~150 MB para ~400 MB de heap (`RssAnon`) depois de converter o PDF do Go em todas as direções, e fica nesse patamar. Não é vazamento: estabiliza a partir da segunda rodada, e só ~60–100 MB estão em uso.
+- **Causa:** o glibc guarda nas arenas a memória que a conversão libera. Duas coisas pioram isso: o Typst abre 8 threads (rayon) na primeira compilação, cada uma com sua arena e vivas até o app fechar; e o limite de `mmap` dinâmico, que sobe a cada bloco grande liberado e passa a pôr os buffers seguintes dentro das arenas, fragmentando-as. O `free()` só devolve o topo de uma arena; ninguém chamava `malloc_trim`. Trocar de alocador não resolveu: o mimalloc também ficou em 260–390 MB.
+- **Solução:** `src-tauri/src/memory.rs` fixa `M_MMAP_THRESHOLD` em 128 KiB na abertura (sozinho, corta ~40%) e chama `malloc_trim(0)` ao fim de cada conversão (o heap fica em ~100 MB; nenhum custo de tempo medido). É o único módulo com `unsafe` do projeto. Para medir de novo: um harness que converte pelo `ConversionQueue` e lê `VmRSS`, `RssAnon` e `VmHWM` de `/proc/self/status` a cada passo.
+
 ## Ponte Rust ↔ TypeScript
 
 ### Variante de erro nova quebra o `tsc -b`

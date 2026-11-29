@@ -105,7 +105,7 @@ Valem para todo o código do projeto (Rust e TypeScript).
 2. **Funções pequenas:** o tamanho ideal de uma função ou método é entre 4 e 20 linhas. Cada função faz uma coisa só. Componentes React (`.tsx`) têm limite próprio (ver "Frontend → Tamanho de funções e componentes").
 3. **Indentação rasa:** no máximo 2 níveis dentro do corpo de uma função. Prefira 1; vá para 2 só se necessário.
 4. **Guard clauses e early return:** trate os casos inválidos ou triviais no início e retorne cedo, em vez de aninhar `if`/`else`.
-5. **Sem `unsafe`:** não use `unsafe` em Rust. Se parecer necessário, pare e pergunte antes.
+5. **Sem `unsafe`:** não use `unsafe` em Rust. Se parecer necessário, pare e pergunte antes. A única exceção aprovada é `src-tauri/src/memory.rs` (chamadas ao glibc para devolver memória, ver `hurdle.md`).
 6. **Código em inglês:** todo identificador (funções, testes, tipos, variantes, módulos, variáveis) e todo comentário são em inglês. Specs, documentação e textos da interface (via i18n) seguem em português.
 
 ### Verificação automática
@@ -115,7 +115,7 @@ Configurar na criação do projeto, para que as regras falhem no build e na CI e
 **Antes de concluir qualquer tarefa, rode `just check` e garanta que passa sem erros.** Ele valida Rust e frontend na ordem certa. Não rode os comandos individualmente como substituto.
 
 - **`justfile`** com a receita `check`, usada no Refactor do TDD, ao concluir tarefas e na CI. Ordem: `cargo fmt --check` → `cargo clippy --workspace --all-targets -- -D warnings` → `cargo test --workspace` (que também regenera os bindings do ts-rs) → ESLint → `tsc -b` (os tsconfig já têm `noEmit`) → `vitest run`. Os bindings vêm antes do ESLint e do `tsc` para que o frontend seja checado contra os tipos atuais do Rust.
-- **`unsafe` proibido:** `unsafe_code = "forbid"` em `[workspace.lints.rust]` no `Cargo.toml` da raiz.
+- **`unsafe` proibido:** `unsafe_code = "deny"` em `[workspace.lints.rust]` no `Cargo.toml` da raiz e `#![forbid(unsafe_code)]` no `lib.rs` do `folio-core`. Só `src-tauri/src/memory.rs` tem `#[allow(unsafe_code)]`.
 - **Funções longas (Rust):** `too_many_lines = "warn"` em `[workspace.lints.clippy]` e `too-many-lines-threshold = 20` no `clippy.toml`. Com `-D warnings`, isso quebra o `just check`.
 - **Frontend (ESLint):** `max-lines: 500` e `max-depth: 2` em todo o `src/`; `max-lines-per-function: 20` nos `.ts` e `80` nos `.tsx`. Mais o `eslint-plugin-sonarjs` com a config `recommended` (complexidade cognitiva, código duplicado, bugs comuns).
 
