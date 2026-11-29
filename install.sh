@@ -1,0 +1,97 @@
+#!/usr/bin/env bash
+# Builds Folio from this repository and installs it for the current user
+# (Linux): the binary, the icon and a launcher entry.
+#
+#   ./install.sh               build in release mode and install
+#   ./install.sh --no-build    install the release binary already built
+#   ./install.sh --uninstall   remove what this script installed
+#
+# PREFIX (default ~/.local) chooses where everything goes.
+set -euo pipefail
+
+ID=com.caionazario.folio
+ROOT=$(cd "$(dirname "$0")" && pwd)
+PREFIX=${PREFIX:-$HOME/.local}
+BIN=$PREFIX/bin/folio
+ICONS=$PREFIX/share/icons/hicolor
+DESKTOP=$PREFIX/share/applications/$ID.desktop
+ICON_SIZES=(32x32:32x32.png 128x128:128x128.png 256x256:128x128@2x.png 512x512:icon.png)
+
+fail() {
+  echo "install.sh: $*" >&2
+  exit 1
+}
+
+require() {
+  for tool in "$@"; do
+    command -v "$tool" >/dev/null || fail "'$tool' not found; install it and run again"
+  done
+}
+
+check_webkit() {
+  command -v pkg-config >/dev/null || return 0
+  pkg-config --exists webkit2gtk-4.1 || fail "WebKitGTK 4.1 not found (Arch: webkit2gtk-4.1, Debian/Ubuntu: libwebkit2gtk-4.1-dev)"
+}
+
+build() {
+  require cargo npm
+  check_webkit
+  cd "$ROOT"
+  [ -d node_modules ] || npm ci
+  npm run tauri build -- --no-bundle
+}
+
+install_icons() {
+  for entry in "${ICON_SIZES[@]}"; do
+    install -Dm644 "$ROOT/src-tauri/icons/${entry#*:}" "$ICONS/${entry%%:*}/apps/$ID.png"
+  done
+}
+
+write_desktop_entry() {
+  mkdir -p "$(dirname "$DESKTOP")"
+  cat >"$DESKTOP" <<EOF
+[Desktop Entry]
+Type=Application
+Name=Folio
+Comment=Local document reader and manager
+Comment[pt_BR]=Leitor e gerenciador local de documentos
+Exec=$BIN
+Icon=$ID
+Terminal=false
+Categories=Office;Viewer;
+StartupWMClass=folio
+EOF
+}
+
+refresh_caches() {
+  command -v update-desktop-database >/dev/null && update-desktop-database -q "$(dirname "$DESKTOP")" || true
+  command -v gtk-update-icon-cache >/dev/null && gtk-update-icon-cache -q -t "$ICONS" 2>/dev/null || true
+}
+
+install_app() {
+  local built=$ROOT/target/release/folio
+  [ -x "$built" ] || fail "$built not found; run without --no-build"
+  install -Dm755 "$built" "$BIN"
+  install_icons
+  write_desktop_entry
+  refresh_caches
+  echo "Folio installed: $BIN"
+  case ":$PATH:" in *":$PREFIX/bin:"*) ;; *) echo "Note: $PREFIX/bin is not in your PATH." ;; esac
+}
+
+uninstall_app() {
+  rm -f "$BIN" "$DESKTOP"
+  for entry in "${ICON_SIZES[@]}"; do
+    rm -f "$ICONS/${entry%%:*}/apps/$ID.png"
+  done
+  refresh_caches
+  echo "Folio removed. Your documents and settings were left in place."
+}
+
+[ "$(uname -s)" = Linux ] || fail "only Linux is supported for now"
+case "${1:-}" in
+  "") build && install_app ;;
+  --no-build) install_app ;;
+  --uninstall) uninstall_app ;;
+  *) sed -n '2,9p' "$0"; exit 2 ;;
+esac
