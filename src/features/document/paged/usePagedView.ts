@@ -1,5 +1,5 @@
 import { type Dispatch, type RefObject, type SetStateAction, useEffect, useRef, useState } from 'react'
-import type { OpenPaged, Pager, Pages, PagedEvents, PagedSession } from './types'
+import type { Fitter, OpenPaged, Pager, Pages, PagedEvents, PagedSession } from './types'
 
 export type PagedPhase =
   | { kind: 'loading' }
@@ -14,6 +14,7 @@ export type PagedViewOptions = {
   onPages: (pages: Pages) => void
   onLink: (href: string) => void
   pagerRef: RefObject<Pager | null>
+  fitterRef: RefObject<Fitter | null>
 }
 
 type SetPhase = Dispatch<SetStateAction<PagedPhase>>
@@ -51,6 +52,12 @@ function whileActive(events: PagedEvents, active: () => boolean): PagedEvents {
   return { onPassword: guard(events.onPassword), onPages: guard(events.onPages), onFailed: guard(events.onFailed), onLink: guard(events.onLink) }
 }
 
+// Hands the stage what it can ask of the session: turning pages and fitting.
+function expose({ pagerRef, fitterRef }: PagedViewOptions, session: PagedSession | null) {
+  pagerRef.current = session?.turn ?? null
+  fitterRef.current = session?.fitContent ?? null
+}
+
 // One engine session per byte buffer, closed when the display goes away.
 function useSession(open: OpenPaged, container: RefObject<HTMLDivElement | null>, bytes: ArrayBuffer, latest: RefObject<PagedViewOptions>, setPhase: SetPhase) {
   const session = useRef<PagedSession | null>(null)
@@ -58,15 +65,16 @@ function useSession(open: OpenPaged, container: RefObject<HTMLDivElement | null>
     const element = container.current
     if (!element) return
     let active = true
-    const { zoom, initialPage, pagerRef } = latest.current
+    const options = latest.current
+    const { zoom, initialPage } = options
     const opened = open(element, ownCopy(bytes), { page: initialPage, zoom }, whileActive(sessionEvents(latest, setPhase), () => active))
     session.current = opened
-    pagerRef.current = opened.turn
+    expose(options, opened)
     return () => {
       active = false
       opened.close()
       session.current = null
-      pagerRef.current = null
+      expose(options, null)
     }
   }, [open, container, bytes, latest, setPhase])
   return session

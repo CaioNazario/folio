@@ -251,6 +251,8 @@ export const pt = {
       enterFullscreen: 'Fullscreen',
       exitFullscreen: 'Sair do fullscreen',
       zoomIn: 'Mais zoom',
+      fitContent: 'Ajustar ao conteúdo',
+      unfit: 'Voltar ao zoom anterior',
       zoomOut: 'Menos zoom',
       loading: 'Abrindo…',
       invalid: 'Este arquivo não é um {{format}} válido',

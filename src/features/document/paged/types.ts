@@ -20,8 +20,14 @@ export type PagedStart = { page: number | null; zoom: number }
 export type PagedSession = {
   turn: (move: PageMove) => void
   setZoom: (zoom: number) => void
+  /** The zoom at which the current page's text fills the stage width, then
+   * scrolled to; null when the engine cannot tell. */
+  fitContent: () => number | null
   close: () => void
 }
+
+/** Measures the zoom of "Ajustar ao conteúdo" on the document on the stage. */
+export type Fitter = () => number | null
 
 /** Shows `bytes` in `container`; the engine may take the buffer. */
 export type OpenPaged = (container: HTMLDivElement, bytes: ArrayBuffer, start: PagedStart, events: PagedEvents) => PagedSession

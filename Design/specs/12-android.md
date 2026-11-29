@@ -93,6 +93,7 @@ No layout de gaveta, todo menu (Mais, Converter, menu de contexto, idioma) abre 
 - "Converter" vira o primeiro item do menu Mais, "Converter para…". Ele fecha o Mais e abre a folha do Converter (5.2), com o cabeçalho e a nota de rodapé. Sem formatos disponíveis, o item aparece desabilitado.
 - O palco fica sempre como no fullscreen (5.4): sem padding, borda nem raio. O botão fullscreen some.
 - A toolbar continua, com página e zoom, e os botões de zoom passam a 44×44.
+- **Ajustar ao conteúdo** (só PDF): à direita dos botões de zoom, no mesmo estilo, com o ícone Lucide `expand` e title "Ajustar ao conteúdo". Amplia até o texto da página atual, sem as margens brancas do PDF, ocupar 94% da largura do palco, dentro dos limites do zoom, e rola até esse texto: centralizado na largura, a primeira linha perto do topo. O texto vem da camada de texto do pdf.js; numa página sem texto, o botão não faz nada. Ligado, o ícone vira `shrink`, o title vira "Voltar ao zoom anterior" e tocar de novo devolve o zoom de antes. Qualquer outro zoom (botões, pinça) desliga o ajuste. O DOCX fica sem o botão por enquanto.
 - **Pinça:** o gesto de pinça ajusta o zoom do leitor, dentro dos mesmos limites dos botões (50% a 300%). O zoom de página do WebView fica desligado, para a pinça não ampliar a interface inteira.
 
 ### Diálogos (06)

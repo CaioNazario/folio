@@ -30,7 +30,7 @@ const PAGES = '[--page-border:1px_solid_var(--paper-edge)] [--page-margin:12px_a
 export function PdfDisplay({ bytes, zoom, reading, onPages, actions, showInFolder }: PdfDisplayProps) {
   const { t } = useTranslation()
   const initialPage = reading.start?.kind === 'Page' ? reading.start.page : null
-  const options = { zoom, initialPage, onPages, onLink: actions.onLink, pagerRef: reading.pagerRef }
+  const options = { zoom, initialPage, onPages, onLink: actions.onLink, pagerRef: reading.pagerRef, fitterRef: reading.fitterRef }
   const { container, phase, submitPassword } = usePagedView(openPdf, bytes, options)
   const showLoading = useDelayedFlag(phase.kind === 'loading', LOADING_DELAY_MS)
   return (

@@ -250,6 +250,8 @@ export const en = {
       enterFullscreen: 'Fullscreen',
       exitFullscreen: 'Exit fullscreen',
       zoomIn: 'Zoom in',
+      fitContent: 'Fit to content',
+      unfit: 'Back to the previous zoom',
       zoomOut: 'Zoom out',
       loading: 'Opening…',
       invalid: 'This file is not a valid {{format}}',

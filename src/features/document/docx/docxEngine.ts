@@ -106,5 +106,5 @@ export const openDocx: OpenPaged = (container, bytes, start, events) => {
     view.zoom = zoom
     applyZoom(view)
   }
-  return { turn: (move) => turnPage(view, move), setZoom, close: () => closeSession(session, host) }
+  return { turn: (move) => turnPage(view, move), setZoom, fitContent: () => null, close: () => closeSession(session, host) }
 }

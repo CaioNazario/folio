@@ -1,7 +1,7 @@
 import type { RefObject } from 'react'
 import type { Format } from '@/lib/bindings/Format'
 import type { ReadingPosition } from '@/lib/bindings/ReadingPosition'
-import type { Pager } from './paged/types'
+import type { Fitter, Pager } from './paged/types'
 
 // View models the document view renders, mapped from the ts-rs bindings in
 // documentData.ts.
@@ -62,4 +62,6 @@ export type Reading = {
   pageRef: RefObject<HTMLElement | null>
   /** The pages of a PDF, while one is shown. */
   pagerRef: RefObject<Pager | null>
+  /** "Ajustar ao conteúdo" of a PDF, while one is shown. */
+  fitterRef: RefObject<Fitter | null>
 }

@@ -1,6 +1,7 @@
 import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, expect, test, vi } from 'vitest'
+import { DrawerContext } from '@/components/ui/drawer-context'
 import { pt } from '@/lib/i18n/pt'
 import { mockCommands } from '@/test-utils'
 import type { PagedEvents, PagedStart } from '../paged/types'
@@ -13,7 +14,7 @@ import { DocumentView } from './DocumentView'
 const engine = vi.hoisted(() => ({
   events: null as PagedEvents | null,
   start: null as PagedStart | null,
-  session: { turn: vi.fn(), setZoom: vi.fn(), close: vi.fn() },
+  session: { turn: vi.fn(), setZoom: vi.fn(), fitContent: vi.fn(() => 180), close: vi.fn() },
 }))
 
 vi.mock('../pdf/pdfEngine', () => ({
@@ -54,10 +55,14 @@ function View({ document, acts }: { document: OpenDocument; acts: DocumentAction
   return <DocumentView document={document} content={PDF} reader={reader} actions={acts} />
 }
 
-// Renders the PDF view and waits for pdf.js (the lazy display) to open it.
-async function renderPdf(document: OpenDocument = DOC) {
+const DRAWER = { enabled: true, open: false, show: vi.fn(), close: vi.fn() }
+
+// Renders the PDF view and waits for pdf.js (the lazy display) to open it;
+// `touch` renders it in Android's drawer layout.
+async function renderPdf(document: OpenDocument = DOC, touch = false) {
   const acts = actions()
-  const utils = render(<View document={document} acts={acts} />)
+  const view = <View document={document} acts={acts} />
+  const utils = render(touch ? <DrawerContext value={DRAWER}>{view}</DrawerContext> : view)
   await waitFor(() => expect(engine.events).not.toBeNull())
   const events = engine.events as PagedEvents
   return { ...utils, acts, events, user: userEvent.setup({ pointerEventsCheck: 0 }) }
@@ -129,4 +134,33 @@ test('sends external links to the core', async () => {
   act(() => events.onLink('https://example.org'))
 
   expect(acts.onLink).toHaveBeenCalledWith('https://example.org')
+})
+
+test('in the drawer layout, "Ajustar ao conteúdo" zooms to the text and, pressed again, gives the zoom back', async () => {
+  const { events, user } = await renderPdf(DOC, true)
+  act(() => events.onPages({ current: 1, total: 1 }))
+
+  await user.click(screen.getByRole('button', { name: pt.document.stage.fitContent }))
+  expect(statusText()).toHaveTextContent('180%')
+  expect(engine.session.setZoom).toHaveBeenLastCalledWith(180)
+
+  await user.click(screen.getByRole('button', { name: pt.document.stage.unfit }))
+  expect(statusText()).toHaveTextContent('100%')
+})
+
+test('zooming by the buttons leaves "Ajustar ao conteúdo"', async () => {
+  const { events, user } = await renderPdf(DOC, true)
+  act(() => events.onPages({ current: 1, total: 1 }))
+
+  await user.click(screen.getByRole('button', { name: pt.document.stage.fitContent }))
+  await user.click(screen.getByRole('button', { name: pt.document.stage.zoomIn }))
+
+  expect(statusText()).toHaveTextContent('190%')
+  expect(screen.getByRole('button', { name: pt.document.stage.fitContent })).toHaveAttribute('aria-pressed', 'false')
+})
+
+test('the desktop has no "Ajustar ao conteúdo"', async () => {
+  await renderPdf()
+
+  expect(screen.queryByRole('button', { name: pt.document.stage.fitContent })).toBeNull()
 })

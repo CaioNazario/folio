@@ -1,6 +1,6 @@
 import { type ReactNode, useCallback, useRef, useState } from 'react'
 import { type PageMove, scrollPage } from '../pageScroll'
-import type { Pager } from '../paged/types'
+import type { Fitter, Pager } from '../paged/types'
 import type { DocumentActions, OpenDocument, Reading, StageContent } from '../types'
 import type { ReaderState } from '../useReaderState'
 import { useReaderShortcuts } from '../useReaderShortcuts'
@@ -33,12 +33,13 @@ export function DocumentView({ document, content, reader, actions, preview }: Do
   }
   const page = useRef<HTMLElement>(null)
   const pager = useRef<Pager>(null)
+  const fitter = useRef<Fitter>(null)
   // A PDF turns its pages; MD and TXT scroll a screen.
   const turnPage = useCallback((move: PageMove) => (pager.current ? pager.current(move) : scrollPage(page.current, move)), [])
   useReaderShortcuts(withMenusClosed, openMenu !== null, turnPage)
   const saves = !preview && SHOWN.includes(content.status)
   const onPosition = useReadingPosition(saves ? document.id : null)
-  const reading: Reading = { start: document.position, onPosition, pageRef: page, pagerRef: pager }
+  const reading: Reading = { start: document.position, onPosition, pageRef: page, pagerRef: pager, fitterRef: fitter }
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <DocumentHeader document={document} actions={actions} openMenu={openMenu} onOpenMenu={setOpenMenu} controls={preview} />

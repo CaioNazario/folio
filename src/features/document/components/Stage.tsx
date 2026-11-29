@@ -42,7 +42,7 @@ export function Stage({ content, format, reading, reader, actions }: StageProps)
           'drawer:rounded-none drawer:border-none',
         )}
       >
-        <StageToolbar reader={reader} pages={pages} />
+        <StageToolbar reader={reader} pages={pages} onFit={format === 'pdf' ? () => reader.toggleFit(() => reading.fitterRef.current?.() ?? null) : undefined} />
         {truncated && (
           <p role="note" className="m-0 border-b border-line-3 px-3 py-1.5 text-[12px] text-tx-8">
             {t('document.stage.truncated')}

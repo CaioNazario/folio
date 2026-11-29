@@ -4,6 +4,7 @@ import { EventBus, PDFLinkService, PDFViewer } from 'pdfjs-dist/web/pdf_viewer.m
 import type { PageMove } from '../pageScroll'
 import type { OpenPaged, PagedEvents, PagedStart } from '../paged/types'
 import { watchWidth } from '../paged/watchWidth'
+import { type ContentBox, fitZoom } from '../zoom'
 
 // The pdf.js viewer behind the PDF display (specs/07-reader.md, "PDF").
 
@@ -25,6 +26,51 @@ function applyZoom(viewer: PDFViewer, zoom: number) {
   if (viewer.pagesCount === 0) return
   viewer.currentScaleValue = 'page-width'
   viewer.currentScale = (viewer.currentScale * zoom) / 100
+}
+
+const currentPage = (viewer: PDFViewer): HTMLElement | null => viewer.getPageView(viewer.currentPageNumber - 1)?.div ?? null
+
+// Where the text of `page` sits, from the spans of its text layer; null
+// before pdf.js drew that layer, or on a page without text.
+function contentBox(page: HTMLElement): ContentBox | null {
+  const frame = page.getBoundingClientRect()
+  const rects = [...page.querySelectorAll('.textLayer span')].map((span) => span.getBoundingClientRect()).filter((rect) => rect.width > 0)
+  if (rects.length === 0 || frame.width === 0) return null
+  const left = Math.min(...rects.map((rect) => rect.left))
+  const right = Math.max(...rects.map((rect) => rect.right))
+  const top = Math.min(...rects.map((rect) => rect.top))
+  return { left: (left - frame.left) / frame.width, right: (right - frame.left) / frame.width, top: (top - frame.top) / frame.height }
+}
+
+// Scrolls so the text of the current page is centred across the stage, its
+// first line near the top.
+function alignTo(container: HTMLElement, viewer: PDFViewer, box: ContentBox) {
+  const page = currentPage(viewer)
+  if (!page) return
+  const frame = page.getBoundingClientRect()
+  const origin = container.getBoundingClientRect()
+  const text = (box.right - box.left) * frame.width
+  container.scrollLeft += frame.left - origin.left + box.left * frame.width - (container.clientWidth - text) / 2
+  container.scrollTop += frame.top - origin.top + box.top * frame.height - 16
+}
+
+// "Ajustar ao conteúdo": `measure` gives the zoom that fits the current
+// page's text, and `align`, called after that zoom applies, scrolls to it.
+function contentFitter(container: HTMLElement, viewer: PDFViewer, zoom: () => number) {
+  let box: ContentBox | null = null
+  const align = () => {
+    const target = box
+    box = null
+    if (target) requestAnimationFrame(() => alignTo(container, viewer, target))
+  }
+  const measure = () => {
+    const page = currentPage(viewer)
+    box = page && contentBox(page)
+    const fitted = box && fitZoom(zoom(), box)
+    if (fitted === zoom()) align()
+    return fitted
+  }
+  return { measure, align }
 }
 
 function turnPage(viewer: PDFViewer, move: PageMove) {
@@ -70,6 +116,15 @@ function loadDocument(bytes: ArrayBuffer, { linkService, viewer }: Viewer, event
   return task
 }
 
+// Emptying the viewer also removes the hidden element pdf.js puts in the
+// container, so the next session there starts from a clean container.
+function closeViewer({ viewer, linkService }: Viewer, task: { destroy: () => Promise<void> }, stops: (() => void)[]) {
+  stops.forEach((stop) => stop())
+  viewer.setDocument(null)
+  linkService.setDocument(null)
+  void task.destroy()
+}
+
 // Shows `bytes` in `container`, which must be absolutely positioned and hold
 // an empty `.pdfViewer` div. pdf.js takes the buffer: pass a copy to keep it.
 export const openPdf: OpenPaged = (container, bytes, start, events) => {
@@ -78,17 +133,12 @@ export const openPdf: OpenPaged = (container, bytes, start, events) => {
   watchPages(parts, start, () => zoom, events)
   const task = loadDocument(bytes, parts, events)
   const stops = [interceptLinks(container, events.onLink), watchWidth(container, () => applyZoom(parts.viewer, zoom))]
+  const fit = contentFitter(container, parts.viewer, () => zoom)
   const setZoom = (value: number) => {
     zoom = value
     applyZoom(parts.viewer, zoom)
+    fit.align()
   }
-  // Emptying the viewer also removes the hidden element pdf.js puts in the
-  // container, so the next session there starts from a clean container.
-  const close = () => {
-    stops.forEach((stop) => stop())
-    parts.viewer.setDocument(null)
-    parts.linkService.setDocument(null)
-    void task.destroy()
-  }
-  return { turn: (move) => turnPage(parts.viewer, move), setZoom, close }
+  const close = () => closeViewer(parts, task, stops)
+  return { turn: (move) => turnPage(parts.viewer, move), setZoom, fitContent: fit.measure, close }
 }

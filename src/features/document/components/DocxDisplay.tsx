@@ -32,7 +32,7 @@ const PAGES =
 export function DocxDisplay({ bytes, zoom, reading, onPages, actions, showInFolder }: DocxDisplayProps) {
   const { t, i18n } = useTranslation()
   const initialPage = reading.start?.kind === 'Page' ? reading.start.page : null
-  const options = { zoom, initialPage, onPages, onLink: actions.onLink, pagerRef: reading.pagerRef }
+  const options = { zoom, initialPage, onPages, onLink: actions.onLink, pagerRef: reading.pagerRef, fitterRef: reading.fitterRef }
   const { container, phase } = usePagedView(openDocx, bytes, options)
   const showLoading = useDelayedFlag(phase.kind === 'loading', LOADING_DELAY_MS)
   useLayoutEffect(() => {
