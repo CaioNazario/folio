@@ -16,13 +16,15 @@ type NavRowProps = {
 }
 
 // Sidebar navigation row (Design/specs/06-components.md). The main action is a
-// button covering the row; trailing controls (pin, counts) sit beside it.
+// button covering the row; trailing controls (pin, counts) sit beside it. In
+// Android's drawer the row is a 44px touch target with a larger name
+// (12-android.md, "Toque").
 export function NavRow({ label, onClick, children, trailing, className, expanded, current, drop }: NavRowProps) {
   return (
     <div
       data-drop-path={drop && JSON.stringify(drop.path)}
       data-drop-name={drop?.name}
-      className={cn('group relative flex items-center gap-2 rounded-12 px-2 py-[5px] hover:bg-hover', className)}
+      className={cn('group relative flex items-center gap-2 rounded-12 px-2 py-[5px] hover:bg-hover active:bg-hover drawer:min-h-11 drawer:py-2.5', className)}
     >
       <button
         type="button"
@@ -39,5 +41,5 @@ export function NavRow({ label, onClick, children, trailing, className, expanded
 }
 
 export function RowName({ children }: { children: ReactNode }) {
-  return <span className="min-w-0 flex-1 truncate text-[13px] text-tx-1">{children}</span>
+  return <span className="min-w-0 flex-1 truncate text-[13px] text-tx-1 drawer:text-[15px]">{children}</span>
 }

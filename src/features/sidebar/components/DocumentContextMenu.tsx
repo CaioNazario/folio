@@ -4,12 +4,13 @@ import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuTrigger } 
 import { DocumentMenuContext } from '../documentMenu'
 import { DocumentDragContext } from '../rowContexts'
 import type { DocumentRef } from '../types'
+import { PinMenuItem, type RowPin } from './PinMenuItem'
 
-type DocumentContextMenuProps = { document: DocumentRef; children: ReactNode }
+type DocumentContextMenuProps = { document: DocumentRef; pin?: RowPin; children: ReactNode }
 
 // Right click on a document row (specs/10-compartilhamento.md, "Onde as ações
 // aparecem"): the items of the More menu that make sense outside the Reader.
-export function DocumentContextMenu({ document, children }: DocumentContextMenuProps) {
+export function DocumentContextMenu({ document, pin, children }: DocumentContextMenuProps) {
   const { t } = useTranslation()
   const actions = useContext(DocumentMenuContext)
   const startDrag = useContext(DocumentDragContext)
@@ -20,6 +21,7 @@ export function DocumentContextMenu({ document, children }: DocumentContextMenuP
         <div onPointerDown={startDrag ? (event) => startDrag(event, document) : undefined}>{children}</div>
       </ContextMenuTrigger>
       <ContextMenuContent>
+        <PinMenuItem pin={pin} />
         <ContextMenuItem onSelect={() => actions.onRename(document)}>{t('document.rename')}</ContextMenuItem>
         <ContextMenuItem onSelect={() => actions.onShowInFolder(document)}>{t('document.showInFolder')}</ContextMenuItem>
         <ContextMenuItem onSelect={() => actions.onCopyFile(document)}>{t('document.copyFile')}</ContextMenuItem>

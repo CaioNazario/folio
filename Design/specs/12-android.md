@@ -38,7 +38,7 @@ Referência: Redmi 12 (HyperOS 2, Android 15), 1080×2460 com densidade 2.75, ou
 ## Gaveta
 
 - **Conteúdo:** a sidebar inteira de `03-sidebar.md`, na mesma ordem: logo, Importar, busca, Favoritos, Entrada, Projetos, Recentes e rodapé. O botão "Recolher barra lateral" não aparece, porque a gaveta já faz esse papel.
-- **Painel:** largura `min(320px, 85vw)`, altura inteira, fundo `--bg`, `border-right: 1px solid --surf-4`, sombra `--shadow-2`, z-index 45 (acima do dropdown, abaixo do diálogo). As margens seguras de cima e de baixo ficam dentro dele.
+- **Painel:** largura `min(320px, 85vw)`, altura inteira, fundo `--bg`, `border-right: 1px solid --surf-4`, sombra `--shadow-2` só aberta (fechada, ela vazaria na borda da tela), z-index 35: abaixo do dropdown (40), para o menu de toque longo de uma linha aparecer por cima dela, e do diálogo (50). As margens seguras de cima e de baixo ficam dentro dele.
 - **Fundo escurecido:** `--bg` com 60% de opacidade, igual ao do diálogo. Tocar nele fecha a gaveta.
 - **Abre** pelo botão "Abrir menu". Não abre com gesto a partir da borda, porque no Android a borda é o gesto de voltar.
 - **Fecha** com o fundo escurecido, com o voltar do sistema e com uma escolha que troca a view: abrir documento, Home pelo logo, Entrada, resultado de busca. Abrir ou fechar pasta na árvore, fixar ou buscar não fecham a gaveta.
@@ -61,7 +61,7 @@ O Android 15 desenha o app atrás da barra de status e da barra de navegação (
 - **Linhas da gaveta:** padding vertical de 10px em vez de 5 ou 6, e nome em 15px em vez de 13. Ícones, cores e recuos da árvore não mudam.
 - **Sem hover:** os estados de hover não valem no toque. O fundo de toque (`:active`) usa a mesma cor do hover de cada componente.
 - **Botão de pin:** só aparece em quem é favorito (opacidade 1, `--nav-accent`), porque a revelação por hover (`06-components.md`) não existe no toque. Fixar e desafixar ficam no menu de toque longo.
-- **Menu de contexto:** um toque longo de 500ms numa linha abre o menu que o clique direito abre no desktop (`specs/10-compartilhamento.md`, "Onde as ações aparecem"), com o mesmo item de favorito no topo: "Adicionar aos favoritos" ou "Remover dos favoritos". Mover o dedo antes dos 500ms cancela, porque aí é rolagem.
+- **Menu de contexto:** um toque longo numa linha (os 700 ms do menu de contexto do Radix, ou o `contextmenu` que o WebView dispara) abre o menu que o clique direito abre no desktop (`specs/10-compartilhamento.md`, "Onde as ações aparecem"), com o mesmo item de favorito no topo: "Adicionar aos favoritos" ou "Remover dos favoritos". Mover o dedo antes do tempo cancela, porque aí é rolagem.
 - **Arrastar:** arrastar para mover e arrastar para fora não existem no layout de gaveta: o toque longo abre o menu, e mover um documento de pasta no Android fica para quando `specs/03-workspace.md` definir um "Mover para…".
 
 ## Menus em folha inferior
@@ -130,6 +130,7 @@ O comportamento do backend no Android é especificado em `specs/`, cada um na su
 | Lixeira (o Android não tem lixeira do sistema; hoje a exclusão é recusada com `TrashUnavailable`) | `specs/01-integridade.md` | "Mover para lixeira" some dos menus |
 | "Compartilhar via…" com o share sheet nativo, no lugar de "Copiar arquivo" e de arrastar para fora | `specs/10-compartilhamento.md` | "Copiar arquivo" some dos menus |
 | "Mostrar na pasta" | `specs/10-compartilhamento.md` | Some dos menus |
+| Importar: o seletor de arquivos do Android devolve URIs `content://`, não caminhos, e o core só importa de caminho | `specs/09-entrada.md` | Importar falha com "não foi possível abrir" |
 | Leitores no WebView do Android (spikes S2 e S4) e Typst (S3) | `specs/07-reader.md`, `specs/08-conversao.md` | Sem mudança de UI |
 
 ## Critérios de aceite

@@ -4,13 +4,14 @@ import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuTrigger } 
 import { FolderMenuContext } from '../folderMenu'
 import type { FolderRef } from '../types'
 import { IconPicker } from './IconPicker'
+import { PinMenuItem, type RowPin } from './PinMenuItem'
 
 /** `icon` is the folder's current icon, when the row knows it. */
-type FolderContextMenuProps = { folder: FolderRef & { icon?: string | null }; children: ReactNode }
+type FolderContextMenuProps = { folder: FolderRef & { icon?: string | null }; pin?: RowPin; children: ReactNode }
 
 // Right click on a project or folder row (specs/10-compartilhamento.md, "Onde
 // as ações aparecem"; Design/specs/03-sidebar.md, "Menu de pasta").
-export function FolderContextMenu({ folder, children }: FolderContextMenuProps) {
+export function FolderContextMenu({ folder, pin, children }: FolderContextMenuProps) {
   const { t } = useTranslation()
   const actions = useContext(FolderMenuContext)
   if (!actions) return children
@@ -20,6 +21,7 @@ export function FolderContextMenu({ folder, children }: FolderContextMenuProps) 
         <div>{children}</div>
       </ContextMenuTrigger>
       <ContextMenuContent>
+        <PinMenuItem pin={pin} />
         <ContextMenuItem onSelect={() => actions.onRename(folder)}>{t('document.rename')}</ContextMenuItem>
         <ContextMenuItem onSelect={() => actions.onShowInFolder(folder)}>{t('document.showInFolder')}</ContextMenuItem>
         <IconPicker current={folder.icon ?? null} onPick={(icon) => actions.onIcon(folder, icon)} />

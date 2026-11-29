@@ -26,17 +26,16 @@ export function RecentsSection({ recents, loaded, pinnedKeys, now, onOpenDocumen
         {t('sidebar.recents')}
       </SectionLabel>
       {loaded && recents.length === 0 && <EmptyNote>{t('sidebar.recentsEmpty')}</EmptyNote>}
-      {recents.map((item) => (
-        <DocumentContextMenu key={item.id} document={item}>
+      {recents.map((item) => {
+        const pin = { pinned: pinnedKeys.has(pinKey({ kind: 'document', id: item.id })), onToggle: () => onTogglePin({ kind: 'document', id: item.id }) }
+        return (
+        <DocumentContextMenu key={item.id} document={item} pin={pin}>
         <NavRow
           label={item.name}
           onClick={() => onOpenDocument({ id: item.id, name: item.name })}
           trailing={
             <>
-              <PinButton
-                pinned={pinnedKeys.has(pinKey({ kind: 'document', id: item.id }))}
-                onToggle={() => onTogglePin({ kind: 'document', id: item.id })}
-              />
+              <PinButton pinned={pin.pinned} onToggle={pin.onToggle} />
               <span className="font-mono text-[10px] whitespace-nowrap text-tx-1">
                 {format.relativeTime(item.openedAt, now)}
               </span>
@@ -46,7 +45,8 @@ export function RecentsSection({ recents, loaded, pinnedKeys, now, onOpenDocumen
           <RowName>{item.name}</RowName>
         </NavRow>
         </DocumentContextMenu>
-      ))}
+        )
+      })}
     </section>
   )
 }

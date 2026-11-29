@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, test } from 'vitest'
 import { DEFAULT_PREFERENCES } from '@/features/preferences/api'
@@ -26,10 +26,10 @@ afterEach(() => {
 })
 
 async function renderApp() {
-  mockCommands(workspaceCommands())
+  const calls = mockCommands(workspaceCommands())
   render(<App preferences={DEFAULT_PREFERENCES} />)
   await screen.findByText('1.284 arquivos · 3,2 GB')
-  return userEvent.setup()
+  return Object.assign(userEvent.setup(), { calls })
 }
 
 const sidebar = () => screen.getByRole('complementary', { name: pt.shell.sidebar })
@@ -91,4 +91,26 @@ test('the desktop has no drawer at any width', async () => {
   await renderApp()
 
   expect(screen.queryByRole('button', { name: pt.shell.openMenu })).toBeNull()
+})
+
+test('the menu of a row pins it, since touch has no hover to show the pin', async () => {
+  const user = await renderApp()
+
+  await user.click(menuButton())
+  fireEvent.contextMenu(within(projects()).getByRole('button', { name: 'Leia-me.txt' }))
+  const items = await screen.findAllByRole('menuitem')
+  expect(items[0]).toHaveTextContent(pt.sidebar.pin.add)
+
+  await user.click(items[0])
+  expect(user.calls).toContainEqual({ cmd: 'toggle_favorite_document', args: { id: 'd-readme' } })
+})
+
+test('the menu of a favorite unpins it', async () => {
+  const user = await renderApp()
+
+  await user.click(menuButton())
+  const favorites = within(sidebar()).getByRole('region', { name: pt.sidebar.favorites.title })
+  fireEvent.contextMenu(within(favorites).getByRole('button', { name: 'Faculdade' }))
+
+  expect((await screen.findAllByRole('menuitem'))[0]).toHaveTextContent(pt.sidebar.pin.remove)
 })

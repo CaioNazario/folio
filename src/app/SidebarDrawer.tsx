@@ -34,14 +34,14 @@ export function SidebarDrawer({ open, onClose, children }: SidebarDrawerProps) {
         aria-hidden="true"
         data-testid="drawer-scrim"
         onClick={onClose}
-        className={cn('fixed inset-0 z-45 bg-bg/60 transition-opacity duration-200', open ? 'opacity-100' : 'pointer-events-none opacity-0')}
+        className={cn('fixed inset-0 z-35 bg-bg/60 transition-opacity duration-200', open ? 'opacity-100' : 'pointer-events-none opacity-0')}
       />
       <div
         ref={panel}
         tabIndex={-1}
         inert={!open}
         className={cn(
-          'fixed inset-y-0 left-0 z-45 flex w-[min(320px,85vw)] flex-col border-r border-surf-4 bg-bg pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] outline-none transition-transform duration-[260ms] ease-folio',
+          'fixed inset-y-0 left-0 z-35 flex w-[min(320px,85vw)] flex-col border-r border-surf-4 bg-bg pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] outline-none transition-transform duration-[260ms] ease-folio',
           open ? 'translate-x-0 shadow-pop' : '-translate-x-full',
         )}
       >

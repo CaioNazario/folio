@@ -26,7 +26,7 @@ export function LanguageSelector() {
         <DropdownMenuTrigger
           title={t('preferences.language.label')}
           aria-label={t('preferences.language.label')}
-          className="flex h-5 w-6 cursor-pointer items-center justify-center rounded-10 text-tx-10 outline-none hover:bg-surf-4 hover:text-nav-accent focus-visible:bg-surf-4 data-[state=open]:bg-surf-4 data-[state=open]:text-nav-accent"
+          className="flex h-5 w-6 cursor-pointer items-center justify-center rounded-10 drawer:size-10 text-tx-10 outline-none hover:bg-surf-4 hover:text-nav-accent focus-visible:bg-surf-4 data-[state=open]:bg-surf-4 data-[state=open]:text-nav-accent"
         >
           <Languages size={13} />
         </DropdownMenuTrigger>

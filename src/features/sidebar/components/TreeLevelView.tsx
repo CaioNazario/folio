@@ -23,16 +23,11 @@ export function TreeLevelView(props: TreeLevelProps) {
       {level.folders.map((folder) => {
         const open = tree.openKeys.has(folder.key)
         const children = tree.children.get(folder.key)
+        const pin = { pinned: pinnedKeys.has(folder.key), onToggle: () => onTogglePin({ kind: 'folder', path: folder.path }) }
         return (
           <div key={folder.key}>
-            <FolderContextMenu folder={folder}>
-              <ProjectRow
-                folder={folder}
-                open={open}
-                pinned={pinnedKeys.has(folder.key)}
-                onToggle={() => tree.toggle(folder)}
-                onTogglePin={() => onTogglePin({ kind: 'folder', path: folder.path })}
-              />
+            <FolderContextMenu folder={folder} pin={pin}>
+              <ProjectRow folder={folder} open={open} pinned={pin.pinned} onToggle={() => tree.toggle(folder)} onTogglePin={pin.onToggle} />
             </FolderContextMenu>
             {open && (
               <div className="ml-[7px] border-l border-line-3 pl-px">
@@ -43,17 +38,20 @@ export function TreeLevelView(props: TreeLevelProps) {
           </div>
         )
       })}
-      {level.documents.map((document) => (
-        <DocumentContextMenu key={document.id} document={document}>
-          <FileRow
-            document={document}
-            selected={document.id === selectedId}
-            pinned={pinnedKeys.has(pinKey({ kind: 'document', id: document.id }))}
-            onOpen={() => onOpenDocument({ id: document.id, name: document.name })}
-            onTogglePin={() => onTogglePin({ kind: 'document', id: document.id })}
-          />
-        </DocumentContextMenu>
-      ))}
+      {level.documents.map((document) => {
+        const pin = { pinned: pinnedKeys.has(pinKey({ kind: 'document', id: document.id })), onToggle: () => onTogglePin({ kind: 'document', id: document.id }) }
+        return (
+          <DocumentContextMenu key={document.id} document={document} pin={pin}>
+            <FileRow
+              document={document}
+              selected={document.id === selectedId}
+              pinned={pin.pinned}
+              onOpen={() => onOpenDocument({ id: document.id, name: document.name })}
+              onTogglePin={pin.onToggle}
+            />
+          </DocumentContextMenu>
+        )
+      })}
     </>
   )
 }

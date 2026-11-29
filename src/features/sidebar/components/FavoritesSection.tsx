@@ -27,20 +27,21 @@ export function FavoritesSection({ favorites, onOpenFile, onToggleFolder, onTogg
       {favorites.map(({ key, name, target }) => {
         const Icon = target.kind === 'folder' ? Folder : File
         const open = () => (target.kind === 'folder' ? onToggleFolder({ path: target.path, name }) : onOpenFile(target.id, name))
+        const pin = { pinned: true, onToggle: () => onTogglePin(target) }
         const row = (
-          <NavRow key={key} label={name} onClick={open} trailing={<PinButton pinned onToggle={() => onTogglePin(target)} />}>
+          <NavRow key={key} label={name} onClick={open} trailing={<PinButton pinned onToggle={pin.onToggle} />}>
             <Icon size={13} className="shrink-0 text-tx-5" />
             <RowName>{name}</RowName>
           </NavRow>
         )
         if (target.kind === 'folder')
           return (
-            <FolderContextMenu key={key} folder={{ path: target.path, name }}>
+            <FolderContextMenu key={key} folder={{ path: target.path, name }} pin={pin}>
               {row}
             </FolderContextMenu>
           )
         return (
-          <DocumentContextMenu key={key} document={{ id: target.id, name }}>
+          <DocumentContextMenu key={key} document={{ id: target.id, name }} pin={pin}>
             {row}
           </DocumentContextMenu>
         )

@@ -27,7 +27,7 @@ export function ProjectRow({ folder, open, pinned, onToggle, onTogglePin }: Proj
       expanded={open}
       onClick={onToggle}
       drop={folder}
-      className={cn('mb-px py-1.5', dropHere && 'bg-hover-3 outline outline-1 outline-nav-accent')}
+      className={cn('mb-px py-1.5 drawer:py-2.5', dropHere && 'bg-hover-3 outline outline-1 outline-nav-accent')}
       trailing={
         <>
           <PinButton pinned={pinned} onToggle={onTogglePin} />

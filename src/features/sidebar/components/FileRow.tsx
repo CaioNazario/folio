@@ -16,12 +16,12 @@ type FileRowProps = {
 // covers it (10-known-issues.md #2).
 export function FileRow({ document, selected, pinned, onOpen, onTogglePin }: FileRowProps) {
   return (
-    <div className="group relative flex items-center gap-2 py-[5px] pr-2 pl-[25px]">
+    <div className="group relative flex items-center gap-2 py-[5px] pr-2 pl-[25px] drawer:min-h-11 drawer:py-2.5">
       <span
         aria-hidden="true"
         className={cn(
           'absolute inset-[0_0_0_-8px] rounded-12',
-          selected ? 'border-l-2 border-nav-accent bg-surf-4' : 'group-hover:bg-hover',
+          selected ? 'border-l-2 border-nav-accent bg-surf-4' : 'group-hover:bg-hover group-active:bg-hover',
         )}
       />
       <button

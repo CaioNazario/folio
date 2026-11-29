@@ -26,7 +26,7 @@ export function ThemeSelector() {
           aria-label={t(key)}
           onClick={() => setPreference(value)}
           className={cn(
-            'flex h-5 w-6 cursor-pointer items-center justify-center rounded-10 transition-colors duration-150 ease-in-out outline-none focus-visible:bg-surf-4',
+            'flex h-5 w-6 cursor-pointer items-center justify-center rounded-10 drawer:size-10 transition-colors duration-150 ease-in-out outline-none focus-visible:bg-surf-4',
             preference === value ? 'bg-surf-4 text-nav-accent' : 'text-tx-10',
           )}
         >
