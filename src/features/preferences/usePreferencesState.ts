@@ -16,7 +16,7 @@ export function usePreferencesState(initial: Preferences): PreferencesContextVal
   const resolved = resolveTheme(preferences.theme, useSystemDark())
   useEffect(() => applyTheme(resolved), [resolved])
 
-  const report = (error: unknown) => (isBridgeError(error) ? show(errorMessage(error)) : console.error(error))
+  const report = (error: unknown) => (isBridgeError(error) ? show(errorMessage(error), { tone: 'error' }) : console.error(error))
   const setTheme = (theme: Preferences['theme']) => {
     setPreferences((current) => ({ ...current, theme }))
     saveTheme(theme).catch(report)

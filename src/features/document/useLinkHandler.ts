@@ -26,7 +26,7 @@ function useFollowTarget(open: (ref: DocumentRef) => void) {
     (href: string) => (target: LinkTarget) => {
       if (target.kind === 'Document') return open({ id: target.id, name: linkedName(href) })
       if (target.kind === 'Anchor') return scrollToHeading(target.fragment)
-      if (target.kind === 'Unsupported') show(t('document.linkUnsupported'))
+      if (target.kind === 'Unsupported') show(t('document.linkUnsupported'), { tone: 'error' })
     },
     [open, show, t],
   )

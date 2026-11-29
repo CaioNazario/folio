@@ -16,6 +16,7 @@ function Triggers() {
         </button>
       ))}
       <button onClick={sticky}>Fixo</button>
+      <button onClick={() => show('Falhou', { tone: 'error' })}>Erro</button>
     </>
   )
 }
@@ -62,6 +63,15 @@ test('a sticky toast stays past the duration', () => {
   wait(TOAST_DURATION_MS * 3)
 
   expect(screen.getByRole('status')).toHaveTextContent('Convertendo')
+})
+
+test('a toast is a success unless it says it is an error', () => {
+  const tone = () => screen.getByRole('status').firstElementChild?.getAttribute('data-tone')
+  show('Primeiro')
+  expect(tone()).toBe('success')
+
+  show('Erro')
+  expect(tone()).toBe('error')
 })
 
 test('the toast action runs when clicked', () => {

@@ -48,8 +48,8 @@ Todos os tokens são CSS custom properties aplicadas no elemento raiz via `data-
 | --nav-accent | #ffffff | #16171a | Barra do arquivo selecionado, pasta aberta, pin ativo, ícone do tema ativo |
 | --plus | #ffffff | #16171a | Ícone "+" do botão Importar |
 | --icon | #787f88 | #7a7d83 | Ícones de cards, pasta fechada |
-| --teal | #6fb3a8 | #2c7a6e | Ponto do toast (sucesso) |
-| --danger | #c98b7f | #a33b2c | "Mover para lixeira" |
+| --success | #6fbf86 | #2e7d47 | Ponto do toast de sucesso. O protótipo usa `--teal` (#6fb3a8 / #2c7a6e); o verde deixa o sucesso mais claro |
+| --danger | #c98b7f | #a33b2c | "Mover para lixeira", ponto do toast de erro |
 
 ### Página (papel)
 | Token | Dark | Light | Uso |

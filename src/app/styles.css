@@ -44,7 +44,7 @@
   --tx-11: #4a4a4a;
   --accent: #ffffff;
   --accent-2: #e6e6e6;
-  --teal: #6fb3a8;
+  --success: #6fbf86;
   --teal-line: #25352f;
   --acc-line: #3a3a3a;
   --add-bg: #2e4038;
@@ -109,7 +109,7 @@
   --tx-11: #a6a49e;
   --accent: #16171a;
   --accent-2: #000000;
-  --teal: #2c7a6e;
+  --success: #2e7d47;
   --teal-line: #c3ded6;
   --acc-line: #cfcdc7;
   --add-bg: #dcefe3;
@@ -181,7 +181,7 @@
   --color-plus: var(--plus);
   --color-icon: var(--icon);
   --color-icon-2: var(--icon-2);
-  --color-teal: var(--teal);
+  --color-success: var(--success);
   --color-teal-line: var(--teal-line);
   --color-acc-line: var(--acc-line);
   --color-danger: var(--danger);

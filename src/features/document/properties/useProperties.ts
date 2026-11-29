@@ -15,7 +15,7 @@ export function useProperties(documentId: string | null) {
     if (!documentId) return
     getProperties(documentId).then(setProperties, (error: unknown) => {
       console.error(error)
-      show(t('document.propertiesDialog.loadFailed'))
+      show(t('document.propertiesDialog.loadFailed'), { tone: 'error' })
     })
   }, [documentId, show, t])
   const close = useCallback(() => setProperties(null), [])

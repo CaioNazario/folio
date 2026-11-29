@@ -8,7 +8,7 @@ export function useReportError() {
   const { show } = useToast()
   return useCallback(
     (error: unknown) => {
-      if (isBridgeError(error)) show(errorMessage(error))
+      if (isBridgeError(error)) show(errorMessage(error), { tone: 'error' })
       else console.error(error)
     },
     [show],

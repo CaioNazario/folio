@@ -14,7 +14,7 @@ export function useToastState(): ToastContextValue {
 
   const show = useCallback((message: string, options: ToastOptions = {}) => {
     clearTimeout(timer.current)
-    setToast({ message, action: options.action })
+    setToast({ message, action: options.action, tone: options.tone ?? 'success' })
     if (!options.sticky) timer.current = setTimeout(() => setToast(null), TOAST_DURATION_MS)
   }, [])
 

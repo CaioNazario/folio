@@ -76,7 +76,7 @@ function useEventHandler(
       "job" in event ? queue.queue.current.jobs[event.job] : undefined;
     queue.update((state) => applyEvent(state, event));
     const text = endText(event, job, t);
-    if (text !== null) show(text);
+    if (text !== null) show(text, { tone: event.kind === "failed" ? "error" : "success" });
     if (event.kind === "finished") onFinished(event.document);
   });
 }
@@ -94,7 +94,7 @@ export function useConversions(onFinished: (derivative: Document) => void) {
     ({ id, name, target, password }: ConvertRequest) => {
       update((state) => withName(state, id, name));
       convertDocument(id, target, password).catch((error: unknown) => {
-        if (isBridgeError(error)) show(errorMessage(error));
+        if (isBridgeError(error)) show(errorMessage(error), { tone: "error" });
       });
     },
     [update, show],
