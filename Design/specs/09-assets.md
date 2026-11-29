@@ -35,6 +35,9 @@ SVG inline, viewBox `0 0 164 58`, renderizado com height 22, `fill: currentColor
 ```
 O símbolo são duas folhas deslocadas (a esquerda 4px mais baixa). Converter o texto em path para não depender da fonte.
 
+## Ícone do app
+O símbolo do logo, sem o texto, em `--tx-1` do tema escuro (`#ffffff`) sobre um quadrado arredondado `--surf-1` (`#0a0a0a`) com borda de 4px `#262626`, para não sumir em fundo escuro. A fonte é `src-tauri/icons/icon.svg` (viewBox `0 0 1024 1024`, quadrado de 896 com raio 200, símbolo com 448 de altura no centro); os PNG, o `.ico` e o `.icns` saem dele com `npx tauri icon src-tauri/icons/icon.svg -o src-tauri/icons`, sem as pastas `android/` e `ios/` enquanto as plataformas não entram. O ícone é o mesmo nos dois temas, como o de qualquer app no lançador.
+
 ## Fontes
 Google Fonts: `IBM Plex Sans` (400, 500, 600) e `IBM Plex Mono` (400, 500). Georgia é fonte do sistema. Source Serif 4 só se o logo continuar como texto.
 

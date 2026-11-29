@@ -15,7 +15,7 @@ PREFIX=${PREFIX:-$HOME/.local}
 BIN=$PREFIX/bin/folio
 ICONS=$PREFIX/share/icons/hicolor
 DESKTOP=$PREFIX/share/applications/$ID.desktop
-ICON_SIZES=(32x32:32x32.png 128x128:128x128.png 256x256:128x128@2x.png 512x512:icon.png)
+ICON_SIZES=(32x32:32x32.png 64x64:64x64.png 128x128:128x128.png 256x256:128x128@2x.png 512x512:icon.png scalable:icon.svg)
 
 fail() {
   echo "install.sh: $*" >&2
@@ -43,7 +43,8 @@ build() {
 
 install_icons() {
   for entry in "${ICON_SIZES[@]}"; do
-    install -Dm644 "$ROOT/src-tauri/icons/${entry#*:}" "$ICONS/${entry%%:*}/apps/$ID.png"
+    local file=${entry#*:}
+    install -Dm644 "$ROOT/src-tauri/icons/$file" "$ICONS/${entry%%:*}/apps/$ID.${file##*.}"
   done
 }
 
@@ -82,7 +83,7 @@ install_app() {
 uninstall_app() {
   rm -f "$BIN" "$DESKTOP"
   for entry in "${ICON_SIZES[@]}"; do
-    rm -f "$ICONS/${entry%%:*}/apps/$ID.png"
+    rm -f "$ICONS/${entry%%:*}/apps/$ID".{png,svg}
   done
   refresh_caches
   echo "Folio removed. Your documents and settings were left in place."
