@@ -18,7 +18,8 @@ Todos os tokens são CSS custom properties aplicadas no elemento raiz via `data-
 | --line-1 | #121212 | #e6e4df | Borda inferior do header da sidebar, borda superior do rodapé |
 | --line-2 | #161616 | #e8e6e1 | Divisor entre Favoritos e Projetos |
 | --line-3 | #1c1c1c | #e4e2dd | Guia da árvore, bordas do cabeçalho do doc e da toolbar, divisores da lista, hover de botões |
-| --line-4 | #212121 | #dedcd6 | Bordas de cards, da lista e do palco |
+| --line-4 | #212121 | #dedcd6 | Borda do palco |
+| --line-8 | #303030 | #c9c6bf | Bordas de 2px de cards e listas (Home, Entrada, escolha do workspace): o protótipo usa `--line-4` em 1px, que some no tema escuro |
 | --line-5 | #242424 | #dedcd6 | Fundo do avatar |
 | --line-6 | #282828 | #d6d4ce | Borda de botões, do grupo de tema e do botão fullscreen |
 | --line-9 | #3a3a3a | #b7b4ac | Borda em hover (botões e cards) |
@@ -62,7 +63,7 @@ Todos os tokens são CSS custom properties aplicadas no elemento raiz via `data-
 | --paper-edge | transparent | #e4e2dc | Borda da página (só no light) |
 
 ### Reservados (definidos, não usados na v5)
-`--bg-rail`, `--surf-3`, `--line-7`, `--line-8`, `--sel`, `--tx-0`, `--tx-11`, `--ring`, `--icon-2`, `--teal-line`, `--acc-line`, `--add-bg/--add-tx`, `--del-bg/--del-tx`, `--mod-bg/--mod-tx`. Foram feitos para timeline de versões e diff. Os valores estão no bloco `<style>` do protótipo.
+`--bg-rail`, `--surf-3`, `--line-7`, `--sel`, `--tx-0`, `--tx-11`, `--ring`, `--icon-2`, `--teal-line`, `--acc-line`, `--add-bg/--add-tx`, `--del-bg/--del-tx`, `--mod-bg/--mod-tx`. Foram feitos para timeline de versões e diff. Os valores estão no bloco `<style>` do protótipo.
 
 ### Fora dos tokens (hardcoded)
 - Html/body no light: `#ffffff`

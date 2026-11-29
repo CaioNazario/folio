@@ -12,7 +12,7 @@ export function WorkspaceSetup({ onOpened }: { onOpened: () => void }) {
   const nested = setup.error?.kind === 'NestedWorkspace' ? setup.error.path : null
   return (
     <div className="flex h-screen items-center justify-center bg-bg p-6 font-sans text-tx-2">
-      <section aria-labelledby="setup-title" className="flex w-full max-w-[460px] flex-col gap-[14px] rounded-18 border border-line-4 bg-surf-2 p-[18px]">
+      <section aria-labelledby="setup-title" className="flex w-full max-w-[460px] flex-col gap-[14px] rounded-18 border-2 border-line-8 bg-surf-2 p-[18px]">
         <span className="text-tx-1">
           <Logo />
         </span>

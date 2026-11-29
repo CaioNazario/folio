@@ -25,7 +25,7 @@ export function ContinueReading({ recents, now, onOpenDocument, onSeeAllRecents 
         </button>
       </div>
       {recents.length > 0 && (
-        <ul className="mt-3 overflow-hidden rounded-18 border border-line-4">
+        <ul className="mt-3 overflow-hidden rounded-18 border-2 border-line-8">
           {recents.map((item) => (
             <li key={item.id} className="border-b border-line-3 last:border-b-0">
               <button

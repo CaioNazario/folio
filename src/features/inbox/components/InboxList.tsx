@@ -14,7 +14,7 @@ export function InboxList({ items, actions, now }: InboxListProps) {
   const { t } = useTranslation()
   const format = useFormat()
   return (
-    <ul aria-label={t('inbox.title')} className="mt-8 overflow-hidden rounded-18 border border-line-4">
+    <ul aria-label={t('inbox.title')} className="mt-8 overflow-hidden rounded-18 border-2 border-line-8">
       {items.map((item) => (
         <ItemContextMenu key={item.key} item={item} actions={actions}>
         <li className="flex items-center gap-3 border-b border-line-3 bg-surf-2 py-2 pr-2 pl-[14px] last:border-b-0">

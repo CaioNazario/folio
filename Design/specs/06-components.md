@@ -28,7 +28,7 @@ Aparece em favoritos, pastas, arquivos da árvore e recentes.
 - O hover é rastreado **por linha e por contexto**: o mesmo arquivo em Recentes e na árvore são linhas diferentes
 
 ## Card
-Padding 14, borda 1px `--line-4`, raio 18, fundo `--surf-2`. Hover: borda `--line-9`.
+Padding 14, borda 2px `--line-8` (1px `--line-4` no protótipo), raio 18, fundo `--surf-2`. Hover: borda `--line-9`.
 
 ## Rótulo de seção
 11/600, uppercase, letter-spacing 0.08em. Sidebar `--tx-5`, home `--tx-9`.
