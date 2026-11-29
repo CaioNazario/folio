@@ -91,7 +91,7 @@ No layout de gaveta, todo menu (Mais, Converter, menu de contexto, idioma) abre 
 - Barra superior: "Abrir menu", o nome do documento e o botão "Mais" (44×44, ícone `ellipsis-vertical` 20px `--tx-1`, sem borda nem fundo). O breadcrumb e o badge somem: o caminho continua em Propriedades.
 - "Converter" vira o primeiro item do menu Mais, "Converter para…". Ele fecha o Mais e abre a folha do Converter (5.2), com o cabeçalho e a nota de rodapé. Sem formatos disponíveis, o item aparece desabilitado.
 - O palco fica sempre como no fullscreen (5.4): sem padding, borda nem raio. O botão fullscreen some.
-- A toolbar continua, com página e zoom.
+- A toolbar continua, com página e zoom, e os botões de zoom passam a 44×44.
 - **Pinça:** o gesto de pinça ajusta o zoom do leitor, dentro dos mesmos limites dos botões (50% a 300%). O zoom de página do WebView fica desligado, para a pinça não ampliar a interface inteira.
 
 ### Diálogos (06)

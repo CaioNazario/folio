@@ -9,6 +9,7 @@ import { FullscreenButton } from './FullscreenButton'
 
 // Stage toolbar (Design/specs/05-document-view.md). MD and TXT scroll
 // continuously, so only the zoom shows; a PDF also shows its current page.
+// In Android's drawer layout the zoom buttons are touch sized (12-android.md).
 export function StageToolbar({ reader, pages }: { reader: ReaderState; pages: Pages | null }) {
   const { t } = useTranslation()
   const format = useFormat()
@@ -28,6 +29,7 @@ export function StageToolbar({ reader, pages }: { reader: ReaderState; pages: Pa
           aria-label={t('document.stage.zoomOut')}
           disabled={reader.zoom <= MIN_ZOOM}
           onClick={reader.zoomOut}
+          className="drawer:size-11"
         >
           <Minus />
         </Button>
@@ -37,6 +39,7 @@ export function StageToolbar({ reader, pages }: { reader: ReaderState; pages: Pa
           aria-label={t('document.stage.zoomIn')}
           disabled={reader.zoom >= MAX_ZOOM}
           onClick={reader.zoomIn}
+          className="drawer:size-11"
         >
           <Plus />
         </Button>
