@@ -51,6 +51,13 @@ Formato: **sintoma**, **causa**, **solução**.
 - **Causa:** o evento `tauri://drag-drop` entrega `position` em pixels físicos, e o DOM trabalha em pixels CSS.
 - **Solução:** divida a posição por `window.devicePixelRatio` antes do `elementFromPoint` (`src/features/inbox/dropTarget.ts`).
 
+### Texto borrado em caixa centralizada
+
+- **Sintoma:** um diálogo (Novo projeto, ou o "Converter arquivo" depois de entrar numa pasta) aparece com o texto levemente embaçado; outro diálogo, ou o mesmo com outra altura, fica nítido.
+- **Causa:** centralizar com `top/left: 50%` mais `translate(-50%, -50%)`. Com altura (ou largura) ímpar, a metade cai em meio pixel, e o WebKitGTK desenha o texto da camada transformada fora da grade de pixels.
+- **Solução:** centralizar pelo layout, que o motor alinha em pixel inteiro: o Dialog fica dentro do overlay com `grid place-items-center`; o toast usa `inset-x-0 mx-auto w-fit`. Não use `-translate-1/2` para centralizar caixa com texto.
+- **Mesmo caso no arraste:** o rótulo que segue o cursor borrava com `translate`, porque o Wayland entrega a posição do cursor com casas decimais. Ele usa `left/top` arredondados (`ghostPosition`); por ser `fixed`, não recalcula o layout do resto.
+
 ## Ponte Rust ↔ TypeScript
 
 ### Variante de erro nova quebra o `tsc -b`

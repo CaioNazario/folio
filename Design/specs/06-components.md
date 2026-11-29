@@ -38,7 +38,7 @@ Fundo `--pop`, borda 1px `--bar`, raio 18, padding 5, sombra `--shadow-2`, z-ind
 
 ## Diálogo
 - Painel com a aparência do dropdown e do toast: fundo `--pop`, borda 1px `--bar`, raio 18, sombra `--shadow-2`
-- Largura 440 (no máximo a janela menos 32), `padding: 18px`, altura máxima 80% da janela com rolagem interna, centralizado, z-index 50 (acima do dropdown, abaixo do toast)
+- Largura 440 (no máximo a janela menos 32), `padding: 18px`, altura máxima 80% da janela com rolagem interna, centralizado pelo layout (grid no fundo escurecido), nunca por `translate(-50%)`, que borra o texto numa altura ímpar (`hurdle.md`), z-index 50 (acima do dropdown, abaixo do toast)
 - Fundo escurecido: `--bg` com 60% de opacidade
 - Título no estilo do título do documento (15/600 `--tx-1`); à direita, o botão Fechar no estilo "Ícone pequeno" do botão secundário, com o ícone Lucide `x` e title "Fechar"
 - Fecha com `Esc`, clique fora ou o botão Fechar; o foco volta para quem abriu
@@ -50,7 +50,7 @@ Fundo `--pop`, borda 1px `--bar`, raio 18, padding 5, sombra `--shadow-2`, z-ind
 - Quem valida o nome é o core: um nome recusado mostra o motivo abaixo do campo, 12px `--danger`, e o diálogo continua aberto. Fechar descarta o que foi digitado.
 
 ## Toast
-- Absoluto: `left: 50%; bottom: 26px; transform: translateX(-50%)`, z-index 60
+- Absoluto: `bottom: 26px`, centralizado pela margem (`left: 0; right: 0; margin: 0 auto; width: fit-content`), não por `translateX(-50%)`, que borra o texto numa largura ímpar (`hurdle.md`). z-index 60
 - Flex, gap 11, `padding: 10px 14px`, raio 18, fundo `--pop`, borda 1px `--bar`, sombra `--shadow-2`
 - Ponto 7×7 circular + texto 12.5px. O ponto diz o tom: `--success` no toast de sucesso, `--danger` no de erro (erro do backend, conversão que falhou, link que o Folio não abre, Propriedades que não carregam)
 - Some sozinho após 2600ms. Um toast novo substitui o anterior e reinicia o timer

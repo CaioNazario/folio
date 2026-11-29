@@ -14,6 +14,10 @@ export type DragHandlers = {
  * without rendering (`place`), so a long tree does not slow it down. */
 export type DragView = { document: DocumentRef; x: number; y: number; target: FolderRef | null }
 
+/** Where the label goes for the cursor at (x, y): beside it, on whole pixels.
+ * Wayland gives fractional positions, and a label off the pixel grid blurs. */
+export const ghostPosition = (x: number, y: number) => ({ left: `${Math.round(x) + 14}px`, top: `${Math.round(y) + 10}px` })
+
 /** How far the pointer goes, pressed, before a click becomes a drag. */
 const THRESHOLD_PX = 4
 
@@ -90,7 +94,7 @@ function follow(start: { x: number; y: number }, document: DocumentRef, tools: T
 export function useDocumentDrag(handlers: DragHandlers, area: RefObject<HTMLElement | null>) {
   const [view, setView] = useState<DragView | null>(null)
   const ghost = useRef<HTMLDivElement>(null)
-  const place = useCallback((x: number, y: number) => ghost.current?.style.setProperty('translate', `${x}px ${y}px`), [])
+  const place = useCallback((x: number, y: number) => ghost.current && Object.assign(ghost.current.style, ghostPosition(x, y)), [])
   const latest = useRef(handlers)
   useEffect(() => {
     latest.current = handlers

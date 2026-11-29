@@ -18,10 +18,12 @@ export function Dialog({ open, onOpenChange, title, closeLabel, children }: Dial
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
       <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-bg/60" />
+        {/* Centred by the grid, not by translate(-50%): a box of odd height
+            would sit on half a pixel, and WebKitGTK blurs its text. */}
+        <DialogPrimitive.Overlay className="fixed inset-0 z-50 grid place-items-center bg-bg/60">
         <DialogPrimitive.Content
           aria-describedby={undefined}
-          className="fixed top-1/2 left-1/2 z-50 flex max-h-[80vh] w-[min(440px,calc(100vw-32px))] -translate-1/2 flex-col gap-[14px] rounded-18 border border-bar bg-pop p-[18px] text-tx-2 shadow-pop outline-none"
+          className="z-50 flex max-h-[80vh] w-[min(440px,calc(100vw-32px))] flex-col gap-[14px] rounded-18 border border-bar bg-pop p-[18px] text-tx-2 shadow-pop outline-none"
         >
           <div className="flex items-center justify-between gap-[10px]">
             <DialogPrimitive.Title className="m-0 text-[15px] font-semibold tracking-[-0.005em] text-tx-1">{title}</DialogPrimitive.Title>
@@ -33,6 +35,7 @@ export function Dialog({ open, onOpenChange, title, closeLabel, children }: Dial
           </div>
           <div className="min-h-0 overflow-y-auto">{children}</div>
         </DialogPrimitive.Content>
+        </DialogPrimitive.Overlay>
       </DialogPrimitive.Portal>
     </DialogPrimitive.Root>
   )
