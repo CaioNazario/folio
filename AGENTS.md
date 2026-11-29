@@ -58,7 +58,7 @@ Duas branches permanentes, as mesmas para todas as plataformas. Plataformas se s
 | Branch | Papel |
 | --- | --- |
 | `dev` | Desenvolvimento. Recebe todo o trabalho. É a branch padrão do repositório no GitHub. |
-| `main` | Só releases. Só o workflow de release a avança, em fast-forward até a tag da versão; cada commit nela é uma versão publicada. Nunca commite na `main` à mão. |
+| `main` | Só o build das releases, como no island-omarchy: o binário, os ícones, o `install.sh`, o README, a LICENSE e um `VERSION`, sem o código, numa história própria (um commit `build: vX.Y.Z` por versão, sem os commits da `dev`). É o que se clona para instalar sem compilar. Só o workflow de release escreve nela. Nunca commite na `main` à mão. |
 
 - **Mantenedor:** commita e faz push direto na `dev`. Branches `feat/...` e `fix/...` são opcionais.
 - **Contribuidores externos:** fork e PR para a `dev`, com CI verde e 1 aprovação do mantenedor.
@@ -77,7 +77,7 @@ Duas branches permanentes, as mesmas para todas as plataformas. Plataformas se s
    1. roda o `just check`;
    2. confere que a tag, o `package.json`, o `Cargo.toml` e o `CHANGELOG.md` dizem a mesma versão;
    3. builda com `tauri-action` e cria a GitHub Release com os artefatos e as notas da seção da versão no `CHANGELOG.md`;
-   4. avança a `main` em fast-forward até o commit da tag. Uma tag que não é mais nova que a `main` não mexe nela; se a `main` não for ancestral da tag (alguém commitou nela à mão), o passo falha em vez de sobrescrever.
+   4. troca o conteúdo da `main` pelo build da versão (binário sem símbolos, ícones, `install.sh`, README, LICENSE, `VERSION`) num commit `build: vX.Y.Z`; na primeira release a `main` nasce órfã. Uma tag que não é mais nova que o `VERSION` da `main` não mexe nela.
 
 **Branch protection (rulesets do GitHub):**
 

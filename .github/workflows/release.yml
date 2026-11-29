@@ -11,10 +11,7 @@ jobs:
   release:
     runs-on: ubuntu-latest
     steps:
-      # Histórico completo: avançar a `main` exige saber se ela é ancestral da tag.
       - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
       # Dependências de sistema do Tauri 2 no Linux (WebKitGTK 4.1).
       - run: |
           sudo apt-get update
@@ -66,21 +63,37 @@ jobs:
           releaseBody: ${{ steps.notes.outputs.body }}
           releaseDraft: false
           prerelease: false
-      # A `main` só tem versões publicadas: avança em fast-forward até o commit
-      # da tag. Uma tag que não é mais nova que a `main` (rodada de novo, ou
-      # versão antiga) não mexe nela. Se a `main` não for ancestral da tag,
-      # alguém commitou nela à mão: falha em vez de sobrescrever.
+      # A `main` guarda só o build, como no island-omarchy: o binário sem
+      # símbolos, os ícones, o install.sh (que instala o binário quando não há
+      # código), o README, a LICENSE e um VERSION, num commit por versão
+      # (`build: vX.Y.Z`) e numa história própria, sem os commits da `dev`. É o
+      # que se clona para instalar sem compilar. Na primeira versão ela nasce
+      # órfã. Uma tag que não é mais nova que a `main` (rodada de novo, ou
+      # versão antiga) não mexe nela.
       - run: |
           version="${GITHUB_REF_NAME#v}"
-          if ! git rev-parse --verify --quiet origin/main >/dev/null; then
-            git push origin "$GITHUB_SHA:refs/heads/main"
-            exit 0
+          if git ls-remote --exit-code --heads origin main >/dev/null; then
+            git fetch --depth 1 origin main
+            git worktree add main-build FETCH_HEAD
+            current=$(cat main-build/VERSION)
+            newest=$(printf '%s\n' "$current" "$version" | sort -V | tail -1)
+            if [ "$current" = "$version" ] || [ "$newest" != "$version" ]; then
+              echo "main já está na $current; nada a publicar"
+              exit 0
+            fi
+            find main-build -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          else
+            git worktree add --orphan -b main-build main-build
           fi
-          current=$(git show origin/main:package.json | jq -r .version)
-          newest=$(printf '%s\n' "$current" "$version" | sort -V | tail -1)
-          if [ "$current" = "$version" ] || [ "$newest" != "$version" ]; then
-            echo "main já está na $current; nada a publicar"
-            exit 0
-          fi
-          git merge-base --is-ancestor origin/main "$GITHUB_SHA"
-          git push origin "$GITHUB_SHA:refs/heads/main"
+          install -Dm755 target/release/folio main-build/folio
+          strip main-build/folio
+          mkdir -p main-build/icons
+          cp src-tauri/icons/{32x32,64x64,128x128,128x128@2x,icon}.png src-tauri/icons/icon.svg main-build/icons/
+          cp install.sh README.md LICENSE main-build/
+          echo "$version" > main-build/VERSION
+          cd main-build
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git commit -m "build: v$version"
+          git push origin HEAD:main
