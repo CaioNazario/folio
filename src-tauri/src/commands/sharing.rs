@@ -46,6 +46,7 @@ pub fn copy_document_file(state: State<'_, AppState>, id: Uuid) -> CommandResult
 }
 
 /// Sets `file` on the clipboard kept in the app state, creating it once.
+#[cfg(desktop)]
 fn copy_file(state: &AppState, file: PathBuf) -> folio_core::Result<()> {
     let unavailable = |e: arboard::Error| Error::ClipboardUnavailable(e.to_string());
     let mut kept = state
@@ -57,6 +58,14 @@ fn copy_file(state: &AppState, file: PathBuf) -> folio_core::Result<()> {
     }
     let clipboard = kept.as_mut().expect("created above");
     clipboard.set().file_list(&[file]).map_err(unavailable)
+}
+
+/// Mobile has no file clipboard to put a document on.
+#[cfg(mobile)]
+fn copy_file(_state: &AppState, _file: PathBuf) -> folio_core::Result<()> {
+    Err(Error::ClipboardUnavailable(
+        "no file clipboard on mobile".into(),
+    ))
 }
 
 /// Starts the system drag of the document `id`, as a copy, once the drag the
@@ -81,6 +90,7 @@ pub fn drag_document_out(
 
 /// The drag itself, on the main thread as GTK requires. Its end is only
 /// logged: whatever the other app does with the copy is up to it.
+#[cfg(target_os = "linux")]
 fn start_native_drag(window: &tauri::WebviewWindow, file: PathBuf) {
     let Ok(gtk_window) = window.gtk_window() else {
         log::warn!("cannot drag {}: no GTK window", file.display());
@@ -96,6 +106,12 @@ fn start_native_drag(window: &tauri::WebviewWindow, file: PathBuf) {
     if let Err(error) = drag::start_drag(&gtk_window, item, icon, ended, options) {
         log::warn!("cannot start the drag: {error}");
     }
+}
+
+/// Only the GTK drag exists so far: elsewhere the drag out does nothing.
+#[cfg(not(target_os = "linux"))]
+fn start_native_drag(_window: &tauri::WebviewWindow, file: PathBuf) {
+    log::warn!("cannot drag {}: no native drag here", file.display());
 }
 
 /// Shows `file` in the file manager.

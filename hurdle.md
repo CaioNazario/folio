@@ -66,6 +66,26 @@ Formato: **sintoma**, **causa**, **solução**.
 - **Causa:** o glibc guarda nas arenas a memória que a conversão libera. Duas coisas pioram isso: o Typst abre 8 threads (rayon) na primeira compilação, cada uma com sua arena e vivas até o app fechar; e o limite de `mmap` dinâmico, que sobe a cada bloco grande liberado e passa a pôr os buffers seguintes dentro das arenas, fragmentando-as. O `free()` só devolve o topo de uma arena; ninguém chamava `malloc_trim`. Trocar de alocador não resolveu: o mimalloc também ficou em 260–390 MB.
 - **Solução:** `src-tauri/src/memory.rs` fixa `M_MMAP_THRESHOLD` em 128 KiB na abertura (sozinho, corta ~40%) e chama `malloc_trim(0)` ao fim de cada conversão (o heap fica em ~100 MB; nenhum custo de tempo medido). É o único módulo com `unsafe` do projeto. Para medir de novo: um harness que converte pelo `ConversionQueue` e lê `VmRSS`, `RssAnon` e `VmHWM` de `/proc/self/status` a cada passo.
 
+## Android
+
+### O build não acha o SDK
+
+- **Sintoma:** `tauri android init` ou `tauri android build` falha pedindo o SDK, o NDK ou o Java.
+- **Causa:** o Gradle e o cargo-ndk leem tudo de variáveis de ambiente, e o JDK da máquina é o do asdf, fora do `PATH` padrão.
+- **Solução:** exporte antes do build: `JAVA_HOME=~/.asdf/installs/java/openjdk-21.0.2`, `ANDROID_HOME=~/Android/Sdk` e `NDK_HOME=$ANDROID_HOME/ndk/28.2.13676358`. O SDK tem platform 36, build-tools 36.0.0, NDK r28c e platform-tools, instalados pelo `sdkmanager` das command-line tools.
+
+### `adb install` recusado no Xiaomi
+
+- **Sintoma:** `adb install` falha na hora com `INSTALL_FAILED_USER_RESTRICTED: Install canceled by user`, sem diálogo no celular.
+- **Causa:** no HyperOS/MIUI, "Instalar via USB" (Opções do desenvolvedor) vem desligado, e o tempo limite da autorização de depuração derruba a permissão.
+- **Solução:** ligue "Instalar via USB" (pede conta Mi) e desligue o tempo limite da autorização adb. Depois de mexer nas opções, ligue de novo a "Depuração USB" e aceite o computador. Com o APK de debug (~800 MB), `adb push` para `/data/local/tmp/` e `adb shell pm install -r` é mais previsível que o `adb install` direto.
+
+### O app de debug não abre pelo nome do pacote
+
+- **Sintoma:** `adb shell monkey -p com.caionazario.folio …` não abre nada depois de instalar o APK de debug.
+- **Causa:** o build de debug acrescenta o sufixo `.debug` ao `applicationId`.
+- **Solução:** use `com.caionazario.folio.debug` no debug, para abrir e para filtrar o `logcat` (`adb logcat --pid=$(adb shell pidof com.caionazario.folio.debug)`).
+
 ## Ponte Rust ↔ TypeScript
 
 ### Variante de erro nova quebra o `tsc -b`

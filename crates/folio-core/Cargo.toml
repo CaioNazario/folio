@@ -29,7 +29,6 @@ serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.154"
 tempfile = "3.27.0"
 thiserror = "2.0.21"
-trash = "5.3.0"
 ts-rs = { version = "12", features = ["uuid-impl", "serde-json-impl"] }
 typst = "0.15.1"
 typst-as-lib = "0.18"
@@ -40,6 +39,10 @@ unicode-normalization = "0.1.26"
 uuid = { version = "1.29.2", features = ["serde", "v7"] }
 zip = { version = "9.6.0", default-features = false, features = ["deflate-flate2-zlib-rs"] }
 notify-debouncer-full = "0.8"
+
+# No system trash on Android: SystemTrash refuses there (guarantee 4).
+[target.'cfg(not(target_os = "android"))'.dependencies]
+trash = "5.3.0"
 
 [lints]
 workspace = true

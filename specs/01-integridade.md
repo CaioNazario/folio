@@ -62,7 +62,7 @@ Se qualquer passo falhar, a origem fica intacta e o temporário é descartado. M
 - Toda exclusão (documento, pasta, projeto) envia para a lixeira do sistema pelo crate `trash`, que segue a especificação freedesktop no Linux (inclusive a lixeira por ponto de montagem, `$topdir/.Trash-$uid`).
 - Se a lixeira falhar ou não existir, a exclusão **falha com erro**. Nunca há fallback para apagar permanentemente.
 - O Folio não tem "esvaziar lixeira" nem "excluir permanentemente".
-- Android, que não tem lixeira do sistema, será especificado junto com a versão Android.
+- Android não tem lixeira do sistema. Até a versão Android especificar o que a substitui, toda exclusão lá falha com `TrashUnavailable`, e nada é apagado.
 
 ### 5. Disco antes do banco
 

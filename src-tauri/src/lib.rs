@@ -10,12 +10,14 @@ use tauri::{App, Manager};
 pub fn run() {
     // Before any thread allocates (spec 08, "Execução").
     memory::tune_allocator();
-    tauri::Builder::default()
-        // First, as the plugin asks: a second start only focuses this window
-        // (spec 03, "Abertura"), so two windows never share a workspace.
-        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
-            focus_main_window(app)
-        }))
+    let builder = tauri::Builder::default();
+    // First, as the plugin asks: a second start only focuses this window
+    // (spec 03, "Abertura"), so two windows never share a workspace.
+    #[cfg(desktop)]
+    let builder = builder.plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+        focus_main_window(app)
+    }));
+    builder
         .plugin(tauri_plugin_os::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
@@ -26,6 +28,7 @@ pub fn run() {
 }
 
 /// Brings the window forward, unminimized.
+#[cfg(desktop)]
 fn focus_main_window(app: &tauri::AppHandle) {
     let Some(window) = app.webview_windows().into_values().next() else {
         return;

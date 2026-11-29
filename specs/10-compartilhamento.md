@@ -59,6 +59,8 @@ Não testados: Thunar, Telegram Desktop e Firefox (não instalados no ambiente d
 | Copiar arquivo | Sim (S8 passou) | Não se aplica |
 | Compartilhar via… | Não se aplica | Share sheet nativo com `FileProvider`, especificado com a versão Android |
 
+O build Android já compila, sem os crates só de desktop (`arboard`, `drag`, `tauri-plugin-single-instance`). Até a versão Android: "Copiar arquivo" falha com `ClipboardUnavailable`, e arrastar para fora não faz nada.
+
 **O frontend nunca recebe caminho.** Toda ação é um command que recebe o id do documento (ou o nome, na Entrada, spec 09); o core resolve o caminho e o `src-tauri` chama o plugin do lado do Rust. Por isso as capabilities do webview não liberam as APIs JavaScript do `plugin-opener` nem do clipboard.
 
 **Nenhuma ação altera o documento.** Todas só entregam o caminho ao sistema; o que o outro app faz com o arquivo é com ele.

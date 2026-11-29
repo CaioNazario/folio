@@ -27,6 +27,7 @@ pub struct AppState {
     pub inbox_watcher: Mutex<Option<InboxWatcher>>,
     /// Created on the first "Copiar arquivo" and kept while the app runs:
     /// on Wayland, the app that copied serves the clipboard (spec 10).
+    #[cfg(desktop)]
     pub clipboard: Mutex<Option<arboard::Clipboard>>,
 }
 
@@ -55,6 +56,7 @@ pub fn build(app: &AppHandle) -> Result<AppState, Box<dyn std::error::Error>> {
         slot: WorkspaceSlot::default(),
         conversions: ConversionQueue::new(conversion_emitter(app.clone())),
         inbox_watcher: Mutex::default(),
+        #[cfg(desktop)]
         clipboard: Mutex::default(),
     })
 }

@@ -25,6 +25,10 @@ tauri-plugin-os = "2"
 uuid = { version = "1.29.2", features = ["serde"] }
 tauri-plugin-dialog = "2"
 tauri-plugin-opener = "2"
+
+# Desktop only: a mobile app has one instance, no file drag out and no
+# file clipboard (spec 10).
+[target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
 tauri-plugin-single-instance = "2"
 drag = "2"
 arboard = { version = "3.7", default-features = false, features = ["wayland-data-control"] }

@@ -23,9 +23,18 @@ pub fn delete_to_trash(trash: &dyn Trash, path: &Path) -> Result<()> {
 /// per-mount `$topdir/.Trash-$uid`).
 pub struct SystemTrash;
 
+#[cfg(not(target_os = "android"))]
 impl Trash for SystemTrash {
     fn send(&self, path: &Path) -> std::result::Result<(), String> {
         ::trash::delete(path).map_err(|error| error.to_string())
+    }
+}
+
+/// Android has no system trash: deleting fails instead of being permanent.
+#[cfg(target_os = "android")]
+impl Trash for SystemTrash {
+    fn send(&self, _path: &Path) -> std::result::Result<(), String> {
+        Err("no system trash on Android".into())
     }
 }
 
