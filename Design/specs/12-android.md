@@ -53,7 +53,7 @@ O Android 15 desenha o app atrás da barra de status e da barra de navegação (
 - O `index.html` declara `viewport-fit=cover`. O shell aplica as margens como padding: `env(safe-area-inset-top)` em cima da barra superior, `env(safe-area-inset-bottom)` embaixo da área principal e dentro da gaveta, e os laterais em paisagem.
 - As faixas atrás das barras do sistema têm fundo `--bg`, então trocam com o tema.
 - Os ícones da barra de status seguem o tema: claros no escuro, escuros no claro.
-- **Spike S-A1:** confirmar que o WebView do Android 15 dentro do Tauri preenche o `env(safe-area-inset-*)`. Se não preencher, a `MainActivity` lê os `WindowInsets` e os passa para o CSS como `--inset-top`, `--inset-bottom`, `--inset-left` e `--inset-right`, e o shell usa essas variáveis no lugar do `env()`. A cor dos ícones da barra de status entra no mesmo spike.
+- **Spike S-A1, resolvido (29/11/2026):** o WebView do Android 15 dentro do Tauri preenche o `env(safe-area-inset-*)` com `viewport-fit=cover`, e os ícones da barra de status ficaram legíveis nos dois temas (claros no escuro, escuros no claro). Conferido no Redmi 12. Se outro aparelho não preencher, a `MainActivity` lê os `WindowInsets` e os passa para o CSS como `--inset-top`, `--inset-bottom`, `--inset-left` e `--inset-right`.
 
 ## Toque
 
@@ -80,12 +80,12 @@ No layout de gaveta, o menu Mais, o dropdown Converter e o menu de contexto abre
 
 ### Home (04)
 - Barra superior: "Abrir menu" e o título "Documentos". Sem ações à direita.
-- Conteúdo com `padding: 24px 16px 40px` em vez de `72px 40px 60px`. O título grande "Documentos" e o subtítulo continuam.
+- Conteúdo com `padding: 24px 16px 40px` em vez de `72px 40px 60px`, como a Entrada e a lista de Recentes. O título grande "Documentos" e o subtítulo continuam.
 - Ações rápidas e projetos já usam auto-fill (`10-known-issues.md`, item 19). Abaixo de 440px ficam em uma coluna.
 - "Importar arquivos" abre o seletor de arquivos do sistema, que o plugin de diálogo implementa no Android.
 
 ### Entrada (`specs/09-entrada.md`)
-- Barra superior: "Abrir menu" e o título "Entrada". O resto segue a tela do desktop, com as linhas em toque longo para o menu.
+- Barra superior: "Abrir menu" e o título "Entrada". O conteúdo tem o padding da Home, e o resto segue a tela do desktop, com as linhas em toque longo para o menu.
 
 ### Visualização de documento (05)
 - Barra superior: "Abrir menu", o nome do documento e o botão "Mais" (44×44, ícone `ellipsis-vertical` 20px `--tx-1`, sem borda nem fundo). O breadcrumb e o badge somem: o caminho continua em Propriedades.

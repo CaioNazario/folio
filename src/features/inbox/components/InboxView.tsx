@@ -10,7 +10,7 @@ export function InboxView({ inbox, actions, now }: InboxViewProps) {
   const { t } = useTranslation()
   return (
     <div className="min-h-0 flex-1 overflow-y-auto">
-      <div className="mx-auto max-w-[880px] px-10 pt-[72px] pb-[60px]">
+      <div className="mx-auto max-w-[880px] px-10 pt-[72px] pb-[60px] drawer:px-4 drawer:pt-6 drawer:pb-10">
         <div className="flex items-baseline justify-between gap-4">
           <h1 className="m-0 text-[26px] font-semibold tracking-[-0.01em] text-tx-1">{t('inbox.title')}</h1>
           <button type="button" onClick={inbox.changeDir} className="cursor-pointer text-[12px] text-tx-8">

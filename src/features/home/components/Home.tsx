@@ -12,7 +12,7 @@ export function Home({ data, actions, now }: HomeProps) {
   const { t } = useTranslation()
   return (
     <div className="min-h-0 flex-1 overflow-y-auto">
-      <div className="mx-auto max-w-[880px] px-10 pt-[72px] pb-[60px]">
+      <div className="mx-auto max-w-[880px] px-10 pt-[72px] pb-[60px] drawer:px-4 drawer:pt-6 drawer:pb-10">
         <h1 className="m-0 text-[26px] font-semibold tracking-[-0.01em] text-tx-1">{t('home.title')}</h1>
         <p className="mt-1.5 mb-0 text-[14px] text-tx-7">{t('home.subtitle')}</p>
         <QuickActions onImport={actions.onImport} onConvert={actions.onConvert} onNewProject={actions.onNewProject} />

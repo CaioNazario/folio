@@ -1,0 +1,94 @@
+import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { afterEach, beforeEach, expect, test } from 'vitest'
+import { DEFAULT_PREFERENCES } from '@/features/preferences/api'
+import { pt } from '@/lib/i18n/pt'
+import { mockCommands } from '@/test-utils'
+import { App } from './App'
+import { workspaceCommands } from './fixtures'
+
+// The drawer layout of Android (Design/specs/12-android.md).
+
+type OsInternals = { __TAURI_OS_PLUGIN_INTERNALS__?: { platform: string } }
+
+function setWidth(width: number) {
+  Object.defineProperty(window, 'innerWidth', { configurable: true, value: width })
+}
+
+beforeEach(() => {
+  ;(window as OsInternals).__TAURI_OS_PLUGIN_INTERNALS__ = { platform: 'android' }
+  setWidth(393)
+})
+
+afterEach(() => {
+  delete (window as OsInternals).__TAURI_OS_PLUGIN_INTERNALS__
+  setWidth(1024)
+})
+
+async function renderApp() {
+  mockCommands(workspaceCommands())
+  render(<App preferences={DEFAULT_PREFERENCES} />)
+  await screen.findByText('1.284 arquivos · 3,2 GB')
+  return userEvent.setup()
+}
+
+const sidebar = () => screen.getByRole('complementary', { name: pt.shell.sidebar })
+const drawerOpen = () => sidebar().closest('[inert]') === null
+const projects = () => within(sidebar()).getByRole('region', { name: pt.sidebar.projects })
+const menuButton = () => screen.getByRole('button', { name: pt.shell.openMenu })
+
+test('a narrow Android window puts the sidebar in a closed drawer, under a top bar', async () => {
+  await renderApp()
+
+  expect(drawerOpen()).toBe(false)
+  expect(menuButton()).toHaveAttribute('aria-expanded', 'false')
+  expect(screen.getAllByText(pt.home.title).length).toBeGreaterThan(1)
+})
+
+test('the menu button opens the drawer and the dimmed background closes it', async () => {
+  const user = await renderApp()
+
+  await user.click(menuButton())
+  expect(drawerOpen()).toBe(true)
+
+  await user.click(screen.getByTestId('drawer-scrim'))
+  expect(drawerOpen()).toBe(false)
+})
+
+test('opening a document from the drawer closes it, and the document header opens it again', async () => {
+  const user = await renderApp()
+
+  await user.click(menuButton())
+  await user.click(within(projects()).getByRole('button', { name: 'Leia-me.txt' }))
+
+  expect(drawerOpen()).toBe(false)
+  expect(await screen.findByRole('heading', { name: 'Leia-me.txt' })).toBeInTheDocument()
+  await user.click(menuButton())
+  expect(drawerOpen()).toBe(true)
+})
+
+test('opening a folder keeps the drawer open', async () => {
+  const user = await renderApp()
+
+  await user.click(menuButton())
+  await user.click(within(projects()).getByRole('button', { name: 'Faculdade' }))
+
+  expect(await within(projects()).findByRole('button', { name: 'Trabalho v3.txt' })).toBeInTheDocument()
+  expect(drawerOpen()).toBe(true)
+})
+
+test('a wide Android window keeps the desktop layout', async () => {
+  setWidth(1200)
+  await renderApp()
+
+  expect(screen.queryByRole('button', { name: pt.shell.openMenu })).toBeNull()
+  expect(sidebar().closest('[inert]')).toBeNull()
+  expect(screen.getByRole('button', { name: pt.shell.collapseSidebar })).toBeInTheDocument()
+})
+
+test('the desktop has no drawer at any width', async () => {
+  delete (window as OsInternals).__TAURI_OS_PLUGIN_INTERNALS__
+  await renderApp()
+
+  expect(screen.queryByRole('button', { name: pt.shell.openMenu })).toBeNull()
+})

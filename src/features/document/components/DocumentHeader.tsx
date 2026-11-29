@@ -1,5 +1,6 @@
 import type { Dispatch, ReactNode, SetStateAction } from 'react'
 import { useTranslation } from 'react-i18next'
+import { MenuButton } from '@/components/ui/menu-button'
 import type { DocumentActions, OpenDocument } from '../types'
 import { ConvertMenu } from './ConvertMenu'
 import { MoreMenu } from './MoreMenu'
@@ -20,16 +21,18 @@ type DocumentHeaderProps = {
   controls?: ReactNode
 }
 
-// Header (Design/specs/05-document-view.md, 5.1). Converter and Mais are
+// Header (Design/specs/05-document-view.md, 5.1), which is also the top bar
+// of Android's drawer layout (12-android.md, "Visualização de documento"). Converter and Mais are
 // mutually exclusive: opening one closes the other. Closing a menu only clears
 // the state while it is still the open one, since the outside click that
 // closes it may land after the other menu opened.
 export function DocumentHeader({ document, actions, openMenu, onOpenMenu, controls }: DocumentHeaderProps) {
   const { t } = useTranslation()
   return (
-    <header className="flex h-14 shrink-0 items-center gap-[14px] border-b border-line-3 px-[18px]">
+    <header className="flex h-14 shrink-0 items-center gap-[14px] border-b border-line-3 px-[18px] drawer:gap-1 drawer:px-2">
+      <MenuButton />
       <div className="min-w-0">
-        <nav aria-label={t('document.breadcrumb')} className="flex gap-[7px] truncate font-mono text-[10.5px] text-tx-6">
+        <nav aria-label={t('document.breadcrumb')} className="flex gap-[7px] truncate font-mono text-[10.5px] text-tx-6 drawer:hidden">
           {document.folders.map((folder, index) => (
             <span key={`${index}:${folder}`} className="flex gap-[7px]">
               {folder}
@@ -38,10 +41,10 @@ export function DocumentHeader({ document, actions, openMenu, onOpenMenu, contro
           ))}
           <span className="truncate text-tx-4">{document.name}</span>
         </nav>
-        <div className="mt-0.5 flex min-w-0 items-center gap-[9px]">
+        <div className="mt-0.5 flex min-w-0 items-center gap-[9px] drawer:mt-0">
           <h1 className="m-0 truncate text-[15px] font-semibold tracking-[-0.005em] text-tx-1">{document.name}</h1>
           {document.derived && (
-            <span className="shrink-0 rounded-8 bg-surf-4 px-[5px] py-0.5 font-mono text-[10px] text-tx-1">
+            <span className="shrink-0 rounded-8 bg-surf-4 px-[5px] py-0.5 font-mono text-[10px] text-tx-1 drawer:hidden">
               {t('document.derived')}
             </span>
           )}

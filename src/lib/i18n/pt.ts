@@ -7,6 +7,7 @@ export const pt = {
     name: 'Folio',
   },
   shell: {
+    openMenu: 'Abrir menu',
     collapseSidebar: 'Recolher barra lateral',
     expandSidebar: 'Mostrar barra lateral',
     sidebar: 'Barra lateral',

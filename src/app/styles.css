@@ -1,5 +1,9 @@
 @import 'tailwindcss';
 
+/* Android's drawer layout (Design/specs/12-android.md): the shell sets
+   data-layout="drawer" on the <html>, like the theme sets data-theme. */
+@custom-variant drawer (&:where([data-layout='drawer'], [data-layout='drawer'] *));
+
 /*
  * Tokens do design: Design/specs/01-tokens.md (valores do <style> do protótipo
  * Design/Folio v5.dc.html). O tema é o atributo data-theme no <html>; dark é o

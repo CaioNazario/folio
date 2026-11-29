@@ -36,7 +36,7 @@ export function Sidebar({ data, tree, inbox, actions, selectedId, now, collapsed
     <aside
       aria-label={t('shell.sidebar')}
       hidden={collapsed}
-      className="flex min-w-[196px] flex-[0_0_min(272px,24vw)] flex-col border-r border-surf-4 bg-bg [&[hidden]]:hidden"
+      className="flex min-w-[196px] flex-[0_0_min(272px,24vw)] flex-col border-r border-surf-4 bg-bg drawer:min-h-0 drawer:min-w-0 drawer:flex-1 drawer:border-r-0 [&[hidden]]:hidden"
     >
       <SidebarHeader onHome={actions.onHome} onCollapse={onCollapse} />
       <Actions onImport={actions.onImport} search={search} onOpenFirst={openFirst} />
