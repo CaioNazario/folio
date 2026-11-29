@@ -62,6 +62,13 @@ test('the toast tells what was ignored and what was already in the workspace', a
   expect(await screen.findByText(text)).toBeInTheDocument()
 })
 
+test('an import that left files out shows the red dot of an error', async () => {
+  await importInto('Faculdade', { import_documents: () => report({ skipped: 1 }) })
+
+  await screen.findByText('1 arquivo ignorado: o Folio não abre esse formato')
+  expect(screen.getByRole('status').firstElementChild).toHaveAttribute('data-tone', 'error')
+})
+
 test('a file already in the workspace is selected in the tree, its folder opened', async () => {
   const v3 = [70, 47, 86]
   const faculdade = { ...FACULDADE_CONTENTS, documents: [{ ...FACULDADE_CONTENTS.documents[0], path: v3 }] }

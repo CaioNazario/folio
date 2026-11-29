@@ -8,7 +8,8 @@ import { folderAt } from './dropTarget'
 import { importText } from './importText'
 import type { Destination } from './types'
 
-// Copies `sources` into `destination` and tells how it went.
+// Copies `sources` into `destination` and tells how it went: a red dot when
+// some file was left out.
 function useRunImport(onImported: (report: ImportReport) => void) {
   const { t } = useTranslation()
   const { show } = useToast()
@@ -18,7 +19,7 @@ function useRunImport(onImported: (report: ImportReport) => void) {
       void importDocuments(sources, destination.path)
         .then((result) => {
           const text = importText(result, destination.label, t)
-          if (text) show(text)
+          if (text) show(text, { tone: result.skipped > 0 ? 'error' : 'success' })
           onImported(result)
         })
         .catch(report),
