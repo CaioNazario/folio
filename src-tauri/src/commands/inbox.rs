@@ -1,8 +1,9 @@
 //! The inbox and the import (spec 09): listing with a live watcher, moving
 //! files into the workspace and previewing them before they are imported.
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
+use folio_core::Error;
 use folio_core::display::{DisplayText, MarkdownContent};
 use folio_core::documents::Document;
 use folio_core::inbox::{
@@ -113,9 +114,13 @@ pub fn import_documents(
     dest: RelativePath,
 ) -> CommandResult<ImportReport> {
     let dir = inbox_dir(&app, &state).map_err(bridged)?;
-    with_workspace(&state, |workspace| {
-        workspace.import_documents(&sources, &dest, &dir)
-    })
+    let staged = crate::staging::stage(&app, sources)
+        .map_err(|error| bridged(Error::io(Path::new("import"), error)))?;
+    let mut report = with_workspace(&state, |workspace| {
+        workspace.import_documents(&staged.sources, &dest, &dir)
+    })?;
+    report.skipped += staged.skipped;
+    Ok(report)
 }
 
 /// Sends a file of the inbox to the system trash (spec 01).

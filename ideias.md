@@ -110,6 +110,8 @@ Cada ideia diz de onde veio, o que já existe e o que falta decidir.
 - **Abrir com o Folio:** `intent-filter` de `ACTION_VIEW` no `AndroidManifest.xml` para PDF, DOCX, MD e TXT, e o comportamento de "Abrir pelo sistema" (acima): fora do workspace, abre como a pré-visualização da Entrada, com "Importar para…".
 - **Download no lugar da pasta padrão de download:** a Entrada observa o `Download/` público, que é o papel dela no Linux. O que o usuário baixa em qualquer app aparece na Entrada para importar.
 
+**Em parte, já é spec:** importar pelo seletor no Android virou spec 09, "Importação" (29/11/2026): o `src-tauri` copia o `content://` para um temporário e o core importa de lá. O mesmo caminho serve ao "abrir com o Folio" quando ele virar spec.
+
 **O que já existe:** a importação e a pré-visualização da Entrada, que recebem caminho; o `file_paths.xml` do `FileProvider`, gerado pelo `tauri android init`.
 
 **A decidir:**

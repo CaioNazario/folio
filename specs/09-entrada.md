@@ -81,6 +81,7 @@ Para documentos que estão em qualquer lugar do disco: um pendrive, outra pasta,
 - **Arquivo que já está no workspace:** não é copiado; o toast avisa "Este documento já está no workspace" e o Folio o seleciona na árvore. Não é erro: numa seleção com vários arquivos, os outros seguem.
 - **Arquivo que está na pasta da Entrada:** é movido, como no "Mover para…" da Entrada, para não existir duas versões.
 - Ao terminar, os documentos importados entram no índice com ids novos; com um só, ele abre no Reader.
+- **No Android:** o seletor de arquivos devolve URIs `content://`, não caminhos. O `src-tauri` abre cada uma pelo `tauri-plugin-fs` (só leitura), descobre o nome pelo arquivo aberto (o caminho para onde aponta o descritor, em `/proc/self/fd`) e copia o conteúdo para uma pasta temporária no cache do app, com esse nome. O core importa dali como de qualquer caminho, e a pasta temporária some ao fim da importação. Uma URI que não abre ou não tem nome (um arquivo virtual, como os da nuvem) conta como ignorada. O core não muda: continua importando de caminho.
 - **Resultado:** o core devolve um relatório com os documentos importados, quantos arquivos foram ignorados por não serem documento e os caminhos dos que já estavam no workspace; a interface monta os toasts a partir dele. Um erro de disco num arquivo interrompe a importação, e os arquivos anteriores já importados ficam no workspace.
 
 ## Erros

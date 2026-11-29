@@ -1,6 +1,7 @@
 #[macro_use]
 mod commands;
 mod memory;
+mod staging;
 mod state;
 
 use tauri::ipc::Invoke;
@@ -17,6 +18,9 @@ pub fn run() {
     let builder = builder.plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
         focus_main_window(app)
     }));
+    // Opens the content:// URIs of the file picker (specs/09-entrada.md).
+    #[cfg(target_os = "android")]
+    let builder = builder.plugin(tauri_plugin_fs::init());
     builder
         .plugin(tauri_plugin_os::init())
         .plugin(tauri_plugin_dialog::init())

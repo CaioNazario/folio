@@ -132,7 +132,7 @@ O comportamento do backend no Android é especificado em `specs/`, cada um na su
 | Lixeira (o Android não tem lixeira do sistema; hoje a exclusão é recusada com `TrashUnavailable`) | `specs/01-integridade.md` | "Mover para lixeira" some dos menus |
 | "Compartilhar via…" com o share sheet nativo, no lugar de "Copiar arquivo" e de arrastar para fora | `specs/10-compartilhamento.md` | "Copiar arquivo" some dos menus |
 | "Mostrar na pasta" | `specs/10-compartilhamento.md` | Some dos menus |
-| Importar: o seletor de arquivos do Android devolve URIs `content://`, não caminhos, e o core só importa de caminho | `specs/09-entrada.md` | Importar falha com "não foi possível abrir" |
+| Importar: o seletor de arquivos do Android devolve URIs `content://`, não caminhos | `specs/09-entrada.md`, "Importação" | Já especificado: o `src-tauri` copia para um temporário e o core importa de lá |
 | Leitores no WebView do Android (spikes S2 e S4) e Typst (S3) | `specs/07-reader.md`, `specs/08-conversao.md` | Sem mudança de UI |
 
 ## Critérios de aceite
