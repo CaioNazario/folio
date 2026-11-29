@@ -1,8 +1,9 @@
-import { useMemo } from 'react'
+import { useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Logo } from '@/components/ui/logo'
-import { DocumentMenuContext } from '../documentMenu'
-import { FolderMenuContext } from '../folderMenu'
+import { useDocumentDrag } from '../useDocumentDrag'
+import { DragGhost } from './DragGhost'
+import { RowContexts } from './RowContexts'
 import type { SidebarActions, SidebarData, SidebarInbox, TreeView } from '../types'
 import { FavoritesSection } from './FavoritesSection'
 import { InboxRow } from './InboxRow'
@@ -27,6 +28,8 @@ export function Sidebar({ data, tree, inbox, actions, selectedId, now }: Sidebar
   const pinnedKeys = useMemo(() => new Set(data.favorites.map((item) => item.key)), [data.favorites])
   const shared = { pinnedKeys, onOpenDocument: actions.onOpenDocument, onTogglePin: actions.onTogglePin }
   const openFavorite = (id: string, name: string) => actions.onOpenDocument({ id, name })
+  const scrollArea = useRef<HTMLDivElement>(null)
+  const drag = useDocumentDrag({ ...actions.documentDrag, onHoverOpen: (folder) => tree.openFolder(folder.path) }, scrollArea)
   return (
     <aside
       aria-label={t('shell.sidebar')}
@@ -44,9 +47,8 @@ export function Sidebar({ data, tree, inbox, actions, selectedId, now }: Sidebar
         </button>
       </header>
       <Actions onImport={actions.onImport} />
-      <DocumentMenuContext.Provider value={actions.documentMenu}>
-      <FolderMenuContext.Provider value={actions.folderMenu}>
-      <div className="min-h-0 flex-1 overflow-y-auto px-2 pt-1.5 pb-3">
+      <RowContexts documentMenu={actions.documentMenu} folderMenu={actions.folderMenu} drag={drag}>
+      <div ref={scrollArea} className="min-h-0 flex-1 overflow-y-auto px-2 pt-1.5 pb-3">
         <FavoritesSection
           favorites={data.favorites}
           onOpenFile={openFavorite}
@@ -58,8 +60,8 @@ export function Sidebar({ data, tree, inbox, actions, selectedId, now }: Sidebar
         <ProjectsSection {...shared} tree={tree} selectedId={selectedId} />
         <RecentsSection {...shared} recents={data.recents} loaded={data.recentsLoaded} now={now} />
       </div>
-      </FolderMenuContext.Provider>
-      </DocumentMenuContext.Provider>
+      </RowContexts>
+      {drag.view && <DragGhost view={drag.view} />}
       <SidebarFooter workspace={data.workspace} />
     </aside>
   )

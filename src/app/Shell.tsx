@@ -74,7 +74,7 @@ export function Shell() {
   useCopyShortcut(view.selectedId, files.onCopyFile)
   const now = new Date()
   const documentMenu = { onRename: files.onRename, onShowInFolder: files.onShowInFolder, onCopyFile: files.onCopyFile, onProperties: ({ id }: DocumentRef) => properties.open(id), onTrash: files.onTrash }
-  const actions = { documentMenu, folderMenu: folders.menu, onHome: goHome, onImport: importing.pick, onOpenInbox: openInbox, onOpenDocument: openDocument, onTogglePin: sidebar.togglePin }
+  const actions = { documentMenu, folderMenu: folders.menu, documentDrag: files.drag, onHome: goHome, onImport: importing.pick, onOpenInbox: openInbox, onOpenDocument: openDocument, onTogglePin: sidebar.togglePin }
   const homeActions = { ...PENDING_HOME_ACTIONS, onImport: importing.pick, onNewProject: () => newProject.start(), onOpenDocument: openDocument, onToggleProject: sidebar.tree.toggle }
   const inboxActions = useInboxArea(view, reload)
   const inboxRow = inbox.hidden ? null : { count: inboxCount(inbox.listing), active: view.inbox !== null }

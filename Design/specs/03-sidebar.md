@@ -92,6 +92,13 @@ Clique direito numa linha de projeto ou pasta, da árvore ou dos Favoritos (`spe
 
 Depois de renomear ou mandar para a lixeira, o documento aberto é lido de novo: o caminho dele pode ter mudado, ou ele pode ter ido junto para a lixeira (o palco mostra então "não está mais no disco", `specs/07-reader.md`).
 
+### Arrastar para mover
+
+Comportamento em `specs/10-compartilhamento.md`, "Arrastar para mover". Aparência, que o protótipo não tem:
+
+- **Pasta de destino** (a linha sob o cursor): fundo `--hover-3` e contorno 1px `--nav-accent`, no raio da linha.
+- **Documento arrastado:** um rótulo ao lado do cursor (+14 px, +10 px), com o ícone `file` 12px `--tx-5` e o nome em 12px `--tx-1`, truncado em 240 px; fundo `--pop`, borda 1px `--bar`, raio 12, sombra `--shadow-2`, `padding: 5px 9px`. Some ao soltar, ao cancelar ou quando o cursor sai da janela (o arraste do sistema mostra o próprio ícone).
+
 ### Ícone de projeto e pasta
 
 Lista fechada do `specs/03-workspace.md` ("Ícones"): o core guarda o nome Lucide, e esta é a lista.

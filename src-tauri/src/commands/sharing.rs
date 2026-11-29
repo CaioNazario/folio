@@ -59,6 +59,45 @@ fn copy_file(state: &AppState, file: PathBuf) -> folio_core::Result<()> {
     clipboard.set().file_list(&[file]).map_err(unavailable)
 }
 
+/// Starts the system drag of the document `id`, as a copy, once the drag the
+/// page follows leaves the window (spec 10, "Arrastar para fora").
+#[tauri::command]
+pub fn drag_document_out(
+    window: tauri::WebviewWindow,
+    state: State<'_, AppState>,
+    id: Uuid,
+) -> CommandResult<()> {
+    let file = with_workspace(&state, |workspace| workspace.document_file(id))?;
+    let target = window.clone();
+    window
+        .run_on_main_thread(move || start_native_drag(&target, file))
+        .map_err(|e| {
+            bridged(Error::io(
+                Path::new("drag"),
+                std::io::Error::other(e.to_string()),
+            ))
+        })
+}
+
+/// The drag itself, on the main thread as GTK requires. Its end is only
+/// logged: whatever the other app does with the copy is up to it.
+fn start_native_drag(window: &tauri::WebviewWindow, file: PathBuf) {
+    let Ok(gtk_window) = window.gtk_window() else {
+        log::warn!("cannot drag {}: no GTK window", file.display());
+        return;
+    };
+    let icon = drag::Image::Raw(include_bytes!("../../icons/32x32.png").to_vec());
+    let options = drag::Options {
+        skip_animatation_on_cancel_or_failure: false,
+        mode: drag::DragMode::Copy,
+    };
+    let ended = |result, _| log::debug!("drag out ended: {result:?}");
+    let item = drag::DragItem::Files(vec![file]);
+    if let Err(error) = drag::start_drag(&gtk_window, item, icon, ended, options) {
+        log::warn!("cannot start the drag: {error}");
+    }
+}
+
 /// Shows `file` in the file manager.
 pub fn reveal(app: &AppHandle, file: &Path) -> CommandResult<()> {
     app.opener()

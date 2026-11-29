@@ -2,9 +2,10 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useToast } from '@/components/ui/toast-context'
 import type { Document } from '@/lib/bindings/Document'
+import type { RelativePath } from '@/lib/bindings/RelativePath'
 import { useNamePrompt } from '@/lib/useNamePrompt'
 import { useReportError } from '@/lib/useReportError'
-import { copyDocumentFile, renameDocument, showDocumentInFolder, trashDocument } from './api'
+import { copyDocumentFile, dragDocumentOut, moveDocument, renameDocument, showDocumentInFolder, trashDocument } from './api'
 import { splitExtension } from './documentData'
 import type { OpenDocument } from './types'
 
@@ -47,6 +48,27 @@ export function useCopyFile() {
     void copyDocumentFile(id)
       .then(() => show(t('document.copied')))
       .catch(report)
+}
+
+// Dropping a document on a folder moves it there (specs/10-compartilhamento.md,
+// "Arrastar para mover"), confirmed by a toast.
+export function useMoveDocument(onMoved: (document: Document) => void) {
+  const { t } = useTranslation()
+  const { show } = useToast()
+  const report = useReportError()
+  return ({ id }: Target, folder: { path: RelativePath; name: string }) =>
+    void moveDocument(id, folder.path)
+      .then((moved) => {
+        show(t('document.moved', { destination: folder.name }))
+        onMoved(moved)
+      })
+      .catch(report)
+}
+
+// A drag leaving the window becomes the system drag of the file.
+export function useDragOut() {
+  const report = useReportError()
+  return ({ id }: Target) => void dragDocumentOut(id).catch(report)
 }
 
 // "Mover para lixeira": straight to the system trash, which can restore it.

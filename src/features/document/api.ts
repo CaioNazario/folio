@@ -6,6 +6,7 @@ import type { DocumentView } from '@/lib/bindings/DocumentView'
 import type { LinkTarget } from '@/lib/bindings/LinkTarget'
 import type { MarkdownContent } from '@/lib/bindings/MarkdownContent'
 import type { ReadingPosition } from '@/lib/bindings/ReadingPosition'
+import type { RelativePath } from '@/lib/bindings/RelativePath'
 
 export function openDocument(id: string): Promise<DocumentView> {
   return invoke<DocumentView>('open_document', { id })
@@ -24,6 +25,17 @@ export function showDocumentInFolder(id: string): Promise<void> {
 // The file goes on the clipboard, served by the app while it runs.
 export function copyDocumentFile(id: string): Promise<void> {
   return invoke('copy_document_file', { id })
+}
+
+// Into a project or folder (null: the workspace root), with a suffix when
+// the name is taken there.
+export function moveDocument(id: string, parent: RelativePath | null): Promise<Document> {
+  return invoke<Document>('move_document', { id, parent })
+}
+
+// The system drag of the file, once the drag leaves the window.
+export function dragDocumentOut(id: string): Promise<void> {
+  return invoke('drag_document_out', { id })
 }
 
 export function trashDocument(id: string): Promise<void> {

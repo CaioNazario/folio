@@ -41,14 +41,21 @@ Não testados: Thunar, Telegram Desktop e Firefox (não instalados no ambiente d
 3. De volta na janela do Folio: nada acontece
 4. Conferir o ícone de arraste e o cancelamento com `Esc`
 
-**Resultado:** pendente. Se não funcionar, "Arrastar para fora" sai da 0.1.0 no Linux.
+**Resultado (28/11/2026):** passou no Omarchy (Hyprland), com o `drag` 2.1:
+
+1. Nautilus: o arquivo é copiado, inclusive de caminhos com espaço e acento (o crate monta o URI sem codificar, e o Nautilus aceita); o original fica no workspace.
+2. WhatsApp Web, no Brave: o arquivo vira anexo. Telegram Desktop e Thunar não testados (não instalados).
+3. De volta na janela do Folio: nada acontece.
+4. Esc cancela.
+
+**Achado:** durante o arraste nativo, a janela do Folio não recebe a roda do mouse, e a página não distingue Esc de soltar: os dois chegam como `drag-drop` com a posição do cursor. Por isso, dentro da janela quem segue o arraste é a própria página ("Arrastar para mover"), e o arraste nativo só começa quando o cursor sai da janela.
 
 ## Ações
 
 | Ação | Linux (0.1.0) | Android (futuro) |
 |---|---|---|
 | Mostrar na pasta | Sim | Não se aplica |
-| Arrastar para fora | Sim, se o S9 passar | Não se aplica |
+| Arrastar para fora | Sim (S9 passou) | Não se aplica |
 | Copiar arquivo | Sim (S8 passou) | Não se aplica |
 | Compartilhar via… | Não se aplica | Share sheet nativo com `FileProvider`, especificado com a versão Android |
 
@@ -67,10 +74,20 @@ Não testados: Thunar, Telegram Desktop e Firefox (não instalados no ambiente d
 
 ### Arrastar para fora
 
-- Arrastar um documento de uma linha da árvore, dos Favoritos, dos Recentes, dos resultados da busca ou da Entrada, ou o título do documento aberto, para outro app.
+- Arrastar um documento de uma linha da árvore, dos Favoritos, dos Recentes, dos resultados da busca ou da Entrada, ou o título do documento aberto, para outro app. Na 0.1.0, parte das linhas de documento da sidebar (árvore, Favoritos, Recentes); da Entrada, da busca e do título, ainda não.
+- Enquanto o cursor está dentro da janela, o arraste é o de mover ("Arrastar para mover"). Quando sai da janela, vira o arraste do sistema (`drag::start_drag`, chamado por um command com o id do documento).
 - **Sempre cópia:** o arraste anuncia só a operação de copiar. Soltar no gerenciador de arquivos nunca tira o documento do workspace.
-- Arraste que começa e termina no Folio é ignorado: não dispara a importação da spec 09.
+- O arraste do sistema que volta e termina na janela do Folio é ignorado: não move nem importa (spec 09).
 - Um documento protegido sai como está, cifrado; quem recebe precisa da senha.
+
+### Arrastar para mover
+
+- Arrastar um documento da árvore, dos Favoritos ou dos Recentes e soltar sobre um projeto ou pasta da árvore move o documento para lá, pela operação de mover da spec 04 (sufixo em colisão). O toast confirma "Movido para {pasta}". Mover o documento aberto o mantém aberto, no lugar novo.
+- O arraste começa depois de 4 px com o botão pressionado; antes disso, é um clique, que abre o documento.
+- A pasta sob o cursor fica destacada. Parar 700 ms sobre uma pasta fechada a abre, para soltar numa subpasta dela.
+- Perto da borda de cima ou de baixo da lista (36 px), a lista rola sozinha, mais rápido quanto mais perto da borda. A roda do mouse também rola durante o arraste.
+- `Esc` cancela. Soltar fora de uma pasta não faz nada; soltar na pasta em que o documento já está também não.
+- Arrastar um projeto ou pasta, e arrastar da Entrada para uma pasta, ficam fora da 0.1.0 (`ideias.md`).
 
 ### Copiar arquivo
 

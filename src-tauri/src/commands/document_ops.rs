@@ -1,6 +1,7 @@
 //! Renaming and trashing documents (spec 04, "Operações"; Design spec 05).
 
 use folio_core::documents::Document;
+use folio_core::paths::RelativePath;
 use tauri::State;
 use uuid::Uuid;
 
@@ -16,6 +17,19 @@ pub fn rename_document(
     new_stem: String,
 ) -> CommandResult<Document> {
     with_workspace(&state, |workspace| workspace.rename_document(id, &new_stem))
+}
+
+/// Moves the document `id` into the project or folder `parent` (the root
+/// for `null`), with a suffix when the name is taken there (spec 04).
+#[tauri::command]
+pub fn move_document(
+    state: State<'_, AppState>,
+    id: Uuid,
+    parent: Option<RelativePath>,
+) -> CommandResult<Document> {
+    with_workspace(&state, |workspace| {
+        workspace.move_document(id, parent.as_ref())
+    })
 }
 
 /// Sends the document `id` to the system trash (spec 01).

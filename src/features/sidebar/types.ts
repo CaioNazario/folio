@@ -42,6 +42,8 @@ export type TreeView = {
   children: ReadonlyMap<string, TreeLevel>
   openKeys: ReadonlySet<string>
   toggle: (folder: FolderRef) => void
+  /** Opens the folder if it is closed; a drag resting on it does this. */
+  openFolder: (path: RelativePath) => void
 }
 
 /** The context menu of a document row (specs/10-compartilhamento.md). */
@@ -70,4 +72,5 @@ export type SidebarActions = {
   onTogglePin: (target: PinTarget) => void
   documentMenu: DocumentMenuActions
   folderMenu: FolderMenuActions
+  documentDrag: { onMove: (document: DocumentRef, folder: FolderRef) => void; onDragOut: (document: DocumentRef) => void }
 }

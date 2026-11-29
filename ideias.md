@@ -8,17 +8,15 @@ Cada ideia diz de onde veio, o que já existe e o que falta decidir.
 
 **De onde veio:** aceite da spec 09 (28/11/2026). Ao testar a importação, a expectativa foi arrastar dentro do próprio Folio.
 
+**Em parte, já é spec:** arrastar um documento da sidebar para uma pasta virou "Arrastar para mover" na spec 10 (28/11/2026). O que segue aqui é o resto.
+
 **Ideia:**
 - Arrastar uma linha da Entrada até um projeto ou pasta da árvore faz o mesmo que "Mover para…" (spec 09).
-- Arrastar um documento da árvore, dos Favoritos ou dos Recentes até uma pasta move o documento (`move_document`, spec 04).
 - Arrastar um projeto ou pasta até outra pasta move o diretório (`move_dir`, spec 03).
 
-**O que já existe:** as três operações de mover no core e os alvos de soltura nas linhas da árvore (`data-drop-path`, usados pela importação).
+**O que já existe:** as operações de mover no core e o arraste dos documentos da sidebar (`useDocumentDrag`), que pode servir às duas linhas.
 
-**A decidir:**
-- Convivência com a spec 10, que diz o contrário: "arraste que começa e termina no Folio é ignorado". O arraste para fora (S9) parte das mesmas linhas.
-- Se soltar sobre a raiz do workspace tira o documento do projeto.
-- Feedback visual durante o arraste (linha destacada), que o protótipo não tem.
+**A decidir:** se soltar sobre a raiz do workspace (fora de qualquer pasta) tira o documento do projeto.
 
 ## Destacar a pasta sob o arraste vindo de fora
 

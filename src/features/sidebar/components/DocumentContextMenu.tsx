@@ -2,6 +2,7 @@ import { type ReactNode, useContext } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuTrigger } from '@/components/ui/context-menu'
 import { DocumentMenuContext } from '../documentMenu'
+import { DocumentDragContext } from '../rowContexts'
 import type { DocumentRef } from '../types'
 
 type DocumentContextMenuProps = { document: DocumentRef; children: ReactNode }
@@ -11,11 +12,12 @@ type DocumentContextMenuProps = { document: DocumentRef; children: ReactNode }
 export function DocumentContextMenu({ document, children }: DocumentContextMenuProps) {
   const { t } = useTranslation()
   const actions = useContext(DocumentMenuContext)
+  const startDrag = useContext(DocumentDragContext)
   if (!actions) return children
   return (
     <ContextMenu modal={false}>
       <ContextMenuTrigger asChild>
-        <div>{children}</div>
+        <div onPointerDown={startDrag ? (event) => startDrag(event, document) : undefined}>{children}</div>
       </ContextMenuTrigger>
       <ContextMenuContent>
         <ContextMenuItem onSelect={() => actions.onRename(document)}>{t('document.rename')}</ContextMenuItem>

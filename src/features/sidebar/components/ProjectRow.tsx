@@ -1,6 +1,8 @@
 import { ChevronRight } from 'lucide-react'
+import { useContext } from 'react'
 import { useFormat } from '@/lib/i18n/useFormat'
 import { cn } from '@/lib/utils'
+import { DragHoverContext } from '../rowContexts'
 import type { TreeFolder } from '../types'
 import { FolderIcon } from './FolderIcon'
 import { NavRow, RowName } from './NavRow'
@@ -18,13 +20,14 @@ type ProjectRowProps = {
 // transition, crossfading folder icon, pin and document count.
 export function ProjectRow({ folder, open, pinned, onToggle, onTogglePin }: ProjectRowProps) {
   const format = useFormat()
+  const dropHere = useContext(DragHoverContext) === folder.key
   return (
     <NavRow
       label={folder.name}
       expanded={open}
       onClick={onToggle}
       drop={folder}
-      className="mb-px py-1.5"
+      className={cn('mb-px py-1.5', dropHere && 'bg-hover-3 outline outline-1 outline-nav-accent')}
       trailing={
         <>
           <PinButton pinned={pinned} onToggle={onTogglePin} />

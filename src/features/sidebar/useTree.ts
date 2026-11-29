@@ -68,5 +68,6 @@ export function useTree() {
     listDir(null).then((contents) => setRoot(toTreeLevel(contents))).catch(report)
     reloadOpen()
   }, [reloadOpen, report])
-  return { root: root ?? EMPTY, loaded: root !== null, children, openKeys, toggle, reload, reveal }
+  const openFolder = useCallback((path: RelativePath) => void openAll([path]), [openAll])
+  return { root: root ?? EMPTY, loaded: root !== null, children, openKeys, toggle, openFolder, reload, reveal }
 }
