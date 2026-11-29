@@ -57,7 +57,7 @@ Riscos que o corpus gerado não cobre e que os testes do leitor devem cobrir com
 
 **Como testar:** abrir os PDFs do corpus do S1 no app (`npm run tauri dev`), com o worker do pdf.js empacotado pelo Vite. Conferir renderização, seleção de texto, zoom e uso de memória num PDF de 300 páginas. Medir também um PDF de 200 MB entregue pela ponte (`tauri::ipc::Response`): memória e tempo até a primeira página. Se não aguentar, o pdf.js passa a ler por faixas de bytes, servidas por um protocolo próprio do app pelo id do documento (nunca o protocolo de assets, que expõe o filesystem). Confirmar a CSP da seção "Segurança do webview".
 
-**Resultado:** resolvido no Linux, com o `pdfjs-dist` 6.5 e o `PDFViewer` do próprio pdf.js; o Android fica para quando a plataforma entrar no roadmap. Medido no build de release, com o worker empacotado pelo Vite:
+**Resultado:** resolvido no Linux, com o `pdfjs-dist` 6.5 e o `PDFViewer` do próprio pdf.js. No Android, um primeiro teste (29/11/2026, Redmi 12, build de debug) abriu um PDF de uma página com página e zoom; falta o corpus e a medição no build de release. Medido no build de release, com o worker empacotado pelo Vite:
 
 | PDF | Tamanho | Bytes pela ponte | Primeira página |
 |---|---|---|---|

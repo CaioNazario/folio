@@ -34,7 +34,7 @@ Resolver antes de implementar a parte que cada spike bloqueia. O resultado vai p
 2. **Compilação:** os binários de teste passam de ~570 MB e cada link usa ~1,7 GB de memória. Builds locais limitam os jobs (`-j 2` ou `-j 3`) para não esgotar a memória.
 3. **Tempo:** 0,5 a 0,7 s para as 45 páginas (a leitura do MD leva 3 a 6 ms).
 4. **Escape:** `#`, `$`, `*`, `_`, `@`, `<` e `[` saem literais (conferido com `pdftotext`). O texto do documento nunca entra no código Typst: o modelo vai para o template como dados, em `sys.inputs` (ver "Escritores").
-5. **Android:** pendente, junto com o teste do S2 e do S4 no Android, ao fechar a 0.1.0.
+5. **Android:** compila para `aarch64-linux-android` (29/11/2026). Num Redmi 12 (Android 15), com o build de debug, um MD curto virou PDF em segundos e o PDF abriu no leitor. Falta medir tempo e memória no build de release, com o corpus do Linux.
 
 ## Arquitetura
 
