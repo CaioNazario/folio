@@ -1,4 +1,5 @@
 import { useCallback, useRef, useState } from 'react'
+import type { RelativePath } from '@/lib/bindings/RelativePath'
 import { useReportError } from '@/lib/useReportError'
 import { listDir } from './api'
 import { pathKey, toTreeLevel } from './sidebarData'
@@ -11,9 +12,9 @@ function useFolderContents() {
   const report = useReportError()
   const [children, setChildren] = useState<ReadonlyMap<string, TreeLevel>>(new Map())
   const load = useCallback(
-    (folder: FolderRef) =>
-      listDir(folder.path)
-        .then((contents) => setChildren((map) => new Map(map).set(pathKey(folder.path), toTreeLevel(contents))))
+    (path: RelativePath) =>
+      listDir(path)
+        .then((contents) => setChildren((map) => new Map(map).set(pathKey(path), toTreeLevel(contents))))
         .catch(report),
     [report],
   )
@@ -21,20 +22,20 @@ function useFolderContents() {
 }
 
 // Which folders are open, keeping each one's path to reload it.
-function useOpenFolders(load: (folder: FolderRef) => Promise<unknown>) {
-  const opened = useRef(new Map<string, FolderRef>())
+function useOpenFolders(load: (path: RelativePath) => Promise<unknown>) {
+  const opened = useRef(new Map<string, RelativePath>())
   const [openKeys, setOpenKeys] = useState<ReadonlySet<string>>(new Set())
   const toggle = useCallback(
-    (folder: FolderRef) => {
-      const key = pathKey(folder.path)
+    ({ path }: FolderRef) => {
+      const key = pathKey(path)
       const wasOpen = opened.current.delete(key)
-      if (!wasOpen) opened.current.set(key, folder)
+      if (!wasOpen) opened.current.set(key, path)
       setOpenKeys(new Set(opened.current.keys()))
-      if (!wasOpen) void load(folder)
+      if (!wasOpen) void load(path)
     },
     [load],
   )
-  const reloadOpen = useCallback(() => opened.current.forEach((folder) => void load(folder)), [load])
+  const reloadOpen = useCallback(() => opened.current.forEach((path) => void load(path)), [load])
   return { openKeys, toggle, reloadOpen }
 }
 
