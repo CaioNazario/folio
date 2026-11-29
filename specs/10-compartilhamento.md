@@ -114,9 +114,9 @@ Mais `DocumentNotFound` (spec 04), quando o arquivo sumiu antes da ação.
 
 ## Critérios de aceite
 
-- [ ] "Mostrar na pasta" abre o gerenciador de arquivos com o documento selecionado; sem `FileManager1`, abre a pasta.
-- [ ] Arrastar um documento para o Nautilus cria uma cópia; o original continua no workspace.
-- [ ] Arrastar um documento para o WhatsApp Web anexa o arquivo.
-- [ ] "Copiar arquivo" e colar no Nautilus cria uma cópia (se o S8 passar).
-- [ ] O frontend não recebe caminho absoluto em nenhuma ação, e as capabilities do webview não liberam o `plugin-opener` nem o clipboard.
-- [ ] O menu de contexto aparece nas linhas de documento e de diretório, com os itens de cada uma.
+- [x] "Mostrar na pasta" abre o gerenciador de arquivos com o documento selecionado; sem `FileManager1`, abre a pasta.
+- [x] Arrastar um documento para o Nautilus cria uma cópia; o original continua no workspace.
+- [x] Arrastar um documento para o WhatsApp Web anexa o arquivo.
+- [x] "Copiar arquivo" e colar no Nautilus cria uma cópia (se o S8 passar).
+- [x] O frontend não recebe caminho absoluto em nenhuma ação, e as capabilities do webview não liberam o `plugin-opener` nem o clipboard.
+- [x] O menu de contexto aparece nas linhas de documento e de diretório, com os itens de cada uma.
