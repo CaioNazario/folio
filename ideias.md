@@ -94,3 +94,24 @@ Cada ideia diz de onde veio, o que já existe e o que falta decidir.
 **Ideia:** decidir se o recolher manual basta ou se a sidebar recolhe sozinha abaixo de uma largura de janela.
 
 **A decidir:** se recolhe sozinha; a partir de qual largura; se volta sozinha quando a janela alarga, e o que acontece se o usuário recolheu ou abriu à mão nesse meio-tempo.
+
+## Arquivos do Android: importar, Download e abrir com o Folio
+
+**De onde veio:** o mantenedor, em 29/11/2026, testando o build Android num Redmi 12. Importar o `boleto.pdf` falhou com "não foi possível abrir", e surgiram duas vontades: usar o workspace como pasta de download e deixar o Folio como app padrão para documentos.
+
+**Por que não dá hoje:**
+- O seletor de arquivos do Android devolve URIs `content://`, não caminhos, e o core só importa de caminho.
+- O workspace padrão fica na pasta privada do app (`Android/data/com.caionazario.folio/files/Documents/Folio`), onde nenhum outro app grava desde o Android 11. O sistema também não tem "pasta padrão de download": cada app (navegador, WhatsApp, Gmail) salva onde quer, quase sempre no `Download/` público.
+- A Entrada aponta para `Android/data/…/files/Download`, a pasta privada, e não para o `Download/` público.
+- Abrir pelo sistema entrega o arquivo também como `content://`.
+
+**Ideia:**
+- **Importar e abrir com o Folio pelo mesmo caminho:** o `src-tauri` lê o `content://` (pelo `ContentResolver`, na `MainActivity` ou num plugin) e copia o arquivo para a Entrada ou para o destino escolhido. Daí em diante o core trabalha com caminho, como no desktop.
+- **Abrir com o Folio:** `intent-filter` de `ACTION_VIEW` no `AndroidManifest.xml` para PDF, DOCX, MD e TXT, e o comportamento de "Abrir pelo sistema" (acima): fora do workspace, abre como a pré-visualização da Entrada, com "Importar para…".
+- **Download no lugar da pasta padrão de download:** a Entrada observa o `Download/` público, que é o papel dela no Linux. O que o usuário baixa em qualquer app aparece na Entrada para importar.
+
+**O que já existe:** a importação e a pré-visualização da Entrada, que recebem caminho; o `file_paths.xml` do `FileProvider`, gerado pelo `tauri android init`.
+
+**A decidir:**
+- O acesso a pastas do usuário: "acesso a todos os arquivos" (`MANAGE_EXTERNAL_STORAGE`) com um seletor de pasta dentro do app, que mantém o core com caminhos mas é restrito na Play Store, ou SAF (`ACTION_OPEN_DOCUMENT_TREE`), que exige reescrever a camada de armazenamento. Sem um dos dois, nem o workspace sai da pasta privada nem a Entrada lê o `Download/` público.
+- Se o workspace padrão no Android passa a ser `Documents/Folio` público, para sobreviver à desinstalação do app.
