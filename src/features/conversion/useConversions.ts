@@ -46,8 +46,11 @@ function useQueue() {
   return { queue, snapshot, update };
 }
 
-// While a job runs, a sticky toast shows it, with "Cancelar".
-function useRunningToast(snapshot: QueueState) {
+// While a job runs, a sticky toast shows it, with "Cancelar". The effect may
+// run after the job already ended: on Android a short conversion's events
+// arrive in one frame, and the toast of "started" would cover the end toast
+// for good. So it checks the live queue first.
+function useRunningToast({ queue, snapshot }: ReturnType<typeof useQueue>) {
   const { t } = useTranslation();
   const format = useFormat();
   const { show } = useToast();
@@ -55,12 +58,13 @@ function useRunningToast(snapshot: QueueState) {
   const job = snapshot.running?.job;
   useEffect(() => {
     if (text === null || job === undefined) return;
+    if (queue.current.running?.job !== job) return;
     const action = {
       label: t("conversion.cancel"),
       onClick: () => void cancelConversion(job),
     };
     show(text, { sticky: true, action });
-  }, [text, job, show, t]);
+  }, [text, job, show, t, queue]);
 }
 
 // Turns each event into the queue's next state, the toast that closes a
@@ -89,7 +93,7 @@ export function useConversions(onFinished: (derivative: Document) => void) {
   const queue = useQueue();
   const { update } = queue;
   useEventHandler(queue, onFinished);
-  useRunningToast(queue.snapshot);
+  useRunningToast(queue);
   return useCallback(
     ({ id, name, target, password }: ConvertRequest) => {
       update((state) => withName(state, id, name));
