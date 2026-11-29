@@ -19,6 +19,12 @@ export const en = {
     import: 'Import document',
     search: 'Search documents',
     inbox: 'Inbox',
+    searchResults: {
+      title: 'Results',
+      empty: 'No documents found',
+      clear: 'Clear search',
+      formats: 'Formats',
+    },
     favorites: {
       title: 'Favorites',
       empty: 'Pin a folder or document to see it here.',

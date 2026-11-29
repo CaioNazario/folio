@@ -1,9 +1,11 @@
 //! What the sidebar shows: the tree, favorites, recents and the footer
 //! (Design spec 03; specs 04 and 06).
 
+use folio_core::documents::{Document, Format};
 use folio_core::favorites::Favorite;
 use folio_core::paths::{RelativePath, tilde_path};
 use folio_core::recents::RecentDocument;
+use folio_core::search::SearchQuery;
 use folio_core::workspace::{DirContents, WorkspaceSummary};
 use tauri::State;
 use uuid::Uuid;
@@ -19,6 +21,22 @@ pub fn list_dir(
     parent: Option<RelativePath>,
 ) -> CommandResult<DirContents> {
     with_workspace(&state, |workspace| workspace.dir_contents(parent.as_ref()))
+}
+
+/// Documents whose name has every word of `text`, in the order of spec 06,
+/// only of `formats` when it is not empty.
+#[tauri::command]
+pub fn search_documents(
+    state: State<'_, AppState>,
+    text: String,
+    formats: Vec<Format>,
+) -> CommandResult<Vec<Document>> {
+    let query = SearchQuery {
+        text,
+        formats,
+        ..SearchQuery::default()
+    };
+    with_workspace(&state, |workspace| workspace.search(&query))
 }
 
 #[tauri::command]

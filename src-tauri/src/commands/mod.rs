@@ -15,6 +15,7 @@ macro_rules! command_list {
             $crate::commands::workspace::open_workspace,
             $crate::commands::workspace::create_workspace,
             $crate::commands::library::list_dir,
+            $crate::commands::library::search_documents,
             $crate::commands::library::get_favorites,
             $crate::commands::library::toggle_favorite_document,
             $crate::commands::library::toggle_favorite_dir,

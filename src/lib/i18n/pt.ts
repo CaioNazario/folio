@@ -20,6 +20,12 @@ export const pt = {
     import: 'Importar documento',
     search: 'Pesquisar documentos',
     inbox: 'Entrada',
+    searchResults: {
+      title: 'Resultados',
+      empty: 'Nenhum documento encontrado',
+      clear: 'Limpar busca',
+      formats: 'Formatos',
+    },
     favorites: {
       title: 'Favoritos',
       empty: 'Fixe uma pasta ou documento com o pin para vê-lo aqui.',

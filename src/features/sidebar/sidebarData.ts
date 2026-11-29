@@ -14,6 +14,15 @@ const SLASH = 47
 
 export const samePath = (a: RelativePath, b: RelativePath) => a.length === b.length && a.every((byte, at) => byte === b[at])
 
+const utf8 = new TextDecoder()
+
+/** Where the document at `path` is, by folder names for the UI ("Faculdade/TCC");
+ * empty at the root. Invalid UTF-8 shows as U+FFFD, like every name. */
+export function locationOf(path: RelativePath): string {
+  const parent = parentPaths(path).at(-1)
+  return parent ? utf8.decode(new Uint8Array(parent)) : ''
+}
+
 /** The folders above `path`, outermost first. */
 export const parentPaths = (path: RelativePath): RelativePath[] =>
   path.flatMap((byte, at) => (byte === SLASH ? [path.slice(0, at)] : []))

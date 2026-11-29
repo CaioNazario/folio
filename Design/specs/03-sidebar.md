@@ -21,7 +21,8 @@ Container: `padding: 12px 12px 8px`, coluna, gap 8px.
 - Ícone Lucide `search` 13px, `--tx-1`
 - Input sem borda nem outline, fundo transparente, 13px `--tx-1`, `flex:1; min-width:0`
 - Placeholder: "Pesquisar documentos"
-- Sem comportamento no protótipo (ver [10-known-issues](10-known-issues.md))
+- Sem comportamento no protótipo (ver [10-known-issues](10-known-issues.md)). No produto, ver "Busca"
+- Com texto, um botão `x` 13px `--tx-5` (hover `--tx-1`, title "Limpar busca") no fim do campo; o botão nativo do `type="search"` fica escondido
 
 ## 3.3 Área rolável
 `flex:1; min-height:0; overflow-y:auto; padding: 6px 8px 12px`
@@ -38,6 +39,17 @@ Container: `padding: 12px 12px 8px`, coluna, gap 8px.
   - [Botão de pin](06-components.md#botão-de-pin) à direita
 - Clique: arquivo abre o documento; pasta expande/recolhe o projeto na árvore
 - Ordem: ordem de inserção dos favoritos
+
+### Busca
+
+Comportamento e ordem dos resultados em `specs/06-busca-favoritos-recentes.md`. A apresentação, que o protótipo não tem:
+
+- **Ao digitar:** 150 ms depois da última tecla, a área rolável troca Favoritos, Entrada, Projetos e Recentes pelos resultados. Apagar o texto, `Esc` no campo ou o `x` voltam às seções.
+- **Filtros de formato:** uma linha de botões PDF, DOCX, MD, TXT logo acima dos resultados (Mono 10px, maiúsculas, `padding: 2px 8px`, raio 10, borda 1px `--line-6`, `--tx-8`; ligado: borda `--nav-accent`, `--tx-1`). Combinam entre si; nenhum ligado é todos. Os filtros de projeto e pasta do core ficam sem tela na 0.1.0.
+- **Resultados:** rótulo de seção "Resultados", e cada documento numa linha de navegação: chip de formato, o nome (13px `--tx-1`) e, abaixo, onde ele está ("Faculdade/TCC", Mono 10px `--tx-8`; nada na raiz). O documento aberto tem fundo `--surf-4`. Clique abre; os resultados continuam até a busca ser limpa.
+- **Sem resultado:** "Nenhum documento encontrado", 12px `--tx-8`.
+- `Enter` no campo abre o primeiro resultado.
+- As linhas têm o menu de contexto e o arraste das linhas de documento da árvore (`specs/10-compartilhamento.md`).
 
 ### Divisor
 1px, `margin: 12px 8px 2px`, `--line-2`

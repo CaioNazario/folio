@@ -1,0 +1,54 @@
+import { useTranslation } from 'react-i18next'
+import { FormatChip } from '@/components/ui/format-chip'
+import { SectionLabel } from '@/components/ui/section-label'
+import type { Format } from '@/lib/bindings/Format'
+import { cn } from '@/lib/utils'
+import { locationOf } from '../sidebarData'
+import type { SidebarActions } from '../types'
+import type { Search } from '../useSearch'
+import { DocumentContextMenu } from './DocumentContextMenu'
+import { NavRow, RowName } from './NavRow'
+
+const FORMATS: Format[] = ['pdf', 'docx', 'md', 'txt']
+
+type SearchResultsProps = Pick<SidebarActions, 'onOpenDocument'> & { search: Search; selectedId: string | null }
+
+// The results of the name search, in place of the browse sections
+// (Design/specs/03-sidebar.md, "Busca"): format filters, then each document
+// with where it is. Rows have the menu and the drag of the tree's.
+export function SearchResults({ search, selectedId, onOpenDocument }: SearchResultsProps) {
+  const { t } = useTranslation()
+  const results = search.results ?? []
+  return (
+    <section aria-labelledby="sidebar-search-results">
+      <div role="group" aria-label={t('sidebar.searchResults.formats')} className="flex gap-1 px-2 pt-1 pb-2">
+        {FORMATS.map((format) => (
+          <button
+            key={format}
+            type="button"
+            aria-pressed={search.formats.includes(format)}
+            onClick={() => search.toggleFormat(format)}
+            className={cn('cursor-pointer rounded-10 border px-2 py-0.5 font-mono text-[10px] uppercase', search.formats.includes(format) ? 'border-nav-accent text-tx-1' : 'border-line-6 text-tx-8 hover:text-tx-1')}
+          >
+            {format}
+          </button>
+        ))}
+      </div>
+      <SectionLabel id="sidebar-search-results" tone="sidebar" className="px-2 pt-2 pb-1.5">
+        {t('sidebar.searchResults.title')}
+      </SectionLabel>
+      {search.results?.length === 0 && <p className="m-0 px-2 text-[12px] text-tx-8">{t('sidebar.searchResults.empty')}</p>}
+      {results.map((document) => (
+        <DocumentContextMenu key={document.id} document={document}>
+          <NavRow label={document.name} current={document.id === selectedId} onClick={() => onOpenDocument({ id: document.id, name: document.name })} className={cn(document.id === selectedId && 'bg-surf-4')}>
+            <FormatChip format={document.format} />
+            <span className="flex min-w-0 flex-1 flex-col">
+              <RowName>{document.name}</RowName>
+              {locationOf(document.path) && <span className="truncate font-mono text-[10px] text-tx-8">{locationOf(document.path)}</span>}
+            </span>
+          </NavRow>
+        </DocumentContextMenu>
+      ))}
+    </section>
+  )
+}

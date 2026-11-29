@@ -2,9 +2,11 @@ import { useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { SidebarActions, SidebarData, SidebarInbox, TreeView } from '../types'
 import { useDocumentDrag } from '../useDocumentDrag'
+import { useSearch } from '../useSearch'
 import { BrowseSections } from './BrowseSections'
 import { DragGhost } from './DragGhost'
 import { RowContexts } from './RowContexts'
+import { SearchResults } from './SearchResults'
 import { SidebarActions as Actions } from './SidebarActions'
 import { SidebarFooter } from './SidebarFooter'
 import { SidebarHeader } from './SidebarHeader'
@@ -28,6 +30,8 @@ export function Sidebar({ data, tree, inbox, actions, selectedId, now, collapsed
   const pinnedKeys = useMemo(() => new Set(data.favorites.map((item) => item.key)), [data.favorites])
   const scrollArea = useRef<HTMLDivElement>(null)
   const drag = useDocumentDrag({ ...actions.documentDrag, onHoverOpen: (folder) => tree.openFolder(folder.path) }, scrollArea)
+  const search = useSearch()
+  const openFirst = () => search.results?.[0] && actions.onOpenDocument(search.results[0])
   return (
     <aside
       aria-label={t('shell.sidebar')}
@@ -35,10 +39,14 @@ export function Sidebar({ data, tree, inbox, actions, selectedId, now, collapsed
       className="flex min-w-[196px] flex-[0_0_min(272px,24vw)] flex-col border-r border-surf-4 bg-bg [&[hidden]]:hidden"
     >
       <SidebarHeader onHome={actions.onHome} onCollapse={onCollapse} />
-      <Actions onImport={actions.onImport} />
+      <Actions onImport={actions.onImport} search={search} onOpenFirst={openFirst} />
       <RowContexts documentMenu={actions.documentMenu} folderMenu={actions.folderMenu} drag={drag}>
         <div ref={scrollArea} className="min-h-0 flex-1 overflow-y-auto px-2 pt-1.5 pb-3">
-          <BrowseSections data={data} tree={tree} inbox={inbox} actions={actions} pinnedKeys={pinnedKeys} selectedId={selectedId} now={now} />
+          {search.active ? (
+            <SearchResults search={search} selectedId={selectedId} onOpenDocument={actions.onOpenDocument} />
+          ) : (
+            <BrowseSections data={data} tree={tree} inbox={inbox} actions={actions} pinnedKeys={pinnedKeys} selectedId={selectedId} now={now} />
+          )}
         </div>
       </RowContexts>
       {drag.view && <DragGhost view={drag.view} ghost={drag.ghost} />}

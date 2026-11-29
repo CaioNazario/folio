@@ -102,7 +102,6 @@ Não testados: Thunar, Telegram Desktop e Firefox (não instalados no ambiente d
 - **Menu de contexto** (clique com o botão direito) nas linhas de documento da árvore, dos Favoritos, dos Recentes, dos resultados da busca e da Entrada, com os mesmos itens do menu Mais que fazem sentido ali. Usa o dropdown de `Design/specs/06-components.md`, aberto na posição do clique. Em linhas de projeto e pasta: Renomear, Mostrar na pasta, Ícone, Mover para lixeira.
   - Documento do workspace: Renomear, Mostrar na pasta, Copiar arquivo, Propriedades, Mover para lixeira, sobre o documento da linha, aberto ou não. Renomear o documento aberto o mantém aberto com o nome novo; mandá-lo para a lixeira volta para a Home.
   - Arquivo da Entrada: Mostrar na pasta e Mover para lixeira, como o menu Mais dela.
-  - Os resultados da busca ganham o menu quando a busca tiver tela.
 
 ## Erros
 

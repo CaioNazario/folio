@@ -2,7 +2,7 @@
 
 Três formas de chegar a um documento sem navegar pela árvore. As três vivem no banco do workspace e só mostram o que está no disco: documentos ausentes (spec 05) não aparecem em nenhuma.
 
-A aparência está em `Design/specs/03-sidebar.md` (campo de busca, Favoritos, Recentes) e `Design/specs/04-home.md` ("Continuar de onde parou"). A apresentação dos resultados da busca não está no protótipo (`Design/specs/10-known-issues.md`, item 6) e é definida no frontend.
+A aparência está em `Design/specs/03-sidebar.md` (campo de busca, Favoritos, Recentes) e `Design/specs/04-home.md` ("Continuar de onde parou"). A apresentação dos resultados da busca não está no protótipo (`Design/specs/10-known-issues.md`, item 6) e é definida no frontend: `Design/specs/03-sidebar.md`, "Busca".
 
 ## Busca
 

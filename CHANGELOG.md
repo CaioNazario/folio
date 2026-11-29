@@ -18,6 +18,7 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 - "Convert file" on the Home finds a document of the workspace folder by folder and converts it, as from the Reader.
 - Starting Folio again focuses the window already open, instead of opening a second one on the same workspace.
 - "See all" on the Home opens every recent document Folio keeps, up to 100.
+- Search by name from the sidebar: results show while you type, with where each document is, format filters, the right-click menu and the drag; Enter opens the first and Esc clears.
 - A right click on a document of the sidebar (tree, favorites, recents) or of the inbox opens its menu: rename, show in folder, properties and trash.
 - A right click on a project or folder renames it, shows it in the file manager or sends it to the trash, after a confirmation.
 - Projects and folders can get an icon from a list of 15, chosen in their menu; it shows in the tree and on the project cards of the Home.
