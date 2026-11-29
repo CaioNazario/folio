@@ -25,7 +25,12 @@ Os cards não têm ação no protótipo. No produto:
 - **Novo projeto** (`specs/03-workspace.md`, "Criar projeto"): abre o diálogo "Novo projeto" (Dialog de `06-components.md`) com o campo do nome (rótulo acessível "Nome do projeto", com foco ao abrir) e o botão "Criar", à direita, desabilitado com o campo vazio. `Enter` também cria.
   - Um nome que o core recusa (já existe, inválido) mostra o motivo abaixo do campo, 12px `--danger`, e o diálogo continua aberto.
   - Criado, o diálogo fecha, o projeto aparece na árvore e o toast confirma "Projeto {nome} criado". Fechar o diálogo descarta o nome digitado.
-- **Converter arquivo:** visível e sem ação. Converter um arquivo do disco espera uma spec (`ideias.md`); hoje a conversão parte do documento aberto (`05-document-view.md`).
+- **Converter arquivo** (`specs/08-conversao.md`): abre o Dialog "Converter arquivo", que acha o documento pasta a pasta, sem abri-lo no Reader:
+  - **Local:** o caminho desde a raiz, "Workspace › Faculdade › TCC", 12px `--tx-8`, separado por `chevron-right` 11px; cada parte é um botão que volta até ela (hover `--tx-1`).
+  - **Lista:** as pastas primeiro (ícone `folder` 14px `--icon`, nome, `chevron-right` 13px `--tx-5`), depois os documentos (chip de formato e nome), nas linhas do diálogo "Importar para…" (`padding: 7px 9px`, raio 12, 13px `--tx-1`, hover `--hover-3`). Pasta abre; documento inválido aparece em `--tx-8`, sem clique. Pasta vazia: "Nenhum documento nesta pasta".
+  - **Documento escolhido:** "Converter {nome} para", os formatos disponíveis para ele (como no dropdown Converter do Reader, `05-document-view.md`), a nota "O original é preservado. O novo arquivo é criado ao lado dele." e o botão "Voltar". Sem conversão disponível: "Este documento não pode ser convertido".
+  - Escolhido o formato, o diálogo fecha e a conversão segue o fluxo do Reader: o aviso e a senha de um documento protegido, a fila com o toast, o derivado aberto no fim.
+  - Converter um arquivo de fora do workspace continua em `ideias.md`.
 
 ## Continuar de onde parou
 - Cabeçalho (margin-top 40): flex, `align-items: baseline`, `space-between`

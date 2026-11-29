@@ -133,6 +133,17 @@ export const en = {
     },
   },
   conversion: {
+    picker: {
+      title: 'Convert file',
+      close: 'Close',
+      root: 'Workspace',
+      location: 'Location',
+      contents: 'Folders and documents',
+      empty: 'No documents in this folder',
+      convert: 'Convert {{name}} to',
+      none: 'This document cannot be converted',
+      back: 'Back',
+    },
     running: 'Converting {{name}} to {{format}}…',
     runningPercent: 'Converting {{name}} to {{format}}… {{percent}}',
     waiting: '{{running}} · {{count, number}} queued',

@@ -32,7 +32,7 @@ Cada ideia diz de onde veio, o que já existe e o que falta decidir.
 
 ## Converter um arquivo do disco pela Home
 
-**De onde veio:** o card "Converter arquivo" da Home, sem ação (`Design/specs/04-home.md`). Adiado em 28/11/2026, até aparecer numa spec.
+**De onde veio:** o card "Converter arquivo" da Home (`Design/specs/04-home.md`). Adiado em 28/11/2026. Em 29/11/2026 o card passou a converter documentos do workspace, achados pasta a pasta; o que segue aqui é converter um arquivo de **fora** do workspace.
 
 **Ideia:**
 1. O card abre o seletor de arquivos do sistema, filtrado pelos quatro formatos. Documentos que já estão no workspace continuam selecionáveis.

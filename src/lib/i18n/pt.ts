@@ -134,6 +134,17 @@ export const pt = {
     },
   },
   conversion: {
+    picker: {
+      title: 'Converter arquivo',
+      close: 'Fechar',
+      root: 'Workspace',
+      location: 'Local',
+      contents: 'Pastas e documentos',
+      empty: 'Nenhum documento nesta pasta',
+      convert: 'Converter {{name}} para',
+      none: 'Este documento não pode ser convertido',
+      back: 'Voltar',
+    },
     running: 'Convertendo {{name}} para {{format}}…',
     runningPercent: 'Convertendo {{name}} para {{format}}… {{percent}}',
     waiting: '{{running}} · {{count, number}} na fila',

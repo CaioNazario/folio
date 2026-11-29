@@ -129,7 +129,7 @@ A dificuldade vem quase toda do leitor. Sair de PDF é difícil porque o leitor 
 
 ## Fluxo
 
-1. O usuário escolhe Converter → formato de destino. O dropdown só lista as conversões disponíveis para aquele documento (`Design/specs/05-document-view.md`). Documento inválido (spec 04) não oferece conversão.
+1. O usuário escolhe Converter → formato de destino, no documento aberto, ou acha o documento pelo card "Converter arquivo" da Home (`Design/specs/04-home.md`). Só aparecem as conversões disponíveis para aquele documento (`Design/specs/05-document-view.md`). Documento inválido (spec 04) não oferece conversão.
 2. **Documento protegido por senha** (spec 04): o Folio usa a senha do documento aberto ou pede a senha, e avisa antes de começar: "O documento convertido não terá senha." O usuário confirma ou desiste.
 3. A conversão entra na **fila** e roda em segundo plano (ver "Execução").
 4. O leitor de origem produz o modelo e o escritor de destino grava o resultado num temporário em `.folio/tmp/` (spec 01).

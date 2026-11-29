@@ -3,6 +3,8 @@ import { ToastViewport } from '@/components/ui/toast'
 import { ProtectedConvertDialog } from '@/features/conversion/components/ProtectedConvertDialog'
 import { useConversions } from '@/features/conversion/useConversions'
 import { useConvertAction } from '@/features/conversion/useConvertAction'
+import { ConvertPickerDialog } from '@/features/conversion/components/ConvertPickerDialog'
+import { useHomeConvert } from './useHomeConvert'
 import { DocumentView } from '@/features/document/components/DocumentView'
 import { PropertiesDialog } from '@/features/document/components/PropertiesDialog'
 import { useProperties } from '@/features/document/properties/useProperties'
@@ -35,10 +37,8 @@ import { RenameDocumentDialog } from '@/features/document/components/RenameDocum
 
 const noop = () => undefined
 
-// Converting a file from the disk waits for a spec (ideias.md), and the full
-// recents list for its command (spec 06).
-const PENDING_HOME_ACTIONS: Omit<HomeActions, 'onOpenDocument' | 'onToggleProject' | 'onImport' | 'onNewProject'> = {
-  onConvert: noop,
+// The full recents list waits for its command (spec 06).
+const PENDING_HOME_ACTIONS: Pick<HomeActions, 'onSeeAllRecents'> = {
   onSeeAllRecents: noop,
 }
 
@@ -61,7 +61,9 @@ export function Shell() {
     },
     [openDocument, reload],
   )
-  const conversion = useConvertAction(document, useConversions(openDerivative))
+  const convert = useConversions(openDerivative)
+  const conversion = useConvertAction(document, convert)
+  const homeConvert = useHomeConvert(convert)
   const reader = useReaderState()
   const onLink = useLinkHandler(openRef?.id ?? null, openDocument)
   const properties = useProperties()
@@ -78,7 +80,7 @@ export function Shell() {
   const now = new Date()
   const documentMenu = { onRename: files.onRename, onShowInFolder: files.onShowInFolder, onCopyFile: files.onCopyFile, onProperties: ({ id }: DocumentRef) => properties.open(id), onTrash: files.onTrash }
   const actions = { documentMenu, folderMenu: folders.menu, documentDrag: files.drag, onHome: goHome, onImport: importing.pick, onOpenInbox: openInbox, onOpenDocument: openDocument, onTogglePin: sidebar.togglePin }
-  const homeActions = { ...PENDING_HOME_ACTIONS, onImport: importing.pick, onNewProject: () => newProject.start(), onOpenDocument: openDocument, onToggleProject: sidebar.tree.toggle }
+  const homeActions = { ...PENDING_HOME_ACTIONS, onConvert: homeConvert.picker.start, onImport: importing.pick, onNewProject: () => newProject.start(), onOpenDocument: openDocument, onToggleProject: sidebar.tree.toggle }
   const inboxActions = useInboxArea(view, reload)
   const inboxRow = inbox.hidden ? null : { count: inboxCount(inbox.listing), active: view.inbox !== null }
   const homeData = { recents: sidebar.data.recents, projects: sidebar.tree.root.folders }
@@ -98,6 +100,8 @@ export function Shell() {
           idle
         )}
         <ProtectedConvertDialog open={conversion.dialogOpen} knownPassword={password} onConfirm={conversion.confirm} onClose={conversion.close} />
+        <ConvertPickerDialog picker={homeConvert.picker} onConvert={homeConvert.choose} />
+        <ProtectedConvertDialog open={homeConvert.conversion.dialogOpen} knownPassword={null} onConfirm={homeConvert.conversion.confirm} onClose={homeConvert.conversion.close} />
         <PropertiesDialog properties={properties.properties} onClose={properties.close} onOpenDocument={openLinked} />
         <ImportDialog open={importing.asking} onChoose={importing.choose} onClose={importing.close} />
         <NewProjectDialog prompt={newProject} />
