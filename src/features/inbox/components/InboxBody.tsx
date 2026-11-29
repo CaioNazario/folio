@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { canPickFolders } from '@/lib/platform'
 import { Button } from '@/components/ui/button'
 import { errorMessage } from '@/lib/i18n/errors'
 import type { InboxActions, InboxListing } from '../types'
@@ -15,7 +16,7 @@ export function InboxBody({ listing, actions, now, onChooseDir }: InboxBodyProps
     return (
       <div className="mt-10 flex flex-col items-start gap-3">
         <p className="m-0 text-[13px] text-tx-7">{errorMessage(listing.error)}</p>
-        <Button onClick={onChooseDir}>{t('inbox.chooseDir')}</Button>
+        {canPickFolders() && <Button onClick={onChooseDir}>{t('inbox.chooseDir')}</Button>}
       </div>
     )
   }

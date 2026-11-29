@@ -2,6 +2,7 @@ import { invoke } from '@tauri-apps/api/core'
 import { listen, type UnlistenFn } from '@tauri-apps/api/event'
 import { open } from '@tauri-apps/plugin-dialog'
 import type { ScanProgress } from '@/lib/bindings/ScanProgress'
+import { guardPicker } from '@/lib/pickerError'
 
 // Opens the last workspace; false on first run (no workspace yet).
 export function openLastWorkspace(): Promise<boolean> {
@@ -22,7 +23,7 @@ export function openWorkspace(path: string): Promise<void> {
 
 // System folder picker; null when cancelled.
 export async function pickDirectory(defaultPath: string): Promise<string | null> {
-  const chosen = await open({ directory: true, defaultPath })
+  const chosen = await guardPicker(() => open({ directory: true, defaultPath }))
   return typeof chosen === 'string' ? chosen : null
 }
 

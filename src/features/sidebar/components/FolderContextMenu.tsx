@@ -2,6 +2,7 @@ import { type ReactNode, useContext } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuTrigger } from '@/components/ui/context-menu'
 import { MenuSheetTitle } from '@/components/ui/menu-sheet-title'
+import { hasSystemFileActions } from '@/lib/platform'
 import { FolderMenuContext } from '../folderMenu'
 import type { FolderRef } from '../types'
 import { IconPicker } from './IconPicker'
@@ -16,6 +17,7 @@ export function FolderContextMenu({ folder, pin, children }: FolderContextMenuPr
   const { t } = useTranslation()
   const actions = useContext(FolderMenuContext)
   if (!actions) return children
+  const files = hasSystemFileActions()
   return (
     <ContextMenu modal={false}>
       <ContextMenuTrigger asChild>
@@ -25,11 +27,13 @@ export function FolderContextMenu({ folder, pin, children }: FolderContextMenuPr
         <MenuSheetTitle>{folder.name}</MenuSheetTitle>
         <PinMenuItem pin={pin} />
         <ContextMenuItem onSelect={() => actions.onRename(folder)}>{t('document.rename')}</ContextMenuItem>
-        <ContextMenuItem onSelect={() => actions.onShowInFolder(folder)}>{t('document.showInFolder')}</ContextMenuItem>
+        {files && <ContextMenuItem onSelect={() => actions.onShowInFolder(folder)}>{t('document.showInFolder')}</ContextMenuItem>}
         <IconPicker current={folder.icon ?? null} onPick={(icon) => actions.onIcon(folder, icon)} />
-        <ContextMenuItem variant="danger" onSelect={() => actions.onTrash(folder)}>
-          {t('document.trash')}
-        </ContextMenuItem>
+        {files && (
+          <ContextMenuItem variant="danger" onSelect={() => actions.onTrash(folder)}>
+            {t('document.trash')}
+          </ContextMenuItem>
+        )}
       </ContextMenuContent>
     </ContextMenu>
   )

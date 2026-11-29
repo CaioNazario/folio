@@ -69,6 +69,18 @@ test('an import that left files out shows the red dot of an error', async () => 
   expect(screen.getByRole('status').firstElementChild).toHaveAttribute('data-tone', 'error')
 })
 
+test('a picker that fails to open shows an error toast', async () => {
+  const app = await renderApp({
+    'plugin:dialog|open': () => {
+      throw 'Picker unavailable'
+    },
+  })
+
+  await app.user.click(importButton())
+
+  expect(await screen.findByText(pt.common.pickerFailed)).toBeInTheDocument()
+})
+
 test('a file already in the workspace is selected in the tree, its folder opened', async () => {
   const v3 = [70, 47, 86]
   const faculdade = { ...FACULDADE_CONTENTS, documents: [{ ...FACULDADE_CONTENTS.documents[0], path: v3 }] }

@@ -128,3 +128,21 @@ test('in the document view, Mais holds "Converter para…", which opens the conv
   await user.click(items[0])
   expect(await screen.findByRole('menuitem', { name: new RegExp(pt.document.formats.pdf) })).toBeInTheDocument()
 })
+
+test('Android menus leave out the trash, the file clipboard and the file manager', async () => {
+  const user = await renderApp()
+  await user.click(menuButton())
+  fireEvent.contextMenu(within(projects()).getByRole('button', { name: 'Leia-me.txt' }))
+
+  const items = (await screen.findAllByRole('menuitem')).map((item) => item.textContent)
+  expect(items).toEqual([pt.sidebar.pin.add, pt.document.rename, pt.document.properties])
+})
+
+test('the menu of an Android folder keeps renaming and the icon', async () => {
+  const user = await renderApp()
+  await user.click(menuButton())
+  fireEvent.contextMenu(within(projects()).getByRole('button', { name: 'Faculdade' }))
+
+  const items = (await screen.findAllByRole('menuitem')).map((item) => item.textContent)
+  expect(items).toEqual([pt.sidebar.pin.remove, pt.document.rename, pt.folders.icon])
+})

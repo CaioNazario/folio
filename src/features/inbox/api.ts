@@ -8,6 +8,7 @@ import type { ImportReport } from "@/lib/bindings/ImportReport";
 import type { InboxDocument } from "@/lib/bindings/InboxDocument";
 import type { MarkdownContent } from "@/lib/bindings/MarkdownContent";
 import type { RelativePath } from "@/lib/bindings/RelativePath";
+import { guardPicker } from "@/lib/pickerError";
 
 // Wrappers of the inbox commands (specs/09-entrada.md). `fileName` is the
 // raw bytes of the file name, as the listing gives it.
@@ -28,7 +29,7 @@ export function setInboxDir(dir: string): Promise<void> {
 // empty when cancelled (specs/09-entrada.md, "Importação").
 export async function pickImportFiles(filterName: string): Promise<string[]> {
   const extensions = ["pdf", "docx", "md", "txt"];
-  const chosen = await open({ multiple: true, filters: [{ name: filterName, extensions }] });
+  const chosen = await guardPicker(() => open({ multiple: true, filters: [{ name: filterName, extensions }] }));
   return Array.isArray(chosen) ? chosen : [];
 }
 
@@ -44,7 +45,7 @@ export function onFilesDropped(handler: (paths: string[], point: DropPoint) => v
 
 // System folder picker for "Trocar pasta"; null when cancelled.
 export async function pickInboxDir(): Promise<string | null> {
-  const chosen = await open({ directory: true });
+  const chosen = await guardPicker(() => open({ directory: true }));
   return typeof chosen === "string" ? chosen : null;
 }
 

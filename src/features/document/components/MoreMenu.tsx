@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { useDrawer } from '@/components/ui/drawer-context'
 import { MenuSheetTitle } from '@/components/ui/menu-sheet-title'
+import { hasSystemFileActions } from '@/lib/platform'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -26,6 +27,7 @@ type MoreMenuProps = Pick<DocumentActions, 'onRename' | 'onShowInFolder' | 'onCo
 export function MoreMenu({ open, onOpenChange, title, onOpenConvert, ...actions }: MoreMenuProps) {
   const { t } = useTranslation()
   const touch = useDrawer().enabled
+  const files = hasSystemFileActions()
   return (
     <DropdownMenu open={open} onOpenChange={onOpenChange} modal={false}>
       <DropdownMenuTrigger asChild>
@@ -41,12 +43,14 @@ export function MoreMenu({ open, onOpenChange, title, onOpenConvert, ...actions 
           </DropdownMenuItem>
         )}
         <DropdownMenuItem onSelect={actions.onRename}>{t('document.rename')}</DropdownMenuItem>
-        <DropdownMenuItem onSelect={actions.onShowInFolder}>{t('document.showInFolder')}</DropdownMenuItem>
-        <DropdownMenuItem onSelect={actions.onCopyFile}>{t('document.copyFile')}</DropdownMenuItem>
+        {files && <DropdownMenuItem onSelect={actions.onShowInFolder}>{t('document.showInFolder')}</DropdownMenuItem>}
+        {files && <DropdownMenuItem onSelect={actions.onCopyFile}>{t('document.copyFile')}</DropdownMenuItem>}
         <DropdownMenuItem onSelect={actions.onProperties}>{t('document.properties')}</DropdownMenuItem>
-        <DropdownMenuItem variant="danger" onSelect={actions.onTrash}>
-          {t('document.trash')}
-        </DropdownMenuItem>
+        {files && (
+          <DropdownMenuItem variant="danger" onSelect={actions.onTrash}>
+            {t('document.trash')}
+          </DropdownMenuItem>
+        )}
       </DropdownMenuContent>
     </DropdownMenu>
   )

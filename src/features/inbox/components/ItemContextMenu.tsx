@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuTrigger } from '@/components/ui/context-menu'
 import { MenuSheetTitle } from '@/components/ui/menu-sheet-title'
+import { hasSystemFileActions } from '@/lib/platform'
 import type { InboxActions, InboxItem } from '../types'
 
 type ItemContextMenuProps = { item: InboxItem; actions: InboxActions; children: ReactNode }
@@ -10,6 +11,7 @@ type ItemContextMenuProps = { item: InboxItem; actions: InboxActions; children: 
 // ações aparecem"): the items of its More menu.
 export function ItemContextMenu({ item, actions, children }: ItemContextMenuProps) {
   const { t } = useTranslation()
+  if (!hasSystemFileActions()) return children
   return (
     <ContextMenu modal={false}>
       <ContextMenuTrigger asChild>{children}</ContextMenuTrigger>

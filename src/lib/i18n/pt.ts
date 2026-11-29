@@ -13,6 +13,7 @@ export const pt = {
     sidebar: 'Barra lateral',
   },
   common: {
+    pickerFailed: 'Não foi possível abrir o seletor do sistema',
     files_one: '{{count, number}} arquivo',
     files_other: '{{count, number}} arquivos',
   },

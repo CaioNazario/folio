@@ -2,6 +2,7 @@ import { type ReactNode, useContext } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuTrigger } from '@/components/ui/context-menu'
 import { MenuSheetTitle } from '@/components/ui/menu-sheet-title'
+import { hasSystemFileActions } from '@/lib/platform'
 import { DocumentMenuContext } from '../documentMenu'
 import { DocumentDragContext } from '../rowContexts'
 import type { DocumentRef } from '../types'
@@ -16,6 +17,7 @@ export function DocumentContextMenu({ document, pin, children }: DocumentContext
   const actions = useContext(DocumentMenuContext)
   const startDrag = useContext(DocumentDragContext)
   if (!actions) return children
+  const files = hasSystemFileActions()
   return (
     <ContextMenu modal={false}>
       <ContextMenuTrigger asChild>
@@ -25,12 +27,14 @@ export function DocumentContextMenu({ document, pin, children }: DocumentContext
         <MenuSheetTitle>{document.name}</MenuSheetTitle>
         <PinMenuItem pin={pin} />
         <ContextMenuItem onSelect={() => actions.onRename(document)}>{t('document.rename')}</ContextMenuItem>
-        <ContextMenuItem onSelect={() => actions.onShowInFolder(document)}>{t('document.showInFolder')}</ContextMenuItem>
-        <ContextMenuItem onSelect={() => actions.onCopyFile(document)}>{t('document.copyFile')}</ContextMenuItem>
+        {files && <ContextMenuItem onSelect={() => actions.onShowInFolder(document)}>{t('document.showInFolder')}</ContextMenuItem>}
+        {files && <ContextMenuItem onSelect={() => actions.onCopyFile(document)}>{t('document.copyFile')}</ContextMenuItem>}
         <ContextMenuItem onSelect={() => actions.onProperties(document)}>{t('document.properties')}</ContextMenuItem>
-        <ContextMenuItem variant="danger" onSelect={() => actions.onTrash(document)}>
-          {t('document.trash')}
-        </ContextMenuItem>
+        {files && (
+          <ContextMenuItem variant="danger" onSelect={() => actions.onTrash(document)}>
+            {t('document.trash')}
+          </ContextMenuItem>
+        )}
       </ContextMenuContent>
     </ContextMenu>
   )

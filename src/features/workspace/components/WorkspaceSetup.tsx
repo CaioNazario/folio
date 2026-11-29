@@ -2,10 +2,12 @@ import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Logo } from '@/components/ui/logo'
 import { errorMessage } from '@/lib/i18n/errors'
+import { canPickFolders } from '@/lib/platform'
 import { useWorkspaceSetup } from '../useWorkspaceSetup'
 
 // First run: choose where the workspace lives (specs/03-workspace.md,
-// "Primeira execução"). Same card language as the rest of the app.
+// "Primeira execução"). Same card language as the rest of the app. Android
+// has no folder picker: there, only the default directory (12-android.md).
 export function WorkspaceSetup({ onOpened }: { onOpened: () => void }) {
   const { t } = useTranslation()
   const setup = useWorkspaceSetup(onOpened)
@@ -23,14 +25,14 @@ export function WorkspaceSetup({ onOpened }: { onOpened: () => void }) {
         <div className="truncate rounded-14 border border-surf-4 bg-surf-1 px-[10px] py-[7px] font-mono text-[12px] text-tx-1">
           {setup.path ?? '…'}
         </div>
-        {setup.error && (
+        {(setup.error || setup.pickerFailed) && (
           <p role="alert" className="m-0 text-[12px] leading-[1.45] text-danger">
-            {errorMessage(setup.error)}
+            {setup.error ? errorMessage(setup.error) : t('common.pickerFailed')}
           </p>
         )}
         <div className="flex justify-end gap-1.5">
           {nested && <Button onClick={() => setup.openAncestor(nested)}>{t('workspace.setup.openAncestor')}</Button>}
-          <Button onClick={setup.choose}>{t('workspace.setup.choose')}</Button>
+          {canPickFolders() && <Button onClick={setup.choose}>{t('workspace.setup.choose')}</Button>}
           <Button onClick={setup.create} disabled={!setup.path} className="text-tx-1">
             {t('workspace.setup.create')}
           </Button>

@@ -1,4 +1,5 @@
 import { lazy, Suspense } from 'react'
+import { hasSystemFileActions } from '@/lib/platform'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import type { Pages } from '../paged/types'
@@ -30,7 +31,7 @@ type StageBodyProps = {
 export function StageBody({ content, format, zoom, reading, onPages, actions }: StageBodyProps) {
   const { t } = useTranslation()
   const showLoading = useDelayedFlag(content.status === 'loading', LOADING_DELAY_MS)
-  const showInFolder = <Button onClick={actions.onShowInFolder}>{t('document.showInFolder')}</Button>
+  const showInFolder = hasSystemFileActions() ? <Button onClick={actions.onShowInFolder}>{t('document.showInFolder')}</Button> : null
   switch (content.status) {
     case 'loading':
       return showLoading ? <StageMessage>{t('document.stage.loading')}</StageMessage> : null

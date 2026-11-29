@@ -12,6 +12,7 @@ export const en = {
     sidebar: 'Sidebar',
   },
   common: {
+    pickerFailed: 'The system picker could not open',
     files_one: '{{count, number}} file',
     files_other: '{{count, number}} files',
   },

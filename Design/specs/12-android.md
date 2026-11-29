@@ -119,8 +119,8 @@ O app escuta o evento com o `onBackButtonPress` do `@tauri-apps/api/app`, no she
 ## Escolha do workspace
 
 - A tela "Onde guardar seus documentos?" (`specs/03-workspace.md`) funciona com o diretório padrão. Hoje o padrão no Android é a pasta privada do app (`Android/data/…`), que o sistema apaga ao desinstalar.
-- O botão "Escolher outra pasta" some no Android até `specs/03-workspace.md` definir o acesso a pastas do usuário: o seletor de pasta do plugin de diálogo não existe no mobile.
-- Um seletor do sistema que falha mostra o toast de erro, em qualquer plataforma. Hoje o erro passa calado e o botão parece não responder.
+- O botão "Escolher outra pasta" some no Android até `specs/03-workspace.md` definir o acesso a pastas do usuário: o seletor de pasta do plugin de diálogo não existe no mobile. Pelo mesmo motivo, "Trocar pasta" e "Escolher pasta" da Entrada somem.
+- Um seletor do sistema que falha mostra o toast de erro "Não foi possível abrir o seletor do sistema", em qualquer plataforma; na tela de escolha do workspace, que vem antes do shell e do toast, a mensagem aparece no cartão, como os erros do core. Antes, o erro passava calado e o botão parecia não responder.
 
 ## Fora desta spec
 
