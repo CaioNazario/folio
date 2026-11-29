@@ -1,5 +1,6 @@
-import { ChevronRight, Folder } from 'lucide-react'
+import { ArrowLeft, ChevronRight, Folder } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { Button } from '@/components/ui/button'
 import { FormatChip } from '@/components/ui/format-chip'
 import type { ConvertPicker } from '../useConvertPicker'
 
@@ -15,7 +16,13 @@ export function FolderBrowser({ picker }: { picker: ConvertPicker }) {
   const empty = contents !== null && contents.folders.length === 0 && contents.documents.length === 0
   return (
     <div className="flex flex-col gap-2">
-      <nav aria-label={t('conversion.picker.location')} className="flex flex-wrap items-center gap-1 px-[9px] text-[12px] text-tx-8">
+      <div className="flex items-center gap-2 px-[9px]">
+      {trail.length > 0 && (
+        <Button variant="iconSmall" title={t('conversion.picker.up')} aria-label={t('conversion.picker.up')} onClick={() => picker.goTo(trail.length - 1)}>
+          <ArrowLeft />
+        </Button>
+      )}
+      <nav aria-label={t('conversion.picker.location')} className="flex flex-wrap items-center gap-1 text-[12px] text-tx-8">
         {crumbs.map((crumb, depth) => (
           <span key={`${depth}-${crumb}`} className="flex items-center gap-1">
             {depth > 0 && <ChevronRight size={11} aria-hidden="true" />}
@@ -25,6 +32,7 @@ export function FolderBrowser({ picker }: { picker: ConvertPicker }) {
           </span>
         ))}
       </nav>
+      </div>
       {empty && <p className="m-0 px-[9px] text-[12px] text-tx-8">{t('conversion.picker.empty')}</p>}
       <ul aria-label={t('conversion.picker.contents')} className="m-0 list-none p-0">
         {contents?.folders.map((folder) => (

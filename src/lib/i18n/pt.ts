@@ -138,6 +138,7 @@ export const pt = {
       title: 'Converter arquivo',
       close: 'Fechar',
       root: 'Workspace',
+      up: 'Voltar para a pasta de cima',
       location: 'Local',
       contents: 'Pastas e documentos',
       empty: 'Nenhum documento nesta pasta',

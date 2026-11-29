@@ -38,6 +38,16 @@ test('a folder opens, and the path goes back to the root', async () => {
   expect(await contents(dialog).findByRole('button', { name: /Leia-me\.txt/ })).toBeInTheDocument()
 })
 
+test('Voltar goes up one folder, and is not there at the root', async () => {
+  const { user, dialog } = await openPicker()
+  expect(dialog.queryByRole('button', { name: pt.conversion.picker.up })).toBeNull()
+
+  await user.click(await contents(dialog).findByRole('button', { name: 'Faculdade' }))
+  await user.click(await dialog.findByRole('button', { name: pt.conversion.picker.up }))
+
+  expect(await contents(dialog).findByRole('button', { name: /Leia-me\.txt/ })).toBeInTheDocument()
+})
+
 test('a document and a format convert it next to the original', async () => {
   const { calls, user, dialog } = await openPicker()
 

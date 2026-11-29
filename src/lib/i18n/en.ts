@@ -137,6 +137,7 @@ export const en = {
       title: 'Convert file',
       close: 'Close',
       root: 'Workspace',
+      up: 'Back to the folder above',
       location: 'Location',
       contents: 'Folders and documents',
       empty: 'No documents in this folder',
