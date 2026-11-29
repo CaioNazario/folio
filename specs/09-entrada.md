@@ -67,7 +67,18 @@ O Folio não altera, renomeia nem converte arquivos na Entrada: para converter, 
 
 ### Android
 
-Fora da 0.1.0. Lá o acesso à Downloads passa por MediaStore/SAF e será especificado junto com a versão Android.
+A Entrada fica na pasta `Download` privada do app (o caminho que o Tauri dá como pasta de downloads). Ler a `Download/` pública passa por MediaStore/SAF e continua em `ideias.md`.
+
+### Abrir com o Folio (Android)
+
+O Folio aparece em "Abrir com" do Android para PDF, DOCX, MD e TXT, e pode ser marcado como app padrão ("Sempre"), como qualquer visualizador.
+
+- **Manifesto:** um `intent-filter` de `ACTION_VIEW` (categorias `DEFAULT` e `BROWSABLE`) com os tipos `application/pdf`, `application/vnd.openxmlformats-officedocument.wordprocessingml.document`, `text/markdown`, `text/x-markdown` e `text/plain`, nos esquemas `content` e `file`. A `MainActivity` é `singleTask`: com o Folio aberto, o arquivo chega à mesma janela.
+- **Ponte:** a `MainActivity` guarda a URI do intent (na abertura e em `onNewIntent`) e a entrega à interface por uma interface JavaScript própria (`FolioAndroid.takeOpened()`, que devolve a URI e a esquece). Com o app já aberto, ela também dispara o evento `folio-open` na página. A interface só pega a URI com o shell montado, então um arquivo aberto antes de existir workspace espera a escolha dele.
+- **Recebimento:** a URI vai ao command `receive_opened`, que a copia como na importação (`content://` para um temporário, com o nome do arquivo) e o core a publica **na pasta da Entrada**, com a cópia segura da garantia 2 (sufixo em colisão). A Entrada é o lugar dos arquivos que chegaram de fora: o arquivo continua lá depois que o app fecha, a URI do Android não.
+- **Abertura:** o arquivo recebido abre na pré-visualização da Entrada, com "Mover para…" para levá-lo ao workspace. A gaveta fecha, se estiver aberta.
+- **Arquivo que não é documento** (sem extensão dos quatro formatos): não é copiado; o toast de erro diz "O Folio não abre esse formato". Um arquivo que o app de origem não deixa ler (sem permissão, um arquivo só na nuvem) dá o erro de acesso, não o de formato.
+- **Fora daqui:** o desktop ("Abrir pelo sistema" no Linux, com o `.desktop` e o argumento de linha de comando) continua em `ideias.md`.
 
 ## Importação
 

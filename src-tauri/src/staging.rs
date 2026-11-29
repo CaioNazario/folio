@@ -38,6 +38,7 @@ mod android {
     use super::Staged;
 
     const SCHEME: &str = "content://";
+    const FILE_SCHEME: &str = "file://";
 
     /// Copies every `content://` source into a fresh folder of the app cache;
     /// a source that does not open or has no name is skipped.
@@ -62,9 +63,14 @@ mod android {
         Ok(staged)
     }
 
-    /// A plain path as it is; a `content://` URI copied into `slot`.
+    /// A plain path as it is, a `file://` URI as its path, and a
+    /// `content://` URI copied into `slot`.
     fn stage_one(app: &AppHandle, source: &Path, slot: &Path) -> Option<PathBuf> {
-        let Some(uri) = source.to_str().filter(|text| text.starts_with(SCHEME)) else {
+        let text = source.to_str().unwrap_or_default();
+        if text.starts_with(FILE_SCHEME) {
+            return text.parse::<FilePath>().ok()?.into_path().ok();
+        }
+        let Some(uri) = Some(text).filter(|text| text.starts_with(SCHEME)) else {
             return Some(source.to_path_buf());
         };
         copy_uri(app, uri, slot)

@@ -33,6 +33,7 @@ import { SidebarSlot } from './SidebarSlot'
 import { TopBar } from './TopBar'
 import { useDrawerLayout } from './useDrawerLayout'
 import { useDrawerState } from './useDrawerState'
+import { useOpenedFiles } from './useOpenedFiles'
 import { RenameFolderDialog } from '@/features/folders/components/RenameFolderDialog'
 import { TrashFolderDialog } from '@/features/folders/components/TrashFolderDialog'
 import { RenameDocumentDialog } from '@/features/document/components/RenameDocumentDialog'
@@ -73,6 +74,10 @@ export function Shell() {
   const folders = useFolderMenu(view, reload)
   useCopyShortcut(view.selectedId, files.onCopyFile)
   const drawer = useDrawerState(useDrawerLayout(), view)
+  useOpenedFiles((item) => {
+    drawer.close()
+    view.openPreview(item)
+  })
   const now = new Date()
   const documentMenu = { onRename: files.onRename, onShowInFolder: files.onShowInFolder, onCopyFile: files.onCopyFile, onProperties: ({ id }: DocumentRef) => properties.open(id), onTrash: files.onTrash }
   const actions = { documentMenu, folderMenu: folders.menu, documentDrag: files.drag, onHome: goHome, onImport: importing.pick, onOpenInbox: openInbox, onOpenDocument: openDocument, onTogglePin: sidebar.togglePin }

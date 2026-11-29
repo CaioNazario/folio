@@ -64,6 +64,9 @@ pub enum Error {
     InboxNotFound(PathBuf),
     #[error("file no longer in the inbox: {0}")]
     InboxDocumentNotFound(PathBuf),
+    /// A file opened with the Folio that is none of its formats (spec 09).
+    #[error("not a document: {0}")]
+    NotADocument(PathBuf),
     #[error("{0} cannot be a workspace: it is the system root or the home")]
     ForbiddenRoot(PathBuf),
     #[error("directory is inside the workspace {ancestor}")]

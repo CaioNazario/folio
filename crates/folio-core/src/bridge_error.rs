@@ -45,6 +45,11 @@ pub enum BridgeError {
     InboxDocumentNotFound {
         name: String,
     },
+    /// A file opened with the Folio is none of its formats; `name` is its
+    /// file name.
+    NotADocument {
+        name: String,
+    },
     ForbiddenRoot {
         path: String,
     },
@@ -195,6 +200,9 @@ fn with_other_data(error: &Error) -> BridgeError {
             name: file_name(path),
         },
         Error::InboxDocumentNotFound(path) => BridgeError::InboxDocumentNotFound {
+            name: file_name(path),
+        },
+        Error::NotADocument(path) => BridgeError::NotADocument {
             name: file_name(path),
         },
         Error::InvalidName(reason) => BridgeError::InvalidName {

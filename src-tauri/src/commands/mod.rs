@@ -49,6 +49,7 @@ macro_rules! command_list {
             $crate::commands::inbox::list_inbox,
             $crate::commands::inbox::move_from_inbox,
             $crate::commands::inbox::import_documents,
+            $crate::commands::inbox::receive_opened,
             $crate::commands::inbox::get_last_destination,
             $crate::commands::inbox::trash_from_inbox,
             $crate::commands::inbox::get_destinations,

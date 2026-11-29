@@ -63,7 +63,7 @@ fn is_being_downloaded(path: &Path) -> bool {
 }
 
 /// The file at `path` as an inbox document; `None` when it is not one.
-fn inbox_document(path: &Path, file_name: &OsStr) -> Result<Option<InboxDocument>> {
+pub(super) fn inbox_document(path: &Path, file_name: &OsStr) -> Result<Option<InboxDocument>> {
     let Some(format) = document_format(file_name) else {
         return Ok(None);
     };

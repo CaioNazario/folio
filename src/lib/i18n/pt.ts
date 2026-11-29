@@ -286,6 +286,7 @@ export const pt = {
     WorkspaceNotFound: 'Workspace não encontrado: {{path}}',
     InboxNotFound: 'Pasta não encontrada: {{path}}',
     InboxDocumentNotFound: '{{name}} não está mais na pasta da Entrada',
+    NotADocument: 'O Folio não abre esse formato: {{name}}',
     ForbiddenRoot: '{{path}} não pode ser um workspace: é a raiz do sistema ou a pasta pessoal',
     NestedWorkspace: 'Esta pasta fica dentro do workspace {{path}}',
     PermissionDenied: 'Sem permissão para ler e gravar {{path}}',

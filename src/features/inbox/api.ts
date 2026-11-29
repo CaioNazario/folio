@@ -108,3 +108,24 @@ export function onInboxChanged(
 export function showInboxFileInFolder(fileName: number[]): Promise<void> {
   return invoke("show_inbox_file_in_folder", { fileName });
 }
+
+type AndroidBridge = { takeOpened(): string | null };
+
+// The file another app asked the Folio to open, handed over once by the
+// Android activity (specs/09-entrada.md, "Abrir com o Folio (Android)");
+// null elsewhere or when there is none.
+export function takeOpenedFile(): string | null {
+  const bridge = (window as { FolioAndroid?: AndroidBridge }).FolioAndroid;
+  return bridge?.takeOpened() ?? null;
+}
+
+// With the Folio already open, the activity says a file arrived.
+export function onFileOpened(handler: () => void): () => void {
+  window.addEventListener("folio-open", handler);
+  return () => window.removeEventListener("folio-open", handler);
+}
+
+// Copies the opened file into the inbox folder.
+export function receiveOpened(uri: string): Promise<InboxDocument> {
+  return invoke<InboxDocument>("receive_opened", { uri });
+}
