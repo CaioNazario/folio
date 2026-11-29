@@ -25,8 +25,8 @@ afterEach(() => {
   setWidth(1024)
 })
 
-async function renderApp() {
-  const calls = mockCommands(workspaceCommands())
+async function renderApp(overrides: Parameters<typeof workspaceCommands>[0] = {}) {
+  const calls = mockCommands(workspaceCommands(overrides))
   render(<App preferences={DEFAULT_PREFERENCES} />)
   await screen.findByText('1.284 arquivos · 3,2 GB')
   return Object.assign(userEvent.setup(), { calls })
@@ -145,4 +145,15 @@ test('the menu of an Android folder keeps renaming and the icon', async () => {
 
   const items = (await screen.findAllByRole('menuitem')).map((item) => item.textContent)
   expect(items).toEqual([pt.sidebar.pin.remove, pt.document.rename, pt.folders.icon])
+})
+
+test('the preview of an inbox file has one top bar, its own', async () => {
+  const notas = { fileName: [78, 116], name: 'Notas.txt', format: 'txt', valid: true, protected: false, size: 1024, modifiedAt: Date.now() }
+  const user = await renderApp({ list_inbox: () => [notas], get_inbox_text_content: () => ({ text: 'Notas da aula', truncated: false }) })
+  await user.click(menuButton())
+  await user.click(within(sidebar()).getByRole('button', { name: pt.sidebar.inbox }))
+  await user.click(await screen.findByRole('button', { name: /Notas\.txt/ }))
+
+  await screen.findByText('Notas da aula')
+  expect(screen.getAllByRole('button', { name: pt.shell.openMenu })).toHaveLength(1)
 })

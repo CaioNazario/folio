@@ -13,7 +13,8 @@ function useTitle({ inbox, recents }: TopBarProps): string {
 
 // The top bar of the drawer layout over the Home, the inbox and the recents
 // (Design/specs/12-android.md, "Shell"): "Abrir menu" and the view's title.
-// The document view has its own, in the document header.
+// The document view, and the preview of an inbox file, have their own, in the
+// document header.
 export function TopBar(props: TopBarProps) {
   const title = useTitle(props)
   if (!useDrawer().enabled) return null
