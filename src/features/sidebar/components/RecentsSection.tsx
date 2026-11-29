@@ -3,6 +3,7 @@ import { SectionLabel } from '@/components/ui/section-label'
 import { useFormat } from '@/lib/i18n/useFormat'
 import type { RecentItem, SidebarActions } from '../types'
 import { pinKey } from '../sidebarData'
+import { DocumentContextMenu } from './DocumentContextMenu'
 import { EmptyNote } from './EmptyNote'
 import { NavRow, RowName } from './NavRow'
 import { PinButton } from './PinButton'
@@ -26,8 +27,8 @@ export function RecentsSection({ recents, loaded, pinnedKeys, now, onOpenDocumen
       </SectionLabel>
       {loaded && recents.length === 0 && <EmptyNote>{t('sidebar.recentsEmpty')}</EmptyNote>}
       {recents.map((item) => (
+        <DocumentContextMenu key={item.id} document={item}>
         <NavRow
-          key={item.id}
           label={item.name}
           onClick={() => onOpenDocument({ id: item.id, name: item.name })}
           trailing={
@@ -44,6 +45,7 @@ export function RecentsSection({ recents, loaded, pinnedKeys, now, onOpenDocumen
         >
           <RowName>{item.name}</RowName>
         </NavRow>
+        </DocumentContextMenu>
       ))}
     </section>
   )

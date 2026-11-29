@@ -2,6 +2,7 @@ import { File, Folder } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { SectionLabel } from '@/components/ui/section-label'
 import type { FavoriteItem, FolderRef } from '../types'
+import { DocumentContextMenu } from './DocumentContextMenu'
 import { EmptyNote } from './EmptyNote'
 import { NavRow, RowName } from './NavRow'
 import { PinButton } from './PinButton'
@@ -25,11 +26,17 @@ export function FavoritesSection({ favorites, onOpenFile, onToggleFolder, onTogg
       {favorites.map(({ key, name, target }) => {
         const Icon = target.kind === 'folder' ? Folder : File
         const open = () => (target.kind === 'folder' ? onToggleFolder({ path: target.path, name }) : onOpenFile(target.id, name))
-        return (
+        const row = (
           <NavRow key={key} label={name} onClick={open} trailing={<PinButton pinned onToggle={() => onTogglePin(target)} />}>
             <Icon size={13} className="shrink-0 text-tx-5" />
             <RowName>{name}</RowName>
           </NavRow>
+        )
+        if (target.kind === 'folder') return row
+        return (
+          <DocumentContextMenu key={key} document={{ id: target.id, name }}>
+            {row}
+          </DocumentContextMenu>
         )
       })}
     </section>

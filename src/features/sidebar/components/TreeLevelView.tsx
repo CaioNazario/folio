@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { pinKey } from '../sidebarData'
 import type { SidebarActions, TreeLevel, TreeView } from '../types'
+import { DocumentContextMenu } from './DocumentContextMenu'
 import { FileRow } from './FileRow'
 import { ProjectRow } from './ProjectRow'
 
@@ -40,14 +41,15 @@ export function TreeLevelView(props: TreeLevelProps) {
         )
       })}
       {level.documents.map((document) => (
-        <FileRow
-          key={document.id}
-          document={document}
-          selected={document.id === selectedId}
-          pinned={pinnedKeys.has(pinKey({ kind: 'document', id: document.id }))}
-          onOpen={() => onOpenDocument({ id: document.id, name: document.name })}
-          onTogglePin={() => onTogglePin({ kind: 'document', id: document.id })}
-        />
+        <DocumentContextMenu key={document.id} document={document}>
+          <FileRow
+            document={document}
+            selected={document.id === selectedId}
+            pinned={pinnedKeys.has(pinKey({ kind: 'document', id: document.id }))}
+            onOpen={() => onOpenDocument({ id: document.id, name: document.name })}
+            onTogglePin={() => onTogglePin({ kind: 'document', id: document.id })}
+          />
+        </DocumentContextMenu>
       ))}
     </>
   )

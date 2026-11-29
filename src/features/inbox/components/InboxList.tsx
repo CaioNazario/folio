@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { FormatChip } from '@/components/ui/format-chip'
 import { useFormat } from '@/lib/i18n/useFormat'
 import type { InboxActions, InboxItem } from '../types'
+import { ItemContextMenu } from './ItemContextMenu'
 import { ItemControls } from './ItemControls'
 
 type InboxListProps = { items: InboxItem[]; actions: InboxActions; now: Date }
@@ -15,7 +16,8 @@ export function InboxList({ items, actions, now }: InboxListProps) {
   return (
     <ul aria-label={t('inbox.title')} className="mt-8 overflow-hidden rounded-18 border border-line-4">
       {items.map((item) => (
-        <li key={item.key} className="flex items-center gap-3 border-b border-line-3 bg-surf-2 py-2 pr-2 pl-[14px] last:border-b-0">
+        <ItemContextMenu key={item.key} item={item} actions={actions}>
+        <li className="flex items-center gap-3 border-b border-line-3 bg-surf-2 py-2 pr-2 pl-[14px] last:border-b-0">
           <button
             type="button"
             onClick={() => actions.onOpen(item)}
@@ -31,6 +33,7 @@ export function InboxList({ items, actions, now }: InboxListProps) {
           </button>
           <ItemControls item={item} actions={actions} />
         </li>
+        </ItemContextMenu>
       ))}
     </ul>
   )

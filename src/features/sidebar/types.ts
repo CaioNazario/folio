@@ -43,6 +43,14 @@ export type TreeView = {
   toggle: (folder: FolderRef) => void
 }
 
+/** The context menu of a document row (specs/10-compartilhamento.md). */
+export type DocumentMenuActions = {
+  onRename: (document: DocumentRef) => void
+  onShowInFolder: (document: DocumentRef) => void
+  onProperties: (document: DocumentRef) => void
+  onTrash: (document: DocumentRef) => void
+}
+
 export type SidebarActions = {
   /** The logo goes back to the Home. */
   onHome: () => void
@@ -50,4 +58,5 @@ export type SidebarActions = {
   onOpenInbox: () => void
   onOpenDocument: (document: DocumentRef) => void
   onTogglePin: (target: PinTarget) => void
+  documentMenu: DocumentMenuActions
 }

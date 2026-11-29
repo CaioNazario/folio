@@ -1,5 +1,5 @@
 import { emit } from '@tauri-apps/api/event'
-import { act, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { expect, test } from 'vitest'
 import { DEFAULT_PREFERENCES } from '@/features/preferences/api'
@@ -166,6 +166,14 @@ test('trashing a file of the inbox confirms it', async () => {
 test('Mostrar na pasta shows a file of the inbox in the file manager', async () => {
   const { calls, user } = await openInbox({ list_inbox: () => [NOTAS], show_inbox_file_in_folder: () => null })
   await user.click(main().getByRole('button', { name: pt.document.more }))
+  await user.click(await screen.findByRole('menuitem', { name: pt.document.showInFolder }))
+
+  expect(calls).toContainEqual({ cmd: 'show_inbox_file_in_folder', args: { fileName: NOTAS.fileName } })
+})
+
+test('a file of the inbox opens its menu with a right click', async () => {
+  const { calls, user } = await openInbox({ list_inbox: () => [NOTAS], show_inbox_file_in_folder: () => null })
+  fireEvent.contextMenu(main().getByRole('button', { name: /Notas\.txt/ }))
   await user.click(await screen.findByRole('menuitem', { name: pt.document.showInFolder }))
 
   expect(calls).toContainEqual({ cmd: 'show_inbox_file_in_folder', args: { fileName: NOTAS.fileName } })

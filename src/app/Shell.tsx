@@ -7,6 +7,7 @@ import { DocumentView } from '@/features/document/components/DocumentView'
 import { PropertiesDialog } from '@/features/document/components/PropertiesDialog'
 import { useProperties } from '@/features/document/properties/useProperties'
 import type { DocumentActions } from '@/features/document/types'
+import type { DocumentRef } from '@/features/sidebar/types'
 import { useDocument } from '@/features/document/useDocument'
 import { useLinkHandler } from '@/features/document/useLinkHandler'
 import { useReaderState } from '@/features/document/useReaderState'
@@ -72,7 +73,8 @@ export function Shell() {
   const newProject = useNewProject(reload)
   const files = useDocumentFiles(view, reload)
   const now = new Date()
-  const actions = { onHome: goHome, onImport: importing.pick, onOpenInbox: openInbox, onOpenDocument: openDocument, onTogglePin: sidebar.togglePin }
+  const documentMenu = { onRename: files.onRename, onShowInFolder: files.onShowInFolder, onProperties: ({ id }: DocumentRef) => properties.open(id), onTrash: files.onTrash }
+  const actions = { documentMenu, onHome: goHome, onImport: importing.pick, onOpenInbox: openInbox, onOpenDocument: openDocument, onTogglePin: sidebar.togglePin }
   const homeActions = { ...PENDING_HOME_ACTIONS, onImport: importing.pick, onNewProject: () => newProject.start(), onOpenDocument: openDocument, onToggleProject: sidebar.tree.toggle }
   const inboxActions = useInboxArea(view, reload)
   const inboxRow = inbox.hidden ? null : { count: inboxCount(inbox.listing), active: view.inbox !== null }

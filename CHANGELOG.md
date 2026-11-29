@@ -12,6 +12,7 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 - "New project" on the Home creates a project at the workspace root: a dialog asks for the name, and a name that is taken or not allowed shows why.
 - The open document can be renamed, keeping its extension, and sent to the trash from its More menu.
 - "Show in folder" opens the file manager with the document selected, from the More menu of the open document and of a file in the inbox.
+- A right click on a document of the sidebar (tree, favorites, recents) or of the inbox opens its menu: rename, show in folder, properties and trash.
 - Converting a PDF keeps its images: they are extracted in reading order, and a scanned PDF becomes a document of images (Closes #1).
 - Converting a PDF to DOCX keeps the font and size of the body and the size, font and weight of each heading level.
 

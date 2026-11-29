@@ -1,0 +1,30 @@
+import { type ReactNode, useContext } from 'react'
+import { useTranslation } from 'react-i18next'
+import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuTrigger } from '@/components/ui/context-menu'
+import { DocumentMenuContext } from '../documentMenu'
+import type { DocumentRef } from '../types'
+
+type DocumentContextMenuProps = { document: DocumentRef; children: ReactNode }
+
+// Right click on a document row (specs/10-compartilhamento.md, "Onde as ações
+// aparecem"): the items of the More menu that make sense outside the Reader.
+export function DocumentContextMenu({ document, children }: DocumentContextMenuProps) {
+  const { t } = useTranslation()
+  const actions = useContext(DocumentMenuContext)
+  if (!actions) return children
+  return (
+    <ContextMenu modal={false}>
+      <ContextMenuTrigger asChild>
+        <div>{children}</div>
+      </ContextMenuTrigger>
+      <ContextMenuContent>
+        <ContextMenuItem onSelect={() => actions.onRename(document)}>{t('document.rename')}</ContextMenuItem>
+        <ContextMenuItem onSelect={() => actions.onShowInFolder(document)}>{t('document.showInFolder')}</ContextMenuItem>
+        <ContextMenuItem onSelect={() => actions.onProperties(document)}>{t('document.properties')}</ContextMenuItem>
+        <ContextMenuItem variant="danger" onSelect={() => actions.onTrash(document)}>
+          {t('document.trash')}
+        </ContextMenuItem>
+      </ContextMenuContent>
+    </ContextMenu>
+  )
+}
