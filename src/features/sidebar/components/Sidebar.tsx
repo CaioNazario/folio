@@ -61,7 +61,7 @@ export function Sidebar({ data, tree, inbox, actions, selectedId, now }: Sidebar
         <RecentsSection {...shared} recents={data.recents} loaded={data.recentsLoaded} now={now} />
       </div>
       </RowContexts>
-      {drag.view && <DragGhost view={drag.view} />}
+      {drag.view && <DragGhost view={drag.view} ghost={drag.ghost} />}
       <SidebarFooter workspace={data.workspace} />
     </aside>
   )

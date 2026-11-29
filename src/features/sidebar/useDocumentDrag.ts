@@ -9,7 +9,9 @@ export type DragHandlers = {
   onHoverOpen: (folder: FolderRef) => void
 }
 
-/** What the sidebar shows while a document is dragged. */
+/** What the sidebar shows while a document is dragged: it changes only when
+ * the drag starts or reaches another folder. The label follows the cursor
+ * without rendering (`place`), so a long tree does not slow it down. */
 export type DragView = { document: DocumentRef; x: number; y: number; target: FolderRef | null }
 
 /** How far the pointer goes, pressed, before a click becomes a drag. */
@@ -19,10 +21,29 @@ type Tools = {
   spring: ReturnType<typeof useSpringOpen>
   scroll: ReturnType<typeof useEdgeScroll>
   show: (view: DragView | null) => void
+  place: (x: number, y: number) => void
   handlers: RefObject<DragHandlers>
 }
 
-type Press = { x: number; y: number; document: DocumentRef; active: boolean; tools: Tools; end: (then?: () => void) => void }
+type Press = {
+  x: number
+  y: number
+  document: DocumentRef
+  active: boolean
+  /** The folder last shown as the target; undefined before the drag starts. */
+  shown?: string | null
+  tools: Tools
+  end: (then?: () => void) => void
+}
+
+// Renders only when the target changes; otherwise just moves the label.
+function track(press: Press, x: number, y: number, target: FolderRef | null) {
+  const key = target ? JSON.stringify(target.path) : null
+  press.tools.place(x, y)
+  if (press.shown === key) return
+  press.shown = key
+  press.tools.show({ document: press.document, x, y, target })
+}
 
 function onMove(press: Press, event: PointerEvent) {
   press.active ||= Math.hypot(event.clientX - press.x, event.clientY - press.y) >= THRESHOLD_PX
@@ -31,7 +52,7 @@ function onMove(press: Press, event: PointerEvent) {
   const target = folderUnder(event.clientX, event.clientY)
   press.tools.spring.hover(target)
   press.tools.scroll.follow(event.clientY)
-  press.tools.show({ document: press.document, x: event.clientX, y: event.clientY, target })
+  track(press, event.clientX, event.clientY, target)
 }
 
 function onUp(press: Press, event: PointerEvent) {
@@ -68,6 +89,8 @@ function follow(start: { x: number; y: number }, document: DocumentRef, tools: T
 // is inside the window, so Esc, the wheel and the list's own scrolling work.
 export function useDocumentDrag(handlers: DragHandlers, area: RefObject<HTMLElement | null>) {
   const [view, setView] = useState<DragView | null>(null)
+  const ghost = useRef<HTMLDivElement>(null)
+  const place = useCallback((x: number, y: number) => ghost.current?.style.setProperty('translate', `${x}px ${y}px`), [])
   const latest = useRef(handlers)
   useEffect(() => {
     latest.current = handlers
@@ -76,9 +99,9 @@ export function useDocumentDrag(handlers: DragHandlers, area: RefObject<HTMLElem
   const scroll = useEdgeScroll(area)
   const start = useCallback(
     (event: ReactPointerEvent, document: DocumentRef) => {
-      if (event.button === 0) follow({ x: event.clientX, y: event.clientY }, document, { spring, scroll, show: setView, handlers: latest })
+      if (event.button === 0) follow({ x: event.clientX, y: event.clientY }, document, { spring, scroll, show: setView, place, handlers: latest })
     },
-    [spring, scroll],
+    [spring, scroll, place],
   )
-  return { start, view }
+  return { start, view, ghost }
 }

@@ -84,7 +84,7 @@ Não testados: Thunar, Telegram Desktop e Firefox (não instalados no ambiente d
 
 - Arrastar um documento da árvore, dos Favoritos ou dos Recentes e soltar sobre um projeto ou pasta da árvore move o documento para lá, pela operação de mover da spec 04 (sufixo em colisão). O toast confirma "Movido para {pasta}". Mover o documento aberto o mantém aberto, no lugar novo.
 - O arraste começa depois de 4 px com o botão pressionado; antes disso, é um clique, que abre o documento.
-- A pasta sob o cursor fica destacada. Parar 700 ms sobre uma pasta fechada a abre, para soltar numa subpasta dela.
+- A pasta sob o cursor fica destacada. Parar 1 s sobre uma pasta fechada a abre, para soltar numa subpasta dela.
 - Perto da borda de cima ou de baixo da lista (36 px), a lista rola sozinha, mais rápido quanto mais perto da borda. A roda do mouse também rola durante o arraste.
 - `Esc` cancela. Soltar fora de uma pasta não faz nada; soltar na pasta em que o documento já está também não.
 - Arrastar um projeto ou pasta, e arrastar da Entrada para uma pasta, ficam fora da 0.1.0 (`ideias.md`).

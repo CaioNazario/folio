@@ -3,7 +3,7 @@ import { pathKey } from './sidebarData'
 import type { FolderRef } from './types'
 
 /** How long the cursor rests on a closed folder before it opens. */
-export const SPRING_MS = 700
+export const SPRING_MS = 1000
 /** The band at the top and bottom of the list where it scrolls by itself. */
 export const EDGE_PX = 36
 
