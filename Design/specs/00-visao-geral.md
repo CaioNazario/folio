@@ -15,7 +15,7 @@ Toda tela, componente e estilo do Folio segue o que está em `Design/`.
 3. **O que estas specs não cobrem segue a mesma aparência.** Telas, estados e componentes novos (erro de conversão, loading, estados vazios, diálogos, Entrada, Propriedades) reutilizam os tokens, os componentes de `06-components.md`, os ícones Lucide, IBM Plex Sans/Mono e os mesmos raios e espaçamentos. Nenhuma linguagem visual nova.
 4. **O protótipo define a aparência, não o escopo nem o código.** A lógica do HTML e o `support.js` não são portados, e funcionalidades do protótipo fora da 0.1.0 não são implementadas só por aparecerem nele.
 5. **Pendências conhecidas** estão em `10-known-issues.md` e são resolvidas na implementação, seguindo as sugestões de lá.
-6. **Android:** a mesma UI em layout responsivo, com a sidebar virando navegação em gaveta ou inferior. A plataforma é detectada via `@tauri-apps/plugin-os`.
+6. **Android:** a mesma UI, com a sidebar numa gaveta, menus em folha inferior e margens para as barras do sistema (`12-android.md`). A plataforma é detectada via `@tauri-apps/plugin-os`.
 
 ## Glossário
 
@@ -53,6 +53,7 @@ Toda tela, componente e estilo do Folio segue o que está em `Design/`.
 | 09 | [assets](09-assets.md) | Ícones Lucide, logo (SVG) e fontes |
 | 10 | [known-issues](10-known-issues.md) | Bugs, lacunas e decisões pendentes do protótipo |
 | 11 | [i18n](11-i18n.md) | Português e inglês pelo idioma do sistema, dicionários tipados, formatação, erros do backend |
+| 12 | [android](12-android.md) | Layout de gaveta no celular, margens seguras, toque, folhas inferiores, voltar do sistema |
 
 ## Ordem de implementação
 
@@ -65,6 +66,7 @@ Ordem planejada. Cada etapa só consome dados reais quando o command do backend 
 5. Home (04)
 6. Interações (07) ligadas ao backend: abrir documento, favoritos, recentes, conversão, tema persistido
 7. Pendências de `10-known-issues.md`, resolvidas na spec da tela que cada uma afeta
+8. Android (12), depois da 0.1.0, quando a plataforma entrar no roadmap
 
 O `08-data.md` não é implementado: os tipos reais vêm de `src/lib/bindings/` (ts-rs) e os dados, dos commands do Tauri.
 
@@ -83,7 +85,7 @@ O protótipo mostra coisas que a 0.1.0 não entrega (ver "Fora do escopo da 0.1.
 - Botão Editar e qualquer edição de documento
 - Timeline de versões e diff
 - Busca no conteúdo dos documentos (a busca da sidebar é só por nome)
-- Layout de Android (gaveta ou navegação inferior): vem com a versão Android
+- Layout de Android: especificado em `12-android.md`, implementado com a versão Android
 
 ## Critérios de aceite globais
 

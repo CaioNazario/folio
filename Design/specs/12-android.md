@@ -1,0 +1,148 @@
+# 12 · Android
+
+A mesma UI das specs 01 a 11 num celular Android, com a sidebar numa **gaveta** (regra 6 de `00-visao-geral.md`). Esta spec só diz o que muda: o que ela não menciona segue igual ao desktop. O comportamento do backend no Android (pasta do workspace, lixeira, compartilhar) fica em `specs/` (ver "Fora desta spec").
+
+Referência: Redmi 12 (HyperOS 2, Android 15), 1080×2460 com densidade 2.75, ou seja, uns 393×895 px de CSS. Retrato é o caso principal; paisagem tem que funcionar, sem layout próprio.
+
+## Quando vale
+
+- **Layout de gaveta:** plataforma Android (`platform()` do `@tauri-apps/plugin-os` igual a `android`) **e** janela com menos de 840px de largura. Tablet em paisagem, a partir de 840px, usa o layout do desktop (`02-layout.md`).
+- No desktop, nada muda em janela estreita: a sidebar continua recolhendo só à mão (`10-known-issues.md`, item 20).
+- O shell põe `data-layout="drawer"` no elemento raiz quando o layout de gaveta vale, e tira quando a janela passa de 840px. Os estilos usam uma variante do Tailwind ligada a esse atributo (`@custom-variant drawer`), do mesmo jeito que o tema usa o `data-theme`. Componente nenhum testa a plataforma por conta própria: quem decide é um hook do shell.
+
+## Shell
+
+```
+┌──────────────────────────────┐
+│ barra de status (margem)     │
+├──────────────────────────────┤
+│ ☰  Título da view         ⋮  │  barra superior, 56px
+├──────────────────────────────┤
+│                              │
+│ Área principal               │
+│ (largura inteira)            │
+│                              │
+│ Toast                        │
+├──────────────────────────────┤
+│ barra de navegação (margem)  │
+└──────────────────────────────┘
+```
+
+- A área principal ocupa a largura inteira. A sidebar sai do fluxo e vai para a gaveta.
+- **Barra superior:** 56px, `padding: 0 8px`, gap 4, fundo `--bg`, `border-bottom: 1px solid --line-3`.
+  - À esquerda, o botão "Abrir menu": 44×44, sem borda nem fundo, ícone Lucide `menu` 20px `--tx-1`, hover e toque `--hover-3`, raio 12.
+  - No meio, o título da view (15/600 `--tx-1`, uma linha com ellipsis): "Documentos" na Home, "Entrada" na Entrada, o nome do documento na view de documento.
+  - À direita, as ações da view (ver "Telas").
+- A barra superior substitui o cabeçalho de 56px da view de documento (5.1). Na Home e na Entrada ela vem por cima do conteúdo, e o título grande da página continua lá.
+
+## Gaveta
+
+- **Conteúdo:** a sidebar inteira de `03-sidebar.md`, na mesma ordem: logo, Importar, busca, Favoritos, Entrada, Projetos, Recentes e rodapé. O botão "Recolher barra lateral" não aparece, porque a gaveta já faz esse papel.
+- **Painel:** largura `min(320px, 85vw)`, altura inteira, fundo `--bg`, `border-right: 1px solid --surf-4`, sombra `--shadow-2`, z-index 45 (acima do dropdown, abaixo do diálogo). As margens seguras de cima e de baixo ficam dentro dele.
+- **Fundo escurecido:** `--bg` com 60% de opacidade, igual ao do diálogo. Tocar nele fecha a gaveta.
+- **Abre** pelo botão "Abrir menu". Não abre com gesto a partir da borda, porque no Android a borda é o gesto de voltar.
+- **Fecha** com o fundo escurecido, com o voltar do sistema e com uma escolha que troca a view: abrir documento, Home pelo logo, Entrada, resultado de busca. Abrir ou fechar pasta na árvore, fixar ou buscar não fecham a gaveta.
+- **Movimento:** o painel desliza da esquerda (`translateX(-100%)` ↔ `0`) em 260ms `cubic-bezier(.32,.72,.34,1)`, a curva das pastas (`01-tokens.md`, "Motion"). O fundo faz fade em 200ms ease.
+- **Estado:** a gaveta fechada continua montada e guarda pastas abertas, rolagem e busca, como a sidebar recolhida (`02-layout.md`).
+- Abrir a gaveta fecha os menus abertos. Com a gaveta aberta, o foco fica dentro dela, e ao fechar volta para o botão "Abrir menu".
+
+## Margens seguras
+
+O Android 15 desenha o app atrás da barra de status e da barra de navegação (edge-to-edge). O conteúdo nunca fica embaixo delas:
+
+- O `index.html` declara `viewport-fit=cover`. O shell aplica as margens como padding: `env(safe-area-inset-top)` em cima da barra superior, `env(safe-area-inset-bottom)` embaixo da área principal e dentro da gaveta, e os laterais em paisagem.
+- As faixas atrás das barras do sistema têm fundo `--bg`, então trocam com o tema.
+- Os ícones da barra de status seguem o tema: claros no escuro, escuros no claro.
+- **Spike S-A1:** confirmar que o WebView do Android 15 dentro do Tauri preenche o `env(safe-area-inset-*)`. Se não preencher, a `MainActivity` lê os `WindowInsets` e os passa para o CSS como `--inset-top`, `--inset-bottom`, `--inset-left` e `--inset-right`, e o shell usa essas variáveis no lugar do `env()`. A cor dos ícones da barra de status entra no mesmo spike.
+
+## Toque
+
+- **Alvos:** todo controle tocável tem pelo menos 44×44 px de área de toque. O desenho pode ser menor, com a área crescendo por padding.
+- **Linhas da gaveta:** padding vertical de 10px em vez de 5 ou 6, e nome em 15px em vez de 13. Ícones, cores e recuos da árvore não mudam.
+- **Sem hover:** os estados de hover não valem no toque. O fundo de toque (`:active`) usa a mesma cor do hover de cada componente.
+- **Botão de pin:** só aparece em quem é favorito (opacidade 1, `--nav-accent`), porque a revelação por hover (`06-components.md`) não existe no toque. Fixar e desafixar ficam no menu de toque longo.
+- **Menu de contexto:** um toque longo de 500ms numa linha abre o menu que o clique direito abre no desktop (`specs/10-compartilhamento.md`, "Onde as ações aparecem"), com o mesmo item de favorito no topo: "Adicionar aos favoritos" ou "Remover dos favoritos". Mover o dedo antes dos 500ms cancela, porque aí é rolagem.
+- **Arrastar:** arrastar para mover e arrastar para fora não existem no layout de gaveta: o toque longo abre o menu, e mover um documento de pasta no Android fica para quando `specs/03-workspace.md` definir um "Mover para…".
+
+## Menus em folha inferior
+
+No layout de gaveta, o menu Mais, o dropdown Converter e o menu de contexto abrem como folha inferior em vez de dropdown ancorado:
+
+- Painel com a aparência do dropdown (`06-components.md`): fundo `--pop`, borda 1px `--bar`, sombra `--shadow-2`, padding 5. Raio 18 só nos cantos de cima.
+- Largura inteira, colado embaixo, acima de `env(safe-area-inset-bottom)`, altura máxima de 70% da tela com rolagem interna, z-index 40.
+- Fundo escurecido igual ao da gaveta. Tocar nele fecha a folha.
+- Itens com altura mínima de 48px, `padding: 12px 14px`, 15px. Chips de formato e cores (`--danger` em "Mover para lixeira") como no desktop.
+- No topo, o nome do documento ou da pasta a que o menu se refere, em 12px `--tx-8`, no lugar do cabeçalho "Converter para" quando é o Converter.
+- Desliza de baixo em 260ms `cubic-bezier(.32,.72,.34,1)`.
+- Um submenu (Ícone, no menu de pasta) troca o conteúdo da folha em vez de abrir ao lado, com um botão `arrow-left` "Voltar" no topo. A grade de ícones fica 4×4 com células de 48×48.
+
+## Telas
+
+### Home (04)
+- Barra superior: "Abrir menu" e o título "Documentos". Sem ações à direita.
+- Conteúdo com `padding: 24px 16px 40px` em vez de `72px 40px 60px`. O título grande "Documentos" e o subtítulo continuam.
+- Ações rápidas e projetos já usam auto-fill (`10-known-issues.md`, item 19). Abaixo de 440px ficam em uma coluna.
+- "Importar arquivos" abre o seletor de arquivos do sistema, que o plugin de diálogo implementa no Android.
+
+### Entrada (`specs/09-entrada.md`)
+- Barra superior: "Abrir menu" e o título "Entrada". O resto segue a tela do desktop, com as linhas em toque longo para o menu.
+
+### Visualização de documento (05)
+- Barra superior: "Abrir menu", o nome do documento e o botão "Mais" (44×44, ícone `ellipsis-vertical` 20px `--tx-1`, sem borda nem fundo). O breadcrumb e o badge somem: o caminho continua em Propriedades.
+- "Converter" vira o primeiro item do menu Mais, "Converter para…". Ele troca a folha pela lista do dropdown Converter (5.2), com a nota de rodapé e o "Voltar" no topo. Sem formatos disponíveis, o item aparece desabilitado.
+- O palco fica sempre como no fullscreen (5.4): sem padding, borda nem raio. O botão fullscreen some.
+- A toolbar continua, com página e zoom.
+- **Pinça:** o gesto de pinça ajusta o zoom do leitor, dentro dos mesmos limites dos botões (50% a 300%). O zoom de página do WebView fica desligado, para a pinça não ampliar a interface inteira.
+
+### Diálogos (06)
+- A largura já é a da janela menos 32. Abaixo de 440px, as linhas de Propriedades (5.6) empilham: rótulo em cima, valor embaixo.
+- Com o teclado virtual aberto, o diálogo sobe para o campo não ficar escondido, e a altura máxima passa a ser a da área visível (`visualViewport`).
+
+### Toast (06)
+- `bottom: calc(26px + env(safe-area-inset-bottom))`. Largura máxima da janela menos 32, com o texto quebrando em linhas.
+
+## Voltar do sistema
+
+O botão ou gesto de voltar do Android desfaz o passo mais recente, nesta ordem. Cada toque desfaz um só:
+
+1. Fecha a folha inferior (ou volta do submenu para o menu).
+2. Fecha o diálogo, como o `Esc`.
+3. Fecha a gaveta.
+4. Limpa a busca, se a gaveta está fechada e há busca ativa.
+5. Na view de documento ou na Entrada, volta para a Home.
+6. Na Home, deixa o Android tratar: o app vai para segundo plano.
+
+O app escuta o evento com o `onBackButtonPress` do `@tauri-apps/api/app`, no shell, e só deixa o Android fechar quando nada da lista se aplica.
+
+## Escolha do workspace
+
+- A tela "Onde guardar seus documentos?" (`specs/03-workspace.md`) funciona com o diretório padrão. Hoje o padrão no Android é a pasta privada do app (`Android/data/…`), que o sistema apaga ao desinstalar.
+- O botão "Escolher outra pasta" some no Android até `specs/03-workspace.md` definir o acesso a pastas do usuário: o seletor de pasta do plugin de diálogo não existe no mobile.
+- Um seletor do sistema que falha mostra o toast de erro, em qualquer plataforma. Hoje o erro passa calado e o botão parece não responder.
+
+## Fora desta spec
+
+O comportamento do backend no Android é especificado em `specs/`, cada um na sua spec:
+
+| Assunto | Spec | Até lá, na UI |
+|---|---|---|
+| Pasta do workspace fora da área privada do app (permissão de acesso a arquivos e seletor) | `specs/03-workspace.md` | Só o diretório padrão |
+| Lixeira (o Android não tem lixeira do sistema; hoje a exclusão é recusada com `TrashUnavailable`) | `specs/01-integridade.md` | "Mover para lixeira" some dos menus |
+| "Compartilhar via…" com o share sheet nativo, no lugar de "Copiar arquivo" e de arrastar para fora | `specs/10-compartilhamento.md` | "Copiar arquivo" some dos menus |
+| "Mostrar na pasta" | `specs/10-compartilhamento.md` | Some dos menus |
+| Leitores no WebView do Android (spikes S2 e S4) e Typst (S3) | `specs/07-reader.md`, `specs/08-conversao.md` | Sem mudança de UI |
+
+## Critérios de aceite
+
+- [ ] No Android com menos de 840px de largura, a sidebar fica na gaveta e a área principal ocupa a largura inteira; a partir de 840px, o layout é o do desktop.
+- [ ] O desktop não muda em nenhuma largura.
+- [ ] Nada fica embaixo da barra de status nem da barra de navegação, nos dois temas, em retrato e em paisagem.
+- [ ] A gaveta abre pelo botão, fecha pelo fundo, pelo voltar e pela troca de view, e guarda pastas abertas e rolagem.
+- [ ] Toque longo abre o menu de contexto em folha inferior, com o item de favorito; rolar não abre.
+- [ ] Mais e Converter abrem em folha inferior na view de documento.
+- [ ] Pinça ajusta o zoom do leitor, e a interface não amplia.
+- [ ] O voltar do sistema segue a ordem de "Voltar do sistema".
+- [ ] Todo controle tocável tem pelo menos 44×44 px.
+- [ ] Os itens de "Fora desta spec" não aparecem nos menus no Android.
+- [ ] Validado no aparelho (`npm run tauri android build` instalado via `adb`), não só no navegador com a largura reduzida.
+- [ ] `just check` verde.
