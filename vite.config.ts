@@ -2,6 +2,7 @@ import { fileURLToPath, URL } from 'node:url'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { viteStaticCopy } from 'vite-plugin-static-copy'
+import type { Plugin } from 'vite'
 import { configDefaults, defineConfig } from 'vitest/config'
 
 // Files pdf.js loads at run time, served from pdfjs/ (specs/07-reader.md,
@@ -18,11 +19,24 @@ const pdfjsAssets = viteStaticCopy({
   ],
 })
 
+// Fontsource lists each font as woff2 with a woff fallback. WebKitGTK and the
+// Android WebView both read woff2, so the woff files would only take space in
+// the binary: the fallback is cut before Vite resolves the URLs.
+const WOFF_FALLBACK = /,\s*url\([^)]*\.woff\)\s*format\(['"]woff['"]\)/g
+const woff2Only: Plugin = {
+  name: 'folio-woff2-only',
+  enforce: 'pre',
+  transform(code, id) {
+    if (!id.includes('/@fontsource/') || !id.endsWith('.css')) return null
+    return code.replace(WOFF_FALLBACK, '')
+  },
+}
+
 // Host de rede só existe no dev mobile (tauri android dev).
 const host = process.env.TAURI_DEV_HOST
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), pdfjsAssets],
+  plugins: [react(), tailwindcss(), pdfjsAssets, woff2Only],
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
