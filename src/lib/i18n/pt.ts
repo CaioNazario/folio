@@ -271,7 +271,7 @@ export const pt = {
       description: 'O Folio organiza os documentos desta pasta e das subpastas. Os arquivos continuam no disco, como estão.',
       choose: 'Escolher outra pasta',
       descriptionApp: 'O Folio organiza aqui os seus documentos, em projetos e pastas.',
-      appFolder: 'O Folio guarda aqui uma cópia de cada documento que você importa. Os originais continuam onde estavam.',
+      appFolder: 'O Folio guarda uma cópia de cada documento que você importa. Os originais continuam onde estavam.',
       create: 'Criar e abrir',
       openAncestor: 'Abrir esse workspace',
     },
