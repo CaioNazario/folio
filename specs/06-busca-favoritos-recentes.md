@@ -118,5 +118,5 @@ O Reader guarda onde o usuário parou e, ao reabrir, volta para lá:
 - [x] Favorito de documento sobrevive a renomear e mover, pelo Folio e por fora com reconexão.
 - [x] Favorito de pasta acompanha o renomear pelo Folio e some quando a pasta é renomeada por fora.
 - [x] Abrir um documento o coloca no topo dos recentes, sem duplicar; a lista não passa de 100.
-- [ ] Reabrir um PDF volta à página em que o usuário parou.
+- [x] Reabrir um PDF volta à página em que o usuário parou.
 - [x] Documentos ausentes não aparecem na busca, nos favoritos nem nos recentes.
