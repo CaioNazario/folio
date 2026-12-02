@@ -135,6 +135,6 @@ Na 0.1.0 a única implementação é a de `.folio/` (`FolioDirStore`), testada e
 - [x] Banco de versão mais nova não é alterado e o workspace não abre, com a mensagem de atualizar o app.
 - [x] `RelativePath` rejeita caminho absoluto, vazio, com `..`, com `.` e dentro de `.folio/`, e guarda sempre com `/`.
 - [x] Nenhuma coluna do banco do workspace guarda caminho absoluto.
-- [ ] Um documento com nome que não é UTF-8 é indexado, aparece na interface com `�` no lugar dos bytes inválidos e abre, renomeia, move e vai para a lixeira como os outros.
+- [x] Um documento com nome que não é UTF-8 é indexado, aparece na interface com `�` no lugar dos bytes inválidos e abre, renomeia, move e vai para a lixeira como os outros.
 - [x] O banco global fica em `~/.local/share/folio/` no Linux (ou `$XDG_DATA_HOME/folio/`).
 - [x] Apagar os dois bancos não perde nenhum documento.
