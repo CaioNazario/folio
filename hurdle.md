@@ -92,6 +92,14 @@ Formato: **sintoma**, **causa**, **solução**.
 - **Causa:** o build de debug acrescenta o sufixo `.debug` ao `applicationId`.
 - **Solução:** use `com.caionazario.folio.debug` no debug, para abrir e para filtrar o `logcat` (`adb logcat --pid=$(adb shell pidof com.caionazario.folio.debug)`).
 
+### O APK de release sai sem assinatura
+
+- **Sintoma:** `npx tauri android build --apk` gera um APK de release que o Android recusa instalar (`INSTALL_PARSE_FAILED_NO_CERTIFICATES`).
+- **Causa:** o `build.gradle.kts` gerado pelo Tauri não tem configuração de assinatura, e o APK de release precisa ser assinado. O de debug usa a chave de debug do SDK.
+- **Solução:** o `app/build.gradle.kts` assina a release quando existe `src-tauri/gen/android/keystore.properties` (`password`, `keyAlias`, `storeFile`). O arquivo fica fora do git, pelo `.gitignore` do Android, e a chave fica fora do repositório. Sem o arquivo, a release continua saindo sem assinatura. Para uma chave de teste local:
+  `keytool -genkeypair -keystore ~/.android/folio-test.jks -storetype PKCS12 -alias folio-test -keyalg RSA -keysize 4096 -validity 3650 -dname "CN=Folio test key"`.
+  Um APK assinado com outra chave não atualiza o instalado: é preciso desinstalar antes. O pacote da release é `com.caionazario.folio`, sem o `.debug`, então ela convive com o app de debug no aparelho.
+
 ## Ponte Rust ↔ TypeScript
 
 ### Variante de erro nova quebra o `tsc -b`
