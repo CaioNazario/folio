@@ -19,7 +19,8 @@ O Folio é um leitor e gerenciador local de documentos (Rust + Tauri 2 + React).
 - **`ideias.md`:** comportamentos futuros que surgiram durante o desenvolvimento e ficaram fora da 0.1.0. Não é spec: nada dali é implementado sem antes virar spec. Quando o mantenedor adiar uma ideia ("fica para depois", "a não ser que apareça numa spec"), registre-a lá com a origem e o que falta decidir.
   - Ao fechar a 0.1.0, antes do commit `chore(release)`, lembre o mantenedor de analisar o `ideias.md` com ele, junto com o lembrete do PRD.
 - **`hurdle.md`:** o que já nos mordeu (build, testes, Tauri, WebKitGTK, ambiente) e como foi resolvido. Leia a seção da área antes de começar.
-  - Quando algo morder e a solução aparecer, registre no `hurdle.md`, no formato sintoma, causa, solução, no mesmo commit da correção.
+  - Quando algo morder e a solução aparecer, registre no `hurdle.md`, no formato sintoma, causa, solução.
+  - **O `hurdle.md` é local:** está no `.gitignore` e nunca é commitado nem enviado ao repositório.
   - Sem solução ainda, o lugar é o `notes/`.
 
 ## Arquitetura, repositório e CI

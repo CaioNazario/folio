@@ -18,3 +18,6 @@ node_modules/
 !.vscode/extensions.json
 .idea/
 .DS_Store
+
+# Local notes on what bit us (AGENTS.md, "Ideias e hurdles"): never committed.
+/hurdle.md

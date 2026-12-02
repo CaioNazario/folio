@@ -16,7 +16,8 @@ val tauriProperties = Properties().apply {
 
 // Release signing, only where keystore.properties exists (password, keyAlias,
 // storeFile). It stays out of git, like the key; without it the release APK
-// comes out unsigned. See hurdle.md, "Android".
+// comes out unsigned, and Android refuses to install it
+// (INSTALL_PARSE_FAILED_NO_CERTIFICATES).
 val keystoreProperties = Properties().apply {
     val propFile = rootProject.file("keystore.properties")
     if (propFile.exists()) {
