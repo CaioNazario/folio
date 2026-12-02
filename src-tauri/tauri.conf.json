@@ -2,7 +2,7 @@
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "Folio",
   "version": "../package.json",
-  "identifier": "com.caionazario.folio",
+  "identifier": "app.folio.document",
   "build": {
     "frontendDist": "../dist",
     "devUrl": "http://localhost:1420",

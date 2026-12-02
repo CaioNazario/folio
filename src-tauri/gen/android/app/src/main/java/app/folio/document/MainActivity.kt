@@ -1,4 +1,4 @@
-package com.caionazario.folio
+package app.folio.document
 
 import android.content.Intent
 import android.os.Bundle

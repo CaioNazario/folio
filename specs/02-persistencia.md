@@ -39,7 +39,7 @@ O `WorkspaceStore` e a tabela `meta` são implementados no início da spec 03, j
 | Windows | `%APPDATA%\Folio\` |
 | Android | Storage interno do app (`app_data_dir` do Tauri) |
 
-No desktop, o `src-tauri` parte do diretório de dados do usuário (`data_dir` do Tauri) e acrescenta `folio`/`Folio`; não usa o `app_data_dir`, que deriva do identificador `com.caionazario.folio`. O `src-tauri` resolve o caminho e o passa ao `folio-core`, que não conhece o Tauri.
+No desktop, o `src-tauri` parte do diretório de dados do usuário (`data_dir` do Tauri) e acrescenta `folio`/`Folio`; não usa o `app_data_dir`, que deriva do identificador `app.folio.document`. O `src-tauri` resolve o caminho e o passa ao `folio-core`, que não conhece o Tauri.
 
 **Por que o banco do workspace fica dentro dele:** copiar ou mover a pasta do workspace leva junto favoritos, ícones e relações, e o futuro repo git mora no mesmo `.folio/`.
 

@@ -37,10 +37,10 @@ android {
             }
         }
     }
-    namespace = "com.caionazario.folio"
+    namespace = "app.folio.document"
     defaultConfig {
         manifestPlaceholders["usesCleartextTraffic"] = "false"
-        applicationId = "com.caionazario.folio"
+        applicationId = "app.folio.document"
         minSdk = 24
         targetSdk = 37
         versionCode = tauriProperties.getProperty("tauri.android.versionCode", "1").toInt()

@@ -101,7 +101,7 @@ Cada ideia diz de onde veio, o que já existe e o que falta decidir.
 
 **Por que não dá hoje:**
 - O seletor de arquivos do Android devolve URIs `content://`, não caminhos, e o core só importa de caminho.
-- O workspace padrão fica na pasta privada do app (`Android/data/com.caionazario.folio/files/Documents/Folio`), onde nenhum outro app grava desde o Android 11. O sistema também não tem "pasta padrão de download": cada app (navegador, WhatsApp, Gmail) salva onde quer, quase sempre no `Download/` público.
+- O workspace padrão fica na pasta privada do app (`Android/data/app.folio.document/files/Documents/Folio`), onde nenhum outro app grava desde o Android 11. O sistema também não tem "pasta padrão de download": cada app (navegador, WhatsApp, Gmail) salva onde quer, quase sempre no `Download/` público.
 - A Entrada aponta para `Android/data/…/files/Download`, a pasta privada, e não para o `Download/` público.
 - Abrir pelo sistema entrega o arquivo também como `content://`.
 
