@@ -86,11 +86,20 @@ test('a wide Android window keeps the desktop layout', async () => {
   expect(screen.getByRole('button', { name: pt.shell.collapseSidebar })).toBeInTheDocument()
 })
 
+test('a wide Android window still marks the platform, for the system bar margins', async () => {
+  setWidth(1200)
+  await renderApp()
+
+  expect(document.documentElement.dataset.layout).toBeUndefined()
+  expect(document.documentElement.dataset.platform).toBe('android')
+})
+
 test('the desktop has no drawer at any width', async () => {
   delete (window as OsInternals).__TAURI_OS_PLUGIN_INTERNALS__
   await renderApp()
 
   expect(screen.queryByRole('button', { name: pt.shell.openMenu })).toBeNull()
+  expect(document.documentElement.dataset.platform).toBeUndefined()
 })
 
 test('the menu of a row pins it, since touch has no hover to show the pin', async () => {

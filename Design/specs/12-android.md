@@ -9,6 +9,7 @@ Referência: Redmi 12 (HyperOS 2, Android 15), 1080×2460 com densidade 2.75, ou
 - **Layout de gaveta:** plataforma Android (`platform()` do `@tauri-apps/plugin-os` igual a `android`) **e** janela com menos de 840px de largura. Tablet em paisagem, a partir de 840px, usa o layout do desktop (`02-layout.md`).
 - No desktop, nada muda em janela estreita: a sidebar continua recolhendo só à mão (`10-known-issues.md`, item 20).
 - O shell põe `data-layout="drawer"` no elemento raiz quando o layout de gaveta vale, e tira quando a janela passa de 840px. Os estilos usam uma variante do Tailwind ligada a esse atributo (`@custom-variant drawer`), do mesmo jeito que o tema usa o `data-theme`. Componente nenhum testa a plataforma por conta própria: quem decide é um hook do shell.
+- **Plataforma, em qualquer largura:** o app põe também `data-platform="android"` no elemento raiz, com a variante `@custom-variant android`. As margens seguras e a ocultação das barras de rolagem seguem esse atributo, e não o layout de gaveta: um celular em paisagem passa de 840px, sai da gaveta e continua com as barras do sistema por cima. O que é do layout (gaveta, barra superior, folhas inferiores, página preenchendo o palco) segue `drawer`.
 
 ## Shell
 
@@ -50,7 +51,7 @@ Referência: Redmi 12 (HyperOS 2, Android 15), 1080×2460 com densidade 2.75, ou
 
 O Android 15 desenha o app atrás da barra de status e da barra de navegação (edge-to-edge). O conteúdo nunca fica embaixo delas:
 
-- O `index.html` declara `viewport-fit=cover`. O shell aplica as margens como padding: `env(safe-area-inset-top)` em cima da barra superior, `env(safe-area-inset-bottom)` embaixo da área principal e dentro da gaveta, e os laterais em paisagem.
+- O `index.html` declara `viewport-fit=cover`. O shell aplica as margens como padding, no Android em qualquer largura (`android:`), também no layout do desktop: `env(safe-area-inset-top)` em cima da barra superior, `env(safe-area-inset-bottom)` embaixo da área principal e dentro da gaveta, e os laterais em paisagem.
 - As faixas atrás das barras do sistema têm fundo `--bg`, então trocam com o tema.
 - Os ícones da barra de status seguem o tema: claros no escuro, escuros no claro.
 - **Spike S-A1, resolvido (29/11/2026):** o WebView do Android 15 dentro do Tauri preenche o `env(safe-area-inset-*)` com `viewport-fit=cover`, e os ícones da barra de status ficaram legíveis nos dois temas (claros no escuro, escuros no claro). Conferido no Redmi 12. Se outro aparelho não preencher, a `MainActivity` lê os `WindowInsets` e os passa para o CSS como `--inset-top`, `--inset-bottom`, `--inset-left` e `--inset-right`.
@@ -59,7 +60,7 @@ O Android 15 desenha o app atrás da barra de status e da barra de navegação (
 
 - **Alvos:** todo controle tocável tem pelo menos 44×44 px de área de toque. O desenho pode ser menor, com a área crescendo por padding.
 - **Linhas da gaveta:** padding vertical de 10px em vez de 5 ou 6, e nome em 15px em vez de 13. Ícones, cores e recuos da árvore não mudam.
-- **Sem barras de rolagem:** a rolagem por toque dispensa as barras, que ficam escondidas (`scrollbar-width: none` e, porque o WebView ignora essa propriedade e desenha o `::-webkit-scrollbar` de 11px da base, `::-webkit-scrollbar { display: none }`). Uma barra clássica ocupa largura e, em certos zooms, fazia a página do PDF ajustada à largura piscar: a barra aparecia, a página encolhia, a barra sumia.
+- **Sem barras de rolagem:** a rolagem por toque dispensa as barras, que ficam escondidas no Android em qualquer largura (`scrollbar-width: none` e, porque o WebView ignora essa propriedade e desenha o `::-webkit-scrollbar` de 11px da base, `::-webkit-scrollbar { display: none }`). Uma barra clássica ocupa largura e, em certos zooms, fazia a página do PDF ajustada à largura piscar: a barra aparecia, a página encolhia, a barra sumia.
 - **Sem hover:** os estados de hover não valem no toque. O fundo de toque (`:active`) usa a mesma cor do hover de cada componente.
 - **Botão de pin:** só aparece em quem é favorito (opacidade 1, `--nav-accent`), porque a revelação por hover (`06-components.md`) não existe no toque. Fixar e desafixar ficam no menu de toque longo.
 - **Menu de contexto:** um toque longo numa linha (os 700 ms do menu de contexto do Radix, ou o `contextmenu` que o WebView dispara) abre o menu que o clique direito abre no desktop (`specs/10-compartilhamento.md`, "Onde as ações aparecem"), com o mesmo item de favorito no topo: "Adicionar aos favoritos" ou "Remover dos favoritos". Mover o dedo antes do tempo cancela, porque aí é rolagem.

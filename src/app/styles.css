@@ -4,6 +4,12 @@
    data-layout="drawer" on the <html>, like the theme sets data-theme. */
 @custom-variant drawer (&:where([data-layout='drawer'], [data-layout='drawer'] *));
 
+/* Android at any width: the app sets data-platform="android" on the <html>.
+   What the platform asks for (margins clear of the system bars, touch
+   scrolling) follows this one, since a phone in landscape passes 840px and
+   leaves the drawer layout. */
+@custom-variant android (&:where([data-platform='android'], [data-platform='android'] *));
+
 /* In the drawer layout every menu is a bottom sheet over the dimmed page
    (Design/specs/12-android.md, "Menus em folha inferior"): Radix positions
    the wrapper of its popper, so here the wrapper sticks to the bottom. */
@@ -17,13 +23,13 @@
 /* Touch scrolls without scrollbars, as phones do. A classic scrollbar also
    takes width: at some zooms a PDF page fitted to the width made it appear
    and vanish in a loop, and the page flickered. */
-[data-layout='drawer'] * {
+[data-platform='android'] * {
   scrollbar-width: none;
 }
 
 /* The WebView ignores scrollbar-width and draws the 11px ::-webkit-scrollbar
    of the base layer: that one hides too. */
-[data-layout='drawer'] ::-webkit-scrollbar {
+[data-platform='android'] ::-webkit-scrollbar {
   display: none;
 }
 

@@ -90,7 +90,7 @@ export function Shell() {
   if (view.inbox) idle = <InboxArea inbox={inbox} preview={view.inbox.preview} reader={reader} actions={inboxActions} now={now} />
   return (
     <DrawerContext value={drawer}>
-      <div className="flex h-screen w-full overflow-hidden bg-bg font-sans text-tx-2 drawer:pt-[env(safe-area-inset-top)] drawer:pr-[env(safe-area-inset-right)] drawer:pb-[env(safe-area-inset-bottom)] drawer:pl-[env(safe-area-inset-left)]">
+      <div className="flex h-screen w-full overflow-hidden bg-bg font-sans text-tx-2 android:pt-[env(safe-area-inset-top)] android:pr-[env(safe-area-inset-right)] android:pb-[env(safe-area-inset-bottom)] android:pl-[env(safe-area-inset-left)]">
       <SidebarSlot data={sidebar.data} tree={sidebar.tree} inbox={inboxRow} actions={actions} selectedId={view.selectedId} now={now} />
       <main className="relative flex min-w-0 flex-1 flex-col">
         {!document && !view.inbox?.preview && <TopBar inbox={view.inbox !== null} recents={view.recents} />}
