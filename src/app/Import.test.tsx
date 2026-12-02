@@ -22,7 +22,7 @@ const DESTINATIONS = {
   ],
   get_last_destination: () => null,
 }
-const report = (values: Partial<ImportReport>): ImportReport => ({ imported: [], skipped: 0, alreadyInWorkspace: [], ...values })
+const report = (values: Partial<ImportReport>): ImportReport => ({ imported: [], skipped: 0, unreadable: 0, alreadyInWorkspace: [], ...values })
 
 async function renderApp(overrides: Parameters<typeof workspaceCommands>[0] = {}) {
   const calls = mockCommands(workspaceCommands({ ...DESTINATIONS, ...overrides }))
@@ -66,6 +66,15 @@ test('an import that left files out shows the red dot of an error', async () => 
   await importInto('Faculdade', { import_documents: () => report({ skipped: 1 }) })
 
   await screen.findByText('1 arquivo ignorado: o Folio não abre esse formato')
+  expect(screen.getByRole('status').firstElementChild).toHaveAttribute('data-tone', 'error')
+})
+
+test('files without access get their own error toast, apart from other formats', async () => {
+  await importInto('Faculdade', { import_documents: () => report({ skipped: 1, unreadable: 2 }) })
+
+  const text =
+    '1 arquivo ignorado: o Folio não abre esse formato · 2 arquivos sem acesso: o app de origem não deixou o Folio ler'
+  expect(await screen.findByText(text)).toBeInTheDocument()
   expect(screen.getByRole('status').firstElementChild).toHaveAttribute('data-tone', 'error')
 })
 

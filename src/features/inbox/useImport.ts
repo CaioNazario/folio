@@ -19,7 +19,7 @@ function useRunImport(onImported: (report: ImportReport) => void) {
       void importDocuments(sources, destination.path)
         .then((result) => {
           const text = importText(result, destination.label, t)
-          if (text) show(text, { tone: result.skipped > 0 ? 'error' : 'success' })
+          if (text) show(text, { tone: result.skipped + result.unreadable > 0 ? 'error' : 'success' })
           onImported(result)
         })
         .catch(report),

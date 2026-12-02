@@ -99,6 +99,8 @@ pub enum BridgeError {
     },
     InvalidPosition,
     MoveIntoItself,
+    /// The app that owns the file did not let the Folio read it.
+    Unreadable,
     InvalidName {
         reason: InvalidName,
     },
@@ -188,6 +190,7 @@ fn kind_only(error: &Error) -> Option<BridgeError> {
         Error::WorkspaceInUse => BridgeError::WorkspaceInUse,
         Error::InvalidPosition => BridgeError::InvalidPosition,
         Error::MoveIntoItself => BridgeError::MoveIntoItself,
+        Error::Unreadable => BridgeError::Unreadable,
         _ => return None,
     };
     Some(bridged)
@@ -457,6 +460,11 @@ mod tests {
         let error = Error::ClipboardUnavailable("no data-control protocol".into());
 
         assert_eq!(bridged(error), json!({ "kind": "ClipboardUnavailable" }));
+    }
+
+    #[test]
+    fn bridges_unreadable_as_its_kind() {
+        assert_eq!(bridged(Error::Unreadable), json!({ "kind": "Unreadable" }));
     }
 
     #[test]

@@ -67,6 +67,10 @@ pub enum Error {
     /// A file opened with the Folio that is none of its formats (spec 09).
     #[error("not a document: {0}")]
     NotADocument(PathBuf),
+    /// The app that owns a file did not let the Folio read it (Android: no
+    /// permission, a file only in the cloud). The detail goes to the log.
+    #[error("the source app did not let the Folio read the file")]
+    Unreadable,
     #[error("{0} cannot be a workspace: it is the system root or the home")]
     ForbiddenRoot(PathBuf),
     #[error("directory is inside the workspace {ancestor}")]

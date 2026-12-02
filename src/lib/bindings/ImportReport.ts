@@ -15,6 +15,12 @@ imported: Array<Document>,
  */
 skipped: number, 
 /**
+ * Files the app that owns them did not let the Folio read (Android).
+ * The core imports from paths and never counts one; the `src-tauri`
+ * adds the sources it could not stage.
+ */
+unreadable: number, 
+/**
  * Files already in the workspace, not copied: the UI selects them.
  */
 alreadyInWorkspace: Array<RelativePath>, };

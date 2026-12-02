@@ -5,10 +5,11 @@
 
 use std::path::PathBuf;
 
-/// Paths for the core, and how many sources could not become one.
+/// Paths for the core, and how many sources could not become one
+/// (the provider did not let the Folio read them, or gave them no name).
 pub struct Staged {
     pub sources: Vec<PathBuf>,
-    pub skipped: u32,
+    pub unreadable: u32,
     /// Holds the copies; dropping it deletes them.
     _dir: Option<tempfile::TempDir>,
 }
@@ -17,7 +18,7 @@ pub struct Staged {
 pub fn stage(_app: &tauri::AppHandle, sources: Vec<PathBuf>) -> std::io::Result<Staged> {
     Ok(Staged {
         sources,
-        skipped: 0,
+        unreadable: 0,
         _dir: None,
     })
 }
@@ -50,13 +51,13 @@ mod android {
             .tempdir_in(cache)?;
         let mut staged = Staged {
             sources: Vec::new(),
-            skipped: 0,
+            unreadable: 0,
             _dir: None,
         };
         for (index, source) in sources.iter().enumerate() {
             match stage_one(app, source, &dir.path().join(index.to_string())) {
                 Some(path) => staged.sources.push(path),
-                None => staged.skipped += 1,
+                None => staged.unreadable += 1,
             }
         }
         staged._dir = Some(dir);

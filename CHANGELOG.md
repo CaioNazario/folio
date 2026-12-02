@@ -4,6 +4,10 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 
 ## [Unreleased]
 
+### Fixed
+
+- On Android, a file the source app does not let Folio read is now reported as such: an import counts it apart from the ignored formats, with its own toast, and "Open with" shows an access error instead of the raw `content://` address.
+
 ## [0.1.0] - 2026-11-29
 
 ### Added

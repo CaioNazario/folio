@@ -81,6 +81,17 @@ test('a file that is not a document shows the error toast', async () => {
   expect(await screen.findByText(pt.errors.NotADocument.replace('{{name}}', 'planilha.xlsx'))).toBeInTheDocument()
 })
 
+test('a file the Folio cannot read shows the access error', async () => {
+  holdOpened('content://downloads/nuvem')
+  renderApp({
+    receive_opened: () => {
+      throw { kind: 'Unreadable' }
+    },
+  })
+
+  expect(await screen.findByText(pt.errors.Unreadable)).toBeInTheDocument()
+})
+
 test('without the Android bridge nothing is received', async () => {
   const receive = vi.fn()
   renderApp({ receive_opened: receive })

@@ -119,7 +119,7 @@ pub fn import_documents(
     let mut report = with_workspace(&state, |workspace| {
         workspace.import_documents(&staged.sources, &dest, &dir)
     })?;
-    report.skipped += staged.skipped;
+    report.unreadable += staged.unreadable;
     Ok(report)
 }
 
@@ -137,13 +137,10 @@ pub fn receive_opened(
         .map_err(|error| bridged(Error::io(&uri, error)))?;
     // Not copied out: the provider gave no readable file (no permission, a
     // cloud file); the format is not the problem.
-    let unreadable = || {
-        bridged(Error::io(
-            &uri,
-            std::io::Error::other("cannot read the opened file"),
-        ))
-    };
-    let source = staged.sources.first().ok_or_else(unreadable)?;
+    let source = staged
+        .sources
+        .first()
+        .ok_or_else(|| bridged(Error::Unreadable))?;
     inbox::receive_into_inbox(source, &dir).map_err(bridged)
 }
 

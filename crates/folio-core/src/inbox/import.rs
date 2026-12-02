@@ -22,6 +22,10 @@ pub struct ImportReport {
     pub imported: Vec<Document>,
     /// How many files were not documents, left where they were.
     pub skipped: u32,
+    /// Files the app that owns them did not let the Folio read (Android).
+    /// The core imports from paths and never counts one; the `src-tauri`
+    /// adds the sources it could not stage.
+    pub unreadable: u32,
     /// Files already in the workspace, not copied: the UI selects them.
     pub already_in_workspace: Vec<RelativePath>,
 }
@@ -189,6 +193,22 @@ mod tests {
 
         assert_eq!((report.imported.len(), report.skipped), (1, 2));
         assert!(!s.workspace.root().join("Faculdade/foto.jpg").exists());
+    }
+
+    #[test]
+    fn import_report_counts_no_unreadable_files_of_its_own() {
+        let s = setup();
+        let sources = ["foto.jpg", "Aula.txt"].map(|name| s.pendrive.join(name));
+        for source in &sources {
+            fs::write(source, "x").unwrap();
+        }
+
+        let report = s.import(&sources);
+
+        assert_eq!(
+            (report.imported.len(), report.skipped, report.unreadable),
+            (1, 1, 0)
+        );
     }
 
     #[test]

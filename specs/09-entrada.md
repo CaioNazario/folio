@@ -77,7 +77,7 @@ O Folio aparece em "Abrir com" do Android para PDF, DOCX, MD e TXT, e pode ser m
 - **Ponte:** a `MainActivity` guarda a URI do intent (na abertura e em `onNewIntent`) e a entrega à interface por uma interface JavaScript própria (`FolioAndroid.takeOpened()`, que devolve a URI e a esquece). Com o app já aberto, ela também dispara o evento `folio-open` na página. A interface só pega a URI com o shell montado, então um arquivo aberto antes de existir workspace espera a escolha dele.
 - **Recebimento:** a URI vai ao command `receive_opened`, que a copia como na importação (`content://` para um temporário, com o nome do arquivo) e o core a publica **na pasta da Entrada**, com a cópia segura da garantia 2 (sufixo em colisão). A Entrada é o lugar dos arquivos que chegaram de fora: o arquivo continua lá depois que o app fecha, a URI do Android não.
 - **Abertura:** o arquivo recebido abre na pré-visualização da Entrada, com "Mover para…" para levá-lo ao workspace. A gaveta fecha, se estiver aberta.
-- **Arquivo que não é documento** (sem extensão dos quatro formatos): não é copiado; o toast de erro diz "O Folio não abre esse formato". Um arquivo que o app de origem não deixa ler (sem permissão, um arquivo só na nuvem) dá o erro de acesso, não o de formato.
+- **Arquivo que não é documento** (sem extensão dos quatro formatos): não é copiado; o toast de erro diz "O Folio não abre esse formato". Um arquivo que o app de origem não deixa ler (sem permissão, um arquivo só na nuvem) dá o erro de acesso (`Unreadable`), não o de formato.
 - **Fora daqui:** o desktop ("Abrir pelo sistema" no Linux, com o `.desktop` e o argumento de linha de comando) continua em `ideias.md`.
 
 ## Importação
@@ -92,14 +92,15 @@ Para documentos que estão em qualquer lugar do disco: um pendrive, outra pasta,
 - **Arquivo que já está no workspace:** não é copiado; o toast avisa "Este documento já está no workspace" e o Folio o seleciona na árvore. Não é erro: numa seleção com vários arquivos, os outros seguem.
 - **Arquivo que está na pasta da Entrada:** é movido, como no "Mover para…" da Entrada, para não existir duas versões.
 - Ao terminar, os documentos importados entram no índice com ids novos; com um só, ele abre no Reader.
-- **No Android:** o seletor de arquivos devolve URIs `content://`, não caminhos. O `src-tauri` abre cada uma pelo `tauri-plugin-fs` (só leitura), descobre o nome pelo arquivo aberto (o caminho para onde aponta o descritor, em `/proc/self/fd`) e copia o conteúdo para uma pasta temporária no cache do app, com esse nome. O core importa dali como de qualquer caminho, e a pasta temporária some ao fim da importação. Uma URI que não abre ou não tem nome (um arquivo virtual, como os da nuvem) conta como ignorada. O core não muda: continua importando de caminho.
-- **Resultado:** o core devolve um relatório com os documentos importados, quantos arquivos foram ignorados por não serem documento e os caminhos dos que já estavam no workspace; a interface monta os toasts a partir dele. Um erro de disco num arquivo interrompe a importação, e os arquivos anteriores já importados ficam no workspace.
+- **No Android:** o seletor de arquivos devolve URIs `content://`, não caminhos. O `src-tauri` abre cada uma pelo `tauri-plugin-fs` (só leitura), descobre o nome pelo arquivo aberto (o caminho para onde aponta o descritor, em `/proc/self/fd`) e copia o conteúdo para uma pasta temporária no cache do app, com esse nome. O core importa dali como de qualquer caminho, e a pasta temporária some ao fim da importação. Uma URI que não abre ou não tem nome (um arquivo virtual, como os da nuvem) conta à parte, como sem acesso, com toast próprio: "2 arquivos sem acesso: o app de origem não deixou o Folio ler". O core não muda: continua importando de caminho.
+- **Resultado:** o core devolve um relatório com os documentos importados, quantos arquivos foram ignorados por não serem documento, quantos ficaram sem acesso (`unreadable`: o core deixa em 0; quem soma é o `src-tauri`, que é quem abre as URIs) e os caminhos dos que já estavam no workspace; a interface monta os toasts a partir dele. Um erro de disco num arquivo interrompe a importação, e os arquivos anteriores já importados ficam no workspace.
 
 ## Erros
 
 | Erro | Quando |
 |---|---|
 | `InboxNotFound` | A pasta da Entrada não existe |
+| `Unreadable` | O app de origem não deixou o Folio ler o arquivo (Android: sem permissão, arquivo só na nuvem). Sem dados: o motivo vai para o log |
 | `InboxDocumentNotFound` | O arquivo da Entrada sumiu antes da ação (carrega o nome do arquivo: ele não tem id) |
 
 Mais os das specs 01 e 04 (`AlreadyExists`, `CopyMismatch`, `DocumentNotFound`...).
