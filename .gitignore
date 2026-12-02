@@ -19,5 +19,6 @@ node_modules/
 .idea/
 .DS_Store
 
-# Local notes on what bit us (AGENTS.md, "Ideias e hurdles"): never committed.
+# Secondary files stay local (AGENTS.md, "Ideias e hurdles"): never committed.
 /hurdle.md
+/security.md
