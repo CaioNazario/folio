@@ -15,6 +15,10 @@ function setWidth(width: number) {
   Object.defineProperty(window, 'innerWidth', { configurable: true, value: width })
 }
 
+function setHeight(height: number) {
+  Object.defineProperty(window, 'innerHeight', { configurable: true, value: height })
+}
+
 beforeEach(() => {
   ;(window as OsInternals).__TAURI_OS_PLUGIN_INTERNALS__ = { platform: 'android' }
   setWidth(393)
@@ -23,6 +27,7 @@ beforeEach(() => {
 afterEach(() => {
   delete (window as OsInternals).__TAURI_OS_PLUGIN_INTERNALS__
   setWidth(1024)
+  setHeight(768)
 })
 
 async function renderApp(overrides: Parameters<typeof workspaceCommands>[0] = {}) {
@@ -84,6 +89,15 @@ test('a wide Android window keeps the desktop layout', async () => {
   expect(screen.queryByRole('button', { name: pt.shell.openMenu })).toBeNull()
   expect(sidebar().closest('[inert]')).toBeNull()
   expect(screen.getByRole('button', { name: pt.shell.collapseSidebar })).toBeInTheDocument()
+})
+
+test('a phone in landscape keeps the drawer, since the window is short', async () => {
+  setWidth(895)
+  setHeight(393)
+  await renderApp()
+
+  expect(menuButton()).toHaveAttribute('aria-expanded', 'false')
+  expect(drawerOpen()).toBe(false)
 })
 
 test('a wide Android window still marks the platform, for the system bar margins', async () => {
