@@ -91,7 +91,8 @@ Duas branches permanentes, as mesmas para todas as plataformas. Plataformas se s
 - GitHub Actions com `tauri-apps/tauri-action` e matrix por plataforma.
 - Workflow `ci`: roda o `just check` em todo push na `dev` e em todo PR. CI vermelha não vira release.
 - 0.1.0: job Linux (`ubuntu-latest`) obrigatório.
-- Jobs Windows (`windows-latest`) e Android são adicionados conforme as plataformas entram no roadmap; quebrar o build de uma plataforma suportada bloqueia o merge.
+- Android: o job `ci` também roda o `just check-android`, o clippy para `aarch64-linux-android` com o NDK do runner. O código atrás de `cfg(target_os = "android")` não compila no Linux, e sem isso uma quebra nele passa verde. Não gera o APK. Mexeu no Rust de um jeito que pode afetar o Android (core, `src-tauri`, dependências), rode-o também localmente, com o NDK em `NDK_HOME`.
+- Job Windows (`windows-latest`) entra quando a plataforma entrar no roadmap; quebrar o build de uma plataforma suportada bloqueia o merge.
 
 ### Instalação
 

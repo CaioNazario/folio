@@ -18,6 +18,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: clippy, rustfmt
+          targets: aarch64-linux-android
       - uses: Swatinem/rust-cache@v2
       - uses: actions/setup-node@v7
         with:
@@ -31,3 +32,7 @@ jobs:
       # O `cargo test` do `just check` regenera os bindings do ts-rs: se eles
       # mudaram, alguém alterou um tipo exportado e não commitou os bindings.
       - run: git diff --exit-code -- src/lib/bindings
+      # O código do Android não compila no Linux: sem isto, uma quebra nele
+      # passa verde. No mesmo job para bloquear o merge pelo check `ci`. O
+      # runner já traz o NDK.
+      - run: NDK_HOME="$ANDROID_NDK_LATEST_HOME" just check-android
