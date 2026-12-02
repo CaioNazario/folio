@@ -66,6 +66,12 @@ Formato: **sintoma**, **causa**, **solução**.
 - **Causa:** o glibc guarda nas arenas a memória que a conversão libera. Duas coisas pioram isso: o Typst abre 8 threads (rayon) na primeira compilação, cada uma com sua arena e vivas até o app fechar; e o limite de `mmap` dinâmico, que sobe a cada bloco grande liberado e passa a pôr os buffers seguintes dentro das arenas, fragmentando-as. O `free()` só devolve o topo de uma arena; ninguém chamava `malloc_trim`. Trocar de alocador não resolveu: o mimalloc também ficou em 260–390 MB.
 - **Solução:** `src-tauri/src/memory.rs` fixa `M_MMAP_THRESHOLD` em 128 KiB na abertura (sozinho, corta ~40%) e chama `malloc_trim(0)` ao fim de cada conversão (o heap fica em ~100 MB; nenhum custo de tempo medido). É o único módulo com `unsafe` do projeto. Para medir de novo: um harness que converte pelo `ConversionQueue` e lê `VmRSS`, `RssAnon` e `VmHWM` de `/proc/self/status` a cada passo.
 
+### A RAM do WebKit sobe a cada DOCX aberto
+
+- **Sintoma:** cada abertura de um DOCX soma de 11 a 19 MB ao WebKit (DOCX de 6,6 MB), e a memória só volta quando o app fecha. Fechar o documento não muda nada.
+- **Causa:** o `docx-preview` entrega as imagens, as fontes embutidas e os marcadores de lista como URLs `blob:` e nunca as revoga. Cada URL prende os bytes no processo de rede do WebKit enquanto a página existir, e o app é uma página só.
+- **Solução:** ao fechar o documento, o frontend revoga todas as URLs `blob:` que a página criou (`src/features/document/docx/blobUrls.ts`), inclusive as que chegam depois do fechamento, quando a renderização termina atrasada. A imagem EMF trocada pelo BMP ou pelo espaço reservado tem a URL revogada na troca (`undrawableImages.ts`). Commit `7fbe37c`. Os testes garantem a revogação, não a devolução da memória pelo WebKit: para confirmar, abra e feche o mesmo DOCX umas 5 vezes e some o PSS (`/proc/<pid>/smaps_rollup`) dos processos do WebKit a cada passo. Depois da primeira abertura, o valor deve ficar estável.
+
 ## Android
 
 ### O build não acha o SDK
