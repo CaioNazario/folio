@@ -269,6 +269,7 @@ export const en = {
       title: 'Where should your documents live?',
       description: 'Folio organizes the documents in this folder and its subfolders. The files stay on disk as they are.',
       choose: 'Choose another folder',
+      descriptionApp: 'Folio organizes your documents here, in projects and folders.',
       appFolder: 'Folio keeps a copy of each document you import here. The originals stay where they were.',
       create: 'Create and open',
       openAncestor: 'Open that workspace',
