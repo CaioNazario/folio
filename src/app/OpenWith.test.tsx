@@ -51,6 +51,7 @@ const preview = { get_inbox_text_content: () => ({ text: 'Notas da aula', trunca
 test('a file opened with the Folio is received into the inbox and previewed', async () => {
   holdOpened(URI)
   const calls = renderApp({ receive_opened: () => NOTAS, ...preview })
+  await screen.findByText('1.284 arquivos · 3,2 GB')
 
   expect(await screen.findByText('Notas da aula')).toBeInTheDocument()
   expect(calls).toContainEqual({ cmd: 'receive_opened', args: { uri: URI } })
