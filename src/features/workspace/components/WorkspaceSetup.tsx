@@ -22,9 +22,13 @@ export function WorkspaceSetup({ onOpened }: { onOpened: () => void }) {
           {t('workspace.setup.title')}
         </h1>
         <p className="m-0 text-[12px] leading-[1.45] text-tx-8">{t('workspace.setup.description')}</p>
-        <div className="truncate rounded-14 border border-surf-4 bg-surf-1 px-[10px] py-[7px] font-mono text-[12px] text-tx-1">
-          {setup.path ?? '…'}
-        </div>
+        {canPickFolders() ? (
+          <div className="truncate rounded-14 border border-surf-4 bg-surf-1 px-[10px] py-[7px] font-mono text-[12px] text-tx-1">
+            {setup.path ?? '…'}
+          </div>
+        ) : (
+          <p className="m-0 text-[12px] leading-[1.45] text-tx-8">{t('workspace.setup.appFolder')}</p>
+        )}
         {(setup.error || setup.pickerFailed) && (
           <p role="alert" className="m-0 text-[12px] leading-[1.45] text-danger">
             {setup.error ? errorMessage(setup.error) : t('common.pickerFailed')}
