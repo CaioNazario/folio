@@ -10,7 +10,7 @@ use uuid::Uuid;
 
 use super::Document;
 use super::index::mark_missing;
-use crate::folio_trash::{Entry, Kind, Origin};
+use crate::folio_trash::{Entry, TrashKind, TrashOrigin};
 use crate::integrity::{move_with_suffix, rename_no_replace};
 use crate::paths::RelativePath;
 use crate::workspace::ops::entry_path;
@@ -65,8 +65,8 @@ impl Workspace {
     pub fn trash_document(&self, id: Uuid) -> Result<()> {
         let doc = self.document_on_disk(id)?;
         let entry = Entry {
-            kind: Kind::Document,
-            origin: Origin::Workspace,
+            kind: TrashKind::Document,
+            origin: TrashOrigin::Workspace,
             original: Some(&doc.path),
         };
         self.send_to_trash(&doc.path.resolve(self.root()), entry)?;

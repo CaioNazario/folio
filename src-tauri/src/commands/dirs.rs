@@ -19,7 +19,7 @@ pub fn rename_dir(
 }
 
 /// Sends the project or folder at `path`, with everything inside, to the
-/// system trash (spec 01).
+/// Folio trash (spec 11).
 #[tauri::command]
 pub fn trash_dir(state: State<'_, AppState>, path: RelativePath) -> CommandResult<()> {
     with_workspace(&state, |workspace| workspace.delete_dir(&path))

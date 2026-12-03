@@ -11,7 +11,7 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 ### Changed
 
 - Clicking a web or e-mail link in a document now asks first: a dialog shows the full address, with the host highlighted, and the link opens in the browser or mail app only after "Open".
-- Deleting a document, a folder, a project or a file of the Inbox now moves it into a Folio trash inside the workspace (`.folio/trash/`) instead of the system trash. The Inbox needs an open workspace to delete a file. Restoring and the automatic purge after 30 days come next.
+- Deleting a document, a folder, a project or a file of the Inbox now moves it into a Folio trash inside the workspace (`.folio/trash/`) instead of the system trash. The Inbox needs an open workspace to delete a file. An item can be restored from the trash, back to where it was; the automatic purge after 30 days comes next.
 - Each release now includes a `SHA256SUMS` file for the Linux packages, and the README explains how to check a download with it.
 - On Android, the first-run screen no longer shows the app folder path. It says Folio keeps a copy of each imported document and the originals stay where they were.
 - The app identifier changed to `app.folio.document`. On Android, anyone who installed Android preview 1 needs to install Folio again: it arrives as a separate app and the old one is not updated. The documents of the preview stay in the old app until it is uninstalled. On Linux nothing changes but the name of the launcher, and `install.sh` removes the old one.

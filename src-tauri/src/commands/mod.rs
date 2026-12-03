@@ -55,6 +55,8 @@ macro_rules! command_list {
             $crate::commands::inbox::receive_opened,
             $crate::commands::inbox::get_last_destination,
             $crate::commands::inbox::trash_from_inbox,
+            $crate::commands::trash::list_trash,
+            $crate::commands::trash::restore_from_trash,
             $crate::commands::inbox::get_destinations,
             $crate::commands::inbox::get_inbox_text_content,
             $crate::commands::inbox::get_inbox_markdown_content,
@@ -71,6 +73,7 @@ pub mod inbox;
 pub mod library;
 pub mod preferences;
 pub mod sharing;
+pub mod trash;
 pub mod workspace;
 
 use folio_core::Error;

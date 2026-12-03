@@ -136,7 +136,7 @@ Um documento que sumiu do disco não sai do índice na hora: fica **ausente** po
 - **Ausente não aparece:** não está na árvore, na busca, nos favoritos, nos recentes nem nas contagens. As relações de conversão dele também ficam ocultas.
 - **Volta se reaparecer:** qualquer reconciliação que reconectar o arquivo (no mesmo caminho ou em outro) limpa `missing_since`, e favoritos, recentes e relações voltam junto.
 - **Sai do índice depois de 30 dias**, na abertura do workspace, com as relações, o favorito e o recente dele (`ON DELETE CASCADE`). É uma consulta (`DELETE ... WHERE missing_since < agora - 30 dias`, com o `Clock` injetado), não uma tarefa agendada: o SQLite não tem agendador e o Folio não roda processo em segundo plano. O prazo não precisa ser exato, porque ausente já não aparece na interface. Os arquivos nunca são afetados.
-- **Excluir pelo Folio** (spec 01) marca o documento como ausente, como se tivesse sumido por fora. Restaurar da lixeira em até 30 dias devolve o documento com o mesmo id e com tudo o que estava ligado a ele.
+- **Excluir pelo Folio** (spec 01) marca o documento como ausente, como se tivesse sumido por fora. Restaurar da Lixeira do Folio (spec 11) devolve o arquivo ao disco e reconcilia a pasta onde ele voltou (uma pasta restaurada, com tudo dentro); voltando em até 30 dias, o documento recupera o mesmo id e tudo o que estava ligado a ele.
 
 Os 30 dias cobrem os casos em que o arquivo some e volta: lixeira restaurada, disco desmontado, projeto movido para fora do workspace e trazido de volta.
 

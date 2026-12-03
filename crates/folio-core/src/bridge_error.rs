@@ -109,6 +109,10 @@ pub enum BridgeError {
         id: String,
         target: Format,
     },
+    /// The Folio trash has no item `id` (spec 11).
+    TrashItemNotFound {
+        id: String,
+    },
     InvalidPosition,
     MoveIntoItself,
     /// The file is above the size the core reads; `limit` is that size, in
@@ -191,6 +195,7 @@ fn document_only(error: &Error) -> Option<BridgeError> {
         Error::ReadFailed(id) => BridgeError::ReadFailed { id: id.to_string() },
         Error::PasswordRequired(id) => BridgeError::PasswordRequired { id: id.to_string() },
         Error::WrongPassword(id) => BridgeError::WrongPassword { id: id.to_string() },
+        Error::TrashItemNotFound(id) => BridgeError::TrashItemNotFound { id: id.to_string() },
         _ => return None,
     };
     Some(bridged)
@@ -290,6 +295,16 @@ mod tests {
         let error = Error::TooLarge { limit: 1024 };
 
         assert_eq!(bridged(error), json!({ "kind": "TooLarge", "limit": 1024 }));
+    }
+
+    #[test]
+    fn bridges_trash_item_not_found_with_its_id() {
+        let id = uuid::Uuid::nil();
+
+        let bridged = bridged(Error::TrashItemNotFound(id));
+
+        let expected = json!({ "kind": "TrashItemNotFound", "id": id.to_string() });
+        assert_eq!(bridged, expected);
     }
 
     #[test]

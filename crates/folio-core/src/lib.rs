@@ -12,7 +12,7 @@ pub mod display;
 pub mod documents;
 mod error;
 pub mod favorites;
-mod folio_trash;
+pub mod folio_trash;
 pub mod ids;
 pub mod inbox;
 pub mod indexing;

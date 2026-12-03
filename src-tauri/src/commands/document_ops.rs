@@ -33,7 +33,7 @@ pub fn move_document(
     })
 }
 
-/// Sends the document `id` to the system trash (spec 01).
+/// Sends the document `id` to the Folio trash (spec 11).
 #[tauri::command]
 pub fn trash_document(state: State<'_, AppState>, id: Uuid) -> CommandResult<()> {
     with_workspace(&state, |workspace| workspace.trash_document(id))

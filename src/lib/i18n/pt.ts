@@ -316,6 +316,7 @@ export const pt = {
     ConversionUnavailable: 'Esta conversão não está disponível',
     PasswordRequired: 'Este documento é protegido por senha',
     WrongPassword: 'Senha incorreta',
+    TrashItemNotFound: 'Este item não está mais na lixeira',
     TooLarge: 'Este documento é grande demais para o Folio abrir (máximo de {{limit}})',
     InvalidPosition: 'A posição de leitura não corresponde a este documento',
     MoveIntoItself: 'Não é possível mover uma pasta para dentro dela mesma',

@@ -41,11 +41,11 @@ Estes comportamentos entram nas versões seguintes da implementação; ficam aqu
 - **Apagar de vez depois de 30 dias:** ao abrir o workspace, e uma vez por dia enquanto ele ficar aberto, o core apaga os itens com `deleted_at` acima de 30 dias. O `deleted_at` vem do `Clock`, nunca do relógio direto.
 - **Esvaziar a lixeira** apaga todos os itens de uma vez, com confirmação na interface.
 - **Reconhecimento de órfãos:** se o banco se perder (spec 01, garantia 6), as pastas `.folio/trash/<uuid>/` continuam no disco, e um escaneamento da lixeira as reconhece pelo uuid: cada uma volta a ser um item, com o `deleted_at` da data de modificação da pasta. O caminho original se perdeu, e Restaurar leva o item para a raiz.
-- **Nome vindo do disco:** o nome que a restauração e o reconhecimento leem de dentro de `.folio/trash/<uuid>/` não é confiável. Um nome com `/`, `..` ou que seja um link simbólico é recusado, e o item não é restaurado nem apagado por ele (garantia 8).
+- **Nome vindo do disco:** o nome que a restauração e o reconhecimento leem de dentro de `.folio/trash/<uuid>/` não é confiável. Um nome com `/` ou `..`, ou uma pasta `<uuid>` que seja link simbólico, é recusado (o item some do ponto de vista da restauração, com `TrashItemNotFound`), e nada é movido nem apagado por ele (garantia 8). Um documento que era um link simbólico, esse sim, é um item válido: vai e volta como o link.
 
 ## Erros
 
-Os de disco (cheio, sem permissão) seguem a spec 01. `TrashUnavailable` deixa de existir: a Lixeira do Folio não depende de nenhum serviço do sistema.
+Os de disco (cheio, sem permissão) seguem a spec 01. `TrashItemNotFound` quando o item não está na lixeira (ou a pasta dele não é uma pasta comum). Um nome adulterado reaproveita `InvalidName`. `TrashUnavailable` deixa de existir: a Lixeira do Folio não depende de nenhum serviço do sistema.
 
 ## Critérios de aceite
 

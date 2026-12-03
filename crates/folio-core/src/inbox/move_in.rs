@@ -49,7 +49,7 @@ pub fn inbox_file(inbox: &Path, file_name: &[u8]) -> Result<PathBuf> {
 
 /// The UI names a file of the inbox by its name: anything that could reach
 /// outside the folder (`..`, a `/`) is refused before touching the disk.
-fn check_plain_file_name(name: &[u8]) -> Result<()> {
+pub(crate) fn check_plain_file_name(name: &[u8]) -> Result<()> {
     let reason = match name {
         [] => InvalidName::Empty,
         b"." | b".." => InvalidName::Reserved,

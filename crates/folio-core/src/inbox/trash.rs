@@ -6,7 +6,7 @@ use std::path::Path;
 
 use super::move_in::inbox_file;
 use crate::Result;
-use crate::folio_trash::{Entry, Kind, Origin};
+use crate::folio_trash::{Entry, TrashKind, TrashOrigin};
 use crate::workspace::Workspace;
 
 impl Workspace {
@@ -15,8 +15,8 @@ impl Workspace {
     pub fn trash_inbox_file(&self, inbox: &Path, file_name: &[u8]) -> Result<()> {
         let file = inbox_file(inbox, file_name)?;
         let entry = Entry {
-            kind: Kind::Document,
-            origin: Origin::Inbox,
+            kind: TrashKind::Document,
+            origin: TrashOrigin::Inbox,
             original: None,
         };
         self.send_to_trash(&file, entry).map(drop)

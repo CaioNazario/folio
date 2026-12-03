@@ -6,7 +6,7 @@ use std::ffi::OsStr;
 use rusqlite::Connection;
 
 use crate::db::rebase::{PathTable, rebase_paths};
-use crate::folio_trash::{Entry, Kind, Origin};
+use crate::folio_trash::{Entry, TrashKind, TrashOrigin};
 use crate::integrity::{create_dir_no_replace, rename_no_replace};
 use crate::paths::{RelativePath, os_bytes};
 use crate::workspace::{Workspace, validate_name};
@@ -50,8 +50,8 @@ impl Workspace {
     /// Folio trash (spec 11). Never deletes permanently (spec 01).
     pub fn delete_dir(&self, path: &RelativePath) -> Result<()> {
         let entry = Entry {
-            kind: Kind::Dir,
-            origin: Origin::Workspace,
+            kind: TrashKind::Dir,
+            origin: TrashOrigin::Workspace,
             original: Some(path),
         };
         self.send_to_trash(&path.resolve(self.root()), entry)

@@ -114,6 +114,9 @@ pub enum Error {
     /// grandes"); `limit` is that size, in bytes.
     #[error("the file is larger than {limit} bytes")]
     TooLarge { limit: u64 },
+    /// The trash has no such item (spec 11), or its folder is not a plain one.
+    #[error("trash item not found: {0}")]
+    TrashItemNotFound(uuid::Uuid),
     #[error("reading position does not fit the document format")]
     InvalidPosition,
     #[error("cannot move a directory into itself or a descendant")]

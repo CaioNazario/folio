@@ -18,7 +18,7 @@ use super::{CommandResult, bridged, with_workspace};
 use crate::state::{AppState, INBOX_EVENT};
 
 /// The inbox folder: the user's choice, or the default (spec 09).
-fn inbox_dir(app: &AppHandle, state: &AppState) -> folio_core::Result<PathBuf> {
+pub(super) fn inbox_dir(app: &AppHandle, state: &AppState) -> folio_core::Result<PathBuf> {
     let downloads = app.path().download_dir().ok();
     let default = default_inbox_dir(downloads.as_deref(), &state.services.home);
     state.services.global.inbox_location(&default)
