@@ -11,6 +11,7 @@ macro_rules! command_list {
             $crate::commands::preferences::set_language,
             $crate::commands::preferences::set_theme,
             $crate::commands::workspace::get_default_workspace_dir,
+            $crate::commands::workspace::pick_workspace_dir,
             $crate::commands::workspace::open_last_workspace,
             $crate::commands::workspace::open_workspace,
             $crate::commands::workspace::create_workspace,

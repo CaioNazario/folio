@@ -1,6 +1,5 @@
 import { invoke } from '@tauri-apps/api/core'
 import { listen, type UnlistenFn } from '@tauri-apps/api/event'
-import { open } from '@tauri-apps/plugin-dialog'
 import type { ScanProgress } from '@/lib/bindings/ScanProgress'
 import { guardPicker } from '@/lib/pickerError'
 
@@ -23,10 +22,11 @@ export function openWorkspace(path: string): Promise<void> {
   return invoke('open_workspace', { path })
 }
 
-// System folder picker; null when cancelled.
-export async function pickDirectory(defaultPath: string): Promise<string | null> {
-  const chosen = await guardPicker(() => open({ directory: true, defaultPath }))
-  return typeof chosen === 'string' ? chosen : null
+// System folder picker, opened by the backend: only a folder picked there
+// can be opened as a workspace (specs/03-workspace.md). The path comes back
+// to be shown; null when cancelled.
+export function pickWorkspaceDir(defaultPath: string): Promise<string | null> {
+  return guardPicker(() => invoke<string | null>('pick_workspace_dir', { defaultPath }))
 }
 
 export function onScanProgress(handler: (progress: ScanProgress) => void): Promise<UnlistenFn> {

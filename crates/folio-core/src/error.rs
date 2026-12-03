@@ -76,6 +76,10 @@ pub enum Error {
     /// Every user of the machine can write in the directory (spec 03).
     #[error("{0} cannot be a workspace: everyone can write in it")]
     WorldWritableRoot(PathBuf),
+    /// A path for a workspace that the user did not choose (spec 03, "Primeira
+    /// execução"): not the default, not registered, not picked.
+    #[error("not a workspace the user chose: {0}")]
+    PathNotChosen(PathBuf),
     #[error("directory is inside the workspace {ancestor}")]
     NestedWorkspace { ancestor: PathBuf },
     /// `.folio`, or `tmp`, `lock` or `folio.db` inside it, is a symlink

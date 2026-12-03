@@ -70,6 +70,8 @@ pub enum BridgeError {
     },
     /// A destination chosen in the UI resolves outside the workspace.
     OutsideWorkspace,
+    /// The path for a workspace is not one the user chose.
+    PathNotChosen,
     /// `path` is relative to the workspace root.
     RelativeSymlink {
         path: String,
@@ -218,6 +220,7 @@ fn kind_only(error: &Error) -> Option<BridgeError> {
         Error::MoveIntoItself => BridgeError::MoveIntoItself,
         Error::Unreadable => BridgeError::Unreadable,
         Error::OutsideWorkspace => BridgeError::OutsideWorkspace,
+        Error::PathNotChosen(_) => BridgeError::PathNotChosen,
         _ => return None,
     };
     Some(bridged)
@@ -516,6 +519,13 @@ mod tests {
             bridged(error),
             json!({ "kind": "WorldWritableRoot", "path": "/tmp" })
         );
+    }
+
+    #[test]
+    fn bridges_path_not_chosen_as_its_kind_without_the_path() {
+        let error = Error::PathNotChosen(PathBuf::from("/home/ana/.ssh"));
+
+        assert_eq!(bridged(error), json!({ "kind": "PathNotChosen" }));
     }
 
     #[test]

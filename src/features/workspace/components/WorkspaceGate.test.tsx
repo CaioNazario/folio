@@ -82,3 +82,30 @@ test('a workspace that is gone shows the error with retry', async () => {
   expect(await screen.findByText('Workspace não encontrado: /mnt/hd/Folio')).toBeInTheDocument()
   expect(screen.getByRole('button', { name: pt.workspace.retry })).toBeInTheDocument()
 })
+
+test('picking another directory shows the one the backend returned and creates it', async () => {
+  const { calls, user } = renderGate({ open_last_workspace: () => false, pick_workspace_dir: () => '/mnt/hd/MeusDocs' })
+  await screen.findByText(DEFAULT_DIR)
+  await user.click(screen.getByRole('button', { name: pt.workspace.setup.choose }))
+  await user.click(screen.getByRole('button', { name: pt.workspace.setup.create }))
+
+  expect(await screen.findByText('workspace aberto')).toBeInTheDocument()
+  expect(calls).toContainEqual({ cmd: 'pick_workspace_dir', args: { defaultPath: DEFAULT_DIR } })
+  expect(calls).toContainEqual({ cmd: 'create_workspace', args: { path: '/mnt/hd/MeusDocs', defaultProject: 'Geral' } })
+})
+
+test('cancelling the picker keeps the current directory', async () => {
+  const { user } = renderGate({ open_last_workspace: () => false, pick_workspace_dir: () => null })
+  await screen.findByText(DEFAULT_DIR)
+  await user.click(screen.getByRole('button', { name: pt.workspace.setup.choose }))
+
+  expect(screen.getByText(DEFAULT_DIR)).toBeInTheDocument()
+})
+
+test('a path the user did not choose is refused with its reason', async () => {
+  const { user } = renderGate({ open_last_workspace: () => false, create_workspace: throws({ kind: 'PathNotChosen' }) })
+  await screen.findByText(DEFAULT_DIR)
+  await user.click(screen.getByRole('button', { name: pt.workspace.setup.create }))
+
+  expect(await screen.findByRole('alert')).toHaveTextContent(pt.errors.PathNotChosen)
+})

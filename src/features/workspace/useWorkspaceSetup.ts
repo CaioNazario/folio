@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import type { BridgeError } from '@/lib/bindings/BridgeError'
 import { isBridgeError } from '@/lib/i18n/errors'
 import { PickerError } from '@/lib/pickerError'
-import { createWorkspace, getDefaultWorkspaceDir, openWorkspace, pickDirectory } from './api'
+import { createWorkspace, getDefaultWorkspaceDir, openWorkspace, pickWorkspaceDir } from './api'
 
 // The directory to create, starting at the system default.
 function useChosenDirectory() {
@@ -20,7 +20,7 @@ function useChooser(path: string | null, onChosen: (path: string) => void) {
   const [pickerFailed, setPickerFailed] = useState(false)
   const choose = async () => {
     setPickerFailed(false)
-    const chosen = await pickDirectory(path ?? '').catch((reason: unknown) => {
+    const chosen = await pickWorkspaceDir(path ?? '').catch((reason: unknown) => {
       if (!(reason instanceof PickerError)) throw reason
       setPickerFailed(true)
       return null

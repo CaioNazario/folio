@@ -3,8 +3,8 @@
 //! another process gets `WorkspaceInUse`.
 
 use std::fs;
-use std::path::Path;
-use std::sync::{Arc, PoisonError, RwLock};
+use std::path::{Path, PathBuf};
+use std::sync::{Arc, Mutex, PoisonError, RwLock};
 
 use super::{Workspace, validate_name};
 use crate::services::Services;
@@ -14,6 +14,9 @@ use crate::{Error, Result};
 #[derive(Default)]
 pub struct WorkspaceSlot {
     current: RwLock<Option<Arc<Workspace>>>,
+    /// Directories the user picked, or the core offered, to open as a
+    /// workspace (spec 03, "Primeira execução").
+    pub(super) chosen: Mutex<Vec<PathBuf>>,
 }
 
 /// The result of opening through the slot.

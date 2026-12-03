@@ -17,12 +17,45 @@ const SCAN_PROGRESS: &str = "scan-progress";
 const SCAN_FINISHED: &str = "scan-finished";
 
 /// The directory the first-run dialog suggests: `Folio/` in the system's
-/// documents directory.
+/// documents directory. It is also the one path `open_workspace` and
+/// `create_workspace` accept without a pick (spec 03).
+fn default_dir(app: &AppHandle, state: &AppState) -> PathBuf {
+    let documents = app.path().document_dir().ok();
+    default_workspace_dir(documents.as_deref(), &state.services.home)
+}
+
 #[tauri::command]
 pub fn get_default_workspace_dir(app: AppHandle, state: State<'_, AppState>) -> String {
-    let documents = app.path().document_dir().ok();
-    let dir = default_workspace_dir(documents.as_deref(), &state.services.home);
-    dir.display().to_string()
+    default_dir(&app, &state).display().to_string()
+}
+
+/// Opens the system folder picker, in Rust, and remembers the choice: only
+/// a folder picked here (or the default, or a registered workspace) may be
+/// opened as a workspace. The path goes back only for the UI to show.
+/// `null` when the user cancels, and always on Android, which has no picker.
+#[cfg(desktop)]
+#[tauri::command]
+pub async fn pick_workspace_dir(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    default_path: String,
+) -> CommandResult<Option<String>> {
+    use tauri_plugin_dialog::DialogExt;
+    let picker = app.dialog().file().set_directory(default_path);
+    let Some(picked) = picker.blocking_pick_folder() else {
+        return Ok(None);
+    };
+    let Ok(path) = picked.into_path() else {
+        return Ok(None);
+    };
+    state.slot.choose(path.clone());
+    Ok(Some(path.display().to_string()))
+}
+
+#[cfg(not(desktop))]
+#[tauri::command]
+pub async fn pick_workspace_dir(_default_path: String) -> CommandResult<Option<String>> {
+    Ok(None)
 }
 
 /// Opens the last workspace. `false` on the first run, when the UI shows the
@@ -37,20 +70,25 @@ pub fn open_last_workspace(app: AppHandle, state: State<'_, AppState>) -> Comman
     Ok(true)
 }
 
-/// Opens the workspace at `path`, which must exist.
+/// Opens the workspace at `path`, which must exist and be one the user
+/// chose (`PathNotChosen` otherwise).
 #[tauri::command]
 pub fn open_workspace(
     app: AppHandle,
     state: State<'_, AppState>,
     path: PathBuf,
 ) -> CommandResult<()> {
-    let opened = state.slot.open(&path, &state.services).map_err(bridged)?;
+    let default = default_dir(&app, &state);
+    let opened = state
+        .slot
+        .open_chosen(&path, &default, &state.services)
+        .map_err(bridged)?;
     start(&app, opened);
     Ok(())
 }
 
 /// Opens the workspace at `path`, creating the directory if needed: the
-/// confirmation of the first-run dialog. `default_project` is the name, in
+/// confirmation of the first-run dialog. Only a path the user chose. `default_project` is the name, in
 /// the active language, of the project a new empty workspace starts with.
 #[tauri::command]
 pub fn create_workspace(
@@ -59,9 +97,10 @@ pub fn create_workspace(
     path: PathBuf,
     default_project: String,
 ) -> CommandResult<()> {
+    let default = default_dir(&app, &state);
     let opened = state
         .slot
-        .create(&path, &state.services, &default_project)
+        .create_chosen(&path, &default, &default_project, &state.services)
         .map_err(bridged)?;
     start(&app, opened);
     Ok(())

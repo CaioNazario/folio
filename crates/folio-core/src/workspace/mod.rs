@@ -2,6 +2,7 @@
 //! and folders (spec 03).
 
 pub(crate) mod checked_dir;
+mod chosen;
 mod contents;
 mod default_dir;
 pub(crate) mod icons;

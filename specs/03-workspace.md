@@ -49,6 +49,13 @@ Sem nenhum workspace no banco global, o app abre o diálogo de escolha da raiz:
 - **Diretório default pré-selecionado:** `Folio/` dentro da pasta de documentos do sistema, que segue o idioma do sistema. No Linux, `XDG_DOCUMENTS_DIR` (lido de `~/.config/user-dirs.dirs`): `~/Documentos/Folio` num sistema em português, `~/Documents/Folio` num em inglês. Sem a variável, o fallback é `~/Documents/Folio`. Windows e Android são especificados com as respectivas versões.
 - O diálogo segue o idioma do sistema, como o resto do app (`Design/specs/11-i18n.md`).
 - O usuário pode escolher outro diretório pelo seletor do sistema.
+- **Só abre o que o usuário escolheu:** `open_workspace` e `create_workspace` não aceitam qualquer caminho vindo do WebView. O Rust confere cada um antes de criar ou abrir qualquer coisa (`PathNotChosen` se não passar) e só aceita:
+  1. o diretório padrão, que o próprio Rust calcula (`get_default_workspace_dir`);
+  2. a raiz de um workspace já registrado no banco global;
+  3. a pasta que o usuário escolheu no seletor do sistema, aberto pelo Rust pelo command `pick_workspace_dir` (o WebView não abre o seletor da raiz e só recebe o caminho de volta, para mostrar);
+  4. o ancestral que o próprio core ofereceu num `NestedWorkspace`, concedido quando o erro é devolvido.
+
+  A escolha do seletor vale até o próximo seletor: um erro ("sem permissão") deixa tentar de novo sem escolher outra vez. Um script no WebView ainda pode chamar `pick_workspace_dir`, mas o usuário tem que escolher a pasta no diálogo do sistema, que o script não controla. No Android não há seletor: o fluxo usa só o diretório padrão.
 - No Android o caminho não é exibido nem há seletor: o cartão mostra só um texto dizendo que o Folio guarda cópias dos documentos importados (`Design/specs/12-android.md`, "Escolha do workspace").
 - O default é criado só quando o usuário confirma.
 - **Projeto padrão:** quando o usuário confirma e a raiz não tem nenhum projeto (nenhuma subpasta visível), o core cria nela o projeto "Geral" ("General" em inglês), para o workspace novo não abrir vazio. O nome vem da interface, no idioma ativo, e o core o valida como qualquer nome digitado (`validate_name`): o backend continua sem devolver texto. Uma raiz que já tem projetos não ganha nenhum, e abrir um workspace que já existe nunca cria nada. Se o nome já estiver ocupado por um arquivo, o projeto não é criado e o workspace abre normalmente.
@@ -127,6 +134,7 @@ Todas seguem a spec 01: operação real no disco, sem sobrescrita, disco antes d
 |---|---|
 | `WorkspaceNotFound` | O diretório não existe ou não é diretório |
 | `PermissionDenied` | Não dá para ler ou escrever no diretório |
+| `PathNotChosen` | O caminho de `open_workspace` ou `create_workspace` não é o padrão, nem de um workspace registrado, nem o escolhido no seletor (nada é criado nem aberto) |
 | `ForbiddenRoot` | `/` ou a home |
 | `WorldWritableRoot` | O diretório tem o bit `o+w`: qualquer usuário da máquina pode escrever nele (o erro traz o caminho) |
 | `NestedWorkspace` | Um ancestral tem `.folio/` (o erro traz o caminho do ancestral) |
