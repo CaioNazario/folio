@@ -1,6 +1,7 @@
 //! Checks a directory must pass before it can be opened as a workspace.
 
 use std::fs;
+use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 
 use rustix::fs::{Access, access};
@@ -24,6 +25,9 @@ pub fn validate_root(root: &Path, home: &Path) -> Result<()> {
     if access(root, Access::READ_OK | Access::WRITE_OK | Access::EXEC_OK).is_err() {
         return Err(Error::PermissionDenied(root.to_path_buf()));
     }
+    if is_world_writable(root) {
+        return Err(Error::WorldWritableRoot(root.to_path_buf()));
+    }
     if let Some(ancestor) = enclosing_workspace(root) {
         return Err(Error::NestedWorkspace { ancestor });
     }
@@ -37,6 +41,12 @@ fn enclosing_workspace(root: &Path) -> Option<PathBuf> {
         .skip(1)
         .find(|ancestor| is_real_dir(&ancestor.join(FOLIO_DIR)))
         .map(Path::to_path_buf)
+}
+
+/// Any user of the machine can write in the directory, sticky bit or not: in
+/// a place like `/tmp` another user could plant links Folio would follow.
+fn is_world_writable(path: &Path) -> bool {
+    fs::metadata(path).is_ok_and(|meta| meta.permissions().mode() & 0o002 != 0)
 }
 
 fn is_real_dir(path: &Path) -> bool {

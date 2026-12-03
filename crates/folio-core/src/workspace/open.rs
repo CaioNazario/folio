@@ -173,6 +173,39 @@ mod tests {
     }
 
     #[test]
+    fn open_refuses_a_directory_everyone_can_write_in() {
+        let env = TestEnv::new();
+        let shared = env.dir("Compartilhada");
+        fs::set_permissions(&shared, fs::Permissions::from_mode(0o777)).unwrap();
+
+        let result = Workspace::open(&shared, &env.services);
+
+        assert!(matches!(result, Err(Error::WorldWritableRoot(path)) if path == shared));
+    }
+
+    #[test]
+    fn open_refuses_a_world_writable_directory_even_with_the_sticky_bit() {
+        let env = TestEnv::new();
+        let sticky = env.dir("Sticky");
+        fs::set_permissions(&sticky, fs::Permissions::from_mode(0o1777)).unwrap();
+
+        let result = Workspace::open(&sticky, &env.services);
+
+        assert!(matches!(result, Err(Error::WorldWritableRoot(path)) if path == sticky));
+    }
+
+    #[test]
+    fn open_accepts_a_directory_only_the_group_can_read() {
+        let env = TestEnv::new();
+        let plain = env.dir("Normal");
+        fs::set_permissions(&plain, fs::Permissions::from_mode(0o755)).unwrap();
+
+        let result = Workspace::open(&plain, &env.services);
+
+        assert!(result.is_ok_and(|workspace| workspace.root() == plain));
+    }
+
+    #[test]
     fn open_refuses_home_dir() {
         let env = TestEnv::new();
         let home = env.home().to_path_buf();

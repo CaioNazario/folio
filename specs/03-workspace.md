@@ -64,7 +64,7 @@ Abre o último workspace aberto (`opened_at` mais novo no banco global, spec 02)
 
 1. **Confere que existe e é diretório.**
 2. **Recusa raiz perigosa:** a raiz do sistema (`/`) e a própria home não podem ser workspace ("Escolha uma pasta dentro da sua home"). O escaneamento delas indexaria o sistema inteiro. Vem antes da checagem de permissão: a `/` nunca é gravável, mas o motivo de recusá-la é este.
-3. **Confere que dá para ler e escrever** no diretório.
+3. **Confere que dá para ler e escrever** no diretório, e que nem todos os usuários da máquina podem escrever nele: um diretório com o bit `o+w` (como `/tmp`, com ou sem sticky) é recusado com `WorldWritableRoot`, porque outro usuário poderia plantar links e arquivos que o Folio varre, abre e converte ao lado.
 4. **Recusa workspace aninhado:** procura `.folio/` nos ancestrais (ver abaixo). Só conta um `.folio/` que seja diretório de verdade: um link com esse nome, que o passo 5 recusaria, não faz do ancestral um workspace.
 5. **Cria `.folio/`** se não existir. Vem antes do lock, que mora dentro dele. Se `.folio` já existe, tem que ser um diretório de verdade: um link simbólico (absoluto ou relativo) é recusado com `UnsafeStateDir`, sem criar nem apagar nada no alvo, porque a abertura esvazia `.folio/tmp/` e grava o banco ali. O mesmo vale para `tmp`, `lock` e `folio.db` dentro dela: um deles ser link também é recusado, antes do lock.
 6. **Pega o lock** de `.folio/lock` (spec 01). Se outra instância já estiver com ele, não abre. Abrir de novo o workspace que este processo já tem aberto (recarregar o webview, o StrictMode em dev) não pega o lock outra vez: reaproveita o aberto, sem reescanear, e nunca dá `WorkspaceInUse`. Só depois do lock o Folio cria ou **esvazia `.folio/tmp/`** (spec 01).
@@ -126,6 +126,7 @@ Todas seguem a spec 01: operação real no disco, sem sobrescrita, disco antes d
 | `WorkspaceNotFound` | O diretório não existe ou não é diretório |
 | `PermissionDenied` | Não dá para ler ou escrever no diretório |
 | `ForbiddenRoot` | `/` ou a home |
+| `WorldWritableRoot` | O diretório tem o bit `o+w`: qualquer usuário da máquina pode escrever nele (o erro traz o caminho) |
 | `NestedWorkspace` | Um ancestral tem `.folio/` (o erro traz o caminho do ancestral) |
 | `UnsafeStateDir` | `.folio`, `tmp`, `lock` ou `folio.db` do workspace é um link simbólico (o erro traz o caminho do link) |
 | `InvalidName` | Falha na validação de nome (o erro traz o motivo) |

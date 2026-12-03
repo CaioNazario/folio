@@ -73,6 +73,9 @@ pub enum Error {
     Unreadable,
     #[error("{0} cannot be a workspace: it is the system root or the home")]
     ForbiddenRoot(PathBuf),
+    /// Every user of the machine can write in the directory (spec 03).
+    #[error("{0} cannot be a workspace: everyone can write in it")]
+    WorldWritableRoot(PathBuf),
     #[error("directory is inside the workspace {ancestor}")]
     NestedWorkspace { ancestor: PathBuf },
     /// `.folio`, or `tmp`, `lock` or `folio.db` inside it, is a symlink

@@ -303,6 +303,7 @@ export const pt = {
     Unreadable: 'O app de origem não deixou o Folio ler esse arquivo',
     ForbiddenRoot: '{{path}} não pode ser um workspace: é a raiz do sistema ou a pasta pessoal',
     NestedWorkspace: 'Esta pasta fica dentro do workspace {{path}}',
+    WorldWritableRoot: '{{path}} é aberta para escrita por todos os usuários da máquina: escolha uma pasta só sua',
     UnsafeStateDir: '{{path}} é um link simbólico: o Folio não abre esse workspace',
     PermissionDenied: 'Sem permissão para ler e gravar {{path}}',
     RelativeSymlink: 'O link {{path}} aponta para um caminho relativo e não pode mudar de pasta',

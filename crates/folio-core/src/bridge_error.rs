@@ -53,6 +53,10 @@ pub enum BridgeError {
     ForbiddenRoot {
         path: String,
     },
+    /// Everyone can write in the chosen directory.
+    WorldWritableRoot {
+        path: String,
+    },
     /// `path` is the workspace the chosen directory is inside of.
     NestedWorkspace {
         path: String,
@@ -152,6 +156,7 @@ fn path_only(error: &Error) -> Option<BridgeError> {
         Error::WorkspaceNotFound(path) => BridgeError::WorkspaceNotFound { path: text(path) },
         Error::InboxNotFound(path) => BridgeError::InboxNotFound { path: text(path) },
         Error::ForbiddenRoot(path) => BridgeError::ForbiddenRoot { path: text(path) },
+        Error::WorldWritableRoot(path) => BridgeError::WorldWritableRoot { path: text(path) },
         Error::NestedWorkspace { ancestor } => BridgeError::NestedWorkspace {
             path: text(ancestor),
         },
@@ -500,6 +505,16 @@ mod tests {
         assert_eq!(
             bridged(Error::OutsideWorkspace),
             json!({ "kind": "OutsideWorkspace" })
+        );
+    }
+
+    #[test]
+    fn bridges_world_writable_root_with_its_path() {
+        let error = Error::WorldWritableRoot(PathBuf::from("/tmp"));
+
+        assert_eq!(
+            bridged(error),
+            json!({ "kind": "WorldWritableRoot", "path": "/tmp" })
         );
     }
 
