@@ -26,9 +26,13 @@ jobs:
           cache: npm
       - uses: taiki-e/install-action@v2
         with:
-          tool: just
+          tool: just,cargo-deny
       - run: npm ci
       - run: just check
+      # Dependencies: advisories, licenses, bans and sources (deny.toml), and
+      # the production npm packages. In this job to block the merge.
+      - run: cargo deny check
+      - run: npm audit --omit=dev --audit-level=high
       # O `cargo test` do `just check` regenera os bindings do ts-rs: se eles
       # mudaram, alguém alterou um tipo exportado e não commitou os bindings.
       - run: git diff --exit-code -- src/lib/bindings

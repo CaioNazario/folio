@@ -94,6 +94,7 @@ Duas branches permanentes, as mesmas para todas as plataformas. Plataformas se s
 - Workflow `ci`: roda o `just check` em todo push na `dev` e em todo PR. CI vermelha não vira release.
 - 0.1.0: job Linux (`ubuntu-latest`) obrigatório.
 - Android: o job `ci` também roda o `just check-android`, o clippy para `aarch64-linux-android` com o NDK do runner. O código atrás de `cfg(target_os = "android")` não compila no Linux, e sem isso uma quebra nele passa verde. Não gera o APK. Mexeu no Rust de um jeito que pode afetar o Android (core, `src-tauri`, dependências), rode-o também localmente, com o NDK em `NDK_HOME`.
+- Dependências: o job `ci` também roda o `cargo deny check` (advisories, licenças, bans e fontes, configurados no `deny.toml`) e o `npm audit --omit=dev --audit-level=high`, e bloqueia o merge em qualquer achado; um aviso que não se aplica ao Folio vira exceção justificada no `deny.toml`. O workflow `audit` repete as duas checagens toda segunda-feira, porque um aviso novo aparece sem commit nenhum, e o Dependabot abre PRs semanais de cargo, npm e actions.
 - Job Windows (`windows-latest`) entra quando a plataforma entrar no roadmap; quebrar o build de uma plataforma suportada bloqueia o merge.
 
 ### Instalação

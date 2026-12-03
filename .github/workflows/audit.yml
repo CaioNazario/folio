@@ -1,0 +1,27 @@
+name: audit
+
+# Weekly round: a new advisory can appear without any commit, so the check in
+# the `ci` job alone would only notice it on the next push.
+on:
+  schedule:
+    - cron: "0 9 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-deny
+      - run: cargo deny check
+      - run: npm ci --ignore-scripts
+      - run: npm audit --omit=dev --audit-level=high
