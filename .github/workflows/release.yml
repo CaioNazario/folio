@@ -54,7 +54,7 @@ jobs:
             echo 'EOF_NOTES'
           } >> "$GITHUB_OUTPUT"
       # Builda o app e cria a GitHub Release com os artefatos (AppImage, .deb, .rpm).
-      - uses: tauri-apps/tauri-action@v0
+      - uses: tauri-apps/tauri-action@v1
         env:
           GITHUB_TOKEN: ${{ github.token }}
         with:
