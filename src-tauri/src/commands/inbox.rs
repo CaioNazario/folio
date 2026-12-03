@@ -177,7 +177,7 @@ pub fn receive_opened(
     inbox::receive_into_inbox(source, &dir).map_err(bridged)
 }
 
-/// Sends a file of the inbox to the system trash (spec 01).
+/// Sends a file of the inbox to the Folio trash (spec 11).
 #[tauri::command]
 pub fn trash_from_inbox(
     app: AppHandle,
@@ -185,7 +185,9 @@ pub fn trash_from_inbox(
     file_name: Vec<u8>,
 ) -> CommandResult<()> {
     let dir = inbox_dir(&app, &state).map_err(bridged)?;
-    inbox::trash_from_inbox(&*state.services.trash, &dir, &file_name).map_err(bridged)
+    with_workspace(&state, |workspace| {
+        workspace.trash_inbox_file(&dir, &file_name)
+    })
 }
 
 /// Every project and folder, for the destination dropdown.

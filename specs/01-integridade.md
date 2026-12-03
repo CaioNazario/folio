@@ -61,12 +61,11 @@ A cópia mantém a **permissão e a data de modificação** da origem, como o `c
 
 Se qualquer passo falhar, a origem fica intacta e o temporário é descartado. Mover nunca deixa duas cópias nem nenhuma: no pior caso (queda entre 3 e 4), sobram as duas, e nenhuma se perde.
 
-### 4. Exclusão vai para a lixeira
+### 4. Exclusão vai para a Lixeira do Folio
 
-- Toda exclusão (documento, pasta, projeto) envia para a lixeira do sistema pelo crate `trash`, que segue a especificação freedesktop no Linux (inclusive a lixeira por ponto de montagem, `$topdir/.Trash-$uid`).
-- Se a lixeira falhar ou não existir, a exclusão **falha com erro**. Nunca há fallback para apagar permanentemente.
-- O Folio não tem "esvaziar lixeira" nem "excluir permanentemente".
-- Android não tem lixeira do sistema. Até a versão Android especificar o que a substitui, toda exclusão lá falha com `TrashUnavailable`, e nada é apagado.
+- Toda exclusão (documento, pasta, projeto, arquivo da Entrada) move o item para a Lixeira do Folio, `.folio/trash/<uuid>/` dentro do workspace (spec 11), no Linux e no Android. O Folio não usa a lixeira do sistema.
+- Se a mudança falhar, a exclusão **falha com erro** e nada é apagado. Nunca há fallback para apagar permanentemente.
+- A Lixeira do Folio é o **único** lugar onde o Folio apaga permanentemente, e só de duas formas: o item passa de 30 dias na lixeira, ou o usuário esvazia a lixeira, com confirmação (spec 11). Nenhuma outra operação apaga um arquivo do usuário.
 
 ### 5. Disco antes do banco
 

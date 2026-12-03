@@ -10,7 +10,8 @@ use uuid::Uuid;
 
 use super::Document;
 use super::index::mark_missing;
-use crate::integrity::{delete_to_trash, move_with_suffix, rename_no_replace};
+use crate::folio_trash::{Entry, Kind, Origin};
+use crate::integrity::{move_with_suffix, rename_no_replace};
 use crate::paths::RelativePath;
 use crate::workspace::ops::entry_path;
 use crate::workspace::{Workspace, validate_name};
@@ -58,12 +59,17 @@ impl Workspace {
         self.move_document(id, parent).map(Some)
     }
 
-    /// Sends the document to the system trash. It leaves the interface and
+    /// Sends the document to the Folio trash (spec 11). It leaves the interface and
     /// stays missing in the index, so restoring it brings back its id
     /// (spec 05).
     pub fn trash_document(&self, id: Uuid) -> Result<()> {
         let doc = self.document_on_disk(id)?;
-        delete_to_trash(&*self.trash, &doc.path.resolve(self.root()))?;
+        let entry = Entry {
+            kind: Kind::Document,
+            origin: Origin::Workspace,
+            original: Some(&doc.path),
+        };
+        self.send_to_trash(&doc.path.resolve(self.root()), entry)?;
         let now = self.clock.now_millis();
         self.update_index_after_disk(|conn| mark_missing(conn, id, now));
         Ok(())
@@ -340,17 +346,14 @@ mod tests {
     }
 
     #[test]
-    fn trashing_document_sends_file_to_trash_and_hides_it() {
+    fn trashing_document_hides_it_from_the_interface() {
         let env = TestEnv::new();
         let workspace = env.open_workspace();
         let id = indexed(&workspace, "Faculdade/Trabalho.pdf");
 
         workspace.trash_document(id).unwrap();
 
-        assert_eq!(
-            env.trash.sent(),
-            [workspace.root().join("Faculdade/Trabalho.pdf")]
-        );
+        assert!(!workspace.root().join("Faculdade/Trabalho.pdf").exists());
         assert_eq!(
             workspace.list_documents(Some(&rel("Faculdade"))).unwrap(),
             []

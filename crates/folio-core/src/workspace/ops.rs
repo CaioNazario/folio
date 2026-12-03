@@ -6,7 +6,8 @@ use std::ffi::OsStr;
 use rusqlite::Connection;
 
 use crate::db::rebase::{PathTable, rebase_paths};
-use crate::integrity::{create_dir_no_replace, delete_to_trash, rename_no_replace};
+use crate::folio_trash::{Entry, Kind, Origin};
+use crate::integrity::{create_dir_no_replace, rename_no_replace};
 use crate::paths::{RelativePath, os_bytes};
 use crate::workspace::{Workspace, validate_name};
 use crate::{Error, Result};
@@ -46,9 +47,15 @@ impl Workspace {
     }
 
     /// Sends the project or folder at `path`, with everything inside, to the
-    /// system trash. Never deletes permanently (spec 01).
+    /// Folio trash (spec 11). Never deletes permanently (spec 01).
     pub fn delete_dir(&self, path: &RelativePath) -> Result<()> {
-        delete_to_trash(&*self.trash, &path.resolve(self.root()))
+        let entry = Entry {
+            kind: Kind::Dir,
+            origin: Origin::Workspace,
+            original: Some(path),
+        };
+        self.send_to_trash(&path.resolve(self.root()), entry)
+            .map(drop)
     }
 
     /// Renames on disk without overwriting, once both parents are checked to be
@@ -366,14 +373,14 @@ mod tests {
     }
 
     #[test]
-    fn delete_dir_sends_whole_dir_to_trash() {
+    fn delete_dir_takes_whole_dir_out_of_the_workspace() {
         let env = TestEnv::new();
         let workspace = env.open_workspace();
         env.dir("Folio/Faculdade/TCC");
 
         workspace.delete_dir(&rel("Faculdade")).unwrap();
 
-        assert_eq!(env.trash.sent(), [workspace.root().join("Faculdade")]);
+        assert!(!workspace.root().join("Faculdade").exists());
     }
 
     #[test]

@@ -8,7 +8,7 @@ use uuid::Uuid;
 
 use crate::clock::Clock;
 use crate::ids::IdGenerator;
-use crate::integrity::{Trash, WorkspaceGuard};
+use crate::integrity::WorkspaceGuard;
 use crate::paths::{Location, RelativePath};
 use crate::services::Services;
 use crate::workspace::icons;
@@ -25,7 +25,6 @@ pub struct Workspace {
     meta: Meta,
     recovered: bool,
     db_path: PathBuf,
-    pub(crate) trash: Arc<dyn Trash>,
     pub(crate) ids: Arc<dyn IdGenerator>,
     pub(crate) clock: Arc<dyn Clock>,
     // Declared before the guard: fields drop in order, so the database
@@ -58,7 +57,6 @@ impl Workspace {
             meta,
             recovered: db.recovered,
             db_path: db.path,
-            trash: services.trash.clone(),
             ids: services.ids.clone(),
             clock: services.clock.clone(),
             conn: Mutex::new(db.conn),

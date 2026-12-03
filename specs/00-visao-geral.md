@@ -69,6 +69,7 @@ Cada camada tem uma única responsabilidade e uma única fonte de verdade.
 | 08 | [conversao](08-conversao.md) | Escritores, as 12 conversões, fluxo atômico, fila com progresso e cancelamento, imagens, critério mínimo de qualidade | S3 |
 | 09 | [entrada](09-entrada.md) | Entrada (Downloads, watcher, downloads em andamento, mover para projeto) e importação (seletor, arrastar, copiar) | — |
 | 10 | [compartilhamento](10-compartilhamento.md) | Mostrar na pasta, arrastar para fora, copiar arquivo, menu de contexto | S8, S9 |
+| 11 | [lixeira](11-lixeira.md) | Lixeira do Folio em `.folio/trash/`: excluir, restaurar, apagar de vez depois de 30 dias, esvaziar | — |
 
 ## Ordem de implementação
 

@@ -96,6 +96,17 @@ pub const MIGRATIONS: &[&str] = &[
          id INTEGER PRIMARY KEY NOT NULL CHECK (id = 1),
          path BLOB NOT NULL
      );",
+    // Spec 11: the Folio trash, one row per item in `.folio/trash/<id>/`.
+    // `original_path` is empty for a file of the inbox.
+    "CREATE TABLE trash (
+         id TEXT PRIMARY KEY NOT NULL,
+         original_path BLOB,
+         kind TEXT NOT NULL,
+         origin TEXT NOT NULL,
+         name BLOB NOT NULL,
+         deleted_at INTEGER NOT NULL
+     );
+     CREATE INDEX trash_by_deleted_at ON trash (deleted_at);",
 ];
 
 #[cfg(test)]

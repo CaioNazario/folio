@@ -285,14 +285,23 @@ mod tests {
         assert_eq!(workspace.document(gone).unwrap().path, rel("B/tres.md"));
     }
 
+    /// The file `name` kept in the Folio trash, which holds a single item.
+    fn only_trashed_file(workspace: &Workspace, name: &str) -> std::path::PathBuf {
+        let item = fs::read_dir(workspace.root().join(".folio/trash"))
+            .unwrap()
+            .next()
+            .unwrap()
+            .unwrap();
+        item.path().join(name)
+    }
+
     #[test]
     fn trashing_and_restoring_keeps_id() {
         let env = TestEnv::new();
         let workspace = env.open_workspace();
         let id = reconciled(&workspace, "Faculdade/Trabalho.pdf", b"%PDF-1.7\n");
         workspace.trash_document(id).unwrap();
-        let trash = env.dir("Lixeira").join("Trabalho.pdf");
-        fs::rename(workspace.root().join("Faculdade/Trabalho.pdf"), &trash).unwrap();
+        let trash = only_trashed_file(&workspace, "Trabalho.pdf");
         workspace.reconcile_dir(Some(&rel("Faculdade"))).unwrap();
         fs::rename(&trash, workspace.root().join("Faculdade/Trabalho.pdf")).unwrap();
 

@@ -32,7 +32,6 @@ impl Trash for RecordingTrash {
 
 struct Env {
     _home: tempfile::TempDir,
-    trash: Arc<RecordingTrash>,
     workspace: Workspace,
 }
 
@@ -49,13 +48,12 @@ fn env() -> Env {
         store: Box::new(FolioDirStore),
         clock,
         ids,
-        trash: trash.clone(),
+        trash,
     };
     let root = workspace_root(home.path());
     let workspace = Workspace::open(&root, &services).unwrap();
     Env {
         _home: home,
-        trash,
         workspace,
     }
 }
@@ -122,10 +120,12 @@ fn non_utf8_name_goes_to_the_trash() {
     let env = env();
     let doc = scanned(&env);
     env.workspace.trash_document(doc.id).unwrap();
-    let sent = env.trash.0.lock().unwrap().clone();
-    assert_eq!(
-        sent,
-        vec![env.workspace.root().join(OsStr::from_bytes(NAME))]
-    );
+    let item = std::fs::read_dir(env.workspace.root().join(".folio/trash"))
+        .unwrap()
+        .next()
+        .unwrap()
+        .unwrap();
+    assert!(item.path().join(OsStr::from_bytes(NAME)).is_file());
+    assert!(!env.workspace.root().join(OsStr::from_bytes(NAME)).exists());
     assert!(env.workspace.list_documents(None).unwrap().is_empty());
 }

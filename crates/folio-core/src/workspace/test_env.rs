@@ -13,7 +13,6 @@ pub struct TestEnv {
     home: tempfile::TempDir,
     pub services: Services,
     pub clock: Arc<ManualClock>,
-    pub trash: Arc<RecordingTrash>,
 }
 
 impl TestEnv {
@@ -31,13 +30,12 @@ impl TestEnv {
             store: Box::new(FolioDirStore),
             clock: clock.clone(),
             ids,
-            trash: trash.clone(),
+            trash,
         };
         Self {
             home,
             services,
             clock,
-            trash,
         }
     }
 
