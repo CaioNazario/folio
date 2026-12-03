@@ -96,4 +96,32 @@ mod tests {
 
         assert!(matches!(result, Err(Error::CopyMismatch(path)) if path == from));
     }
+
+    #[test]
+    fn move_by_copy_keeps_the_source_mode() {
+        use std::os::unix::fs::PermissionsExt;
+        let (_dir, from, dest) = setup();
+        fs::set_permissions(&from, fs::Permissions::from_mode(0o640)).unwrap();
+
+        let moved = move_by_copy(&from, &dest).unwrap();
+
+        let mode = fs::metadata(moved).unwrap().permissions().mode() & 0o777;
+        assert_eq!(mode, 0o640);
+    }
+
+    #[test]
+    fn move_by_copy_keeps_the_source_modification_time() {
+        let (_dir, from, dest) = setup();
+        let long_ago = std::time::UNIX_EPOCH + std::time::Duration::from_secs(1_000_000_000);
+        File::options()
+            .write(true)
+            .open(&from)
+            .unwrap()
+            .set_modified(long_ago)
+            .unwrap();
+
+        let moved = move_by_copy(&from, &dest).unwrap();
+
+        assert_eq!(fs::metadata(moved).unwrap().modified().unwrap(), long_ago);
+    }
 }

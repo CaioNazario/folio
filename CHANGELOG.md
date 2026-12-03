@@ -17,6 +17,7 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 
 ### Fixed
 
+- Files Folio creates (conversions and their images, copies on import) now get the permissions your `umask` gives, instead of being readable only by you, and a file moved across disks keeps its permissions and modification date.
 - Folio refuses to run as root (for example with `sudo`), which used to leave root-owned files in your home. `/..` and other spellings of `/` are also refused as a workspace.
 - A folder that every user of the machine can write in, such as `/tmp`, can no longer be chosen as a workspace: Folio shows an error asking for a folder of your own.
 - A database file that comes with a shared workspace is no longer trusted: triggers and views planted in it cannot run Folio's own SQL functions.

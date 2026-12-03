@@ -3,7 +3,9 @@
 
 use std::ffi::OsStr;
 use std::fs::File;
+use std::fs::Permissions;
 use std::io;
+use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 
 use tempfile::{Builder, NamedTempFile};
@@ -23,7 +25,12 @@ pub fn publish_new_file(
     name: &OsStr,
     write: impl FnOnce(&mut File) -> io::Result<()>,
 ) -> Result<PathBuf> {
-    let temp = NamedTempFile::new_in(tmp_dir).map_err(|e| Error::io(tmp_dir, e))?;
+    // Created `0o666`, so the umask decides (as for any file the user makes):
+    // tempfile's own `0600` would break shared folders and other accounts.
+    let temp = Builder::new()
+        .permissions(Permissions::from_mode(0o666))
+        .tempfile_in(tmp_dir)
+        .map_err(|e| Error::io(tmp_dir, e))?;
     let temp = fill_temp(temp, write)?;
     match publish_temp(&temp, dest_dir, name) {
         Err(error) if error.crosses_devices() => publish_copy(temp.path(), dest_dir, name),
@@ -48,9 +55,23 @@ pub(crate) fn copy_to_hidden_temp(source: &Path, dest_dir: &Path) -> Result<Name
         .rand_bytes(HIDDEN_TEMP_RANDOM_LEN)
         .tempfile_in(dest_dir)
         .map_err(|e| Error::io(dest_dir, e))?;
-    fill_temp(temp, |file| {
+    let temp = fill_temp(temp, |file| {
         io::copy(&mut File::open(source)?, file).map(drop)
-    })
+    })?;
+    keep_source_facts(source, &temp)?;
+    Ok(temp)
+}
+
+/// Gives the copy the mode and the modification time of its source, as
+/// `cp -p` does: a file moved by copy must not change on the way.
+fn keep_source_facts(source: &Path, temp: &NamedTempFile) -> Result<()> {
+    let facts = std::fs::metadata(source).map_err(|e| Error::io(source, e))?;
+    let io_error = |e| Error::io(temp.path(), e);
+    let file = temp.as_file();
+    file.set_permissions(facts.permissions())
+        .map_err(io_error)?;
+    let modified = facts.modified().map_err(|e| Error::io(source, e))?;
+    file.set_modified(modified).map_err(io_error)
 }
 
 /// Publishes `temp` as `dest_dir/name` (with suffix on collision).
@@ -109,7 +130,7 @@ mod tests {
     use std::io::Write;
 
     use super::*;
-    use crate::integrity::test_support::write_file;
+    use crate::integrity::test_support::{mode_the_umask_allows, write_file};
 
     struct Dirs {
         _root: tempfile::TempDir,
@@ -144,6 +165,17 @@ mod tests {
 
         assert_eq!(published, dirs.dest.join("Trabalho.md"));
         assert_eq!(fs::read_to_string(&published).unwrap(), "# Título");
+    }
+
+    #[test]
+    fn publish_gives_the_file_the_mode_the_umask_allows() {
+        use std::os::unix::fs::PermissionsExt;
+        let dirs = dirs();
+
+        let published = publish(&dirs, "conteúdo").unwrap();
+
+        let mode = fs::metadata(published).unwrap().permissions().mode() & 0o777;
+        assert_eq!(mode, mode_the_umask_allows(&dirs.dest));
     }
 
     fn is_empty(dir: &Path) -> bool {

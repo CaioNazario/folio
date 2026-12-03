@@ -42,6 +42,8 @@ O sufixo é calculado e tentado em laço: se `(1)` for criado por outro processo
 3. É publicado no destino final sem sobrescrita (garantia 1), num rename atômico: quem olha o destino vê o arquivo inteiro ou nada.
 4. Qualquer erro antes do passo 3 descarta o temporário. O destino nunca recebe um arquivo pela metade.
 
+**Permissão do arquivo novo:** o temporário é criado com `0666`, então a `umask` decide (na prática `0644`), como em qualquer arquivo que o usuário cria. O `0600` do temporário não pode chegar ao destino: quebraria pasta compartilhada, pendrive e outra conta da mesma máquina.
+
 **Arquivo com pasta de imagens** (conversão para MD, spec 08): a pasta é publicada antes do arquivo, os dois sem sobrescrita; se o arquivo falhar, a pasta volta para `.folio/tmp/` e é descartada.
 
 **Destino em outro filesystem** (um ponto de montagem dentro do workspace): o rename falha com `EXDEV`. O temporário é recriado no diretório de destino, com nome oculto `.folio-tmp-*`, e publicado de lá.
@@ -54,6 +56,8 @@ Mover da Entrada para um projeto pode cruzar filesystems (Downloads e workspace 
 2. Confere que o hash da cópia é igual ao da origem.
 3. Publica sem sobrescrita.
 4. Só então remove a origem.
+
+A cópia mantém a **permissão e a data de modificação** da origem, como o `cp -p`: o arquivo movido não muda no caminho.
 
 Se qualquer passo falhar, a origem fica intacta e o temporário é descartado. Mover nunca deixa duas cópias nem nenhuma: no pior caso (queda entre 3 e 4), sobram as duas, e nenhuma se perde.
 

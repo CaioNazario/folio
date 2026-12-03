@@ -31,3 +31,22 @@ pub fn write_file(dir: &Path, name: &str, content: &str) -> PathBuf {
     fs::write(&path, content).expect("write test file");
     path
 }
+
+/// The mode a file created with `0o666` gets under the current umask, found
+/// by creating one in `dir` (the umask is process-wide, so tests must not set
+/// it).
+#[cfg(unix)]
+pub fn mode_the_umask_allows(dir: &Path) -> u32 {
+    use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
+
+    let probe = dir.join(".umask-probe");
+    fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .mode(0o666)
+        .open(&probe)
+        .expect("probe");
+    let mode = fs::metadata(&probe).expect("metadata").permissions().mode() & 0o777;
+    fs::remove_file(&probe).expect("remove probe");
+    mode
+}
