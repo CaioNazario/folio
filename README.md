@@ -30,6 +30,14 @@ Folio 0.1 runs on **Linux** (developed and tested on Arch with Hyprland, under W
 
 Download the AppImage, `.deb` or `.rpm` from the [releases page](https://github.com/CaioNazario/folio/releases).
 
+To check that the download is intact, also download `SHA256SUMS` from the same release, put it in the same folder as the package and run:
+
+```sh
+sha256sum --ignore-missing -c SHA256SUMS
+```
+
+It prints `OK` next to each package it finds. The checksums are published next to the files, so they catch a corrupted download, not a tampered release.
+
 ### From the main branch, without building
 
 The `main` branch holds only the built app of the latest release: the binary, its icons and the install script. It needs WebKitGTK 4.1 installed (Arch: `webkit2gtk-4.1`; Debian and Ubuntu: `libwebkit2gtk-4.1-0`).

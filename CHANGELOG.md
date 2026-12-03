@@ -6,6 +6,7 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 
 ### Changed
 
+- Each release now includes a `SHA256SUMS` file for the Linux packages, and the README explains how to check a download with it.
 - On Android, the first-run screen no longer shows the app folder path. It says Folio keeps a copy of each imported document and the originals stay where they were.
 - The app identifier changed to `app.folio.document`. On Android, anyone who installed Android preview 1 needs to install Folio again: it arrives as a separate app and the old one is not updated. The documents of the preview stay in the old app until it is uninstalled. On Linux nothing changes but the name of the launcher, and `install.sh` removes the old one.
 

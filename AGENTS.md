@@ -81,8 +81,9 @@ Duas branches permanentes, as mesmas para todas as plataformas. Plataformas se s
       2. confere que a tag, o `package.json`, o `Cargo.toml` e o `CHANGELOG.md` dizem a mesma versão;
       3. builda com `tauri build` (binário, AppImage, `.deb`, `.rpm`) e sobe os pacotes, as notas da seção da versão no `CHANGELOG.md` e o conteúdo da `main` como um artefato;
    2. `publish`, o único com `contents: write`, sem `npm ci` nem código do projeto:
-      1. cria a GitHub Release com os pacotes e as notas;
-      2. troca o conteúdo da `main` pelo build da versão (binário sem símbolos, ícones, `install.sh`, README, LICENSE, `VERSION`) num commit `build: vX.Y.Z`; na primeira release a `main` nasce órfã. Uma tag que não é mais nova que o `VERSION` da `main` não mexe nela.
+      1. gera o `SHA256SUMS` dos pacotes de Linux;
+      2. cria a GitHub Release com os pacotes, o `SHA256SUMS` e as notas;
+      3. troca o conteúdo da `main` pelo build da versão (binário sem símbolos, ícones, `install.sh`, README, LICENSE, `VERSION`) num commit `build: vX.Y.Z`; na primeira release a `main` nasce órfã. Uma tag que não é mais nova que o `VERSION` da `main` não mexe nela.
 
    Toda action de terceiros é fixada pelo SHA completo do commit, com a versão num comentário.
 

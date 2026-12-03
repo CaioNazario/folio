@@ -92,11 +92,16 @@ jobs:
           name: release
       # Desfaz o tar do job build, com as permissões originais.
       - run: mkdir out && tar -xf release.tar -C out
+      # O SHA256SUMS cobre os pacotes de Linux e sobe junto com eles, para o
+      # usuário conferir o download com `sha256sum -c`.
+      - name: Checksum the packages
+        working-directory: out/packages
+        run: sha256sum -- * > ../SHA256SUMS
       - name: Create the GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" out/packages/* \
+          gh release create "$GITHUB_REF_NAME" out/packages/* out/SHA256SUMS \
             --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" \
             --notes-file out/notes.md --verify-tag
       # Um commit por versão (`build: vX.Y.Z`) e numa história própria, sem os
