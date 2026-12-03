@@ -1,7 +1,7 @@
 import { emit } from '@tauri-apps/api/event'
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { expect, test, vi } from 'vitest'
+import { beforeAll, expect, test, vi } from 'vitest'
 import { DEFAULT_PREFERENCES } from '@/features/preferences/api'
 import { pt } from '@/lib/i18n/pt'
 import { mockCommands } from '@/test-utils'
@@ -17,6 +17,16 @@ vi.mock('@/features/document/pdf/pdfEngine', () => ({
 vi.mock('@/features/document/docx/docxEngine', () => ({
   openDocx: vi.fn(() => ({ turn: vi.fn(), setZoom: vi.fn(), close: vi.fn() })),
 }))
+
+// The PDF and DOCX displays are lazy chunks: the first import of each one
+// transforms its modules, which under load took longer than the 1 s of a
+// findBy or waitFor. Loading them up front keeps that cost out of the tests.
+beforeAll(async () => {
+  await Promise.all([
+    import('@/features/document/components/PdfDisplay'),
+    import('@/features/document/components/DocxDisplay'),
+  ])
+})
 
 async function renderApp(overrides: Parameters<typeof workspaceCommands>[0] = {}) {
   const calls = mockCommands(workspaceCommands(overrides))

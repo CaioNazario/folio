@@ -1,6 +1,6 @@
 import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { beforeEach, expect, test, vi } from 'vitest'
+import { beforeAll, beforeEach, expect, test, vi } from 'vitest'
 import { pt } from '@/lib/i18n/pt'
 import { mockCommands } from '@/test-utils'
 import type { PagedEvents, PagedStart } from '../paged/types'
@@ -15,6 +15,10 @@ const engine = vi.hoisted(() => ({
   start: null as PagedStart | null,
   session: { turn: vi.fn(), setZoom: vi.fn(), close: vi.fn() },
 }))
+
+// The display is a lazy chunk: its first import, under load, took longer than
+// the 1 s of the waitFor below. Loading it up front keeps that out of the tests.
+beforeAll(() => import('./DocxDisplay'))
 
 vi.mock('../docx/docxEngine', () => ({
   openDocx: (_container: HTMLElement, _bytes: ArrayBuffer, start: PagedStart, events: PagedEvents) => {
