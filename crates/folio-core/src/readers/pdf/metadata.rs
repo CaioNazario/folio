@@ -71,9 +71,6 @@ fn version(version: PdfVersion) -> String {
 
 /// `date` in ms UTC; `None` when it is not a real date.
 fn millis(date: &DateTime) -> Option<i64> {
-    let sign = if date.utc_offset_hour < 0 { -1 } else { 1 };
-    let offset =
-        i32::from(date.utc_offset_hour) * 3600 + sign * i32::from(date.utc_offset_minute) * 60;
     let civil = civil::DateTime::new(
         i16::try_from(date.year).ok()?,
         i8::try_from(date.month).ok()?,
@@ -84,8 +81,20 @@ fn millis(date: &DateTime) -> Option<i64> {
         0,
     )
     .ok()?;
-    let zone = TimeZone::fixed(Offset::from_seconds(offset).ok()?);
-    Some(civil.to_zoned(zone).ok()?.timestamp().as_millisecond())
+    let zone = TimeZone::fixed(Offset::from_seconds(offset_seconds(date)).ok()?);
+    Some(
+        civil
+            .to_zoned_datetime(zone)
+            .ok()?
+            .timestamp()
+            .as_millisecond(),
+    )
+}
+
+/// The UTC offset of `date` in seconds; the minutes take the sign of the hours.
+fn offset_seconds(date: &DateTime) -> i32 {
+    let sign = if date.utc_offset_hour < 0 { -1 } else { 1 };
+    i32::from(date.utc_offset_hour) * 3600 + sign * i32::from(date.utc_offset_minute) * 60
 }
 
 #[cfg(test)]

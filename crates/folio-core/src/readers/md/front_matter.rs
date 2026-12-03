@@ -72,7 +72,7 @@ fn date_millis(text: &str) -> Option<i64> {
         return Some(instant.as_millisecond());
     }
     let date: Date = text.parse().ok()?;
-    let zoned = date.to_zoned(TimeZone::UTC).ok()?;
+    let zoned = date.to_zoned_datetime(TimeZone::UTC).ok()?;
     Some(zoned.timestamp().as_millisecond())
 }
 

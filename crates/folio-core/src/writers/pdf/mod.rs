@@ -41,7 +41,7 @@ pub fn write_pdf(model: &DocumentModel) -> Result<Vec<u8>, String> {
 fn timestamp(millis: i64) -> Option<Timestamp> {
     let utc = jiff::Timestamp::from_millisecond(millis)
         .ok()?
-        .to_zoned(jiff::tz::TimeZone::UTC);
+        .to_zoned_datetime(jiff::tz::TimeZone::UTC);
     let datetime = Datetime::from_ymd_hms(
         i32::from(utc.year()),
         u8::try_from(utc.month()).ok()?,
