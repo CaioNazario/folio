@@ -20,7 +20,8 @@ impl Workspace {
         dest: &RelativePath,
     ) -> Result<Document> {
         let source = inbox_file(inbox, file_name)?;
-        let moved = move_with_suffix(&source, &dest.resolve(self.root()))?;
+        let dest_dir = self.checked_dir(Some(dest))?;
+        let moved = move_with_suffix(&source, &dest_dir)?;
         self.update_index_after_disk(|conn| record_last_destination(conn, dest));
         self.index_arrived(&moved)
     }
@@ -98,6 +99,21 @@ mod tests {
         let moved = s.workspace.root().join("Faculdade/Edital.txt");
         assert_eq!(fs::read_to_string(moved).unwrap(), "edital");
         assert!(!s.inbox.join("Edital.txt").exists());
+    }
+
+    #[test]
+    fn move_from_inbox_refuses_dest_that_is_a_symlink_outside_workspace() {
+        let s = setup();
+        fs::write(s.inbox.join("Edital.txt"), "edital").unwrap();
+        let outside = s._env.dir("Outside");
+        std::os::unix::fs::symlink(&outside, s.workspace.root().join("Link")).unwrap();
+        let link = RelativePath::from_bytes("Link").unwrap();
+
+        let result = s.workspace.move_from_inbox(&s.inbox, b"Edital.txt", &link);
+
+        assert!(matches!(result, Err(Error::OutsideWorkspace)));
+        assert!(s.inbox.join("Edital.txt").is_file());
+        assert_eq!(fs::read_dir(outside).unwrap().count(), 0);
     }
 
     #[test]

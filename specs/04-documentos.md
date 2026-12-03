@@ -165,6 +165,7 @@ Documentos inválidos entram nas contagens: eles aparecem na interface.
 | Erro | Quando |
 |---|---|
 | `RelativeSymlink` | Mover para outro diretório um link simbólico com alvo relativo |
+| `OutsideWorkspace` | O destino do mover resolve para fora do workspace (spec 01, garantia 8) |
 | `DocumentNotFound` | O id não está no índice, ou o arquivo sumiu do disco desde o último escaneamento |
 | `InvalidDocument` | Pedido para abrir ou converter um documento inválido |
 | `PasswordRequired` | Pedido para ler um documento protegido sem senha |

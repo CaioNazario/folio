@@ -291,6 +291,7 @@ export const pt = {
     InboxNotFound: 'Pasta não encontrada: {{path}}',
     InboxDocumentNotFound: '{{name}} não está mais na pasta da Entrada',
     NotADocument: 'O Folio não abre esse formato: {{name}}',
+    OutsideWorkspace: 'Esse destino fica fora do workspace',
     Unreadable: 'O app de origem não deixou o Folio ler esse arquivo',
     ForbiddenRoot: '{{path}} não pode ser um workspace: é a raiz do sistema ou a pasta pessoal',
     NestedWorkspace: 'Esta pasta fica dentro do workspace {{path}}',

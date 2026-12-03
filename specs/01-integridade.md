@@ -9,9 +9,9 @@ A lista é fechada. Qualquer operação nova sobre arquivos do usuário entra pr
 | Operação | Usada por | Garantia |
 |---|---|---|
 | Ler | Reader, metadados, indexação, conversão | Só leitura; nunca abre o arquivo com permissão de escrita |
-| Criar arquivo | Conversão, importação (spec 09) | Nasce num temporário e é publicado sem sobrescrita |
+| Criar arquivo | Conversão, importação (spec 09) | Nasce num temporário e é publicado sem sobrescrita; o destino da importação fica dentro do workspace (garantia 8) |
 | Criar diretório | Projetos e pastas; pasta de imagens da conversão para MD (spec 08) | Falha se o nome já existir; a pasta de imagens nasce no temporário e é publicada sem sobrescrita |
-| Renomear e mover | Workspace, Entrada, importação a partir da Entrada | Sem sobrescrita; disco antes do banco |
+| Renomear e mover | Workspace, Entrada, importação a partir da Entrada | Sem sobrescrita; disco antes do banco; destino dentro do workspace (garantia 8) |
 | Enviar para a lixeira | Workspace, Reader, Entrada | Nunca apaga permanentemente |
 
 O Folio **nunca escreve dentro de um arquivo existente** do usuário: a 0.1.0 não edita documentos. Tudo o que o Folio grava por conta própria fica em `.folio/`.
@@ -89,6 +89,12 @@ Na abertura do workspace, o Folio esvazia `.folio/tmp/`. Os `.folio-tmp-*` fora 
 
 Para a limpeza não apagar o temporário de outra janela, a abertura do workspace pega um lock exclusivo em `.folio/lock` (`File::try_lock` da std). Se o lock já estiver com outra janela, o Folio não abre o mesmo workspace duas vezes: foca a janela que já está com ele.
 
+### 8. Destino dentro do workspace
+
+Todo destino de escrita que a interface escolhe (a pasta de "Mover para…", de arrastar e de importar) tem o **caminho canônico** dentro da **raiz canônica** do workspace, e é um diretório. Um `RelativePath` limpo não basta: uma pasta intermediária que é link simbólico para fora leva a escrita para fora, onde o Folio nunca devia gravar. O core confere antes de tocar no disco; o que falha não move nem copia nada (`OutsideWorkspace`).
+
+A conferência compara as formas canônicas, então um workspace cuja raiz é ela mesma um link (`~/Docs` apontando para outro disco) continua funcionando, e um link para dentro do workspace também. O caminho usado para escrever continua sendo o lógico, sob a raiz como o usuário a escolheu.
+
 ## Erros
 
 O `folio-core` distingue, num tipo de erro próprio, as falhas que esta spec define, para que a interface explique o motivo em vez de mostrar um erro genérico:
@@ -100,6 +106,7 @@ O `folio-core` distingue, num tipo de erro próprio, as falhas que esta spec def
 | `TrashUnavailable` | Lixeira do sistema falhou ou não existe |
 | `CopyMismatch` | Hash da cópia diferente da origem ao mover entre filesystems |
 | `WorkspaceInUse` | Lock de `.folio/lock` com outra janela |
+| `OutsideWorkspace` | O destino escolhido resolve para fora da raiz do workspace (garantia 8) |
 
 Erros de I/O do sistema (permissão, disco cheio) passam adiante com o caminho relativo do arquivo.
 

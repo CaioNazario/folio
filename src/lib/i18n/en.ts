@@ -290,6 +290,7 @@ export const en = {
     InboxNotFound: 'Folder not found: {{path}}',
     InboxDocumentNotFound: '{{name}} is no longer in the Inbox folder',
     NotADocument: 'The Folio does not open this format: {{name}}',
+    OutsideWorkspace: 'This destination is outside the workspace',
     Unreadable: 'The source app did not let the Folio read this file',
     ForbiddenRoot: '{{path}} cannot be a workspace: it is the system root or your home folder',
     NestedWorkspace: 'This folder is inside the workspace {{path}}',

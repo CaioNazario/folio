@@ -64,6 +64,8 @@ pub enum BridgeError {
     UnsafeStateDir {
         path: String,
     },
+    /// A destination chosen in the UI resolves outside the workspace.
+    OutsideWorkspace,
     /// `path` is relative to the workspace root.
     RelativeSymlink {
         path: String,
@@ -205,6 +207,7 @@ fn kind_only(error: &Error) -> Option<BridgeError> {
         Error::InvalidPosition => BridgeError::InvalidPosition,
         Error::MoveIntoItself => BridgeError::MoveIntoItself,
         Error::Unreadable => BridgeError::Unreadable,
+        Error::OutsideWorkspace => BridgeError::OutsideWorkspace,
         _ => return None,
     };
     Some(bridged)
@@ -476,6 +479,14 @@ mod tests {
         assert_eq!(
             bridged(error),
             json!({ "kind": "UnsafeStateDir", "path": "/home/ana/Folio/.folio" })
+        );
+    }
+
+    #[test]
+    fn bridges_outside_workspace_as_its_kind() {
+        assert_eq!(
+            bridged(Error::OutsideWorkspace),
+            json!({ "kind": "OutsideWorkspace" })
         );
     }
 

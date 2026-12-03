@@ -1,6 +1,7 @@
 //! The workspace: a vault-style directory marked by `.folio/`, its projects
 //! and folders (spec 03).
 
+mod checked_dir;
 mod contents;
 mod default_dir;
 pub(crate) mod icons;

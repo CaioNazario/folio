@@ -56,9 +56,10 @@ impl Workspace {
         dest: &RelativePath,
         inbox: &Path,
     ) -> Result<ImportReport> {
+        let dest_dir = self.checked_dir(Some(dest))?;
         let mut report = ImportReport::default();
         for source in sources {
-            report.add(self.import_one(source, dest, inbox)?);
+            report.add(self.import_one(source, dest, &dest_dir, inbox)?);
         }
         if !report.imported.is_empty() {
             self.update_index_after_disk(|conn| record_last_destination(conn, dest));
@@ -68,7 +69,13 @@ impl Workspace {
 
     /// One file: a document already in the workspace stays where it is, one
     /// of the inbox is moved (no two versions of it), any other is copied.
-    fn import_one(&self, source: &Path, dest: &RelativePath, inbox: &Path) -> Result<Outcome> {
+    fn import_one(
+        &self,
+        source: &Path,
+        dest: &RelativePath,
+        dest_dir: &Path,
+        inbox: &Path,
+    ) -> Result<Outcome> {
         let name = source.file_name().unwrap_or_default();
         if document_format(name).is_none() {
             return Ok(Outcome::Skipped);
@@ -80,7 +87,7 @@ impl Workspace {
             let moved = self.move_from_inbox(inbox, os_bytes::as_bytes(name), dest)?;
             return Ok(Outcome::Imported(moved));
         }
-        let copied = self.copy_in(source, name, &dest.resolve(self.root()))?;
+        let copied = self.copy_in(source, name, dest_dir)?;
         Ok(Outcome::Imported(self.index_arrived(&copied)?))
     }
 
@@ -209,6 +216,21 @@ mod tests {
             (report.imported.len(), report.skipped, report.unreadable),
             (1, 1, 0)
         );
+    }
+
+    #[test]
+    fn import_refuses_dest_that_is_a_symlink_outside_workspace() {
+        let s = setup();
+        let outside = s._env.dir("Outside");
+        std::os::unix::fs::symlink(&outside, s.workspace.root().join("Link")).unwrap();
+        let source = s.pendrive.join("Aula.txt");
+        fs::write(&source, "aula").unwrap();
+        let link = RelativePath::from_bytes("Link").unwrap();
+
+        let result = s.workspace.import_documents(&[source], &link, &s.inbox);
+
+        assert!(matches!(result, Err(crate::Error::OutsideWorkspace)));
+        assert_eq!(fs::read_dir(outside).unwrap().count(), 0);
     }
 
     #[test]

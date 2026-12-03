@@ -36,7 +36,7 @@ impl Workspace {
     pub fn move_document(&self, id: Uuid, parent: Option<&RelativePath>) -> Result<Document> {
         let doc = self.document_on_disk(id)?;
         self.ensure_movable(&doc, parent)?;
-        let dest_dir = parent.map_or_else(|| self.root().to_path_buf(), |p| p.resolve(self.root()));
+        let dest_dir = self.checked_dir(parent)?;
         let moved = move_with_suffix(&doc.path.resolve(self.root()), &dest_dir)?;
         let new_path = RelativePath::from_absolute(self.root(), &moved)?;
         self.update_index_after_disk(|conn| set_path(conn, id, &new_path));
@@ -183,6 +183,37 @@ mod tests {
 
         assert_eq!((moved.id, moved.path), (id, rel("Arquivo/Trabalho.pdf")));
         assert!(workspace.root().join("Arquivo/Trabalho.pdf").is_file());
+    }
+
+    #[test]
+    fn move_document_refuses_dest_that_is_a_symlink_outside_workspace() {
+        let env = TestEnv::new();
+        let workspace = env.open_workspace();
+        let id = indexed(&workspace, "Faculdade/Trabalho.pdf");
+        let outside = env.dir("Outside");
+        std::os::unix::fs::symlink(&outside, workspace.root().join("Link")).unwrap();
+
+        let result = workspace.move_document(id, Some(&rel("Link")));
+
+        assert!(matches!(result, Err(Error::OutsideWorkspace)));
+        assert!(workspace.root().join("Faculdade/Trabalho.pdf").is_file());
+        assert_eq!(std::fs::read_dir(outside).unwrap().count(), 0);
+    }
+
+    #[test]
+    fn move_document_accepts_dest_inside_workspace_through_symlinked_root() {
+        let env = TestEnv::new();
+        let real = env.dir("Disk/Folio");
+        let linked = env.home().join("Docs");
+        std::os::unix::fs::symlink(&real, &linked).unwrap();
+        let workspace = Workspace::open(&linked, &env.services).unwrap();
+        let id = indexed(&workspace, "Faculdade/Trabalho.pdf");
+        env.dir("Disk/Folio/Arquivo");
+
+        let moved = workspace.move_document(id, Some(&rel("Arquivo"))).unwrap();
+
+        assert_eq!(moved.path, rel("Arquivo/Trabalho.pdf"));
+        assert!(real.join("Arquivo/Trabalho.pdf").is_file());
     }
 
     #[test]

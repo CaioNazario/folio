@@ -79,6 +79,10 @@ pub enum Error {
     /// (spec 03, "Passos da abertura"): the state would land elsewhere.
     #[error("workspace state is a symlink: {0}")]
     UnsafeStateDir(PathBuf),
+    /// A destination chosen in the UI resolves outside the workspace (spec 01,
+    /// guarantee 8).
+    #[error("destination is outside the workspace")]
+    OutsideWorkspace,
     #[error("cannot read and write {0}")]
     PermissionDenied(PathBuf),
     #[error("a symlink with a relative target cannot change directory: {0}")]

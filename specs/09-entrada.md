@@ -87,6 +87,7 @@ Para documentos que estão em qualquer lugar do disco: um pendrive, outra pasta,
 - **Pelo seletor:** "Importar documento" (sidebar) e o card "Importar arquivos" (Home) abrem o seletor de arquivos do sistema (`tauri-plugin-dialog`), com seleção múltipla e filtro pelos quatro formatos.
 - **Arrastando:** soltar arquivos do gerenciador de arquivos na janela do Folio importa do mesmo jeito (evento de drag-and-drop do Tauri, que entrega os caminhos).
 - **Destino:** depois da seleção, a mesma lista de destinos do "Mover para…", com o último destino usado no topo, num diálogo ("Importar para…"): uma seleção ou um arraste não têm botão onde ancorar um dropdown. Soltar os arquivos sobre um projeto ou pasta da árvore já define o destino, sem o diálogo.
+- **Destino dentro do workspace:** o destino tem que resolver, depois de seguir os links simbólicos, para dentro da raiz do workspace (spec 01, garantia 8). Se não resolve, a importação inteira falha com `OutsideWorkspace` antes de copiar qualquer arquivo.
 - **Copia, não move:** a origem pode ser um pendrive ou a pasta de outro app, e o Folio não mexe em arquivo fora do workspace sem o usuário pedir. A cópia segue a garantia 2 da spec 01: temporário, sincronização, publicação sem sobrescrita, sufixo em colisão.
 - **Arquivos que não são documento** na seleção são ignorados, e o toast avisa: "2 arquivos ignorados: o Folio não abre esse formato".
 - **Arquivo que já está no workspace:** não é copiado; o toast avisa "Este documento já está no workspace" e o Folio o seleciona na árvore. Não é erro: numa seleção com vários arquivos, os outros seguem.
@@ -101,6 +102,7 @@ Para documentos que estão em qualquer lugar do disco: um pendrive, outra pasta,
 |---|---|
 | `InboxNotFound` | A pasta da Entrada não existe |
 | `Unreadable` | O app de origem não deixou o Folio ler o arquivo (Android: sem permissão, arquivo só na nuvem). Sem dados: o motivo vai para o log |
+| `OutsideWorkspace` | O destino de "Mover para…" ou da importação resolve para fora do workspace (spec 01, garantia 8): nada é movido nem copiado |
 | `InboxDocumentNotFound` | O arquivo da Entrada sumiu antes da ação (carrega o nome do arquivo: ele não tem id) |
 
 Mais os das specs 01 e 04 (`AlreadyExists`, `CopyMismatch`, `DocumentNotFound`...).
