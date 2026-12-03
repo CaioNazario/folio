@@ -44,6 +44,8 @@ Toda conversão é um leitor (spec 07) seguido de um escritor, ligados pelo mode
 origem ─▶ leitor do formato de origem ─▶ modelo de documento ─▶ escritor do formato de destino ─▶ destino
 ```
 
+O leitor de DOCX recusa como inválido o pacote cujo XML passa de 256 níveis de aninhamento (spec 07, DOCX), também na conversão.
+
 Com 4 leitores e 4 escritores, as 12 conversões saem das combinações. Melhorar um leitor melhora todas as conversões que saem daquele formato. É a mesma arquitetura do Pandoc, reproduzida em Rust com bibliotecas embarcáveis.
 
 A conversão reconstrói o documento: preserva texto, ordem e estrutura (títulos, listas, ênfase, tabelas, imagens, conforme o leitor de origem reconhece), mas não a aparência exata da origem: posições, colunas, espaçamento, alinhamento, cor e a fonte de cada trecho se perdem. Do PDF para o DOCX, a tipografia do documento (fonte e tamanho do corpo e de cada nível de título) é preservada.

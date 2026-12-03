@@ -164,6 +164,16 @@ mod tests {
     }
 
     #[test]
+    fn docx_nested_past_max_depth_is_invalid() {
+        let body = format!("{}{}", "<w:p>".repeat(300_000), "</w:p>".repeat(300_000));
+
+        assert_eq!(
+            failure(&docx(&body)),
+            ReadError::Failed("nested too deep".to_string())
+        );
+    }
+
+    #[test]
     fn read_docx_fails_with_read_failed_on_broken_zip() {
         assert!(matches!(
             failure(b"PK\x03\x04 quebrado"),

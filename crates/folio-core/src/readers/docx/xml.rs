@@ -68,6 +68,10 @@ impl Element {
     }
 }
 
+/// The deepest element nesting accepted. Real parts stay far below it; past
+/// it the tree would overflow the stack when walked or dropped.
+const MAX_DEPTH: usize = 256;
+
 /// The root element of `xml`.
 pub fn parse(xml: &str) -> Result<Element, ReadError> {
     let mut reader = Reader::from_str(xml);
@@ -75,7 +79,7 @@ pub fn parse(xml: &str) -> Result<Element, ReadError> {
     let mut stack = vec![Element::default()];
     loop {
         match reader.read_event().map_err(failed)? {
-            Event::Start(start) => stack.push(element_of(&start)?),
+            Event::Start(start) => open(&mut stack, element_of(&start)?)?,
             Event::Empty(start) => push_child(&mut stack, Node::Element(element_of(&start)?)),
             Event::End(_) => close(&mut stack)?,
             Event::Text(text) => push_text(&mut stack, &text.xml10_content()),
@@ -122,6 +126,15 @@ fn push_text(stack: &mut [Element], text: &str) {
     parent.children.push(Node::Text(text.to_string()));
 }
 
+/// Opens `element`; the synthetic document node is not a level.
+fn open(stack: &mut Vec<Element>, element: Element) -> Result<(), ReadError> {
+    if stack.len() > MAX_DEPTH {
+        return Err(ReadError::Failed("nested too deep".into()));
+    }
+    stack.push(element);
+    Ok(())
+}
+
 fn close(stack: &mut Vec<Element>) -> Result<(), ReadError> {
     let element = stack.pop().filter(|_| !stack.is_empty());
     let element = element.ok_or_else(|| ReadError::Failed("unbalanced end tag".into()))?;
@@ -152,4 +165,34 @@ fn root_of(mut stack: Vec<Element>) -> Result<Element, ReadError> {
 
 fn failed(error: impl std::fmt::Display) -> ReadError {
     ReadError::Failed(error.to_string())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn nested(depth: usize) -> String {
+        format!("{}{}", "<a>".repeat(depth), "</a>".repeat(depth))
+    }
+
+    #[test]
+    fn parse_fails_past_max_depth() {
+        let error = parse(&nested(300_000)).unwrap_err();
+
+        assert_eq!(error, ReadError::Failed("nested too deep".into()));
+    }
+
+    #[test]
+    fn parse_fails_one_level_past_max_depth() {
+        let error = parse(&nested(MAX_DEPTH + 1)).unwrap_err();
+
+        assert_eq!(error, ReadError::Failed("nested too deep".into()));
+    }
+
+    #[test]
+    fn parse_accepts_xml_at_max_depth() {
+        let root = parse(&nested(MAX_DEPTH)).unwrap();
+
+        assert_eq!(root.name, "a");
+    }
 }
