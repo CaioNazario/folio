@@ -206,6 +206,21 @@ mod tests {
     }
 
     #[test]
+    fn open_refuses_other_spellings_of_the_filesystem_root() {
+        let env = TestEnv::new();
+
+        let spellings = ["/..", "/../..", "/./", "/tmp/.."].map(Path::new);
+
+        for spelling in spellings {
+            let result = Workspace::open(spelling, &env.services);
+            assert!(
+                matches!(result, Err(Error::ForbiddenRoot(_))),
+                "{spelling:?} was not refused as the root"
+            );
+        }
+    }
+
+    #[test]
     fn open_refuses_home_dir() {
         let env = TestEnv::new();
         let home = env.home().to_path_buf();

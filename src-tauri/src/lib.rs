@@ -10,6 +10,8 @@ use tauri::{App, Manager};
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    #[cfg(all(unix, not(target_os = "android")))]
+    refuse_root();
     // Before any thread allocates (spec 08, "Execução").
     memory::tune_allocator();
     let builder = tauri::Builder::default();
@@ -31,6 +33,17 @@ pub fn run() {
         .invoke_handler(commands())
         .run(tauri::generate_context!())
         .expect("error while building tauri application");
+}
+
+/// Folio does not run as root (spec 03, "Ao iniciar o app"): it would leave
+/// root-owned files in the user's home and render documents as root.
+#[cfg(all(unix, not(target_os = "android")))]
+fn refuse_root() {
+    if !folio_core::privileges::is_root_user() {
+        return;
+    }
+    eprintln!("Folio does not run as root (sudo). Start it as your own user.");
+    std::process::exit(1);
 }
 
 /// Brings the window forward, unminimized.

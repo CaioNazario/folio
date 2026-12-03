@@ -19,7 +19,7 @@ pub fn validate_root(root: &Path, home: &Path) -> Result<()> {
     }
     // Before the permission check: `/` is never writable, but the reason to
     // refuse it is that scanning it would index the whole system.
-    if root.parent().is_none() || same_dir(root, home) {
+    if is_filesystem_root(root) || same_dir(root, home) {
         return Err(Error::ForbiddenRoot(root.to_path_buf()));
     }
     if access(root, Access::READ_OK | Access::WRITE_OK | Access::EXEC_OK).is_err() {
@@ -51,6 +51,12 @@ fn is_world_writable(path: &Path) -> bool {
 
 fn is_real_dir(path: &Path) -> bool {
     fs::symlink_metadata(path).is_ok_and(|meta| meta.is_dir())
+}
+
+/// `/`, however it is spelled: `/..` has a parent as text, but resolves to `/`.
+fn is_filesystem_root(path: &Path) -> bool {
+    let canonical = fs::canonicalize(path).unwrap_or_else(|_| PathBuf::from(path));
+    canonical.parent().is_none()
 }
 
 /// Compares canonical forms, so `~/x/..` or a symlink to the home still match.

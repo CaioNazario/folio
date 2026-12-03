@@ -20,6 +20,7 @@ pub mod metadata;
 pub mod model;
 pub mod paths;
 pub mod preferences;
+pub mod privileges;
 pub mod readers;
 pub mod recents;
 pub mod search;

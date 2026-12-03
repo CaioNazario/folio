@@ -17,6 +17,7 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 
 ### Fixed
 
+- Folio refuses to run as root (for example with `sudo`), which used to leave root-owned files in your home. `/..` and other spellings of `/` are also refused as a workspace.
 - A folder that every user of the machine can write in, such as `/tmp`, can no longer be chosen as a workspace: Folio shows an error asking for a folder of your own.
 - A database file that comes with a shared workspace is no longer trusted: triggers and views planted in it cannot run Folio's own SQL functions.
 - The `.folio` folder of a workspace and the database in it are now private to your user (`0700` and `0600`), and existing ones are tightened when the workspace opens.

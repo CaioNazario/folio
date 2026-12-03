@@ -56,6 +56,8 @@ Sem nenhum workspace no banco global, o app abre o diálogo de escolha da raiz:
 
 ### Ao iniciar o app
 
+O Folio **não roda como root**: com `sudo`, os arquivos de `.folio/`, as conversões e os arquivos movidos ficariam com dono root na home do usuário, e o WebKit renderizaria documentos não confiáveis como root. Ao detectar `euid == 0`, o app escreve a recusa no stderr ("Folio does not run as root (sudo). Start it as your own user.") e sai com código 1, antes de abrir qualquer coisa. Vale no desktop; no Android o app já roda com o uid próprio.
+
 Abre o último workspace aberto (`opened_at` mais novo no banco global, spec 02).
 
 **Workspace que não existe mais** (apagado, renomeado, disco desmontado): o app mostra "Workspace não encontrado: `<caminho>`", com "Tentar de novo" e "Escolher outro". O workspace **continua na lista**: um disco desmontado volta.
@@ -63,7 +65,7 @@ Abre o último workspace aberto (`opened_at` mais novo no banco global, spec 02)
 ### Passos da abertura
 
 1. **Confere que existe e é diretório.**
-2. **Recusa raiz perigosa:** a raiz do sistema (`/`) e a própria home não podem ser workspace ("Escolha uma pasta dentro da sua home"). O escaneamento delas indexaria o sistema inteiro. Vem antes da checagem de permissão: a `/` nunca é gravável, mas o motivo de recusá-la é este.
+2. **Recusa raiz perigosa:** a raiz do sistema (`/`, escrita de qualquer jeito: `/..` e `/tmp/..` também, porque a comparação é pelo caminho canônico) e a própria home não podem ser workspace ("Escolha uma pasta dentro da sua home"). O escaneamento delas indexaria o sistema inteiro. Vem antes da checagem de permissão: a `/` nunca é gravável, mas o motivo de recusá-la é este.
 3. **Confere que dá para ler e escrever** no diretório, e que nem todos os usuários da máquina podem escrever nele: um diretório com o bit `o+w` (como `/tmp`, com ou sem sticky) é recusado com `WorldWritableRoot`, porque outro usuário poderia plantar links e arquivos que o Folio varre, abre e converte ao lado.
 4. **Recusa workspace aninhado:** procura `.folio/` nos ancestrais (ver abaixo). Só conta um `.folio/` que seja diretório de verdade: um link com esse nome, que o passo 5 recusaria, não faz do ancestral um workspace.
 5. **Cria `.folio/`** se não existir. Vem antes do lock, que mora dentro dele. Se `.folio` já existe, tem que ser um diretório de verdade: um link simbólico (absoluto ou relativo) é recusado com `UnsafeStateDir`, sem criar nem apagar nada no alvo, porque a abertura esvazia `.folio/tmp/` e grava o banco ali. O mesmo vale para `tmp`, `lock` e `folio.db` dentro dela: um deles ser link também é recusado, antes do lock.
