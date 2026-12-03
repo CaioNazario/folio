@@ -1,11 +1,14 @@
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { expect, test } from 'vitest'
+import { afterEach, expect, test } from 'vitest'
+import i18n from 'i18next'
 import { pt } from '@/lib/i18n/pt'
 import { mockCommands, renderWithProviders } from '@/test-utils'
 import { WorkspaceGate } from './WorkspaceGate'
 
 const DEFAULT_DIR = '/home/caio/Documentos/Folio'
+
+afterEach(() => i18n.changeLanguage('pt-BR'))
 
 function renderGate(commands: Record<string, (args: unknown) => unknown>) {
   const calls = mockCommands({ get_default_workspace_dir: () => DEFAULT_DIR, ...commands })
@@ -39,7 +42,17 @@ test('creating the workspace opens the app', async () => {
   await user.click(screen.getByRole('button', { name: pt.workspace.setup.create }))
 
   expect(await screen.findByText('workspace aberto')).toBeInTheDocument()
-  expect(calls).toContainEqual({ cmd: 'create_workspace', args: { path: DEFAULT_DIR } })
+  expect(calls).toContainEqual({ cmd: 'create_workspace', args: { path: DEFAULT_DIR, defaultProject: 'Geral' } })
+})
+
+test('creating the workspace names the default project in the active language', async () => {
+  await i18n.changeLanguage('en')
+  const { calls, user } = renderGate({ open_last_workspace: () => false })
+  await screen.findByText(DEFAULT_DIR)
+  await user.click(screen.getByRole('button', { name: 'Create and open' }))
+
+  expect(await screen.findByText('workspace aberto')).toBeInTheDocument()
+  expect(calls).toContainEqual({ cmd: 'create_workspace', args: { path: DEFAULT_DIR, defaultProject: 'General' } })
 })
 
 test('a refused directory shows the reason', async () => {

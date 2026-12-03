@@ -272,6 +272,7 @@ export const en = {
       descriptionApp: 'Folio organizes your documents here, in projects and folders.',
       appFolder: 'Folio keeps a copy of each document you import. The originals stay where they were.',
       create: 'Create and open',
+      defaultProject: 'General',
       openAncestor: 'Open that workspace',
     },
     openFailed: 'The workspace could not be opened',

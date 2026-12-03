@@ -273,6 +273,7 @@ export const pt = {
       descriptionApp: 'O Folio organiza aqui os seus documentos, em projetos e pastas.',
       appFolder: 'O Folio guarda uma cópia de cada documento que você importa. Os originais continuam onde estavam.',
       create: 'Criar e abrir',
+      defaultProject: 'Geral',
       openAncestor: 'Abrir esse workspace',
     },
     openFailed: 'Não foi possível abrir o workspace',

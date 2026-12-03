@@ -4,6 +4,10 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 
 ## [Unreleased]
 
+### Added
+
+- A new workspace now starts with a default project, "Geral" ("General" in English), when its folder has no projects yet. Opening an existing workspace never creates anything.
+
 ### Changed
 
 - Each release now includes a `SHA256SUMS` file for the Linux packages, and the README explains how to check a download with it.

@@ -51,6 +51,7 @@ Sem nenhum workspace no banco global, o app abre o diálogo de escolha da raiz:
 - O usuário pode escolher outro diretório pelo seletor do sistema.
 - No Android o caminho não é exibido nem há seletor: o cartão mostra só um texto dizendo que o Folio guarda cópias dos documentos importados (`Design/specs/12-android.md`, "Escolha do workspace").
 - O default é criado só quando o usuário confirma.
+- **Projeto padrão:** quando o usuário confirma e a raiz não tem nenhum projeto (nenhuma subpasta visível), o core cria nela o projeto "Geral" ("General" em inglês), para o workspace novo não abrir vazio. O nome vem da interface, no idioma ativo, e o core o valida como qualquer nome digitado (`validate_name`): o backend continua sem devolver texto. Uma raiz que já tem projetos não ganha nenhum, e abrir um workspace que já existe nunca cria nada. Se o nome já estiver ocupado por um arquivo, o projeto não é criado e o workspace abre normalmente.
 - A escolha acontece no app, não no instalador, para funcionar igual com AppImage, AUR, .exe e Android.
 
 ### Ao iniciar o app

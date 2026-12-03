@@ -50,14 +50,19 @@ pub fn open_workspace(
 }
 
 /// Opens the workspace at `path`, creating the directory if needed: the
-/// confirmation of the first-run dialog.
+/// confirmation of the first-run dialog. `default_project` is the name, in
+/// the active language, of the project a new empty workspace starts with.
 #[tauri::command]
 pub fn create_workspace(
     app: AppHandle,
     state: State<'_, AppState>,
     path: PathBuf,
+    default_project: String,
 ) -> CommandResult<()> {
-    let opened = state.slot.create(&path, &state.services).map_err(bridged)?;
+    let opened = state
+        .slot
+        .create(&path, &state.services, &default_project)
+        .map_err(bridged)?;
     start(&app, opened);
     Ok(())
 }

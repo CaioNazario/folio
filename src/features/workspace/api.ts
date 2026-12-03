@@ -13,8 +13,10 @@ export function getDefaultWorkspaceDir(): Promise<string> {
   return invoke<string>('get_default_workspace_dir')
 }
 
-export function createWorkspace(path: string): Promise<void> {
-  return invoke('create_workspace', { path })
+// `defaultProject` names, in the active language, the project a new empty
+// workspace starts with (specs/03-workspace.md, "Primeira execução").
+export function createWorkspace(path: string, defaultProject: string): Promise<void> {
+  return invoke('create_workspace', { path, defaultProject })
 }
 
 export function openWorkspace(path: string): Promise<void> {

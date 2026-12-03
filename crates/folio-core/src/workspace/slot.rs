@@ -6,7 +6,7 @@ use std::fs;
 use std::path::Path;
 use std::sync::{Arc, PoisonError, RwLock};
 
-use super::Workspace;
+use super::{Workspace, validate_name};
 use crate::services::Services;
 use crate::{Error, Result};
 
@@ -40,10 +40,19 @@ impl WorkspaceSlot {
     }
 
     /// Creates the directory `root` when needed and opens it: the
-    /// confirmation of the first-run dialog.
-    pub fn create(&self, root: &Path, services: &Services) -> Result<Opened> {
+    /// confirmation of the first-run dialog. A root without projects gets
+    /// `default_project`, named by the UI in its language (spec 03).
+    pub fn create(
+        &self,
+        root: &Path,
+        services: &Services,
+        default_project: &str,
+    ) -> Result<Opened> {
+        let name = validate_name(default_project)?;
         fs::create_dir_all(root).map_err(|e| Error::io(root, e))?;
-        self.open(root, services)
+        let opened = self.open(root, services)?;
+        add_default_project(&opened.workspace, &name)?;
+        Ok(opened)
     }
 
     /// Opens `root`, or reuses it when it is the one already open.
@@ -66,6 +75,18 @@ impl WorkspaceSlot {
             workspace,
             fresh: true,
         })
+    }
+}
+
+/// Creates the project `name` when the root has none. A file already
+/// called `name` is left alone: the workspace just opens without it.
+fn add_default_project(workspace: &Workspace, name: &str) -> Result<()> {
+    if !workspace.list_dirs(None)?.is_empty() {
+        return Ok(());
+    }
+    match workspace.create_project(name) {
+        Err(Error::AlreadyExists(_)) => Ok(()),
+        created => created.map(drop),
     }
 }
 
@@ -131,7 +152,7 @@ mod tests {
         let root = env.services.home.join("Documentos/Folio");
         let slot = WorkspaceSlot::default();
 
-        let created = slot.create(&root, &env.services).unwrap();
+        let created = slot.create(&root, &env.services, "Geral").unwrap();
 
         assert!(root.is_dir());
         assert!(Arc::ptr_eq(&created.workspace, &slot.current().unwrap()));
@@ -150,5 +171,68 @@ mod tests {
         assert!(slot.current().is_none());
         let reopened = Workspace::open(&first, &env.services).unwrap();
         assert_eq!(reopened.root(), first);
+    }
+
+    fn project_names(workspace: &Workspace) -> Vec<String> {
+        let dirs = workspace.list_dirs(None).unwrap();
+        dirs.iter().map(|dir| dir.path.display()).collect()
+    }
+
+    #[test]
+    fn create_workspace_creates_default_project_in_empty_root() {
+        let env = TestEnv::new();
+        let root = env.home().join("Folio");
+        let slot = WorkspaceSlot::default();
+
+        let created = slot.create(&root, &env.services, "Geral").unwrap();
+
+        assert_eq!(project_names(&created.workspace), ["Geral"]);
+    }
+
+    #[test]
+    fn create_workspace_skips_default_project_when_root_has_folders() {
+        let env = TestEnv::new();
+        let root = env.dir("Folio");
+        env.dir("Folio/Trabalho");
+        let slot = WorkspaceSlot::default();
+
+        let created = slot.create(&root, &env.services, "Geral").unwrap();
+
+        assert_eq!(project_names(&created.workspace), ["Trabalho"]);
+    }
+
+    #[test]
+    fn open_workspace_never_creates_default_project() {
+        let env = TestEnv::new();
+        let slot = WorkspaceSlot::default();
+
+        let opened = slot.open(&env.dir("Folio"), &env.services).unwrap();
+
+        assert!(project_names(&opened.workspace).is_empty());
+    }
+
+    #[test]
+    fn create_workspace_refuses_invalid_default_project_name_before_touching_disk() {
+        let env = TestEnv::new();
+        let root = env.home().join("Folio");
+        let slot = WorkspaceSlot::default();
+
+        let result = slot.create(&root, &env.services, "a/b");
+
+        assert!(matches!(result, Err(Error::InvalidName(_))));
+        assert!(!root.exists());
+    }
+
+    #[test]
+    fn create_workspace_skips_default_project_when_a_file_has_the_name() {
+        let env = TestEnv::new();
+        let root = env.dir("Folio");
+        std::fs::write(root.join("Geral"), b"meu arquivo").unwrap();
+        let slot = WorkspaceSlot::default();
+
+        let created = slot.create(&root, &env.services, "Geral").unwrap();
+
+        assert!(project_names(&created.workspace).is_empty());
+        assert_eq!(std::fs::read(root.join("Geral")).unwrap(), b"meu arquivo");
     }
 }

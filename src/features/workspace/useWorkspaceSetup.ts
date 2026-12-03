@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { BridgeError } from '@/lib/bindings/BridgeError'
 import { isBridgeError } from '@/lib/i18n/errors'
 import { PickerError } from '@/lib/pickerError'
@@ -32,6 +33,7 @@ function useChooser(path: string | null, onChosen: (path: string) => void) {
 // The choose-root dialog: default directory preselected, the system picker
 // for another one, and the backend's reason when a choice is refused.
 export function useWorkspaceSetup(onOpened: () => void) {
+  const { t } = useTranslation()
   const { path, setPath } = useChosenDirectory()
   const [error, setError] = useState<BridgeError | null>(null)
   const run = (action: Promise<void>) =>
@@ -45,7 +47,7 @@ export function useWorkspaceSetup(onOpened: () => void) {
     error,
     pickerFailed,
     choose,
-    create: () => path && run(createWorkspace(path)),
+    create: () => path && run(createWorkspace(path, t('workspace.setup.defaultProject'))),
     openAncestor: (ancestor: string) => run(openWorkspace(ancestor)),
   }
 }
