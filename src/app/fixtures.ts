@@ -42,8 +42,10 @@ const LINKS: Record<string, object> = {
   '#nada': { kind: 'Anchor', fragment: 'nada' },
 }
 
-// The inbox of a workspace whose downloads folder has nothing new.
+// The inbox of a workspace whose downloads folder has nothing new, and its
+// empty trash.
 const INBOX_COMMANDS = {
+  list_trash: () => [],
   get_inbox_dir: () => '~/Downloads',
   is_inbox_hidden: () => false,
   list_inbox: () => [],

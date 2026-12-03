@@ -46,11 +46,9 @@ export function MoreMenu({ open, onOpenChange, title, onOpenConvert, ...actions 
         {files && <DropdownMenuItem onSelect={actions.onShowInFolder}>{t('document.showInFolder')}</DropdownMenuItem>}
         {files && <DropdownMenuItem onSelect={actions.onCopyFile}>{t('document.copyFile')}</DropdownMenuItem>}
         <DropdownMenuItem onSelect={actions.onProperties}>{t('document.properties')}</DropdownMenuItem>
-        {files && (
-          <DropdownMenuItem variant="danger" onSelect={actions.onTrash}>
-            {t('document.trash')}
-          </DropdownMenuItem>
-        )}
+        <DropdownMenuItem variant="danger" onSelect={actions.onTrash}>
+          {t('document.trash')}
+        </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   )

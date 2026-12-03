@@ -73,7 +73,7 @@ export function useDragOut() {
   return ({ id }: Target) => void dragDocumentOut(id).catch(report)
 }
 
-// "Mover para lixeira": straight to the system trash, which can restore it.
+// "Mover para lixeira": straight to the Folio trash, which can restore it.
 export function useTrashDocument(onTrashed: (document: Target) => void) {
   const { t } = useTranslation()
   const { show } = useToast()

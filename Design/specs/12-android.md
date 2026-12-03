@@ -1,6 +1,6 @@
 # 12 · Android
 
-A mesma UI das specs 01 a 11 num celular Android, com a sidebar numa **gaveta** (regra 6 de `00-visao-geral.md`). Esta spec só diz o que muda: o que ela não menciona segue igual ao desktop. O comportamento do backend no Android (pasta do workspace, lixeira, compartilhar) fica em `specs/` (ver "Fora desta spec").
+A mesma UI das specs 01 a 11 num celular Android, com a sidebar numa **gaveta** (regra 6 de `00-visao-geral.md`). Esta spec só diz o que muda: o que ela não menciona segue igual ao desktop. O comportamento do backend no Android (pasta do workspace, compartilhar) fica em `specs/` (ver "Fora desta spec").
 
 Referência: Redmi 12 (HyperOS 2, Android 15), 1080×2460 com densidade 2.75, ou seja, uns 393×895 px de CSS. Retrato é o caso principal; paisagem tem que funcionar, sem layout próprio.
 
@@ -32,7 +32,7 @@ Referência: Redmi 12 (HyperOS 2, Android 15), 1080×2460 com densidade 2.75, ou
 - A área principal ocupa a largura inteira. A sidebar sai do fluxo e vai para a gaveta.
 - **Barra superior:** 56px, `padding: 0 8px`, gap 4, fundo `--bg`, `border-bottom: 1px solid --line-3`.
   - À esquerda, o botão "Abrir menu": 44×44, sem borda nem fundo, ícone Lucide `menu` 20px `--tx-1`, hover e toque `--hover-3`, raio 12.
-  - No meio, o título da view (15/600 `--tx-1`, uma linha com ellipsis): "Documentos" na Home, "Entrada" na Entrada, o nome do documento na view de documento.
+  - No meio, o título da view (15/600 `--tx-1`, uma linha com ellipsis): "Documentos" na Home, "Entrada" na Entrada, "Lixeira" na Lixeira, o nome do documento na view de documento.
   - À direita, as ações da view (ver "Telas").
 - A barra superior substitui o cabeçalho de 56px da view de documento (5.1). Na Home e na Entrada ela vem por cima do conteúdo, e o título grande da página continua lá.
 
@@ -89,6 +89,9 @@ No layout de gaveta, todo menu (Mais, Converter, menu de contexto, idioma) abre 
 ### Entrada (`specs/09-entrada.md`)
 - Barra superior: "Abrir menu" e o título "Entrada". O conteúdo tem o padding da Home, e o resto segue a tela do desktop, com as linhas em toque longo para o menu.
 
+### Lixeira (`13-lixeira.md`)
+- Barra superior: "Abrir menu" e o título "Lixeira". O conteúdo tem o padding da Home, e o resto segue a tela do desktop. "Mover para lixeira" volta aos menus (folha inferior) de documento, de pasta e de arquivo da Entrada: a Lixeira do Folio vive dentro do workspace e não depende do sistema (`specs/11-lixeira.md`). "Restaurar" e "Esvaziar lixeira" têm altura mínima de 44px.
+
 ### Visualização de documento (05)
 - Barra superior: "Abrir menu", o nome do documento e o botão "Mais" (44×44, ícone `ellipsis-vertical` 20px `--tx-1`, sem borda nem fundo). O breadcrumb e o badge somem: o caminho continua em Propriedades.
 - "Converter" vira o primeiro item do menu Mais, "Converter para…". Ele fecha o Mais e abre a folha do Converter (5.2), com o cabeçalho e a nota de rodapé. Sem formatos disponíveis, o item aparece desabilitado.
@@ -132,7 +135,6 @@ O comportamento do backend no Android é especificado em `specs/`, cada um na su
 | Assunto | Spec | Até lá, na UI |
 |---|---|---|
 | Pasta do workspace fora da área privada do app (permissão de acesso a arquivos e seletor) | `specs/03-workspace.md` | Só o diretório padrão |
-| Lixeira (o Android não tem lixeira do sistema; hoje a exclusão é recusada com `TrashUnavailable`) | `specs/01-integridade.md` | "Mover para lixeira" some dos menus |
 | "Compartilhar via…" com o share sheet nativo, no lugar de "Copiar arquivo" e de arrastar para fora | `specs/10-compartilhamento.md` | "Copiar arquivo" some dos menus |
 | "Mostrar na pasta" | `specs/10-compartilhamento.md` | Some dos menus |
 | Importar: o seletor de arquivos do Android devolve URIs `content://`, não caminhos | `specs/09-entrada.md`, "Importação" | Já especificado: o `src-tauri` copia para um temporário e o core importa de lá |

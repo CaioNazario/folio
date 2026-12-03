@@ -27,6 +27,9 @@ export type WorkspaceSummary = { path: string; userName: string; fileCount: numb
 /** The inbox row; `count` is null until the first listing. */
 export type SidebarInbox = { count: number | null; active: boolean }
 
+/** The trash row; `count` is null until the first listing. */
+export type SidebarTrash = { count: number | null; active: boolean }
+
 export type SidebarData = {
   favorites: FavoriteItem[]
   recents: RecentItem[]
@@ -68,6 +71,7 @@ export type SidebarActions = {
   onHome: () => void
   onImport: () => void
   onOpenInbox: () => void
+  onOpenTrash: () => void
   onOpenDocument: (document: DocumentRef) => void
   onTogglePin: (target: PinTarget) => void
   documentMenu: DocumentMenuActions

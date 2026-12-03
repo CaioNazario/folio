@@ -20,12 +20,15 @@ import { InboxArea } from '@/features/inbox/components/InboxArea'
 import { inboxCount } from '@/features/inbox/inboxData'
 import { useInbox } from '@/features/inbox/useInbox'
 import { useImportFlow, useInboxArea } from './useInboxArea'
+import { EmptyTrashDialog } from '@/features/trash/components/EmptyTrashDialog'
+import { TrashArea } from '@/features/trash/components/TrashArea'
 import { NewProjectDialog } from '@/features/projects/components/NewProjectDialog'
 import { useNewProject } from '@/features/projects/useNewProject'
 import type { ConversionLink } from '@/lib/bindings/ConversionLink'
 import type { Document } from '@/lib/bindings/Document'
 import { useSidebar } from '@/features/sidebar/useSidebar'
 import { useMainView } from './useMainView'
+import { useTrashArea } from './useTrashArea'
 import { forDocument, useDocumentFiles } from './useDocumentFiles'
 import { useFolderMenu } from './useFolderMenu'
 import { useCopyShortcut } from './useCopyShortcut'
@@ -49,6 +52,7 @@ export function Shell() {
   const { openRef, openDocument, openInbox, goHome } = view
   const inbox = useInbox()
   const { reload, reloadRecents } = sidebar
+  const trash = useTrashArea(reload, view.trash)
   const events = useMemo(() => ({ onRecorded: reloadRecents, onNotFound: reload }), [reloadRecents, reload])
   const { document, content, retry, submitPassword, password } = useDocument(openRef, events)
   // A finished conversion opens the derivative, which the sidebar now lists.
@@ -71,8 +75,8 @@ export function Shell() {
   }
   const importing = useImportFlow(view, reload, sidebar.tree.reveal)
   const newProject = useNewProject(reload)
-  const files = useDocumentFiles(view, reload)
-  const folders = useFolderMenu(view, reload)
+  const files = useDocumentFiles(view, trash.reloadAll)
+  const folders = useFolderMenu(view, trash.reloadAll)
   useCopyShortcut(view.selectedId, files.onCopyFile)
   const drawer = useDrawerState(useDrawerLayout(), view)
   useOpenedFiles((item) => {
@@ -81,20 +85,21 @@ export function Shell() {
   })
   const now = new Date()
   const documentMenu = { onRename: files.onRename, onShowInFolder: files.onShowInFolder, onCopyFile: files.onCopyFile, onProperties: ({ id }: DocumentRef) => properties.open(id), onTrash: files.onTrash }
-  const actions = { documentMenu, folderMenu: folders.menu, documentDrag: files.drag, onHome: goHome, onImport: importing.pick, onOpenInbox: openInbox, onOpenDocument: openDocument, onTogglePin: sidebar.togglePin }
+  const actions = { documentMenu, folderMenu: folders.menu, documentDrag: files.drag, onHome: goHome, onImport: importing.pick, onOpenInbox: openInbox, onOpenTrash: view.openTrash, onOpenDocument: openDocument, onTogglePin: sidebar.togglePin }
   const homeActions = { onSeeAllRecents: view.openRecents, onConvert: homeConvert.picker.start, onImport: importing.pick, onNewProject: () => newProject.start(), onOpenDocument: openDocument, onToggleProject: sidebar.tree.toggle }
-  const inboxActions = useInboxArea(view, reload)
+  const inboxActions = useInboxArea(view, trash.reloadAll)
   const inboxRow = inbox.hidden ? null : { count: inboxCount(inbox.listing), active: view.inbox !== null }
   const homeData = { recents: sidebar.data.recents, projects: sidebar.tree.root.folders }
   let idle = <Home data={homeData} actions={homeActions} now={now} />
   if (view.recents) idle = <RecentsPage now={now} onOpenDocument={openDocument} />
+  if (view.trash) idle = <TrashArea items={trash.items} actions={trash.actions} now={now} />
   if (view.inbox) idle = <InboxArea inbox={inbox} preview={view.inbox.preview} reader={reader} actions={inboxActions} now={now} />
   return (
     <DrawerContext value={drawer}>
       <div className="flex h-screen w-full overflow-hidden bg-bg font-sans text-tx-2 android:pt-[env(safe-area-inset-top)] android:pr-[env(safe-area-inset-right)] android:pb-[env(safe-area-inset-bottom)] android:pl-[env(safe-area-inset-left)]">
-      <SidebarSlot data={sidebar.data} tree={sidebar.tree} inbox={inboxRow} actions={actions} selectedId={view.selectedId} now={now} />
+      <SidebarSlot data={sidebar.data} tree={sidebar.tree} inbox={inboxRow} trash={trash.row} actions={actions} selectedId={view.selectedId} now={now} />
       <main className="relative flex min-w-0 flex-1 flex-col">
-        {!document && !view.inbox?.preview && <TopBar inbox={view.inbox !== null} recents={view.recents} />}
+        {!document && !view.inbox?.preview && <TopBar inbox={view.inbox !== null} recents={view.recents} trash={view.trash} />}
         {document ? (
           <DocumentView document={document} content={content} reader={reader} actions={{ onCopyFile: forDocument(document, files.onCopyFile), onRename: forDocument(document, files.onRename), onTrash: forDocument(document, files.onTrash), onShowInFolder: forDocument(document, files.onShowInFolder), onConvert: conversion.onConvert, onRetry: retry, onLink, onPassword: submitPassword, onProperties: forDocument(document, ({ id }) => properties.open(id)) }} />
         ) : (
@@ -110,6 +115,7 @@ export function Shell() {
         <RenameDocumentDialog prompt={files.rename.prompt} extension={files.rename.extension} />
         <RenameFolderDialog prompt={folders.rename.prompt} />
         <TrashFolderDialog folder={folders.trash.asking} onConfirm={folders.trash.confirm} onClose={folders.trash.close} />
+        <EmptyTrashDialog open={trash.actions.asking} onConfirm={trash.actions.empty} onClose={trash.actions.close} />
         <ToastViewport />
       </main>
       </div>

@@ -61,6 +61,9 @@ Não existe no protótipo (`specs/09-entrada.md`, "Interface"). Logo abaixo do d
 - Clique: abre a Entrada na área principal
 - Some quando a pasta da Entrada está dentro do workspace aberto
 
+### Lixeira
+Comportamento em `specs/11-lixeira.md`; aparência em `13-lixeira.md`. Linha de navegação logo abaixo da Entrada (ícone `trash-2`, contagem de itens em Mono), que abre a Lixeira na área principal e fica selecionada enquanto ela está aberta.
+
 ### Projetos
 Cabeçalho: flex `space-between`, `padding: 10px 8px 6px`. Rótulo "Projetos" + contagem em Mono 11px `--tx-1` ("4").
 
@@ -100,7 +103,7 @@ Clique direito numa linha de projeto ou pasta, da árvore ou dos Favoritos (`spe
 1. **Renomear** (`specs/03-workspace.md`, "Operações em projetos e pastas"): o [diálogo de nome](06-components.md#diálogo-de-nome) "Renomear pasta", com o nome inteiro no campo. Renomeada, a árvore lista de novo e o toast confirma "Renomeado para {nome}".
 2. **Mostrar na pasta:** o gerenciador de arquivos abre o próprio diretório.
 3. **Ícone:** ver "Ícone de projeto e pasta".
-4. **Mover para lixeira** (cor `--danger`): pede confirmação, porque leva tudo o que está dentro. O Dialog "Mover para a lixeira" diz "{nome} e tudo o que está dentro vão para a lixeira do sistema, de onde podem ser restaurados." e tem o botão "Mover para lixeira" na variante Perigo. Confirmado, a pasta sai da árvore e o toast confirma "{nome} foi para a lixeira".
+4. **Mover para lixeira** (cor `--danger`): pede confirmação, porque leva tudo o que está dentro. O Dialog "Mover para a lixeira" diz "{nome} e tudo o que está dentro vão para a Lixeira do Folio, de onde podem ser restaurados. Depois de 30 dias, são apagados de vez." e tem o botão "Mover para lixeira" na variante Perigo. Confirmado, a pasta sai da árvore e o toast confirma "{nome} foi para a lixeira".
 
 Depois de renomear ou mandar para a lixeira, o documento aberto é lido de novo: o caminho dele pode ter mudado, ou ele pode ter ido junto para a lixeira (o palco mostra então "não está mais no disco", `specs/07-reader.md`).
 

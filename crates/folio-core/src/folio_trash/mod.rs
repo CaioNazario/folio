@@ -66,6 +66,7 @@ impl TrashOrigin {
 
 /// An item of the Folio trash, as the interface lists it.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, ts_rs::TS)]
+#[serde(rename_all = "camelCase")]
 #[ts(export)]
 pub struct TrashItem {
     pub id: String,
@@ -78,4 +79,7 @@ pub struct TrashItem {
     pub original_path: Option<String>,
     /// When it was deleted, in ms UTC.
     pub deleted_at: i64,
+    /// When it is deleted for good, in ms UTC: the interface shows the days
+    /// left without knowing the retention.
+    pub purge_at: i64,
 }

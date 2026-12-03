@@ -1,5 +1,6 @@
 //! Listing the Folio trash (spec 11).
 
+use super::purge::TRASH_RETENTION_MS;
 use super::{TrashItem, TrashKind, TrashOrigin};
 use crate::Result;
 use crate::paths::RelativePath;
@@ -25,6 +26,7 @@ impl Workspace {
 
 fn item_of(row: &rusqlite::Row<'_>) -> rusqlite::Result<TrashItem> {
     let original: Option<RelativePath> = row.get(1)?;
+    let deleted_at: i64 = row.get(5)?;
     let (kind, origin, name): (String, String, Vec<u8>) = (row.get(2)?, row.get(3)?, row.get(4)?);
     Ok(TrashItem {
         id: row.get(0)?,
@@ -32,12 +34,14 @@ fn item_of(row: &rusqlite::Row<'_>) -> rusqlite::Result<TrashItem> {
         kind: TrashKind::from_db(&kind),
         origin: TrashOrigin::from_db(&origin),
         original_path: original.map(|path| path.display()),
-        deleted_at: row.get(5)?,
+        deleted_at,
+        purge_at: deleted_at + TRASH_RETENTION_MS,
     })
 }
 
 #[cfg(test)]
 mod tests {
+    use crate::folio_trash::TRASH_RETENTION_MS;
     use crate::folio_trash::test_support::indexed;
     use crate::workspace::test_env::TestEnv;
 
@@ -55,5 +59,34 @@ mod tests {
 
         let names: Vec<_> = items.iter().map(|item| item.name.as_str()).collect();
         assert_eq!(names, ["B.pdf", "A.pdf"]);
+    }
+
+    #[test]
+    fn list_trash_reports_when_each_item_is_deleted_for_good() {
+        let env = TestEnv::new();
+        let workspace = env.open_workspace();
+        let doc = indexed(&workspace, "A.pdf");
+        env.clock.set(5_000);
+        workspace.trash_document(doc).unwrap();
+
+        let items = workspace.list_trash().unwrap();
+
+        assert_eq!(items[0].purge_at, 5_000 + TRASH_RETENTION_MS);
+    }
+
+    #[test]
+    fn trash_item_crosses_the_bridge_in_camel_case() {
+        let env = TestEnv::new();
+        let workspace = env.open_workspace();
+        let doc = indexed(&workspace, "A.pdf");
+        workspace.trash_document(doc).unwrap();
+
+        let items = workspace.list_trash().unwrap();
+
+        let json = serde_json::to_value(&items[0]).unwrap();
+        let keys: Vec<_> = json.as_object().unwrap().keys().cloned().collect();
+        assert!(
+            keys.contains(&"purgeAt".to_string()) && keys.contains(&"originalPath".to_string())
+        );
     }
 }

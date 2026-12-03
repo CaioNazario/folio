@@ -14,8 +14,13 @@ name: string, kind: TrashKind, origin: TrashOrigin,
  * Where it was, relative to the workspace; `None` for a file of the
  * inbox.
  */
-original_path: string | null, 
+originalPath: string | null, 
 /**
  * When it was deleted, in ms UTC.
  */
-deleted_at: number, };
+deletedAt: number, 
+/**
+ * When it is deleted for good, in ms UTC: the interface shows the days
+ * left without knowing the retention.
+ */
+purgeAt: number, };

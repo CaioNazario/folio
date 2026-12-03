@@ -30,11 +30,9 @@ export function DocumentContextMenu({ document, pin, children }: DocumentContext
         {files && <ContextMenuItem onSelect={() => actions.onShowInFolder(document)}>{t('document.showInFolder')}</ContextMenuItem>}
         {files && <ContextMenuItem onSelect={() => actions.onCopyFile(document)}>{t('document.copyFile')}</ContextMenuItem>}
         <ContextMenuItem onSelect={() => actions.onProperties(document)}>{t('document.properties')}</ContextMenuItem>
-        {files && (
-          <ContextMenuItem variant="danger" onSelect={() => actions.onTrash(document)}>
-            {t('document.trash')}
-          </ContextMenuItem>
-        )}
+        <ContextMenuItem variant="danger" onSelect={() => actions.onTrash(document)}>
+          {t('document.trash')}
+        </ContextMenuItem>
       </ContextMenuContent>
     </ContextMenu>
   )

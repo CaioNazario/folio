@@ -10,9 +10,10 @@ export function isAndroid(): boolean {
   }
 }
 
-// The trash, the file clipboard and the file manager that the menus hand a
-// file to (specs/10-compartilhamento.md). Android has none of them yet, so
-// those items do not show there (Design/specs/12-android.md, "Fora desta spec").
+// The file clipboard and the file manager that the menus hand a file to
+// (specs/10-compartilhamento.md). Android has neither yet, so those items do
+// not show there (Design/specs/12-android.md, "Fora desta spec"). The trash is
+// the Folio's own and shows everywhere (specs/11-lixeira.md).
 export const hasSystemFileActions = () => !isAndroid()
 
 // The system folder picker, which the dialog plugin does not have on Android

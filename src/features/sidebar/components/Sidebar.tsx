@@ -1,6 +1,6 @@
 import { useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { SidebarActions, SidebarData, SidebarInbox, TreeView } from '../types'
+import type { SidebarActions, SidebarData, SidebarInbox, SidebarTrash, TreeView } from '../types'
 import { useDocumentDrag } from '../useDocumentDrag'
 import { useSearch } from '../useSearch'
 import { BrowseSections } from './BrowseSections'
@@ -16,6 +16,8 @@ type SidebarProps = {
   tree: TreeView
   /** Null while the inbox folder is inside the workspace. */
   inbox: SidebarInbox | null
+  /** Absent in the shells that have no trash. */
+  trash?: SidebarTrash
   actions: SidebarActions
   selectedId: string | null
   now: Date
@@ -25,7 +27,7 @@ type SidebarProps = {
 }
 
 // Sidebar column (Design/specs/02-layout.md and 03-sidebar.md).
-export function Sidebar({ data, tree, inbox, actions, selectedId, now, collapsed, onCollapse }: SidebarProps) {
+export function Sidebar({ data, tree, inbox, trash, actions, selectedId, now, collapsed, onCollapse }: SidebarProps) {
   const { t } = useTranslation()
   const pinnedKeys = useMemo(() => new Set(data.favorites.map((item) => item.key)), [data.favorites])
   const scrollArea = useRef<HTMLDivElement>(null)
@@ -45,7 +47,7 @@ export function Sidebar({ data, tree, inbox, actions, selectedId, now, collapsed
           {search.active ? (
             <SearchResults search={search} selectedId={selectedId} onOpenDocument={actions.onOpenDocument} />
           ) : (
-            <BrowseSections data={data} tree={tree} inbox={inbox} actions={actions} pinnedKeys={pinnedKeys} selectedId={selectedId} now={now} />
+            <BrowseSections data={data} tree={tree} inbox={inbox} trash={trash} actions={actions} pinnedKeys={pinnedKeys} selectedId={selectedId} now={now} />
           )}
         </div>
       </RowContexts>

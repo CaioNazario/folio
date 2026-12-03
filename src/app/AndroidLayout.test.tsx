@@ -152,22 +152,22 @@ test('in the document view, Mais holds "Converter para…", which opens the conv
   expect(await screen.findByRole('menuitem', { name: new RegExp(pt.document.formats.pdf) })).toBeInTheDocument()
 })
 
-test('Android menus leave out the trash, the file clipboard and the file manager', async () => {
+test('Android menus leave out the file clipboard and the file manager, and keep the trash', async () => {
   const user = await renderApp()
   await user.click(menuButton())
   fireEvent.contextMenu(within(projects()).getByRole('button', { name: 'Leia-me.txt' }))
 
   const items = (await screen.findAllByRole('menuitem')).map((item) => item.textContent)
-  expect(items).toEqual([pt.sidebar.pin.add, pt.document.rename, pt.document.properties])
+  expect(items).toEqual([pt.sidebar.pin.add, pt.document.rename, pt.document.properties, pt.document.trash])
 })
 
-test('the menu of an Android folder keeps renaming and the icon', async () => {
+test('the menu of an Android folder keeps renaming, the icon and the trash', async () => {
   const user = await renderApp()
   await user.click(menuButton())
   fireEvent.contextMenu(within(projects()).getByRole('button', { name: 'Faculdade' }))
 
   const items = (await screen.findAllByRole('menuitem')).map((item) => item.textContent)
-  expect(items).toEqual([pt.sidebar.pin.remove, pt.document.rename, pt.folders.icon])
+  expect(items).toEqual([pt.sidebar.pin.remove, pt.document.rename, pt.folders.icon, pt.document.trash])
 })
 
 test('the preview of an inbox file has one top bar, its own', async () => {

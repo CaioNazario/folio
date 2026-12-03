@@ -29,11 +29,9 @@ export function FolderContextMenu({ folder, pin, children }: FolderContextMenuPr
         <ContextMenuItem onSelect={() => actions.onRename(folder)}>{t('document.rename')}</ContextMenuItem>
         {files && <ContextMenuItem onSelect={() => actions.onShowInFolder(folder)}>{t('document.showInFolder')}</ContextMenuItem>}
         <IconPicker current={folder.icon ?? null} onPick={(icon) => actions.onIcon(folder, icon)} />
-        {files && (
-          <ContextMenuItem variant="danger" onSelect={() => actions.onTrash(folder)}>
-            {t('document.trash')}
-          </ContextMenuItem>
-        )}
+        <ContextMenuItem variant="danger" onSelect={() => actions.onTrash(folder)}>
+          {t('document.trash')}
+        </ContextMenuItem>
       </ContextMenuContent>
     </ContextMenu>
   )

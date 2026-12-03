@@ -10,7 +10,7 @@ type MainView = ReturnType<typeof useMainView>
 
 // What the inbox's actions do to the rest of the window. A file moved into
 // the workspace shows up in the tree, and opens in the Reader when it was the
-// preview; a trashed preview goes back to the list.
+// preview; a trashed preview goes back to the list, and the trash lists it.
 export function useInboxArea(view: MainView, reloadSidebar: () => void) {
   const isPreview = (item: InboxItem) => view.inbox?.preview?.key === item.key
   return useInboxActions({
@@ -20,6 +20,7 @@ export function useInboxArea(view: MainView, reloadSidebar: () => void) {
       if (isPreview(item)) view.openDocument({ id, name })
     },
     onTrashed: (item) => {
+      reloadSidebar()
       if (isPreview(item)) view.openInbox()
     },
   })

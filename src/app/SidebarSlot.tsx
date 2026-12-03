@@ -20,6 +20,7 @@ function closing(actions: SidebarActions, close: () => void): SidebarActions {
     ...actions,
     onHome: then(actions.onHome),
     onOpenInbox: then(actions.onOpenInbox),
+    onOpenTrash: then(actions.onOpenTrash),
     onOpenDocument: then(actions.onOpenDocument),
   }
 }

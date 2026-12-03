@@ -2,11 +2,12 @@ import { useTranslation } from 'react-i18next'
 import { useDrawer } from '@/components/ui/drawer-context'
 import { MenuButton } from '@/components/ui/menu-button'
 
-type TopBarProps = { inbox: boolean; recents: boolean }
+type TopBarProps = { inbox: boolean; recents: boolean; trash?: boolean }
 
-function useTitle({ inbox, recents }: TopBarProps): string {
+function useTitle({ inbox, recents, trash }: TopBarProps): string {
   const { t } = useTranslation()
   if (inbox) return t('inbox.title')
+  if (trash) return t('trash.title')
   if (recents) return t('home.allRecents')
   return t('home.title')
 }
