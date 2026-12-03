@@ -67,6 +67,9 @@ pub(super) fn inbox_document(path: &Path, file_name: &OsStr) -> Result<Option<In
     let Some(format) = document_format(file_name) else {
         return Ok(None);
     };
+    if is_symlink(path) {
+        return Ok(None);
+    }
     let Some(facts) = read_facts(path)? else {
         return Ok(None);
     };
@@ -80,6 +83,13 @@ pub(super) fn inbox_document(path: &Path, file_name: &OsStr) -> Result<Option<In
         size: facts.size,
         modified_at: facts.modified_at,
     }))
+}
+
+/// A link is never an inbox document (spec 09): the inbox is outside the
+/// workspace, so it would point out of it, and moving it would give a
+/// different result depending on the disk.
+pub(super) fn is_symlink(path: &Path) -> bool {
+    fs::symlink_metadata(path).is_ok_and(|meta| meta.file_type().is_symlink())
 }
 
 /// The facts of `path`; `None` when the file is gone since the folder was
@@ -168,7 +178,7 @@ mod tests {
     }
 
     #[test]
-    fn list_inbox_follows_symlink_to_file() {
+    fn list_inbox_ignores_symlinks() {
         let dir = tempfile::tempdir().unwrap();
         let elsewhere = tempfile::tempdir().unwrap();
         fs::write(elsewhere.path().join("real.txt"), "doze bytes!!").unwrap();
@@ -178,10 +188,11 @@ mod tests {
         )
         .unwrap();
         std::os::unix::fs::symlink(elsewhere.path(), dir.path().join("pasta.txt")).unwrap();
+        fs::write(dir.path().join("Aula.txt"), "aula").unwrap();
 
         let doc = only(dir.path());
 
-        assert_eq!((doc.name.as_str(), doc.size), ("link.txt", 12));
+        assert_eq!(doc.name, "Aula.txt");
     }
 
     #[test]

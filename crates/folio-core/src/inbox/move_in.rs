@@ -40,7 +40,8 @@ impl Workspace {
 pub fn inbox_file(inbox: &Path, file_name: &[u8]) -> Result<PathBuf> {
     check_plain_file_name(file_name)?;
     let path = inbox.join(os_bytes::from_bytes(file_name));
-    if std::fs::symlink_metadata(&path).is_err() {
+    // A link is not an inbox document (spec 09): it counts as gone.
+    if std::fs::symlink_metadata(&path).is_err() || super::list::is_symlink(&path) {
         return Err(Error::InboxDocumentNotFound(path));
     }
     Ok(path)
@@ -114,6 +115,20 @@ mod tests {
         assert!(matches!(result, Err(Error::OutsideWorkspace)));
         assert!(s.inbox.join("Edital.txt").is_file());
         assert_eq!(fs::read_dir(outside).unwrap().count(), 0);
+    }
+
+    #[test]
+    fn move_from_inbox_refuses_a_symlink_as_a_missing_file() {
+        let s = setup();
+        let target = s._env.dir("Outside").join("real.txt");
+        fs::write(&target, "real").unwrap();
+        std::os::unix::fs::symlink(&target, s.inbox.join("link.txt")).unwrap();
+
+        let result = s.workspace.move_from_inbox(&s.inbox, b"link.txt", &s.dest);
+
+        assert!(matches!(result, Err(Error::InboxDocumentNotFound(_))));
+        assert!(fs::symlink_metadata(s.inbox.join("link.txt")).is_ok());
+        assert!(!s.workspace.root().join("Faculdade/link.txt").exists());
     }
 
     #[test]

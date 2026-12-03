@@ -22,7 +22,7 @@ A Entrada mostra os documentos da pasta Downloads sem transformá-la em workspac
 ### O que aparece
 
 - **Só o primeiro nível** da pasta, sem entrar em subpastas: Downloads costuma ter pastas extraídas de ZIPs, com centenas de arquivos que não foram baixados como documento.
-- **Só documentos**, com as regras da spec 04: os quatro formatos, documentos inválidos com aviso, protegidos por senha, links simbólicos para arquivo; ocultos e locks não aparecem.
+- **Só documentos**, com as regras da spec 04: os quatro formatos, documentos inválidos com aviso, protegidos por senha; ocultos e locks não aparecem. **Links simbólicos não aparecem:** a Entrada fica fora do workspace, então todo link é link para fora (spec 04), e mover um link daria um resultado diferente conforme o disco (mover o link no mesmo disco, copiar o conteúdo do alvo entre discos). Uma ação sobre um link que chegasse por um pedido direto falha como arquivo que sumiu (`InboxDocumentNotFound`).
 - **Downloads em andamento não aparecem.** Os navegadores baixam para um nome temporário e renomeiam no fim; o Folio esconde:
   - arquivos com extensão de download em andamento: `.part` (Firefox), `.crdownload` (Chrome, Chromium, Brave, Edge), `.download` (Safari), `.partial`, `.opdownload` (Opera);
   - o arquivo `X` enquanto existir ao lado um `X.part` ou `X.crdownload`: o Firefox cria o arquivo final vazio antes de terminar, e ele apareceria como documento inválido.
@@ -40,7 +40,7 @@ Dentro do workspace não há watcher (spec 05): a Entrada é a única pasta obse
 
 ### Identidade
 
-Documentos da Entrada não estão em nenhum índice e não têm id estável. A interface se refere a eles pelo nome do arquivo, que é único dentro da pasta. Antes de qualquer ação, o core confere que o nome é um nome de arquivo simples (sem `/`, sem ser `.` ou `..`, o que tiraria a ação da pasta; senão, `InvalidName`) e que o arquivo ainda existe; se não existe, devolve `InboxDocumentNotFound` e relista.
+Documentos da Entrada não estão em nenhum índice e não têm id estável. A interface se refere a eles pelo nome do arquivo, que é único dentro da pasta. Antes de qualquer ação, o core confere que o nome é um nome de arquivo simples (sem `/`, sem ser `.` ou `..`, o que tiraria a ação da pasta; senão, `InvalidName`) e que o arquivo ainda existe e não é link simbólico; se não existe, devolve `InboxDocumentNotFound` e relista.
 
 ### Ações
 
