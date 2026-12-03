@@ -47,6 +47,7 @@ macro_rules! command_list {
             $crate::commands::conversion::cancel_conversion,
             $crate::commands::inbox::get_inbox_dir,
             $crate::commands::inbox::is_inbox_hidden,
+            $crate::commands::inbox::pick_inbox_dir,
             $crate::commands::inbox::set_inbox_dir,
             $crate::commands::inbox::list_inbox,
             $crate::commands::inbox::move_from_inbox,

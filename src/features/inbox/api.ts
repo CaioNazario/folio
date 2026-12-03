@@ -43,10 +43,11 @@ export function onFilesDropped(handler: (paths: string[], point: DropPoint) => v
   );
 }
 
-// System folder picker for "Trocar pasta"; null when cancelled.
-export async function pickInboxDir(): Promise<string | null> {
-  const chosen = await guardPicker(() => open({ directory: true }));
-  return typeof chosen === "string" ? chosen : null;
+// System folder picker for "Trocar pasta", opened by the Rust side, which
+// grants the folder to `setInboxDir` (the backend refuses any other path);
+// null when cancelled.
+export function pickInboxDir(): Promise<string | null> {
+  return guardPicker(() => invoke<string | null>("pick_inbox_dir"));
 }
 
 // Lists the inbox and starts the live watch: changes arrive as `inbox` events.

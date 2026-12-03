@@ -2,6 +2,7 @@
 //! it a workspace (spec 09, "Entrada").
 
 mod changes;
+mod chosen;
 mod destination;
 mod import;
 mod list;
@@ -13,6 +14,7 @@ mod trash;
 mod watch;
 
 pub use changes::ListingTracker;
+pub use chosen::InboxPick;
 pub use import::ImportReport;
 pub use list::{InboxDocument, list_inbox};
 pub use location::{default_inbox_dir, inbox_is_hidden};

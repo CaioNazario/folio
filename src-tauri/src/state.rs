@@ -8,7 +8,7 @@ use folio_core::clock::SystemClock;
 use folio_core::conversion::{ConversionEvent, ConversionQueue};
 use folio_core::db::GlobalDb;
 use folio_core::ids::UuidV7Ids;
-use folio_core::inbox::InboxWatcher;
+use folio_core::inbox::{InboxPick, InboxWatcher};
 use folio_core::integrity::SystemTrash;
 use folio_core::services::Services;
 use folio_core::workspace::{FolioDirStore, Workspace, WorkspaceSlot};
@@ -21,6 +21,8 @@ pub struct AppState {
     pub services: Services,
     /// The open workspace: one per window, and 0.1.0 has one window.
     pub slot: WorkspaceSlot,
+    /// The inbox folder the user picked last (spec 09).
+    pub inbox_pick: InboxPick,
     /// Conversions, one at a time in the background (spec 08).
     pub conversions: ConversionQueue,
     /// Watches the inbox folder while the inbox is listed (spec 09).
@@ -54,6 +56,7 @@ pub fn build(app: &AppHandle) -> Result<AppState, Box<dyn std::error::Error>> {
     Ok(AppState {
         services,
         slot: WorkspaceSlot::default(),
+        inbox_pick: InboxPick::default(),
         conversions: ConversionQueue::new(conversion_emitter(app.clone())),
         inbox_watcher: Mutex::default(),
         #[cfg(desktop)]

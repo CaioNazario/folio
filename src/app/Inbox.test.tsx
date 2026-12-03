@@ -71,7 +71,7 @@ test('a missing inbox folder offers to choose another', async () => {
 })
 
 test('changing the folder stores it and lists the inbox again', async () => {
-  const { calls, user } = await openInbox({ 'plugin:dialog|open': () => '/home/ana/Baixados' })
+  const { calls, user } = await openInbox({ pick_inbox_dir: () => '/home/ana/Baixados' })
   await user.click(main().getByRole('button', { name: pt.inbox.changeDir }))
 
   expect(calls).toContainEqual({ cmd: 'set_inbox_dir', args: { dir: '/home/ana/Baixados' } })

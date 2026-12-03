@@ -68,15 +68,48 @@ pub fn is_inbox_hidden(app: AppHandle, state: State<'_, AppState>) -> CommandRes
     Ok(inbox_is_hidden(&dir, workspace.root()))
 }
 
-/// Chooses the inbox folder; the UI lists again afterwards.
+/// Chooses the inbox folder; the UI lists again afterwards. Only the default
+/// folder, the one just picked in `pick_inbox_dir` or the stored one is
+/// accepted (`PathNotChosen` otherwise).
 #[tauri::command]
-pub fn set_inbox_dir(state: State<'_, AppState>, dir: PathBuf) -> CommandResult<()> {
+pub fn set_inbox_dir(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    dir: PathBuf,
+) -> CommandResult<()> {
+    let downloads = app.path().download_dir().ok();
+    let default = default_inbox_dir(downloads.as_deref(), &state.services.home);
     drop_watcher(&state);
     state
-        .services
-        .global
-        .set_inbox_location(&dir)
+        .inbox_pick
+        .set_location(&dir, &default, &state.services.global)
         .map_err(bridged)
+}
+
+/// The system folder picker for "Trocar pasta", which grants the folder it
+/// returns to `set_inbox_dir`. `null` when the user cancels, and always on
+/// Android, which has no picker.
+#[cfg(desktop)]
+#[tauri::command]
+pub async fn pick_inbox_dir(
+    app: AppHandle,
+    state: State<'_, AppState>,
+) -> CommandResult<Option<String>> {
+    use tauri_plugin_dialog::DialogExt;
+    let Some(picked) = app.dialog().file().blocking_pick_folder() else {
+        return Ok(None);
+    };
+    let Ok(path) = picked.into_path() else {
+        return Ok(None);
+    };
+    state.inbox_pick.choose(path.clone());
+    Ok(Some(path.display().to_string()))
+}
+
+#[cfg(not(desktop))]
+#[tauri::command]
+pub async fn pick_inbox_dir() -> CommandResult<Option<String>> {
+    Ok(None)
 }
 
 /// Lists the inbox and starts watching it; changes arrive as `inbox` events.

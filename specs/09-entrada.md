@@ -15,7 +15,7 @@ A Entrada mostra os documentos da pasta Downloads sem transformá-la em workspac
 
 - **Padrão:** `XDG_DOWNLOAD_DIR` (lido de `~/.config/user-dirs.dirs` pelo `download_dir` do Tauri, como a pasta de documentos da spec 03), com fallback `~/Downloads`.
 - Guardada no banco global, na preferência `inbox.location` (spec 02): é o único caminho absoluto fora da lista de workspaces, porque pertence à máquina, não ao workspace.
-- O usuário pode trocar a pasta pelo cabeçalho da Entrada ("Trocar pasta").
+- O usuário pode trocar a pasta pelo cabeçalho da Entrada ("Trocar pasta"). O seletor de pasta abre no Rust (`pick_inbox_dir`, que concede o caminho escolhido), como o de workspace (spec 03): o backend só guarda como pasta da Entrada o diretório padrão, o que o usuário acabou de escolher no seletor ou o que já está guardado no banco global. Qualquer outro caminho, como um que o WebView inventasse, é recusado com `PathNotChosen`. A concessão vale até a próxima escolha, para permitir tentar de novo. No Android não há seletor, e a pasta continua sendo a padrão.
 - **Pasta que não existe:** a Entrada mostra "Pasta não encontrada: `<caminho>`", com "Escolher pasta".
 - **Pasta dentro do workspace aberto** (ou a própria raiz dele, comparando o caminho por componentes): a Entrada some da sidebar. Aqueles documentos já estão no workspace, e mostrá-los duas vezes confundiria.
 
@@ -104,6 +104,7 @@ Para documentos que estão em qualquer lugar do disco: um pendrive, outra pasta,
 | `InboxNotFound` | A pasta da Entrada não existe |
 | `Unreadable` | O app de origem não deixou o Folio ler o arquivo (Android: sem permissão, arquivo só na nuvem). Sem dados: o motivo vai para o log |
 | `OutsideWorkspace` | O destino de "Mover para…" ou da importação resolve para fora do workspace (spec 01, garantia 8): nada é movido nem copiado |
+| `PathNotChosen` | O caminho de `set_inbox_dir` não é o padrão, nem o já guardado, nem o escolhido no seletor (nada é guardado) |
 | `InboxDocumentNotFound` | O arquivo da Entrada sumiu antes da ação (carrega o nome do arquivo: ele não tem id) |
 
 Mais os das specs 01 e 04 (`AlreadyExists`, `CopyMismatch`, `DocumentNotFound`...).
