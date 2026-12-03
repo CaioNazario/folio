@@ -24,6 +24,9 @@ pub struct WorkspaceState {
     pub guard: WorkspaceGuard,
 }
 
+/// What `.folio/` holds, none of which may be a symlink.
+const STATE_FILES: [&str; 3] = ["tmp", "lock", "folio.db"];
+
 /// State in `<workspace>/.folio/`: `folio.db`, `tmp/` and `lock`.
 pub struct FolioDirStore;
 
@@ -31,6 +34,9 @@ impl WorkspaceStore for FolioDirStore {
     fn open(&self, root: &Path, migrations: &[&str]) -> Result<WorkspaceState> {
         let folio = root.join(FOLIO_DIR);
         create_dir_if_missing(&folio)?;
+        STATE_FILES
+            .iter()
+            .try_for_each(|name| refuse_symlink(&folio.join(name)))?;
         // The lock comes before the database: another window's open is
         // refused before anything here is touched (spec 01, guarantee 7).
         let guard = WorkspaceGuard::acquire(&folio)?;
@@ -39,10 +45,20 @@ impl WorkspaceStore for FolioDirStore {
     }
 }
 
-/// `.folio/` is Folio's own directory, so finding it already there is normal.
+/// `.folio/` is Folio's own directory, so finding it already there is normal,
+/// as long as it is a real directory: a symlink would send the state (and the
+/// emptying of `tmp/`) to wherever it points.
 fn create_dir_if_missing(dir: &Path) -> Result<()> {
     match fs::create_dir(dir) {
-        Err(e) if e.kind() != io::ErrorKind::AlreadyExists => Err(Error::io(dir, e)),
+        Err(e) if e.kind() != io::ErrorKind::AlreadyExists => return Err(Error::io(dir, e)),
+        _ => {}
+    }
+    refuse_symlink(dir)
+}
+
+fn refuse_symlink(path: &Path) -> Result<()> {
+    match fs::symlink_metadata(path) {
+        Ok(meta) if meta.file_type().is_symlink() => Err(Error::UnsafeStateDir(path.to_path_buf())),
         _ => Ok(()),
     }
 }

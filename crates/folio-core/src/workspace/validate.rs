@@ -30,12 +30,17 @@ pub fn validate_root(root: &Path, home: &Path) -> Result<()> {
     Ok(())
 }
 
-/// The nearest ancestor of `root` that is itself a workspace.
+/// The nearest ancestor of `root` that is itself a workspace: one whose
+/// `.folio` is a real directory (a symlink is never opened, so it marks nothing).
 fn enclosing_workspace(root: &Path) -> Option<PathBuf> {
     root.ancestors()
         .skip(1)
-        .find(|ancestor| ancestor.join(FOLIO_DIR).is_dir())
+        .find(|ancestor| is_real_dir(&ancestor.join(FOLIO_DIR)))
         .map(Path::to_path_buf)
+}
+
+fn is_real_dir(path: &Path) -> bool {
+    fs::symlink_metadata(path).is_ok_and(|meta| meta.is_dir())
 }
 
 /// Compares canonical forms, so `~/x/..` or a symlink to the home still match.

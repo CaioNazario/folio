@@ -12,6 +12,7 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 ### Fixed
 
 - A DOCX whose XML is nested hundreds of thousands of levels deep no longer crashes Folio: past 256 levels it is refused as an invalid document.
+- A workspace whose `.folio` (or `tmp`, `lock` or `folio.db` inside it) is a symbolic link is no longer opened: Folio shows an error instead of emptying and writing into the folder the link points to.
 - On Android, a file the source app does not let Folio read is now reported as such: an import counts it apart from the ignored formats, with its own toast, and "Open with" shows an access error instead of the raw `content://` address.
 
 ## [0.1.0] - 2026-11-29

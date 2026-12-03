@@ -122,7 +122,7 @@ Caminhos absolutos só existem no banco global.
 
 O local do estado do workspace fica atrás de uma trait no core, para que a diferença entre plataformas seja detalhe de implementação:
 
-- **`.folio/` no workspace** (Linux e Windows): o banco em `<workspace>/.folio/folio.db`, o temporário em `.folio/tmp/`, o lock em `.folio/lock`.
+- **`.folio/` no workspace** (Linux e Windows): o banco em `<workspace>/.folio/folio.db`, o temporário em `.folio/tmp/`, o lock em `.folio/lock`. Os quatro têm que ser arquivos e diretórios de verdade: um link simbólico no lugar de qualquer um deles recusa a abertura (`UnsafeStateDir`, spec 03), porque o Folio apaga o conteúdo de `tmp/` e grava o banco ali, e um link o levaria para fora do workspace.
 - **Storage interno** (futuro, Android com pasta externa via SAF): o banco no storage interno do app, indexado pelo id do workspace, porque o SQLite precisa de um caminho de arquivo real. Especificado com a versão Android.
 
 Na 0.1.0 a única implementação é a de `.folio/` (`FolioDirStore`), testada em diretório temporário; as operações só de banco são testadas com SQLite em memória.

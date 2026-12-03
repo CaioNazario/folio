@@ -75,6 +75,10 @@ pub enum Error {
     ForbiddenRoot(PathBuf),
     #[error("directory is inside the workspace {ancestor}")]
     NestedWorkspace { ancestor: PathBuf },
+    /// `.folio`, or `tmp`, `lock` or `folio.db` inside it, is a symlink
+    /// (spec 03, "Passos da abertura"): the state would land elsewhere.
+    #[error("workspace state is a symlink: {0}")]
+    UnsafeStateDir(PathBuf),
     #[error("cannot read and write {0}")]
     PermissionDenied(PathBuf),
     #[error("a symlink with a relative target cannot change directory: {0}")]

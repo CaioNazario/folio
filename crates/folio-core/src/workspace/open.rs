@@ -194,6 +194,71 @@ mod tests {
         assert!(matches!(result, Err(Error::NestedWorkspace { ancestor }) if ancestor == outer));
     }
 
+    /// A workspace root whose `.folio` is a symlink to `elsewhere`, a
+    /// directory with a `tmp/` of its own.
+    fn root_with_linked_state(env: &TestEnv, link_target: &Path) -> (PathBuf, PathBuf) {
+        let elsewhere = env.dir("Elsewhere");
+        fs::create_dir(elsewhere.join("tmp")).unwrap();
+        fs::write(elsewhere.join("tmp/precious.txt"), "keep").unwrap();
+        let root = env.dir("Shared");
+        std::os::unix::fs::symlink(link_target, root.join(".folio")).unwrap();
+        (root, elsewhere)
+    }
+
+    #[test]
+    fn opening_fails_when_folio_dir_is_a_symlink() {
+        let env = TestEnv::new();
+        let elsewhere = env.home().join("Elsewhere");
+        let (root, _) = root_with_linked_state(&env, &elsewhere);
+
+        let result = Workspace::open(&root, &env.services);
+
+        let link = root.join(".folio");
+        assert!(matches!(result, Err(Error::UnsafeStateDir(path)) if path == link));
+        assert!(elsewhere.join("tmp/precious.txt").is_file());
+        assert!(!elsewhere.join("folio.db").exists());
+    }
+
+    #[test]
+    fn opening_fails_when_folio_dir_is_a_relative_symlink() {
+        let env = TestEnv::new();
+        let (root, elsewhere) = root_with_linked_state(&env, Path::new("../Elsewhere"));
+
+        let result = Workspace::open(&root, &env.services);
+
+        let link = root.join(".folio");
+        assert!(matches!(result, Err(Error::UnsafeStateDir(path)) if path == link));
+        assert!(elsewhere.join("tmp/precious.txt").is_file());
+    }
+
+    #[test]
+    fn opening_fails_when_folio_tmp_is_a_symlink() {
+        let env = TestEnv::new();
+        let elsewhere = env.dir("Elsewhere");
+        fs::write(elsewhere.join("precious.txt"), "keep").unwrap();
+        let root = env.dir("Shared");
+        fs::create_dir(root.join(".folio")).unwrap();
+        std::os::unix::fs::symlink(&elsewhere, root.join(".folio/tmp")).unwrap();
+
+        let result = Workspace::open(&root, &env.services);
+
+        let link = root.join(".folio/tmp");
+        assert!(matches!(result, Err(Error::UnsafeStateDir(path)) if path == link));
+        assert!(elsewhere.join("precious.txt").is_file());
+    }
+
+    #[test]
+    fn symlinked_folio_dir_above_does_not_count_as_enclosing_workspace() {
+        let env = TestEnv::new();
+        let outer = env.dir("Folio");
+        std::os::unix::fs::symlink(env.dir("Elsewhere"), outer.join(".folio")).unwrap();
+        let inner = env.dir("Folio/Faculdade");
+
+        let result = Workspace::open(&inner, &env.services);
+
+        assert!(result.is_ok_and(|workspace| workspace.root() == inner));
+    }
+
     #[test]
     fn open_creates_folio_dir_tmp_and_database() {
         let env = TestEnv::new();

@@ -293,6 +293,7 @@ export const en = {
     Unreadable: 'The source app did not let the Folio read this file',
     ForbiddenRoot: '{{path}} cannot be a workspace: it is the system root or your home folder',
     NestedWorkspace: 'This folder is inside the workspace {{path}}',
+    UnsafeStateDir: '{{path}} is a symbolic link: the Folio does not open this workspace',
     PermissionDenied: 'No permission to read and write {{path}}',
     RelativeSymlink: 'The link {{path}} points to a relative path and cannot change folders',
     DocumentNotFound: 'This document is no longer on disk',

@@ -60,6 +60,10 @@ pub enum BridgeError {
     PermissionDenied {
         path: String,
     },
+    /// `path` is the symlink found where the workspace keeps its state.
+    UnsafeStateDir {
+        path: String,
+    },
     /// `path` is relative to the workspace root.
     RelativeSymlink {
         path: String,
@@ -124,6 +128,7 @@ pub enum BridgeError {
 impl From<&Error> for BridgeError {
     fn from(error: &Error) -> Self {
         path_only(error)
+            .or_else(|| state_only(error))
             .or_else(|| document_only(error))
             .or_else(|| conversion(error))
             .or_else(|| kind_only(error))
@@ -144,12 +149,21 @@ fn path_only(error: &Error) -> Option<BridgeError> {
             path: text(ancestor),
         },
         Error::PermissionDenied(path) => BridgeError::PermissionDenied { path: text(path) },
-        Error::NewerDatabase(path) => BridgeError::NewerDatabase { path: text(path) },
         Error::RelativeSymlink(path) => BridgeError::RelativeSymlink {
             path: path.display(),
         },
-        Error::Database { path, .. } => BridgeError::Database { path: text(path) },
         Error::Io { path, .. } => BridgeError::Io { path: text(path) },
+        _ => return None,
+    };
+    Some(bridged)
+}
+
+/// The errors about the state a workspace keeps, with nothing but a path.
+fn state_only(error: &Error) -> Option<BridgeError> {
+    let bridged = match error {
+        Error::UnsafeStateDir(path) => BridgeError::UnsafeStateDir { path: text(path) },
+        Error::NewerDatabase(path) => BridgeError::NewerDatabase { path: text(path) },
+        Error::Database { path, .. } => BridgeError::Database { path: text(path) },
         _ => return None,
     };
     Some(bridged)
@@ -453,6 +467,16 @@ mod tests {
 
             assert_eq!(bridged(error), json!({ "kind": kind, "path": path }));
         }
+    }
+
+    #[test]
+    fn bridges_unsafe_state_dir_with_its_path() {
+        let error = Error::UnsafeStateDir(PathBuf::from("/home/ana/Folio/.folio"));
+
+        assert_eq!(
+            bridged(error),
+            json!({ "kind": "UnsafeStateDir", "path": "/home/ana/Folio/.folio" })
+        );
     }
 
     #[test]
