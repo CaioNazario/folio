@@ -90,4 +90,50 @@ mod tests {
         assert_eq!(folders, [("Faculdade", 2), ("Trabalho", 1)]);
         assert_eq!(documents, ["Solto.txt"]);
     }
+
+    fn document_names(workspace: &Workspace) -> Vec<String> {
+        let contents = workspace.dir_contents(None).unwrap();
+        contents.documents.into_iter().map(|doc| doc.name).collect()
+    }
+
+    #[test]
+    fn tree_hides_file_symlink_pointing_outside_workspace() {
+        let env = TestEnv::new();
+        let workspace = env.open_workspace();
+        let secret = env.dir("Fora").join("segredo.txt");
+        std::fs::write(&secret, b"segredo").unwrap();
+        std::os::unix::fs::symlink(&secret, workspace.root().join("notas.txt")).unwrap();
+        indexed(&workspace, &["Meu.txt"]);
+
+        workspace
+            .full_scan(
+                crate::indexing::ScanOptions {
+                    remove_temp_files: true,
+                },
+                &mut |_| {},
+            )
+            .unwrap();
+
+        assert_eq!(document_names(&workspace), ["Meu.txt"]);
+    }
+
+    #[test]
+    fn tree_shows_file_symlink_pointing_inside_workspace() {
+        let env = TestEnv::new();
+        let workspace = env.open_workspace();
+        indexed(&workspace, &["Contas/Boleto.txt"]);
+        let target = workspace.root().join("Contas/Boleto.txt");
+        std::os::unix::fs::symlink(target, workspace.root().join("Atalho.txt")).unwrap();
+
+        workspace
+            .full_scan(
+                crate::indexing::ScanOptions {
+                    remove_temp_files: true,
+                },
+                &mut |_| {},
+            )
+            .unwrap();
+
+        assert_eq!(document_names(&workspace), ["Atalho.txt"]);
+    }
 }

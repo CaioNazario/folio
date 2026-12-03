@@ -191,6 +191,64 @@ mod tests {
     }
 
     #[test]
+    fn scan_does_not_index_file_symlink_pointing_outside_workspace() {
+        let env = TestEnv::new();
+        let workspace = env.open_workspace();
+        let secret = env.dir("Fora").join("segredo.txt");
+        std::fs::write(&secret, b"segredo").unwrap();
+        std::os::unix::fs::symlink(&secret, workspace.root().join("notas.txt")).unwrap();
+        write_doc(&workspace, "Meu.md", b"meu");
+
+        scan(&workspace);
+
+        assert_eq!(all_paths(&workspace), ["Meu.md"]);
+    }
+
+    #[test]
+    fn broken_file_symlink_is_hidden() {
+        let env = TestEnv::new();
+        let workspace = env.open_workspace();
+        let gone = env.home().join("Fora/sumiu.txt");
+        std::os::unix::fs::symlink(&gone, workspace.root().join("quebrado.txt")).unwrap();
+        write_doc(&workspace, "Meu.md", b"meu");
+
+        scan(&workspace);
+
+        assert_eq!(all_paths(&workspace), ["Meu.md"]);
+    }
+
+    #[test]
+    fn scan_indexes_file_symlink_pointing_inside_workspace() {
+        let env = TestEnv::new();
+        let workspace = env.open_workspace();
+        write_doc(&workspace, "Contas/Boleto.txt", b"boleto");
+        let target = workspace.root().join("Contas/Boleto.txt");
+        std::os::unix::fs::symlink(target, workspace.root().join("Atalho.txt")).unwrap();
+
+        scan(&workspace);
+
+        assert_eq!(all_paths(&workspace), ["Atalho.txt", "Contas/Boleto.txt"]);
+    }
+
+    #[test]
+    fn scan_hides_indexed_symlink_that_now_points_outside_workspace() {
+        let env = TestEnv::new();
+        let workspace = env.open_workspace();
+        write_doc(&workspace, "Contas/Boleto.txt", b"boleto");
+        let link = workspace.root().join("Atalho.txt");
+        std::os::unix::fs::symlink(workspace.root().join("Contas/Boleto.txt"), &link).unwrap();
+        scan(&workspace);
+        let secret = env.dir("Fora").join("segredo.txt");
+        std::fs::write(&secret, b"segredo").unwrap();
+        std::fs::remove_file(&link).unwrap();
+        std::os::unix::fs::symlink(&secret, &link).unwrap();
+
+        scan(&workspace);
+
+        assert_eq!(all_paths(&workspace), ["Contas/Boleto.txt"]);
+    }
+
+    #[test]
     fn full_scan_removes_leftover_hidden_temp_files_when_opening() {
         let env = TestEnv::new();
         let workspace = env.open_workspace();

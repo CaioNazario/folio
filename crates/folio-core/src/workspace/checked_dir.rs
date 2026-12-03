@@ -2,7 +2,8 @@
 //! workspace (spec 01, guarantee 8).
 
 use std::fs;
-use std::path::PathBuf;
+use std::io;
+use std::path::{Path, PathBuf};
 
 use super::Workspace;
 use super::validate::FOLIO_DIR;
@@ -16,8 +17,7 @@ impl Workspace {
     /// written.
     pub(crate) fn checked_dir(&self, dest: Option<&RelativePath>) -> Result<PathBuf> {
         let dir = dest.map_or_else(|| self.root().to_path_buf(), |p| p.resolve(self.root()));
-        let real = fs::canonicalize(&dir).map_err(|e| Error::io(&dir, e))?;
-        let root = fs::canonicalize(self.root()).map_err(|e| Error::io(self.root(), e))?;
+        let (real, root) = canonical_pair(self.root(), &dir).map_err(|e| Error::io(&dir, e))?;
         // `.folio/` is Folio's own state, never a destination for the user's files.
         if !real.starts_with(&root) || real.starts_with(root.join(FOLIO_DIR)) {
             return Err(Error::OutsideWorkspace);
@@ -27,4 +27,15 @@ impl Workspace {
         }
         Ok(dir)
     }
+}
+
+/// The canonical forms of `path` and of `root`.
+fn canonical_pair(root: &Path, path: &Path) -> io::Result<(PathBuf, PathBuf)> {
+    Ok((fs::canonicalize(path)?, fs::canonicalize(root)?))
+}
+
+/// Whether `path`, after following every symlink, is inside `root`. A path
+/// that cannot be resolved (a broken symlink) counts as outside.
+pub(crate) fn resolves_inside(root: &Path, path: &Path) -> bool {
+    canonical_pair(root, path).is_ok_and(|(real, root)| real.starts_with(root))
 }

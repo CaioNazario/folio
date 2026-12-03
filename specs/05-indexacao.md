@@ -104,6 +104,7 @@ O escaneamento completo é a reconciliação de todos os diretórios do workspac
 - O core informa o progresso (diretórios e documentos vistos) a cada diretório, por um callback; o `src-tauri` o liga a um canal e repassa à interface como evento. O core não conhece o Tauri.
 - Gravação em lotes: uma transação por diretório (S6).
 - **Não entra em** diretórios ocultos, links simbólicos para diretório e workspaces aninhados, que viram pasta bloqueada (spec 03).
+- **Ignora link simbólico para arquivo cujo alvo fica fora do workspace**, ou quebrado (spec 04). Se um atalho já indexado passa a apontar para fora, o escaneamento o trata como arquivo sumido do disco.
 - **Remove os `.folio-tmp-*`** que encontrar (spec 01). Só o escaneamento da abertura remove: nesse momento nenhuma conversão está em andamento.
 - **Remove ligações órfãs de diretório:** ícones (e favoritos de pasta, spec 06) cujo caminho não existe mais.
 
@@ -151,4 +152,4 @@ Os 30 dias cobrem os casos em que o arquivo some e volta: lixeira restaurada, di
 - [x] Excluir pelo Folio e restaurar da lixeira em até 30 dias devolve o mesmo id, com favorito e relações.
 - [x] Um ausente há mais de 30 dias sai do índice na abertura do workspace.
 - [x] Ausentes não aparecem na árvore, na busca, nos favoritos, nos recentes nem nas contagens.
-- [x] O escaneamento não entra em diretórios ocultos, links simbólicos para diretório nem workspaces aninhados.
+- [x] O escaneamento não entra em diretórios ocultos, links simbólicos para diretório nem workspaces aninhados, e ignora links simbólicos para arquivo que apontam para fora do workspace.

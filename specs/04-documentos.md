@@ -32,13 +32,12 @@ Um documento protegido por senha é **válido**: ver "Documentos protegidos por 
 - Arquivos ocultos (nome começando com `.`), o que já cobre os temporários do Folio (`.folio-tmp-*`, spec 01) e os locks do LibreOffice (`.~lock.*#`).
 - Locks do Word (nome começando com `~$`).
 
-**Links simbólicos para arquivo aparecem.** Um atalho como `Pessoal/Boleto.pdf → ~/Downloads/Boleto.pdf` é um documento do workspace:
+**Links simbólicos para arquivo: só os que ficam dentro do workspace.** Um atalho como `Pessoal/Boleto.pdf → Contas/Boleto.pdf`, cujo alvo (depois de seguir todos os links) está dentro do workspace, é um documento como qualquer outro. Um atalho cujo alvo está **fora** do workspace é ignorado, como as pastas que são link: não aparece na árvore, na busca nem no índice, e o escaneamento não o lê. Numa pasta sincronizada ou compartilhada, `notas.txt → ~/.ssh/id_ed25519` não vira documento, e converter ou copiar não leva o alvo para dentro do workspace. Um atalho quebrado (o alvo sumiu) conta como fora. Um documento que já estava no índice e cujo atalho passa a apontar para fora some como um arquivo apagado: fica ausente (spec 05).
 
-- Ler, reconhecer, calcular o hash e converter **seguem o atalho** até o arquivo real, que pode estar fora do workspace. Tamanho e datas são os do arquivo real.
+- Ler, reconhecer, calcular o hash e converter seguem o atalho até o arquivo real, que está dentro do workspace. Tamanho e datas são os do arquivo real.
 - Renomear, mover e enviar para a lixeira **agem no atalho**. O arquivo real nunca é tocado.
-- O derivado de uma conversão nasce ao lado do atalho, dentro do workspace, nunca ao lado do arquivo real.
-- **Atalho quebrado** (o arquivo real sumiu) aparece como documento inválido.
-- **Atalho com alvo relativo** (`../Downloads/Boleto.pdf`) só pode ser renomeado no mesmo diretório. Movê-lo para outro diretório o quebraria, e o Folio recusa (`RelativeSymlink`).
+- O derivado de uma conversão nasce ao lado do atalho.
+- **Atalho com alvo relativo** (`../Contas/Boleto.pdf`) só pode ser renomeado no mesmo diretório. Movê-lo para outro diretório o quebraria, e o Folio recusa (`RelativeSymlink`).
 - Links simbólicos para diretório continuam não sendo seguidos (spec 03).
 
 **Nome que não é UTF-8:** o formato vem da extensão, que é lida dos bytes; um nome inválido em UTF-8 com extensão `.pdf` é um PDF como qualquer outro (spec 02).
@@ -180,7 +179,7 @@ Documentos inválidos entram nas contagens: eles aparecem na interface.
 - [x] A senha e o conteúdo decifrado nunca são gravados em disco nem no banco, e documento protegido não tem metadados extraídos no índice.
 - [x] Converter um documento protegido avisa que o derivado não terá senha.
 - [x] Arquivos de outras extensões, ocultos e locks do Word não aparecem.
-- [x] Um link simbólico para arquivo aparece como documento; renomear, mover e enviar para a lixeira agem no link e o arquivo real fica intacto; link quebrado aparece como inválido.
+- [x] Um link simbólico para arquivo dentro do workspace aparece como documento; renomear, mover e enviar para a lixeira agem no link e o arquivo real fica intacto. Link para fora do workspace, ou quebrado, não aparece.
 - [x] Editar o original ou o derivado depois da conversão produz o aviso de desatualizado correspondente, sem desfazer a relação.
 - [x] Renomear e mover pelo Folio preservam o id, os favoritos e as relações de conversão.
 - [x] Renomear preserva a extensão.
