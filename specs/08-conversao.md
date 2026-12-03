@@ -201,6 +201,7 @@ Além dos da spec 04 (`InvalidDocument`, `PasswordRequired`, `WrongPassword`) e 
 |---|---|
 | `ConversionUnavailable` | Pedido de uma conversão que não está na 0.1.0 (fora do critério mínimo) |
 | `WriteFailed` | O escritor não conseguiu gerar o destino (ex.: erro de compilação do Typst); o motivo técnico vai para o log |
+| `TooLarge` | O original passa do limite de 128 MiB de leitura (spec 07, "Arquivos grandes"); a conversão nem começa |
 | `ConversionCancelled` | O usuário cancelou; a interface mostra só o toast de cancelamento, sem tom de erro |
 
 Erros de disco (cheio, sem permissão) seguem a spec 01.

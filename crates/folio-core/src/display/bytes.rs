@@ -4,13 +4,13 @@
 //! since pdf.js asks for its password.
 
 use std::fs::File;
-use std::io::Read;
 use std::path::Path;
 
 use uuid::Uuid;
 
 use crate::documents::Format;
-use crate::readers::docx_package_bytes;
+use crate::readers::{docx_check_inflated, docx_package_bytes};
+use crate::size_limit::{MAX_DOCUMENT_BYTES, read_capped};
 use crate::workspace::Workspace;
 use crate::{DocumentRef, Error, Result};
 
@@ -19,26 +19,28 @@ impl Workspace {
     /// protected DOCX.
     pub fn document_bytes(&self, id: Uuid, password: Option<&str>) -> Result<Vec<u8>> {
         let (doc, file, full) = self.open_valid(id)?;
-        reader_bytes(file, &full, doc.format, password, id.into())
+        let limit = MAX_DOCUMENT_BYTES;
+        reader_bytes(file, &full, doc.format, password, id.into(), limit)
     }
 }
 
 /// The bytes of `file`, open at `path`, the PDF or DOCX file of `doc`: a
 /// protected DOCX is decrypted with `password`.
 pub(crate) fn reader_bytes(
-    mut file: File,
+    file: File,
     path: &Path,
     format: Format,
     password: Option<&str>,
     doc: DocumentRef,
+    limit: u64,
 ) -> Result<Vec<u8>> {
-    let mut bytes = Vec::new();
-    file.read_to_end(&mut bytes)
-        .map_err(|e| Error::io(path, e))?;
+    let bytes = read_capped(file, path, limit)?;
     if format != Format::Docx {
         return Ok(bytes);
     }
-    let package = docx_package_bytes(&bytes, password).map_err(|e| Error::read_document(doc, e))?;
+    let read_error = |e| Error::read_document(doc.clone(), e);
+    let package = docx_package_bytes(&bytes, password).map_err(read_error)?;
+    docx_check_inflated(&package, limit).map_err(read_error)?;
     Ok(package.into_owned())
 }
 
@@ -102,6 +104,61 @@ mod tests {
         let result = workspace.document_bytes(doc, Some("errada"));
 
         assert!(matches!(result, Err(Error::WrongPassword(id)) if id == doc));
+    }
+
+    fn doc_ref() -> DocumentRef {
+        DocumentRef::Workspace(Uuid::nil())
+    }
+
+    fn file_of(env: &TestEnv, name: &str, content: &[u8]) -> (File, std::path::PathBuf) {
+        let path = env.home().join(name);
+        std::fs::write(&path, content).unwrap();
+        (File::open(&path).unwrap(), path)
+    }
+
+    #[test]
+    fn reader_bytes_refuses_file_over_limit_without_reading() {
+        let env = TestEnv::new();
+        let (_, path) = file_of(&env, "Grande.pdf", b"%PDF-1.7 12345");
+        // A write-only handle fails if read: only the size check can answer.
+        let unreadable = std::fs::OpenOptions::new().write(true).open(&path).unwrap();
+
+        let result = reader_bytes(unreadable, &path, Format::Pdf, None, doc_ref(), 10);
+
+        assert!(matches!(result, Err(Error::TooLarge { limit: 10 })));
+    }
+
+    #[test]
+    fn reader_bytes_accepts_file_at_limit() {
+        let env = TestEnv::new();
+        let content = b"%PDF-1.7 ok";
+        let (file, path) = file_of(&env, "Justo.pdf", content);
+
+        let bytes = reader_bytes(
+            file,
+            &path,
+            Format::Pdf,
+            None,
+            doc_ref(),
+            content.len() as u64,
+        );
+
+        assert_eq!(bytes.unwrap(), content);
+    }
+
+    #[test]
+    fn reader_bytes_refuses_docx_that_inflates_past_limit() {
+        let env = TestEnv::new();
+        let zeros = vec![0u8; 1024 * 1024];
+        let bomb = crate::readers::test_docx::docx_with("", &[("word/media/zeros.bin", &zeros)]);
+        let (file, path) = file_of(&env, "Bomba.docx", &bomb);
+        // The file is small: only what it inflates to is over the limit.
+        let limit = 64 * 1024;
+        assert!((bomb.len() as u64) < limit);
+
+        let result = reader_bytes(file, &path, Format::Docx, None, doc_ref(), limit);
+
+        assert!(matches!(result, Err(Error::ReadFailed(_))));
     }
 
     #[test]

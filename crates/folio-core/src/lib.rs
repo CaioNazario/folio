@@ -25,6 +25,7 @@ pub mod recents;
 pub mod search;
 pub mod services;
 pub mod sharing;
+mod size_limit;
 #[cfg(test)]
 mod testing;
 pub mod workspace;

@@ -12,6 +12,7 @@ use crate::display::{
 };
 use crate::documents::index::document_format;
 use crate::documents::{Format, check_signature};
+use crate::size_limit::MAX_DOCUMENT_BYTES;
 use crate::{DocumentRef, Error, Result};
 
 /// The text of the TXT file `file_name` of the inbox folder `inbox`.
@@ -42,6 +43,7 @@ pub fn inbox_document_bytes(
         format,
         password,
         DocumentRef::Inbox(path.clone()),
+        MAX_DOCUMENT_BYTES,
     )
 }
 

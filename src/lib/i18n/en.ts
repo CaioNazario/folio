@@ -305,6 +305,7 @@ export const en = {
     ConversionUnavailable: 'This conversion is not available',
     PasswordRequired: 'This document is protected by a password',
     WrongPassword: 'Wrong password',
+    TooLarge: 'This document is too large for Folio to open (limit {{limit}})',
     InvalidPosition: 'The reading position does not match this document',
     MoveIntoItself: 'A folder cannot be moved into itself',
     InvalidName: {

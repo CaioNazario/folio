@@ -51,7 +51,7 @@ Documentos da Entrada não estão em nenhum índice e não têm id estável. A i
 | Mostrar na pasta | Spec 10 |
 | Mover para lixeira | Spec 01: vai para a lixeira do sistema, e com a lixeira indisponível o arquivo fica onde está. Não exige workspace aberto |
 
-**Pré-visualização:** o core lê o arquivo direto da pasta da Entrada, com as regras de exibição da spec 07 (texto, HTML do Markdown, bytes de PDF e DOCX, senha de DOCX protegido). O arquivo está fora do workspace, então um Markdown da Entrada não embute imagem local: ela vira o espaço reservado de imagem de fora do workspace, e uma imagem remota mantém o link. Os erros do leitor (`InvalidDocument`, `ReadFailed`, `PasswordRequired`, `WrongPassword`) levam o nome do arquivo no lugar do id.
+**Pré-visualização:** o core lê o arquivo direto da pasta da Entrada, com as regras de exibição da spec 07 (texto, HTML do Markdown, bytes de PDF e DOCX, senha de DOCX protegido). O arquivo está fora do workspace, então um Markdown da Entrada não embute imagem local: ela vira o espaço reservado de imagem de fora do workspace, e uma imagem remota mantém o link. Os erros do leitor (`InvalidDocument`, `ReadFailed`, `PasswordRequired`, `WrongPassword`) levam o nome do arquivo no lugar do id. O limite de 128 MiB de leitura (`TooLarge`, spec 07) vale aqui também: a pré-visualização de um arquivo maior mostra o erro, sem ler o arquivo.
 
 Na pré-visualização, o breadcrumb do Reader mostra "Entrada", e "Mover para…" e o menu Mais da Entrada tomam o lugar de Converter e Mais. Os links do documento não fazem nada: o core só os resolve para documentos do workspace. Mover o arquivo pré-visualizado abre o documento já no workspace; mandá-lo para a lixeira volta para a lista.
 

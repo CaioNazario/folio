@@ -22,14 +22,26 @@ use context::Context;
 use metadata::metadata_of;
 pub use metadata::read_docx_metadata;
 use package::Package;
+pub use package::check_inflated;
 pub use protection::package_bytes;
 
 use super::ReadError;
 use crate::model::DocumentModel;
+use crate::size_limit::MAX_DOCUMENT_BYTES;
 
 /// The document model of a DOCX file; `password` opens a protected one.
 pub fn read_docx(bytes: &[u8], password: Option<&str>) -> Result<DocumentModel, ReadError> {
+    read_docx_within(bytes, password, MAX_DOCUMENT_BYTES)
+}
+
+/// [`read_docx`], refusing a package whose parts inflate past `limit` bytes.
+fn read_docx_within(
+    bytes: &[u8],
+    password: Option<&str>,
+    limit: u64,
+) -> Result<DocumentModel, ReadError> {
     let bytes = package_bytes(bytes, password)?;
+    check_inflated(&bytes, limit)?;
     let mut package = Package::open(&bytes)?;
     let document = package.xml("word/document.xml")?;
     let context = Context::of(&mut package)?;
@@ -161,6 +173,29 @@ mod tests {
 
     fn failure(bytes: &[u8]) -> ReadError {
         read_docx(bytes, None).unwrap_err()
+    }
+
+    #[test]
+    fn read_docx_refuses_package_that_inflates_past_limit() {
+        let zeros = vec![0u8; 1024 * 1024];
+        let bomb = docx_with("", &[("word/media/zeros.bin", zeros.as_slice())]);
+        let limit = 64 * 1024;
+
+        let result = read_docx_within(&bomb, None, limit);
+
+        assert!(matches!(result, Err(ReadError::Failed(_))));
+    }
+
+    #[test]
+    fn docx_within_limit_still_opens() {
+        let bytes = docx("<w:p><w:r><w:t>Cabe</w:t></w:r></w:p>");
+        let inflated = (1..)
+            .find(|limit| check_inflated(&bytes, *limit).is_ok())
+            .unwrap();
+
+        let model = read_docx_within(&bytes, None, inflated).unwrap();
+
+        assert_eq!(model.blocks, vec![para("Cabe")]);
     }
 
     #[test]

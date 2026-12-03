@@ -8,7 +8,6 @@ mod read;
 mod write;
 
 use std::ffi::OsString;
-use std::io::Read;
 use std::path::Path;
 
 use uuid::Uuid;
@@ -17,6 +16,7 @@ use crate::display::ImageResolver;
 use crate::documents::{Document, Format};
 use crate::model::DocumentModel;
 use crate::paths::RelativePath;
+use crate::size_limit::{MAX_DOCUMENT_BYTES, read_capped};
 use crate::workspace::Workspace;
 use crate::{Error, Result};
 pub use control::{Control, Progress, Stage};
@@ -63,7 +63,7 @@ impl Workspace {
         password: Option<&str>,
         control: &Control,
     ) -> Result<(Document, DocumentModel)> {
-        let (original, bytes) = self.read_original(id, target)?;
+        let (original, bytes) = self.read_original(id, target, MAX_DOCUMENT_BYTES)?;
         control.report(Stage::Reading, None);
         let mut images = ImageResolver::new(self, &original.path);
         let model = read_model(original.format, &bytes, password, control, &mut |url| {
@@ -76,14 +76,12 @@ impl Workspace {
 
     /// The original `id` and its bytes, once it is known to convert to
     /// `target`.
-    fn read_original(&self, id: Uuid, target: Format) -> Result<(Document, Vec<u8>)> {
-        let (original, mut file, full) = self.open_valid(id)?;
+    fn read_original(&self, id: Uuid, target: Format, limit: u64) -> Result<(Document, Vec<u8>)> {
+        let (original, file, full) = self.open_valid(id)?;
         if original.format == target {
             return Err(Error::ConversionUnavailable(id, target));
         }
-        let mut bytes = Vec::new();
-        file.read_to_end(&mut bytes)
-            .map_err(|e| Error::io(&full, e))?;
+        let bytes = read_capped(file, &full, limit)?;
         Ok((original, bytes))
     }
 
@@ -126,6 +124,17 @@ mod tests {
     fn indexed(workspace: &Workspace, path: &str, content: &[u8]) -> Uuid {
         let path = write_doc(workspace, path, content);
         workspace.index_file(&path).unwrap().unwrap().id
+    }
+
+    #[test]
+    fn read_original_refuses_original_over_limit() {
+        let env = TestEnv::new();
+        let workspace = env.open_workspace();
+        let txt = indexed(&workspace, "Notas/Grande.txt", b"12345678901");
+
+        let result = workspace.read_original(txt, Format::Md, 10);
+
+        assert!(matches!(result, Err(Error::TooLarge { limit: 10 })));
     }
 
     #[test]

@@ -103,6 +103,10 @@ pub enum Error {
     ConversionCancelled(uuid::Uuid),
     #[error("the writer could not convert document {0}")]
     WriteFailed(uuid::Uuid),
+    /// A file above the size the core reads into memory (spec 07, "Arquivos
+    /// grandes"); `limit` is that size, in bytes.
+    #[error("the file is larger than {limit} bytes")]
+    TooLarge { limit: u64 },
     #[error("reading position does not fit the document format")]
     InvalidPosition,
     #[error("cannot move a directory into itself or a descendant")]

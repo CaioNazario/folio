@@ -172,6 +172,16 @@ test('asks for the password on the stage when the docx is protected', async () =
   expect(screen.getByText(pt.errors.PasswordRequired)).toBeInTheDocument()
 })
 
+test('shows the size limit on the stage when the docx is too large', async () => {
+  await openDocx({
+    get_document_bytes: () => {
+      throw { kind: 'TooLarge', limit: 134217728 }
+    },
+  })
+
+  expect(await screen.findByText('Este documento é grande demais para o Folio abrir (máximo de 128 MB)')).toBeInTheDocument()
+})
+
 test('sends the password with the bytes request and shows the wrong password error', async () => {
   const { calls, user } = await openDocx({ get_document_bytes: protectedDocx })
   await user.type(await screen.findByLabelText(pt.document.password.label), 'segredo')

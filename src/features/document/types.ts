@@ -35,6 +35,8 @@ export type StageContent =
   /** A protected DOCX: the core needs the password; `wrong` after one was rejected. */
   | { status: 'password'; wrong: boolean }
   | { status: 'invalid' }
+  /** The file is above the size the core reads; `limit` is that size, in bytes. */
+  | { status: 'tooLarge'; limit: number }
   | { status: 'notFound' }
   | { status: 'failed' }
 

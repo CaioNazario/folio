@@ -105,6 +105,11 @@ pub enum BridgeError {
     },
     InvalidPosition,
     MoveIntoItself,
+    /// The file is above the size the core reads; `limit` is that size, in
+    /// bytes, for the UI to format.
+    TooLarge {
+        limit: u64,
+    },
     /// The app that owns the file did not let the Folio read it.
     Unreadable,
     InvalidName {
@@ -231,6 +236,7 @@ fn with_other_data(error: &Error) -> BridgeError {
         Error::InvalidPath(reason) => BridgeError::InvalidPath {
             reason: reason.clone(),
         },
+        Error::TooLarge { limit } => BridgeError::TooLarge { limit: *limit },
         _ => unreachable!("other errors are bridged by the functions above"),
     }
 }
@@ -269,6 +275,13 @@ mod tests {
                 "name": "Trabalho.docx",
             })
         );
+    }
+
+    #[test]
+    fn bridges_too_large() {
+        let error = Error::TooLarge { limit: 1024 };
+
+        assert_eq!(bridged(error), json!({ "kind": "TooLarge", "limit": 1024 }));
     }
 
     #[test]

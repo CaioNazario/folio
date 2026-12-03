@@ -15,6 +15,7 @@ export function failedContent(error: unknown): StageContent {
   if (!isBridgeError(error)) return { status: 'failed' }
   if (error.kind === 'DocumentNotFound' || error.kind === 'InboxDocumentNotFound') return { status: 'notFound' }
   if (error.kind === 'InvalidDocument') return { status: 'invalid' }
+  if (error.kind === 'TooLarge') return { status: 'tooLarge', limit: error.limit }
   if (error.kind === 'PasswordRequired') return { status: 'password', wrong: false }
   if (error.kind === 'WrongPassword') return { status: 'password', wrong: true }
   return { status: 'failed' }

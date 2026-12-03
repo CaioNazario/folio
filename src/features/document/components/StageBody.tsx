@@ -1,4 +1,5 @@
 import { lazy, Suspense } from 'react'
+import { errorMessage } from '@/lib/i18n/errors'
 import { hasSystemFileActions } from '@/lib/platform'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
@@ -37,6 +38,8 @@ export function StageBody({ content, format, zoom, reading, onPages, actions }: 
       return showLoading ? <StageMessage>{t('document.stage.loading')}</StageMessage> : null
     case 'invalid':
       return <StageMessage actions={showInFolder}>{t('document.stage.invalid', { format: format.toUpperCase() })}</StageMessage>
+    case 'tooLarge':
+      return <StageMessage actions={showInFolder}>{errorMessage({ kind: 'TooLarge', limit: content.limit })}</StageMessage>
     case 'password':
       return <PasswordPrompt wrong={content.wrong} onSubmit={actions.onPassword} />
     case 'notFound':

@@ -153,7 +153,8 @@ arquivo ─▶ core ──┤
 ### Arquivos grandes
 
 - **MD e TXT acima de 10 MB:** o core lê só os primeiros 10 MB, corta no fim da última linha completa e avisa que cortou. O palco mostra "Arquivo grande: mostrando os primeiros 10 MB". Um caractere UTF-8 partido pelo corte é descartado, sem fazer o texto cair no Windows-1252; uma linha única maior que o limite é cortada no último caractere inteiro. A conversão e os metadados continuam usando o arquivo inteiro.
-- **PDF e DOCX:** entregues inteiros, sem limite de tamanho. Um PDF de 190 MB abre em menos de 5 segundos (S2).
+- **PDF e DOCX:** entregues inteiros, até 128 MiB (`MAX_DOCUMENT_BYTES`, o mesmo no desktop e no Android). Acima disso o core recusa o arquivo com `TooLarge`: confere o tamanho no disco antes de ler e, se o arquivo crescer durante a leitura, para no primeiro byte além do limite. O mesmo limite vale para tudo que o core lê inteiro para a memória: o Reader, a pré-visualização da Entrada (spec 09) e a conversão (spec 08). O S2 abriu um PDF de 190 MB em menos de 5 segundos, mas os bytes passam pela ponte e ganham uma cópia no WebView: o limite protege o app de um arquivo que só existe para esgotar a memória.
+- **DOCX descompactado:** a soma das partes do pacote depois de descompactadas também não passa de 128 MiB. Um DOCX pequeno que descompacta além disso (ZIP-bomba) é tratado como documento inválido (`ReadFailed`), conferido no core antes de entregar os bytes ao `docx-preview`, que os descompactaria sem limite no WebView, e também ao ler o pacote.
 
 ### Links
 
@@ -304,7 +305,8 @@ Além dos da spec 04 (`DocumentNotFound`, `InvalidDocument`, `PasswordRequired`,
 
 | Erro | Quando |
 |---|---|
-| `ReadFailed` | O leitor não conseguiu montar o documento (ZIP ou XML quebrado, PDF corrompido por dentro); o motivo técnico vai para o log |
+| `ReadFailed` | O leitor não conseguiu montar o documento (ZIP ou XML quebrado, PDF corrompido por dentro, DOCX que descompacta além do limite); o motivo técnico vai para o log |
+| `TooLarge` | O arquivo passa de 128 MiB (ver "Arquivos grandes"); carrega o limite, e a mensagem o mostra formatado pelo idioma: "Este documento é grande demais para o Folio abrir (máximo de 128 MB)". O palco mostra a mensagem e "Mostrar na pasta", como no estado Inválido |
 
 ## Restrição de plataforma
 
