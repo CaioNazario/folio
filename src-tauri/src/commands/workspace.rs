@@ -2,7 +2,9 @@
 //! background (spec 05).
 
 use std::path::PathBuf;
+use std::sync::Once;
 use std::thread;
+use std::time::Duration;
 
 use folio_core::indexing::ScanOptions;
 use folio_core::workspace::{Opened, Workspace, default_workspace_dir};
@@ -112,9 +114,35 @@ fn start(app: &AppHandle, opened: Opened) {
     if !opened.fresh {
         return;
     }
+    purge_trash_daily(app);
     let workspace = opened.workspace;
     let app = app.clone();
     thread::spawn(move || index(&app, &workspace));
+}
+
+/// Once a day, while the app stays open, deletes the trash items past their
+/// 30 days (spec 11); opening the workspace does it too. One thread for the
+/// whole run: each round looks up the workspace open at that moment.
+fn purge_trash_daily(app: &AppHandle) {
+    static STARTED: Once = Once::new();
+    STARTED.call_once(|| {
+        let app = app.clone();
+        thread::spawn(move || {
+            loop {
+                thread::sleep(Duration::from_secs(24 * 60 * 60));
+                purge_open_workspace(&app);
+            }
+        });
+    });
+}
+
+fn purge_open_workspace(app: &AppHandle) {
+    let Some(workspace) = app.state::<AppState>().workspace() else {
+        return;
+    };
+    if let Err(error) = workspace.purge_expired_trash() {
+        log::warn!("cannot purge the folio trash: {error}");
+    }
 }
 
 /// The scan on opening, then the hash pass (spec 05). Failures are logged:

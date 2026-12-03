@@ -2,11 +2,14 @@
 //! inside the workspace, where the Folio lists, restores and purges them.
 
 mod list;
+mod orphans;
+mod purge;
 mod restore;
 mod send;
 #[cfg(test)]
 mod test_support;
 
+pub use purge::TRASH_RETENTION_MS;
 pub(crate) use send::Entry;
 
 /// What a trashed item is.

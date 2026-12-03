@@ -14,6 +14,13 @@ pub fn list_trash(state: State<'_, AppState>) -> CommandResult<Vec<TrashItem>> {
     with_workspace(&state, |workspace| workspace.list_trash())
 }
 
+/// Deletes everything in the trash for good (spec 11): the only deliberate
+/// permanent deletion. The UI asks for confirmation first.
+#[tauri::command]
+pub fn empty_trash(state: State<'_, AppState>) -> CommandResult<u64> {
+    with_workspace(&state, |workspace| workspace.empty_trash())
+}
+
 /// Puts the trash item `id` back where it was. A file of the inbox goes
 /// back to the inbox folder.
 #[tauri::command]

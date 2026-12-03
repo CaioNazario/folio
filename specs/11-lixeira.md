@@ -35,8 +35,6 @@ A ordem é a da garantia 5: o disco antes do banco. Se o banco falhar depois do 
 
 ## Restaurar, apagar e esvaziar
 
-Estes comportamentos entram nas versões seguintes da implementação; ficam aqui para a spec ser uma só.
-
 - **Restaurar** devolve o item ao `original_path`. Se o nome estiver ocupado, o item volta com o sufixo ` (n)` (garantia 1). Se a pasta de origem não existir mais, volta para a raiz do workspace. Um arquivo da Entrada volta para a pasta da Entrada. O item restaurado é reindexado; voltando ao mesmo caminho em até 30 dias, mantém o id, o favorito e as relações (spec 05).
 - **Apagar de vez depois de 30 dias:** ao abrir o workspace, e uma vez por dia enquanto ele ficar aberto, o core apaga os itens com `deleted_at` acima de 30 dias. O `deleted_at` vem do `Clock`, nunca do relógio direto.
 - **Esvaziar a lixeira** apaga todos os itens de uma vez, com confirmação na interface.

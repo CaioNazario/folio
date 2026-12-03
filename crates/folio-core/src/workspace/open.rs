@@ -47,6 +47,7 @@ impl Workspace {
         let workspace = Self::assemble(root, meta, WorkspaceState { db, guard }, services);
         // Missing documents past 30 days leave the index on opening (spec 05).
         workspace.purge_expired_missing()?;
+        workspace.tidy_trash();
         Ok(workspace)
     }
 

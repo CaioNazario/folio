@@ -57,6 +57,7 @@ macro_rules! command_list {
             $crate::commands::inbox::trash_from_inbox,
             $crate::commands::trash::list_trash,
             $crate::commands::trash::restore_from_trash,
+            $crate::commands::trash::empty_trash,
             $crate::commands::inbox::get_destinations,
             $crate::commands::inbox::get_inbox_text_content,
             $crate::commands::inbox::get_inbox_markdown_content,
