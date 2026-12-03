@@ -5,6 +5,7 @@ import type { OpenPaged, PagedEvents } from '../paged/types'
 import { watchWidth } from '../paged/watchWidth'
 import { revokeBlobUrls } from './blobUrls'
 import { declaredWidth, dropEmptyPages, pageAt, scrollToPage } from './docxPages'
+import { sanitizeRendered } from './sanitizeRendered'
 import { fixUndrawableImages } from './undrawableImages'
 
 // docx-preview behind the DOCX display (specs/07-reader.md, "DOCX").
@@ -21,6 +22,7 @@ type View = { container: HTMLDivElement; host: HTMLElement; pages: HTMLElement[]
 
 async function renderPages(host: HTMLElement, bytes: ArrayBuffer): Promise<HTMLElement[]> {
   await renderAsync(bytes, host, host, OPTIONS)
+  sanitizeRendered(host)
   const pages = dropEmptyPages(host)
   await fixUndrawableImages(host)
   return pages

@@ -21,6 +21,7 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 - Folio refuses to run as root (for example with `sudo`), which used to leave root-owned files in your home. `/..` and other spellings of `/` are also refused as a workspace.
 - A folder that every user of the machine can write in, such as `/tmp`, can no longer be chosen as a workspace: Folio shows an error asking for a folder of your own.
 - A database file that comes with a shared workspace is no longer trusted: triggers and views planted in it cannot run Folio's own SQL functions.
+- A DOCX is now cleaned after it is rendered: scripts, frames, forms, event handlers, links to schemes other than web, e-mail or anchors, and remote style imports are removed before the pages are shown.
 - The `.folio` folder of a workspace and the database in it are now private to your user (`0700` and `0600`), and existing ones are tightened when the workspace opens.
 - The app window can no longer navigate to a page outside the app, even through a link that escapes the reader's own click handling. A test now fails if the webview's content security policy is loosened.
 - Symbolic links in the Inbox folder are no longer listed or moved: moving one used to move the link or copy its target depending on the disk.
