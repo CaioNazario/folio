@@ -22,6 +22,7 @@ impl Workspace {
     pub fn rename_document(&self, id: Uuid, new_stem: &str) -> Result<Document> {
         let doc = self.document_on_disk(id)?;
         let new_name = with_extension_of(&validate_name(new_stem)?, &doc.path);
+        self.checked_dir(doc.path.parent().as_ref())?;
         let new_path = entry_path(doc.path.parent().as_ref(), &new_name)?;
         rename_no_replace(
             &doc.path.resolve(self.root()),
@@ -214,6 +215,35 @@ mod tests {
 
         assert_eq!(moved.path, rel("Arquivo/Trabalho.pdf"));
         assert!(real.join("Arquivo/Trabalho.pdf").is_file());
+    }
+
+    #[test]
+    fn rename_document_refuses_parent_that_is_a_symlink_outside_workspace() {
+        let env = TestEnv::new();
+        let workspace = env.open_workspace();
+        let outside = env.dir("Outside");
+        std::os::unix::fs::symlink(&outside, workspace.root().join("Link")).unwrap();
+        let id = indexed(&workspace, "Link/Trabalho.pdf");
+
+        let result = workspace.rename_document(id, "Novo");
+
+        assert!(matches!(result, Err(Error::OutsideWorkspace)));
+        assert!(outside.join("Trabalho.pdf").is_file());
+    }
+
+    #[test]
+    fn checked_dir_refuses_symlink_into_folio_dir() {
+        let env = TestEnv::new();
+        let workspace = env.open_workspace();
+        let id = indexed(&workspace, "Faculdade/Trabalho.pdf");
+        let state = workspace.root().join(".folio/tmp");
+        std::os::unix::fs::symlink(&state, workspace.root().join("Link")).unwrap();
+
+        let result = workspace.move_document(id, Some(&rel("Link")));
+
+        assert!(matches!(result, Err(Error::OutsideWorkspace)));
+        assert!(workspace.root().join("Faculdade/Trabalho.pdf").is_file());
+        assert_eq!(std::fs::read_dir(state).unwrap().count(), 0);
     }
 
     #[test]

@@ -91,7 +91,7 @@ Para a limpeza não apagar o temporário de outra janela, a abertura do workspac
 
 ### 8. Destino dentro do workspace
 
-Todo destino de escrita que a interface escolhe (a pasta de "Mover para…", de arrastar e de importar) tem o **caminho canônico** dentro da **raiz canônica** do workspace, e é um diretório. Um `RelativePath` limpo não basta: uma pasta intermediária que é link simbólico para fora leva a escrita para fora, onde o Folio nunca devia gravar. O core confere antes de tocar no disco; o que falha não move nem copia nada (`OutsideWorkspace`).
+Todo destino de escrita que a interface escolhe (a pasta de "Mover para…", de arrastar e de importar) tem o **caminho canônico** dentro da **raiz canônica** do workspace, e é um diretório. Um `RelativePath` limpo não basta: uma pasta intermediária que é link simbólico para fora leva a escrita para fora, onde o Folio nunca devia gravar. Também fica de fora `.folio/`, o estado do próprio Folio: um link que aponta para dentro dela é recusado. O core confere antes de tocar no disco, em todas as operações que recebem um destino ou um pai da interface (mover e renomear documento, mover e renomear pasta, criar pasta, importar, mover da Entrada), e para o pai de origem de um renomear ou mover de pasta; o que falha não move nem copia nada (`OutsideWorkspace`).
 
 A conferência compara as formas canônicas, então um workspace cuja raiz é ela mesma um link (`~/Docs` apontando para outro disco) continua funcionando, e um link para dentro do workspace também. O caminho usado para escrever continua sendo o lógico, sob a raiz como o usuário a escolheu.
 

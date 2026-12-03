@@ -11,7 +11,7 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 
 ### Fixed
 
-- Moving or importing a document into a folder that is a symbolic link pointing outside the workspace is refused with an error, instead of writing outside the workspace.
+- Moving or importing a document, and creating, moving or renaming a folder or document, through a folder that is a symbolic link pointing outside the workspace (or into Folio's own `.folio` folder) is refused with an error, instead of writing there.
 - A DOCX whose XML is nested hundreds of thousands of levels deep no longer crashes Folio: past 256 levels it is refused as an invalid document.
 - A workspace whose `.folio` (or `tmp`, `lock` or `folio.db` inside it) is a symbolic link is no longer opened: Folio shows an error instead of emptying and writing into the folder the link points to.
 - On Android, a file the source app does not let Folio read is now reported as such: an import counts it apart from the ignored formats, with its own toast, and "Open with" shows an access error instead of the raw `content://` address.

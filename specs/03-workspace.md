@@ -93,9 +93,9 @@ Todas seguem a spec 01: operação real no disco, sem sobrescrita, disco antes d
 | Operação | Onde | Observações |
 |---|---|---|
 | Criar projeto | Raiz do workspace | Diretório novo; nome já existente é erro |
-| Criar pasta | Dentro de um projeto ou pasta | Idem |
-| Renomear | Projeto ou pasta | Rename sem sobrescrita; o índice atualiza o caminho de tudo que está dentro, numa transação |
-| Mover | Pasta para outro projeto ou pasta; pasta para a raiz (vira projeto); projeto para dentro de outro (vira pasta) | Mover para dentro de si mesmo ou de um descendente é erro. Entre filesystems diferentes não é suportado na 0.1.0 (erro) |
+| Criar pasta | Dentro de um projeto ou pasta | Idem; o pai resolve para dentro do workspace (spec 01, garantia 8) |
+| Renomear | Projeto ou pasta | Rename sem sobrescrita; o pai resolve para dentro do workspace (spec 01, garantia 8); o índice atualiza o caminho de tudo que está dentro, numa transação |
+| Mover | Pasta para outro projeto ou pasta; pasta para a raiz (vira projeto); projeto para dentro de outro (vira pasta) | Mover para dentro de si mesmo ou de um descendente é erro. Entre filesystems diferentes não é suportado na 0.1.0 (erro). O destino e o pai de origem resolvem para dentro do workspace (`OutsideWorkspace`, spec 01, garantia 8) |
 | Excluir | Projeto ou pasta | Vai para a lixeira inteiro (spec 01). Para o índice, é o mesmo que o diretório sumir do disco (spec 05) |
 | Associar ícone | Projeto ou pasta | Ver "Ícones" |
 
@@ -128,6 +128,7 @@ Todas seguem a spec 01: operação real no disco, sem sobrescrita, disco antes d
 | `NestedWorkspace` | Um ancestral tem `.folio/` (o erro traz o caminho do ancestral) |
 | `UnsafeStateDir` | `.folio`, `tmp`, `lock` ou `folio.db` do workspace é um link simbólico (o erro traz o caminho do link) |
 | `InvalidName` | Falha na validação de nome (o erro traz o motivo) |
+| `OutsideWorkspace` | O pai (criar, renomear) ou o destino (mover) de uma pasta resolve para fora do workspace ou para dentro de `.folio/` |
 | `MoveIntoItself` | Destino é o próprio diretório ou um descendente |
 
 Mais os da spec 01 (`AlreadyExists`, `WorkspaceInUse`...).

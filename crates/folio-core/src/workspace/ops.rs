@@ -51,9 +51,12 @@ impl Workspace {
         delete_to_trash(&*self.trash, &path.resolve(self.root()))
     }
 
-    /// Renames on disk without overwriting, then carries what the index ties
+    /// Renames on disk without overwriting, once both parents are checked to be
+    /// inside the workspace (spec 01, guarantee 8), then carries what the index ties
     /// to the old path (spec 01: disk before the index).
     fn relocate(&self, from: &RelativePath, to: RelativePath) -> Result<RelativePath> {
+        self.checked_dir(from.parent().as_ref())?;
+        self.checked_dir(to.parent().as_ref())?;
         rename_no_replace(&from.resolve(self.root()), &to.resolve(self.root()))?;
         self.update_index_after_disk(|conn| carry_paths(conn, from, &to));
         Ok(to)
@@ -63,6 +66,7 @@ impl Workspace {
     /// renames it with a suffix (spec 01).
     fn create_dir_in(&self, parent: Option<&RelativePath>, name: &str) -> Result<RelativePath> {
         let path = entry_path(parent, OsStr::new(&validate_name(name)?))?;
+        self.checked_dir(parent)?;
         create_dir_no_replace(&path.resolve(self.root()))?;
         Ok(path)
     }
@@ -144,6 +148,48 @@ mod tests {
 
     fn rel(text: &str) -> RelativePath {
         RelativePath::from_bytes(text).unwrap()
+    }
+
+    #[test]
+    fn create_dir_refuses_parent_that_is_a_symlink_outside_workspace() {
+        let env = TestEnv::new();
+        let workspace = env.open_workspace();
+        let outside = env.dir("Outside");
+        std::os::unix::fs::symlink(&outside, workspace.root().join("Link")).unwrap();
+
+        let result = workspace.create_folder(&rel("Link"), "Nova");
+
+        assert!(matches!(result, Err(Error::OutsideWorkspace)));
+        assert_eq!(fs::read_dir(outside).unwrap().count(), 0);
+    }
+
+    #[test]
+    fn move_dir_refuses_dest_that_is_a_symlink_outside_workspace() {
+        let env = TestEnv::new();
+        let workspace = env.open_workspace();
+        let project = workspace.create_project("Faculdade").unwrap();
+        let outside = env.dir("Outside");
+        std::os::unix::fs::symlink(&outside, workspace.root().join("Link")).unwrap();
+
+        let result = workspace.move_dir(&project, Some(&rel("Link")));
+
+        assert!(matches!(result, Err(Error::OutsideWorkspace)));
+        assert!(workspace.root().join("Faculdade").is_dir());
+        assert_eq!(fs::read_dir(outside).unwrap().count(), 0);
+    }
+
+    #[test]
+    fn rename_dir_refuses_parent_that_is_a_symlink_outside_workspace() {
+        let env = TestEnv::new();
+        let workspace = env.open_workspace();
+        let outside = env.dir("Outside");
+        fs::create_dir(outside.join("Antiga")).unwrap();
+        std::os::unix::fs::symlink(&outside, workspace.root().join("Link")).unwrap();
+
+        let result = workspace.rename_dir(&rel("Link/Antiga"), "Nova");
+
+        assert!(matches!(result, Err(Error::OutsideWorkspace)));
+        assert!(outside.join("Antiga").is_dir());
     }
 
     #[test]
