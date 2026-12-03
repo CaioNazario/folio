@@ -5,7 +5,7 @@ use std::{fs, io};
 
 use super::validate::FOLIO_DIR;
 use crate::db::{OpenedDatabase, open_database};
-use crate::integrity::WorkspaceGuard;
+use crate::integrity::{WorkspaceGuard, create_private_dir, ensure_private_file, tighten_dir};
 use crate::{Error, Result};
 
 /// Opens the state of a workspace: its lock, temp dir and database. Desktop
@@ -40,7 +40,9 @@ impl WorkspaceStore for FolioDirStore {
         // The lock comes before the database: another window's open is
         // refused before anything here is touched (spec 01, guarantee 7).
         let guard = WorkspaceGuard::acquire(&folio)?;
-        let db = open_database(&folio.join("folio.db"), migrations)?;
+        let db_path = folio.join("folio.db");
+        ensure_private_file(&db_path).map_err(|e| Error::io(&db_path, e))?;
+        let db = open_database(&db_path, migrations)?;
         Ok(WorkspaceState { db, guard })
     }
 }
@@ -49,11 +51,13 @@ impl WorkspaceStore for FolioDirStore {
 /// as long as it is a real directory: a symlink would send the state (and the
 /// emptying of `tmp/`) to wherever it points.
 fn create_dir_if_missing(dir: &Path) -> Result<()> {
-    match fs::create_dir(dir) {
+    match create_private_dir(dir) {
         Err(e) if e.kind() != io::ErrorKind::AlreadyExists => return Err(Error::io(dir, e)),
         _ => {}
     }
-    refuse_symlink(dir)
+    refuse_symlink(dir)?;
+    // Older versions made it open to everyone; it is Folio's own, so close it.
+    tighten_dir(dir).map_err(|e| Error::io(dir, e))
 }
 
 fn refuse_symlink(path: &Path) -> Result<()> {

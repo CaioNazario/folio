@@ -5,6 +5,7 @@ use std::fs::{self, File, OpenOptions, TryLockError};
 use std::io;
 use std::path::{Path, PathBuf};
 
+use super::{create_private_dir, ensure_private_file};
 use crate::{Error, Result};
 
 /// Held for as long as a window has the workspace open; dropping it releases
@@ -35,6 +36,7 @@ impl WorkspaceGuard {
 }
 
 fn lock_exclusive(path: &Path) -> Result<File> {
+    ensure_private_file(path).map_err(|e| Error::io(path, e))?;
     let file = OpenOptions::new()
         .create(true)
         .truncate(false)
@@ -55,7 +57,7 @@ fn empty_dir(dir: &Path) -> Result<()> {
         Err(e) if e.kind() != io::ErrorKind::NotFound => return Err(Error::io(dir, e)),
         _ => {}
     }
-    fs::create_dir(dir).map_err(|e| Error::io(dir, e))
+    create_private_dir(dir).map_err(|e| Error::io(dir, e))
 }
 
 #[cfg(test)]

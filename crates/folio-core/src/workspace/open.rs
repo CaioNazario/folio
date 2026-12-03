@@ -259,6 +259,47 @@ mod tests {
         assert!(result.is_ok_and(|workspace| workspace.root() == inner));
     }
 
+    fn mode(path: &Path) -> u32 {
+        fs::metadata(path).unwrap().permissions().mode() & 0o777
+    }
+
+    #[test]
+    fn open_creates_folio_dir_and_tmp_private_to_the_owner() {
+        let env = TestEnv::new();
+
+        let workspace = env.open_workspace();
+
+        let folio = workspace.root().join(".folio");
+        assert_eq!((mode(&folio), mode(&folio.join("tmp"))), (0o700, 0o700));
+    }
+
+    #[test]
+    fn open_creates_lock_and_database_private_to_the_owner() {
+        let env = TestEnv::new();
+
+        let workspace = env.open_workspace();
+
+        let folio = workspace.root().join(".folio");
+        let files = ["lock", "folio.db", "folio.db-wal", "folio.db-shm"];
+        assert_eq!(files.map(|name| mode(&folio.join(name))), [0o600; 4]);
+    }
+
+    #[test]
+    fn opening_tightens_state_left_open_by_an_older_version() {
+        let env = TestEnv::new();
+        drop(env.open_workspace());
+        let folio = env.home().join("Folio/.folio");
+        fs::set_permissions(&folio, fs::Permissions::from_mode(0o755)).unwrap();
+        fs::set_permissions(folio.join("folio.db"), fs::Permissions::from_mode(0o644)).unwrap();
+
+        drop(env.open_workspace());
+
+        assert_eq!(
+            (mode(&folio), mode(&folio.join("folio.db"))),
+            (0o700, 0o600)
+        );
+    }
+
     #[test]
     fn open_creates_folio_dir_tmp_and_database() {
         let env = TestEnv::new();
