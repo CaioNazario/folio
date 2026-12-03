@@ -12,6 +12,7 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 
 ### Fixed
 
+- Opening a workspace no longer deletes your own files that merely start with `.folio-tmp-`: only the exact temporary names Folio generates are cleaned up.
 - A symbolic link to a file outside the workspace, or a broken one, is no longer listed or indexed, so a shared folder cannot slip a file like `~/.ssh/id_ed25519` in as a document. Links to files inside the workspace keep working.
 - Moving or importing a document, and creating, moving or renaming a folder or document, through a folder that is a symbolic link pointing outside the workspace (or into Folio's own `.folio` folder) is refused with an error, instead of writing there.
 - Folio no longer reads a file above 128 MiB into memory to show or convert it: the document opens with a "too large" message instead. A small DOCX that inflates past 128 MiB (a ZIP bomb) is refused as an invalid document.

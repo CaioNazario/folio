@@ -105,7 +105,7 @@ O escaneamento completo é a reconciliação de todos os diretórios do workspac
 - Gravação em lotes: uma transação por diretório (S6).
 - **Não entra em** diretórios ocultos, links simbólicos para diretório e workspaces aninhados, que viram pasta bloqueada (spec 03).
 - **Ignora link simbólico para arquivo cujo alvo fica fora do workspace**, ou quebrado (spec 04). Se um atalho já indexado passa a apontar para fora, o escaneamento o trata como arquivo sumido do disco.
-- **Remove os `.folio-tmp-*`** que encontrar (spec 01). Só o escaneamento da abertura remove: nesse momento nenhuma conversão está em andamento.
+- **Remove os temporários do Folio** que encontrar (spec 01): só os arquivos cujo nome é exatamente o que o Folio gera (`.folio-tmp-` e mais 6 letras ou dígitos aleatórios). Um arquivo do usuário que só começa com `.folio-tmp-` fica onde está. Só o escaneamento da abertura remove: nesse momento nenhuma conversão está em andamento.
 - **Remove ligações órfãs de diretório:** ícones (e favoritos de pasta, spec 06) cujo caminho não existe mais.
 
 ## Hash

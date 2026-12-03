@@ -45,6 +45,7 @@ pub(crate) fn publish_copy(source: &Path, dest_dir: &Path, name: &OsStr) -> Resu
 pub(crate) fn copy_to_hidden_temp(source: &Path, dest_dir: &Path) -> Result<NamedTempFile> {
     let temp = Builder::new()
         .prefix(HIDDEN_TEMP_PREFIX)
+        .rand_bytes(HIDDEN_TEMP_RANDOM_LEN)
         .tempfile_in(dest_dir)
         .map_err(|e| Error::io(dest_dir, e))?;
     fill_temp(temp, |file| {
@@ -65,6 +66,19 @@ pub(crate) fn publish_and_keep(
 /// Prefix of the temp files Folio creates outside `.folio/`; the scan
 /// removes leftovers (spec 05).
 pub const HIDDEN_TEMP_PREFIX: &str = ".folio-tmp-";
+
+/// Length of the random part of those names.
+const HIDDEN_TEMP_RANDOM_LEN: usize = 6;
+
+/// Whether `name` is exactly what [`copy_to_hidden_temp`] generates: the
+/// prefix and a random alphanumeric part. A user file that merely starts with
+/// the prefix is not one of Folio's leftovers, and must never be deleted.
+pub fn is_hidden_temp_name(name: &[u8]) -> bool {
+    let Some(random) = name.strip_prefix(HIDDEN_TEMP_PREFIX.as_bytes()) else {
+        return false;
+    };
+    random.len() == HIDDEN_TEMP_RANDOM_LEN && random.iter().all(u8::is_ascii_alphanumeric)
+}
 
 fn fill_temp(
     mut temp: NamedTempFile,

@@ -8,7 +8,7 @@ use super::ReconcileSummary;
 use super::disk::file_paths;
 use crate::db::rebase::{PathTable, delete_path, table_paths};
 use crate::documents::index::mark_missing;
-use crate::integrity::HIDDEN_TEMP_PREFIX;
+use crate::integrity::is_hidden_temp_name;
 use crate::paths::{RelativePath, os_bytes};
 use crate::workspace::{DirKind, Workspace};
 use crate::{Error, Result};
@@ -115,7 +115,7 @@ impl Workspace {
     fn remove_temp_files(&self, dir: Option<&RelativePath>) -> Result<()> {
         for path in file_paths(self.root(), dir)? {
             let name = os_bytes::as_bytes(path.file_name());
-            if !name.starts_with(HIDDEN_TEMP_PREFIX.as_bytes()) {
+            if !is_hidden_temp_name(name) {
                 continue;
             }
             let full = path.resolve(self.root());
@@ -260,6 +260,23 @@ mod tests {
 
         let exists = |path: &str| workspace.root().join(path).exists();
         assert_eq!((exists(temp), exists(user)), (false, true));
+    }
+
+    #[test]
+    fn full_scan_keeps_user_files_that_only_share_the_temp_prefix() {
+        let env = TestEnv::new();
+        let workspace = env.open_workspace();
+        let names = [
+            "Faculdade/.folio-tmp-notes.txt",
+            "Faculdade/.folio-tmp-a1b2c3d",
+            "Faculdade/.folio-tmp-",
+        ];
+        write_all(&workspace, &names);
+
+        scan(&workspace);
+
+        let exists = |path: &str| workspace.root().join(path).exists();
+        assert_eq!(names.map(exists), [true, true, true]);
     }
 
     #[test]

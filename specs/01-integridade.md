@@ -85,7 +85,7 @@ Se o passo 2 falhar, a operação continua valendo (o disco é a verdade): o err
 
 ### 7. Temporários limpos
 
-Na abertura do workspace, o Folio esvazia `.folio/tmp/`. Os `.folio-tmp-*` fora de `.folio/` (garantia 2) são removidos quando o escaneamento os encontra (spec 05), e nunca aparecem na interface.
+Na abertura do workspace, o Folio esvazia `.folio/tmp/`. Os temporários `.folio-tmp-XXXXXX` fora de `.folio/` (garantia 2) são removidos quando o escaneamento os encontra (spec 05), e nunca aparecem na interface. O nome é o prefixo mais 6 caracteres aleatórios, e só um nome nesse formato é apagado: um arquivo do usuário que apenas comece com `.folio-tmp-` nunca é tocado.
 
 Para a limpeza não apagar o temporário de outra janela, a abertura do workspace pega um lock exclusivo em `.folio/lock` (`File::try_lock` da std). Se o lock já estiver com outra janela, o Folio não abre o mesmo workspace duas vezes: foca a janela que já está com ele.
 
