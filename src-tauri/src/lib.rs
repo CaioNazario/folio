@@ -1,6 +1,7 @@
 #[macro_use]
 mod commands;
 mod memory;
+mod navigation;
 mod staging;
 mod state;
 
@@ -22,6 +23,7 @@ pub fn run() {
     #[cfg(target_os = "android")]
     let builder = builder.plugin(tauri_plugin_fs::init());
     builder
+        .plugin(navigation::guard())
         .plugin(tauri_plugin_os::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())

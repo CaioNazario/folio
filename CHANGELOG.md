@@ -18,6 +18,7 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 ### Fixed
 
 - The `.folio` folder of a workspace and the database in it are now private to your user (`0700` and `0600`), and existing ones are tightened when the workspace opens.
+- The app window can no longer navigate to a page outside the app, even through a link that escapes the reader's own click handling. A test now fails if the webview's content security policy is loosened.
 - Symbolic links in the Inbox folder are no longer listed or moved: moving one used to move the link or copy its target depending on the disk.
 - Opening a workspace no longer deletes your own files that merely start with `.folio-tmp-`: only the exact temporary names Folio generates are cleaned up.
 - A web or e-mail link is now refused when the document it came from does not exist, and one longer than 4096 bytes is ignored.

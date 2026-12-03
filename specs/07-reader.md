@@ -249,6 +249,9 @@ object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'
 - **Em desenvolvimento** (`app.security.devCsp`): a mesma lista, com `ws://localhost:1420` e `ws://localhost:1421` a mais no `connect-src`, para o recarregamento do Vite. O build de release usa só a `csp`.
 - `style-src 'unsafe-inline'`: o `docx-preview` injeta os estilos do documento.
 - `blob:`: imagens e fontes do `docx-preview`. O worker do pdf.js é um arquivo do app (`worker-src 'self'`).
+- **A CSP é travada por teste:** `src-tauri/tests/csp.rs` lê o `tauri.conf.json` e compara cada diretiva da `csp` e da `devCsp` com a lista exata acima. Afrouxar uma (por exemplo, acrescentar `'unsafe-eval'` ou uma origem de rede) ou acrescentar uma diretiva quebra o teste, então a mudança passa a ser consciente e revisada: quem a faz atualiza esta seção e o teste juntos.
+- **O webview nunca navega para fora do app:** um plugin do Tauri (`src-tauri/src/navigation.rs`) recusa, no Rust, toda navegação cujo endereço não seja o do próprio app (`tauri://localhost`, `http(s)://tauri.localhost` no Windows e no Android e, só em build de debug, o servidor do Vite em `http://localhost:1420`). Vale para qualquer origem do clique, inclusive o que escapar do `preventDefault` de um display (botão do meio, um display futuro). O app também não abre janelas novas: não há handler de `window.open`, e o WebKitGTK não cria a janela sem ele.
+- **DOCX:** o `docx-preview` monta o HTML sem sanitizador, então a CSP e a guarda de navegação são as barreiras. A proposta de sanitizar a árvore renderizada fica pendente (issue #8).
 
 O S2 tirou da lista o `'wasm-unsafe-eval'` e o `blob:` do worker. O S4 rodou com a lista acima sem nenhum bloqueio, e o `docx-preview` usa o resto: estilos em `<style>` (`'unsafe-inline'`), imagens e fontes embutidas em `blob:`.
 
