@@ -90,6 +90,8 @@ Cache dos metadados do formato, preenchido pelos leitores (spec 07). Uma linha p
 | `extra` | JSON com o que é próprio do formato: criador, produtor e versão do PDF; comentários e revisão do DOCX; os demais campos do front matter do MD |
 | `extracted_from` | `size` + `modified_at` do arquivo na extração, em duas colunas (`extracted_size`, `extracted_modified_at`) |
 
+**Arquivo acima do limite** (`MAX_DOCUMENT_BYTES`, spec 07, "Arquivos grandes"): os metadados não são extraídos, porque extraí-los leria o arquivo inteiro, e isso roda para todo documento indexado e para tudo que cai na Entrada. O documento continua listado e indexado, com os metadados vazios (sem título nem autor), e o cache guarda esse vazio enquanto o arquivo não mudar. Um DOCX cujas partes descompactadas passam do limite (ZIP-bomba) falha com `ReadFailed`, como no leitor, e continua listado. A assinatura de um PDF acima do limite não faz o teste de criptografia (`protected` fica `false`): quem decide é o leitor ao abrir, onde o `TooLarge` já aparece.
+
 O cache vale enquanto `extracted_from` bate com o arquivo; se não bate, é recalculado na próxima vez que alguém pedir os metadados. Apagar a tabela inteira não perde nada: tudo volta dos arquivos.
 
 ### `conversions`

@@ -6,6 +6,7 @@ use std::path::Path;
 
 use super::Format;
 use crate::readers::pdf_needs_password;
+use crate::size_limit::{MAX_DOCUMENT_BYTES, read_capped};
 
 /// What the content says about a file with a document extension.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -21,7 +22,7 @@ pub struct Signature {
 /// `format`. A file that cannot be read is invalid.
 pub fn check_signature(format: Format, path: &Path) -> Signature {
     match format {
-        Format::Pdf => pdf_signature(path),
+        Format::Pdf => pdf_signature(path, MAX_DOCUMENT_BYTES),
         Format::Docx => docx_signature(path),
         Format::Md => unprotected(has_no_nul_at_start(path)),
         Format::Txt => unprotected(is_utf16(path) || has_no_nul_at_start(path)),
@@ -57,12 +58,18 @@ fn is_encrypted_office(path: &Path) -> bool {
 /// A PDF is protected when it does not open without a password. Only a
 /// PDF that names `/Encrypt` where the trailer can be (its start, when
 /// linearized, or its end) is read whole and opened.
-fn pdf_signature(path: &Path) -> Signature {
+fn pdf_signature(path: &Path, limit: u64) -> Signature {
     let valid = has_pdf_header(path);
     let protected = valid
         && names_encrypt(path)
-        && std::fs::read(path).is_ok_and(|bytes| pdf_needs_password(&bytes));
+        && read_whole(path, limit).is_some_and(|bytes| pdf_needs_password(&bytes));
     Signature { valid, protected }
+}
+
+/// The whole file, `None` above `limit` or when it cannot be read: a PDF too
+/// large to open is left to the reader, which reports `TooLarge` (spec 04).
+fn read_whole(path: &Path, limit: u64) -> Option<Vec<u8>> {
+    read_capped(File::open(path).ok()?, path, limit).ok()
 }
 
 /// How much of each end of a PDF is searched for `/Encrypt`.
@@ -305,5 +312,17 @@ mod tests {
         std::os::unix::fs::symlink(dir.path().join("sumiu.pdf"), &link).unwrap();
 
         assert_eq!(check_signature(Format::Pdf, &link), INVALID);
+    }
+
+    #[test]
+    fn pdf_above_the_limit_is_not_opened_to_test_its_password() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("Grande.pdf");
+        let content = pdf_with_password("folio");
+        fs::write(&path, &content).unwrap();
+
+        let signature = pdf_signature(&path, content.len() as u64 - 1);
+
+        assert_eq!(signature, VALID);
     }
 }

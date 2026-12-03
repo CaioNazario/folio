@@ -3,14 +3,18 @@
 
 mod store;
 
-use std::fs;
+use std::fs::File;
+use std::path::Path;
 
 use uuid::Uuid;
 
 use crate::documents::file_facts::FileFacts;
 use crate::documents::{Document, Format};
 use crate::model::Metadata;
-use crate::readers::{ReadError, read_docx_metadata, read_md, read_pdf_metadata};
+use crate::readers::{
+    ReadError, docx_check_inflated, read_docx_metadata, read_md, read_pdf_metadata,
+};
+use crate::size_limit::{MAX_DOCUMENT_BYTES, read_capped};
 use crate::workspace::Workspace;
 use crate::{Error, Result};
 
@@ -42,11 +46,25 @@ impl Workspace {
         if let Some(cached) = cached {
             return Ok(cached);
         }
-        let bytes = fs::read(&full).map_err(|e| Error::io(&full, e))?;
-        let metadata = extract(doc.format, &bytes).map_err(|e| Error::read(doc.id, e))?;
+        let metadata = read_metadata(&full, doc.format, doc.id, MAX_DOCUMENT_BYTES)?;
         store::save(&self.conn(), doc.id, &facts, &metadata).map_err(|e| self.db_error(e))?;
         Ok(metadata)
     }
+}
+
+/// The metadata of the file at `path`, read whole only up to `limit` bytes:
+/// above it they are empty, since reading it is what the limit refuses
+/// (spec 04, "Arquivo acima do limite").
+fn read_metadata(path: &Path, format: Format, id: Uuid, limit: u64) -> Result<Metadata> {
+    let file = File::open(path).map_err(|e| Error::io(path, e))?;
+    let bytes = match read_capped(file, path, limit) {
+        Err(Error::TooLarge { .. }) => return Ok(Metadata::default()),
+        other => other?,
+    };
+    if format == Format::Docx {
+        docx_check_inflated(&bytes, limit).map_err(|e| Error::read(id, e))?;
+    }
+    extract(format, &bytes).map_err(|e| Error::read(id, e))
 }
 
 /// The metadata of a file in `format`, read from its `bytes`.
@@ -234,5 +252,35 @@ mod tests {
         let again = workspace.document_metadata(doc).unwrap();
 
         assert_eq!(again, first);
+    }
+
+    #[test]
+    fn metadata_of_a_file_above_the_limit_is_empty() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("Tese.md");
+        std::fs::write(&path, FRONT_MATTER).unwrap();
+        let limit = FRONT_MATTER.len() as u64 - 1;
+
+        let metadata = read_metadata(&path, Format::Md, Uuid::nil(), limit).unwrap();
+
+        assert_eq!(metadata, Metadata::default());
+    }
+
+    #[test]
+    fn docx_inflating_past_the_limit_fails_with_read_failed() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("Bomba.docx");
+        let zeros = vec![0u8; 1 << 20];
+        let docx = docx_with("", &[("word/media/zeros.bin", zeros.as_slice())]);
+        std::fs::write(&path, &docx).unwrap();
+        let limit = 64 * 1024;
+        assert!(
+            (docx.len() as u64) < limit,
+            "the file itself is under the limit"
+        );
+
+        let result = read_metadata(&path, Format::Docx, Uuid::nil(), limit);
+
+        assert!(matches!(result, Err(Error::ReadFailed(_))));
     }
 }
