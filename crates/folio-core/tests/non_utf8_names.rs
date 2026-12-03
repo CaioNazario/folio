@@ -7,28 +7,16 @@ use std::ffi::OsStr;
 use std::fs;
 use std::os::unix::ffi::OsStrExt;
 use std::path::{Path, PathBuf};
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
 
 use folio_core::clock::SystemClock;
 use folio_core::db::GlobalDb;
 use folio_core::documents::Document;
 use folio_core::ids::UuidV7Ids;
 use folio_core::indexing::ScanOptions;
-use folio_core::integrity::Trash;
 use folio_core::paths::RelativePath;
 use folio_core::services::Services;
 use folio_core::workspace::{FolioDirStore, Workspace};
-
-/// Records what was sent to the trash instead of touching the system one.
-#[derive(Default)]
-struct RecordingTrash(Mutex<Vec<PathBuf>>);
-
-impl Trash for RecordingTrash {
-    fn send(&self, path: &Path) -> Result<(), String> {
-        self.0.lock().unwrap().push(path.to_path_buf());
-        fs::remove_file(path).map_err(|e| e.to_string())
-    }
-}
 
 struct Env {
     _home: tempfile::TempDir,
@@ -40,7 +28,6 @@ const NAME: &[u8] = b"relat\xf3rio.txt";
 fn env() -> Env {
     let home = tempfile::tempdir().unwrap();
     let (clock, ids) = (Arc::new(SystemClock), Arc::new(UuidV7Ids));
-    let trash = Arc::new(RecordingTrash::default());
     let global = GlobalDb::open(&home.path().join("global.db"), clock.clone(), ids.clone());
     let services = Services {
         home: home.path().to_path_buf(),
@@ -48,7 +35,6 @@ fn env() -> Env {
         store: Box::new(FolioDirStore),
         clock,
         ids,
-        trash,
     };
     let root = workspace_root(home.path());
     let workspace = Workspace::open(&root, &services).unwrap();

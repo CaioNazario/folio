@@ -9,7 +9,6 @@ use folio_core::conversion::{ConversionEvent, ConversionQueue};
 use folio_core::db::GlobalDb;
 use folio_core::ids::UuidV7Ids;
 use folio_core::inbox::{InboxPick, InboxWatcher};
-use folio_core::integrity::SystemTrash;
 use folio_core::services::Services;
 use folio_core::workspace::{FolioDirStore, Workspace, WorkspaceSlot};
 use tauri::{AppHandle, Emitter, Manager};
@@ -93,6 +92,5 @@ fn services(home: &Path, data_dir: &Path) -> folio_core::Result<Services> {
         store: Box::new(FolioDirStore),
         clock,
         ids,
-        trash: Arc::new(SystemTrash),
     })
 }

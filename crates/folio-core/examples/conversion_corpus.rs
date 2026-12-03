@@ -18,18 +18,9 @@ use folio_core::clock::SystemClock;
 use folio_core::db::GlobalDb;
 use folio_core::documents::{Document, Format};
 use folio_core::ids::UuidV7Ids;
-use folio_core::integrity::Trash;
 use folio_core::paths::RelativePath;
 use folio_core::services::Services;
 use folio_core::workspace::{FolioDirStore, Workspace};
-
-struct NoTrash;
-
-impl Trash for NoTrash {
-    fn send(&self, path: &Path) -> Result<(), String> {
-        Err(format!("refusing to trash {}", path.display()))
-    }
-}
 
 fn main() {
     let args: Vec<PathBuf> = std::env::args_os().skip(1).map(PathBuf::from).collect();
@@ -69,7 +60,6 @@ fn open_workspace(home: &Path, root: &Path) -> Workspace {
         store: Box::new(FolioDirStore),
         clock,
         ids,
-        trash: Arc::new(NoTrash),
     };
     Workspace::open(root, &services).expect("cannot open the output workspace")
 }

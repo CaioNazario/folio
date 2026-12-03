@@ -24,10 +24,6 @@ pub enum BridgeError {
     NoAtomicSupport {
         path: String,
     },
-    /// The system trash refused `path`; the reason goes to the log.
-    TrashUnavailable {
-        path: String,
-    },
     CopyMismatch {
         path: String,
     },
@@ -157,7 +153,6 @@ impl From<&Error> for BridgeError {
 fn path_only(error: &Error) -> Option<BridgeError> {
     let bridged = match error {
         Error::NoAtomicSupport(path) => BridgeError::NoAtomicSupport { path: text(path) },
-        Error::TrashUnavailable { path, .. } => BridgeError::TrashUnavailable { path: text(path) },
         Error::CopyMismatch(path) => BridgeError::CopyMismatch { path: text(path) },
         Error::WorkspaceNotFound(path) => BridgeError::WorkspaceNotFound { path: text(path) },
         Error::InboxNotFound(path) => BridgeError::InboxNotFound { path: text(path) },
@@ -345,19 +340,6 @@ mod tests {
         assert_eq!(
             bridged(error),
             json!({ "kind": "Database", "path": "/home/ana/Folio/.folio/folio.db" })
-        );
-    }
-
-    #[test]
-    fn bridge_error_of_trash_unavailable_drops_reason() {
-        let error = Error::TrashUnavailable {
-            path: PathBuf::from("/media/pendrive/Nota.txt"),
-            reason: "no trash on this volume".to_string(),
-        };
-
-        assert_eq!(
-            bridged(error),
-            json!({ "kind": "TrashUnavailable", "path": "/media/pendrive/Nota.txt" })
         );
     }
 

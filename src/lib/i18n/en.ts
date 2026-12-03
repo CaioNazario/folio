@@ -289,7 +289,6 @@ export const en = {
   errors: {
     AlreadyExists: 'An item named {{name}} already exists',
     NoAtomicSupport: 'This file system cannot rename {{path}} without risking an overwrite',
-    TrashUnavailable: 'The system trash is not available for {{path}}',
     CopyMismatch: 'The copy of {{path}} does not match the original. Nothing was removed.',
     WorkspaceInUse: 'This workspace is already open in another window',
     NoWorkspaceOpen: 'No workspace is open',

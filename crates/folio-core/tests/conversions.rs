@@ -12,21 +12,11 @@ use folio_core::clock::SystemClock;
 use folio_core::db::GlobalDb;
 use folio_core::documents::Format;
 use folio_core::ids::UuidV7Ids;
-use folio_core::integrity::Trash;
 use folio_core::model::{Block, DocumentModel, Inline};
 use folio_core::paths::RelativePath;
 use folio_core::readers::{read_docx, read_md, read_pdf, read_txt};
 use folio_core::services::Services;
 use folio_core::workspace::{FolioDirStore, Workspace};
-
-/// Conversions never delete anything.
-struct NoTrash;
-
-impl Trash for NoTrash {
-    fn send(&self, _: &Path) -> Result<(), String> {
-        unreachable!("a conversion sent a file to the trash")
-    }
-}
 
 /// A workspace in a temp home, with one fixture copied into it.
 struct Env {
@@ -44,7 +34,6 @@ fn env() -> Env {
         store: Box::new(FolioDirStore),
         clock,
         ids,
-        trash: Arc::new(NoTrash),
     };
     let root = home.path().join("Folio");
     fs::create_dir(&root).unwrap();

@@ -18,7 +18,6 @@ use folio_core::db::GlobalDb;
 use folio_core::documents::{Format, check_signature};
 use folio_core::ids::UuidV7Ids;
 use folio_core::indexing::ScanOptions;
-use folio_core::integrity::SystemTrash;
 use folio_core::services::Services;
 use folio_core::workspace::{FolioDirStore, Workspace};
 
@@ -86,7 +85,6 @@ fn services(home: &Path) -> Services {
         store: Box::new(FolioDirStore),
         clock,
         ids,
-        trash: Arc::new(SystemTrash),
     }
 }
 

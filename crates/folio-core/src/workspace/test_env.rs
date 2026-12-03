@@ -6,7 +6,7 @@ use std::sync::Arc;
 
 use crate::db::GlobalDb;
 use crate::services::Services;
-use crate::testing::{ManualClock, RecordingTrash, SequentialIds};
+use crate::testing::{ManualClock, SequentialIds};
 use crate::workspace::{FolioDirStore, Workspace};
 
 pub struct TestEnv {
@@ -21,7 +21,6 @@ impl TestEnv {
         let home = tempfile::tempdir().unwrap();
         let clock = Arc::new(ManualClock::at(1_000));
         let ids = Arc::new(SequentialIds::default());
-        let trash = Arc::new(RecordingTrash::default());
         let global_path = home.path().join(".global.db");
         let global = GlobalDb::open(&global_path, clock.clone(), ids.clone()).unwrap();
         let services = Services {
@@ -30,7 +29,6 @@ impl TestEnv {
             store: Box::new(FolioDirStore),
             clock: clock.clone(),
             ids,
-            trash,
         };
         Self {
             home,

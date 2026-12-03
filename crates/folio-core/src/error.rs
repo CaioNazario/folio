@@ -47,8 +47,6 @@ pub enum Error {
     AlreadyExists(PathBuf),
     #[error("filesystem cannot rename without overwriting: {0}")]
     NoAtomicSupport(PathBuf),
-    #[error("system trash unavailable for {path}: {reason}")]
-    TrashUnavailable { path: PathBuf, reason: String },
     #[error("copy does not match its source: {0}")]
     CopyMismatch(PathBuf),
     #[error("no workspace is open")]
