@@ -10,6 +10,7 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 
 ### Changed
 
+- Clicking a web or e-mail link in a document now asks first: a dialog shows the full address, with the host highlighted, and the link opens in the browser or mail app only after "Open".
 - Each release now includes a `SHA256SUMS` file for the Linux packages, and the README explains how to check a download with it.
 - On Android, the first-run screen no longer shows the app folder path. It says Folio keeps a copy of each imported document and the originals stay where they were.
 - The app identifier changed to `app.folio.document`. On Android, anyone who installed Android preview 1 needs to install Folio again: it arrives as a separate app and the old one is not updated. The documents of the preview stay in the old app until it is uninstalled. On Linux nothing changes but the name of the launcher, and `install.sh` removes the old one.
@@ -18,6 +19,7 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 
 - Symbolic links in the Inbox folder are no longer listed or moved: moving one used to move the link or copy its target depending on the disk.
 - Opening a workspace no longer deletes your own files that merely start with `.folio-tmp-`: only the exact temporary names Folio generates are cleaned up.
+- A web or e-mail link is now refused when the document it came from does not exist, and one longer than 4096 bytes is ignored.
 - A symbolic link to a file outside the workspace, or a broken one, is no longer listed or indexed, so a shared folder cannot slip a file like `~/.ssh/id_ed25519` in as a document. Links to files inside the workspace keep working.
 - Moving or importing a document, and creating, moving or renaming a folder or document, through a folder that is a symbolic link pointing outside the workspace (or into Folio's own `.folio` folder) is refused with an error, instead of writing there.
 - Folio no longer reads a file above 128 MiB into memory to show or convert it: the document opens with a "too large" message instead. A small DOCX that inflates past 128 MiB (a ZIP bomb) is refused as an invalid document.

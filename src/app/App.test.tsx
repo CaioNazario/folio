@@ -117,15 +117,40 @@ test('an image the core could not show gets a label in the active language', asy
   expect(screen.getByText(/diagrama/)).toHaveAttribute('data-label', pt.document.image.remote)
 })
 
-test('an external link is opened by the backend, not by the webview', async () => {
-  const { calls, user } = await renderApp()
+async function clickExternalLink(user: ReturnType<typeof userEvent.setup>) {
   await openReferences(user)
   await user.click(screen.getByRole('link', { name: 'site' }))
+  return screen.findByRole('dialog', { name: pt.document.externalLink.title })
+}
 
-  await waitFor(() =>
-    expect(calls).toContainEqual({ cmd: 'follow_link', args: { id: 'd-ref', href: 'https://example.org' } }),
-  )
+const OPEN_EXTERNAL = { cmd: 'open_external_link', args: { id: 'd-ref', href: 'https://example.org' } }
+
+test('an external link asks first, showing the full address, and opens nothing yet', async () => {
+  const { calls, user } = await renderApp()
+  const dialog = await clickExternalLink(user)
+
+  expect(within(dialog).getByTestId('external-url')).toHaveTextContent('https://example.org')
+  expect(calls).toContainEqual({ cmd: 'follow_link', args: { id: 'd-ref', href: 'https://example.org' } })
+  expect(calls).not.toContainEqual(OPEN_EXTERNAL)
+})
+
+test('confirming the external link opens it through the backend, not the webview', async () => {
+  const { calls, user } = await renderApp()
+  const dialog = await clickExternalLink(user)
+  await user.click(within(dialog).getByRole('button', { name: pt.document.externalLink.open }))
+
+  await waitFor(() => expect(calls).toContainEqual(OPEN_EXTERNAL))
+  expect(screen.queryByRole('dialog', { name: pt.document.externalLink.title })).not.toBeInTheDocument()
   expect(calls).not.toContainEqual(expect.objectContaining({ cmd: expect.stringMatching(/^plugin:opener/) }))
+})
+
+test('cancelling the external link closes the dialog without opening it', async () => {
+  const { calls, user } = await renderApp()
+  const dialog = await clickExternalLink(user)
+  await user.click(within(dialog).getByRole('button', { name: pt.document.externalLink.cancel }))
+
+  expect(screen.queryByRole('dialog', { name: pt.document.externalLink.title })).not.toBeInTheDocument()
+  expect(calls).not.toContainEqual(OPEN_EXTERNAL)
 })
 
 test('a link to another document opens it', async () => {

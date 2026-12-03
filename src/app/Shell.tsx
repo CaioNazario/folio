@@ -6,6 +6,7 @@ import { useConvertAction } from '@/features/conversion/useConvertAction'
 import { ConvertPickerDialog } from '@/features/conversion/components/ConvertPickerDialog'
 import { useHomeConvert } from './useHomeConvert'
 import { DocumentView } from '@/features/document/components/DocumentView'
+import { ExternalLinkDialog } from '@/features/document/components/ExternalLinkDialog'
 import { PropertiesDialog } from '@/features/document/components/PropertiesDialog'
 import { useProperties } from '@/features/document/properties/useProperties'
 import type { DocumentRef } from '@/features/sidebar/types'
@@ -62,7 +63,7 @@ export function Shell() {
   const conversion = useConvertAction(document, convert)
   const homeConvert = useHomeConvert(convert)
   const reader = useReaderState()
-  const onLink = useLinkHandler(openRef?.id ?? null, openDocument)
+  const { onLink, external } = useLinkHandler(openRef?.id ?? null, openDocument)
   const properties = useProperties()
   const openLinked = ({ document: linked }: ConversionLink) => {
     properties.close()
@@ -103,6 +104,7 @@ export function Shell() {
         <ConvertPickerDialog picker={homeConvert.picker} onConvert={homeConvert.choose} />
         <ProtectedConvertDialog open={homeConvert.conversion.dialogOpen} knownPassword={null} onConfirm={homeConvert.conversion.confirm} onClose={homeConvert.conversion.close} />
         <PropertiesDialog properties={properties.properties} onClose={properties.close} onOpenDocument={openLinked} />
+        <ExternalLinkDialog link={external} />
         <ImportDialog open={importing.asking} onChoose={importing.choose} onClose={importing.close} />
         <NewProjectDialog prompt={newProject} />
         <RenameDocumentDialog prompt={files.rename.prompt} extension={files.rename.extension} />

@@ -33,6 +33,7 @@ macro_rules! command_list {
             $crate::commands::documents::get_document_bytes,
             $crate::commands::documents::get_properties,
             $crate::commands::documents::follow_link,
+            $crate::commands::documents::open_external_link,
             $crate::commands::documents::save_position,
             $crate::commands::document_ops::rename_document,
             $crate::commands::document_ops::trash_document,

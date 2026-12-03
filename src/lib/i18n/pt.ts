@@ -238,6 +238,13 @@ export const pt = {
       open: 'Abrir',
     },
     linkUnsupported: 'Este link aponta para um arquivo que o Folio não abre',
+    externalLink: {
+      title: 'Abrir link externo?',
+      body: 'O link vai abrir no navegador ou no app de e-mail do sistema. Confira o endereço antes de continuar.',
+      open: 'Abrir',
+      cancel: 'Cancelar',
+      close: 'Fechar',
+    },
     image: {
       remote: 'Imagem remota não carregada:',
       missing: 'Imagem não encontrada:',

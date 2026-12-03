@@ -49,21 +49,32 @@ pub fn get_markdown_content(
 }
 
 /// Follows a link clicked inside the document `id` (spec 07, Links): the
-/// core says what it leads to, and an external one opens here, in the
-/// system browser or mail app, so the webview never gets the opener. The
-/// target goes back for the UI to handle the rest.
+/// core says what it leads to. It opens nothing: an external target goes
+/// back for the UI to confirm with the user first.
 #[tauri::command]
 pub fn follow_link(
-    app: AppHandle,
     state: State<'_, AppState>,
     id: Uuid,
     href: String,
 ) -> CommandResult<LinkTarget> {
+    with_workspace(&state, |workspace| workspace.resolve_link(id, &href))
+}
+
+/// Opens an external link the user confirmed, in the system browser or mail
+/// app, so the webview never gets the opener. The core resolves it again:
+/// only an `External` target opens, anything else is dropped.
+#[tauri::command]
+pub fn open_external_link(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    id: Uuid,
+    href: String,
+) -> CommandResult<()> {
     let target = with_workspace(&state, |workspace| workspace.resolve_link(id, &href))?;
     if let LinkTarget::External { url } = &target {
         open_external(&app, url);
     }
-    Ok(target)
+    Ok(())
 }
 
 /// Opens `url` with the system's handler; a failure only goes to the log,

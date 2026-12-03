@@ -66,10 +66,16 @@ export function savePosition(id: string, position: ReadingPosition): Promise<voi
   return invoke('save_position', { id, position })
 }
 
-// The backend resolves the link and opens an External one itself, in the
-// system browser or mail app; the rest is left to the UI.
+// The backend resolves the link and opens nothing: an External one comes
+// back for the UI to confirm with the user.
 export function followLink(id: string, href: string): Promise<LinkTarget> {
   return invoke<LinkTarget>('follow_link', { id, href })
+}
+
+// Opens an external link the user confirmed, in the system browser or mail
+// app; the backend resolves it again and only opens an External target.
+export function openExternalLink(id: string, href: string): Promise<void> {
+  return invoke<void>('open_external_link', { id, href })
 }
 
 // Everything the Properties dialog shows, in one command (specs/07-reader.md).

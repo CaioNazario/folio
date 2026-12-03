@@ -64,6 +64,7 @@ export function workspaceCommands(overrides: Record<string, (args: unknown) => u
     get_document_bytes: () => new ArrayBuffer(8),
     toggle_favorite_document: () => true,
     follow_link: (args: unknown) => LINKS[(args as { href: string }).href] ?? { kind: 'Ignored' },
+    open_external_link: () => null,
     ...INBOX_COMMANDS,
     ...overrides,
   }

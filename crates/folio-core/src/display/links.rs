@@ -10,6 +10,9 @@ use crate::Result;
 use crate::paths::{href_scheme, resolve_href};
 use crate::workspace::Workspace;
 
+/// Longest web or e-mail address that leaves the app, in bytes.
+pub const MAX_EXTERNAL_URL_BYTES: usize = 4096;
+
 /// Where a clicked link leads.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(tag = "kind")]
@@ -30,13 +33,14 @@ pub enum LinkTarget {
 impl Workspace {
     /// What `href`, clicked inside the document `id`, leads to.
     pub fn resolve_link(&self, id: Uuid, href: &str) -> Result<LinkTarget> {
+        // The id is checked for every kind of link, external ones included.
+        let document = self.document(id)?;
         if let Some(fragment) = href.strip_prefix('#') {
             return Ok(anchor(fragment));
         }
         if let Some(scheme) = href_scheme(href) {
             return Ok(external(&scheme, href));
         }
-        let document = self.document(id)?;
         // Only the file matters: the fragment and query are dropped.
         let file = href.split(['#', '?']).next().unwrap_or_default();
         let target = resolve_href(document.path.parent().as_ref(), file);
@@ -62,6 +66,7 @@ fn anchor(fragment: &str) -> LinkTarget {
 /// Web and e-mail addresses leave the app; any other scheme does nothing.
 fn external(scheme: &str, href: &str) -> LinkTarget {
     match scheme {
+        _ if href.len() > MAX_EXTERNAL_URL_BYTES => LinkTarget::Ignored,
         "http" | "https" | "mailto" => LinkTarget::External {
             url: href.to_string(),
         },
@@ -72,6 +77,7 @@ fn external(scheme: &str, href: &str) -> LinkTarget {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::Error;
     use crate::documents::test_docs::write_doc;
     use crate::workspace::test_env::TestEnv;
 
@@ -226,5 +232,44 @@ mod tests {
                 LinkTarget::Ignored
             ]
         );
+    }
+
+    #[test]
+    fn web_link_of_unknown_document_fails() {
+        let env = TestEnv::new();
+        let workspace = env.open_workspace();
+        let unknown = Uuid::from_u128(1);
+
+        let result = workspace.resolve_link(unknown, "https://exemplo.org/a");
+
+        assert!(matches!(result, Err(Error::DocumentNotFound(id)) if id == unknown));
+    }
+
+    #[test]
+    fn web_link_over_the_length_cap_is_ignored() {
+        let env = TestEnv::new();
+        let workspace = env.open_workspace();
+        let doc = indexed(&workspace, "Notas/Doc.md");
+        let long = format!("https://exemplo.org/{}", "a".repeat(MAX_EXTERNAL_URL_BYTES));
+
+        let target = workspace.resolve_link(doc, &long).unwrap();
+
+        assert_eq!(target, LinkTarget::Ignored);
+    }
+
+    #[test]
+    fn web_link_at_the_length_cap_opens_externally() {
+        let env = TestEnv::new();
+        let workspace = env.open_workspace();
+        let doc = indexed(&workspace, "Notas/Doc.md");
+        let prefix = "https://exemplo.org/";
+        let url = format!(
+            "{prefix}{}",
+            "a".repeat(MAX_EXTERNAL_URL_BYTES - prefix.len())
+        );
+
+        let target = workspace.resolve_link(doc, &url).unwrap();
+
+        assert_eq!(target, LinkTarget::External { url });
     }
 }

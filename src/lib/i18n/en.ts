@@ -237,6 +237,13 @@ export const en = {
       open: 'Open',
     },
     linkUnsupported: 'This link points to a file Folio does not open',
+    externalLink: {
+      title: 'Open external link?',
+      body: 'The link will open in your system browser or mail app. Check the address before you continue.',
+      open: 'Open',
+      cancel: 'Cancel',
+      close: 'Close',
+    },
     image: {
       remote: 'Remote image not loaded:',
       missing: 'Image not found:',

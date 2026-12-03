@@ -162,13 +162,17 @@ Clicar num link dentro do documento (MD, DOCX ou PDF) nunca navega o webview. O 
 
 | Link | O que acontece |
 |---|---|
-| `http:`, `https:`, `mailto:` | Abre no navegador ou no app de e-mail do sistema, pelo `open_url` do `plugin-opener` chamado no Rust |
+| `http:`, `https:`, `mailto:` | **Sempre pergunta:** um diálogo mostra o endereço completo, com "Abrir" e "Cancelar". Só depois de "Abrir" vai para o navegador ou o app de e-mail do sistema, pelo `open_url` do `plugin-opener` chamado no Rust |
 | Relativo, para um documento do workspace (`[ver](../Notas.md)`) | Abre esse documento no Folio |
 | Relativo, para outro arquivo do workspace ou para fora dele | Nada abre; toast "Este link aponta para um arquivo que o Folio não abre" |
 | `#âncora` | Rola até o ponto, no MD; vai à página de destino, no PDF; rola até o marcador, no DOCX |
 | Qualquer outro esquema (`file:`, `javascript:`...) | Ignorado |
 
-O caminho relativo é resolvido a partir do diretório do documento e precisa continuar dentro do workspace (nunca em `.folio/`); os escapes `%` são decodificados, e o fragmento e a query depois do arquivo (`Notas.md#secao`) são ignorados. O documento de destino precisa estar no índice e no disco. O command é `follow_link`: o core resolve o link, e um `External` é aberto ali mesmo, no Rust, porque o webview não tem acesso ao `plugin-opener` (spec 10). A resposta é um `LinkTarget` com tag `kind`: `External` (já aberto), `Document`, `Unsupported`, `Anchor` ou `Ignored`; o frontend cuida dos outros.
+O caminho relativo é resolvido a partir do diretório do documento e precisa continuar dentro do workspace (nunca em `.folio/`); os escapes `%` são decodificados, e o fragmento e a query depois do arquivo (`Notas.md#secao`) são ignorados. O documento de destino precisa estar no índice e no disco. O command é `follow_link`: o core resolve o link e responde com um `LinkTarget` com tag `kind`: `External`, `Document`, `Unsupported`, `Anchor` ou `Ignored`. O `follow_link` **não abre nada**: um `External` volta para o frontend, que mostra o diálogo de confirmação. Se o usuário confirma, o frontend chama `open_external_link` com o mesmo id e o mesmo link; o core resolve de novo e só um `External` é aberto, no Rust, porque o webview não tem acesso ao `plugin-opener` (spec 10).
+
+**Validação, também para links externos:** o id do documento precisa existir no índice mesmo para `http`, `https` e `mailto` (um id desconhecido é `DocumentNotFound`), e um endereço com mais de 4096 bytes (`MAX_EXTERNAL_URL_BYTES`) é `Ignored`. Isso limita o que um script no WebView consegue mandar para fora: a pergunta mostra o que vai abrir, mas ela vive no frontend, então não é barreira contra script no WebView.
+
+**Diálogo "Abrir link externo?":** o Dialog de `Design/specs/06-components.md`, com o endereço completo em Mono, quebrando em qualquer ponto (nunca cortado), o `host` em destaque (`--tx-1`, o resto `--tx-8`) e dois botões: "Cancelar" (secundário, recebe o foco inicial) e "Abrir" (primário). `Esc` e clicar fora cancelam. Não há "sempre permitir este site".
 
 **Âncoras no MD:** cada título do HTML sai com `id="folio-h-<âncora>"`, gerado do texto do título pelo comrak (minúsculas, espaços viram `-`, pontuação sai; um título repetido ganha `-1`, `-2`...), sem link de âncora ao lado. O prefixo impede que um título tome um id do próprio app. O `Anchor` traz o fragmento com os escapes `%` decodificados e sem o prefixo; o frontend rola até o elemento `folio-h-` + fragmento.
 
@@ -324,7 +328,7 @@ Nenhuma engine depende de binário do sistema. pdf.js e docx-preview rodam no we
 - [x] PDF e DOCX protegidos por senha abrem com a senha certa; o DOCX é decifrado em memória.
 - [x] Os metadados de PDF, DOCX e MD dos arquivos de exemplo (gerados no teste, no PDF) chegam ao cache conforme a tabela de metadados.
 - [x] O documento reabre na posição em que o usuário parou.
-- [x] Um link `https:` abre no navegador do sistema; um link relativo para outro documento do workspace abre no Folio; nenhum link navega o webview.
+- [x] Um link `https:` pergunta com o endereço completo e abre no navegador do sistema só depois de "Abrir"; um link relativo para outro documento do workspace abre no Folio; nenhum link navega o webview.
 - [x] Imagem relativa dentro do workspace aparece no MD; imagem remota não é baixada e vira espaço reservado.
 - [x] Um TXT de 50 MB abre sem travar, com o aviso de corte.
 - [x] Cada estado do palco (carregando, senha, inválido, não encontrado, falha ao exibir, vazio) aparece na situação certa.

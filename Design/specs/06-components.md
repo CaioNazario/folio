@@ -44,6 +44,11 @@ Fundo `--pop`, borda 1px `--bar`, raio 18, padding 5, sombra `--shadow-2`, z-ind
 - Fecha com `Esc`, clique fora ou o botão Fechar; o foco volta para quem abriu
 - Sem animação de entrada ou saída
 
+## Diálogo de link externo
+- Dialog (acima) com o título "Abrir link externo?", um texto curto mandando conferir o endereço e o endereço **completo**, em Mono 12px `--tx-8`, quebrando em qualquer ponto (nunca cortado, nunca com reticências)
+- O `host` do endereço, o que decide para onde o link vai (com `usuario@` antes, é o que vem depois do `@`), em `--tx-1` e peso 600; o resto fica em `--tx-8`. Endereço `mailto:` não tem destaque
+- Dois botões à direita: "Cancelar" (secundário, com o foco inicial) e "Abrir". `Esc`, clicar fora e Fechar cancelam. Não há "sempre permitir este site"
+
 ## Diálogo de nome
 - Dialog (acima) com um formulário: o campo do nome, com rótulo acessível, foco e texto selecionado ao abrir, e o botão primário à direita, desabilitado com o campo vazio. `Enter` envia.
 - Sufixo opcional logo depois do campo, Mono 12px `--tx-8`, que não se edita (a extensão de um documento ao renomear).
