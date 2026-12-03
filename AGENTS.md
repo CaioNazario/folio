@@ -75,11 +75,16 @@ Duas branches permanentes, as mesmas para todas as plataformas. Plataformas se s
 1. Em release minor ou major, o lembrete do PRD (ver "PRD") e o do `ideias.md` (ver "Ideias e hurdles") vêm antes deste passo.
 2. Na `dev`, um commit `chore(release): X.Y.Z` move `[Unreleased]` para `[X.Y.Z] - AAAA-MM-DD` no `CHANGELOG.md` e troca a versão no `package.json` (`npm version X.Y.Z --no-git-tag-version`) e no `Cargo.toml`.
 3. Tag anotada `vX.Y.Z` nesse commit; push da `dev` e da tag.
-4. O workflow `release` (`.github/workflows/release.yml`), disparado pela tag:
-   1. roda o `just check`;
-   2. confere que a tag, o `package.json`, o `Cargo.toml` e o `CHANGELOG.md` dizem a mesma versão;
-   3. builda com `tauri-action` e cria a GitHub Release com os artefatos e as notas da seção da versão no `CHANGELOG.md`;
-   4. troca o conteúdo da `main` pelo build da versão (binário sem símbolos, ícones, `install.sh`, README, LICENSE, `VERSION`) num commit `build: vX.Y.Z`; na primeira release a `main` nasce órfã. Uma tag que não é mais nova que o `VERSION` da `main` não mexe nela.
+4. O workflow `release` (`.github/workflows/release.yml`), disparado pela tag, tem dois jobs:
+   1. `build`, só com `contents: read` (é onde roda o código de terceiros):
+      1. roda o `just check`;
+      2. confere que a tag, o `package.json`, o `Cargo.toml` e o `CHANGELOG.md` dizem a mesma versão;
+      3. builda com `tauri build` (binário, AppImage, `.deb`, `.rpm`) e sobe os pacotes, as notas da seção da versão no `CHANGELOG.md` e o conteúdo da `main` como um artefato;
+   2. `publish`, o único com `contents: write`, sem `npm ci` nem código do projeto:
+      1. cria a GitHub Release com os pacotes e as notas;
+      2. troca o conteúdo da `main` pelo build da versão (binário sem símbolos, ícones, `install.sh`, README, LICENSE, `VERSION`) num commit `build: vX.Y.Z`; na primeira release a `main` nasce órfã. Uma tag que não é mais nova que o `VERSION` da `main` não mexe nela.
+
+   Toda action de terceiros é fixada pelo SHA completo do commit, com a versão num comentário.
 
 **Branch protection (rulesets do GitHub):**
 

@@ -4,30 +4,40 @@ on:
   push:
     tags: ['v*']
 
-permissions:
-  contents: write
+# Nenhuma permissão por padrão: cada job pede só a que precisa.
+permissions: {}
 
 jobs:
-  release:
+  # Compila, testa e empacota com token somente de leitura. É aqui que roda o
+  # código de terceiros (dependências, actions, toolchain); nada daqui escreve
+  # no repositório nem na release.
+  build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
       # Dependências de sistema do Tauri 2 no Linux (WebKitGTK 4.1).
       - run: |
           sudo apt-get update
           sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
         with:
           components: clippy, rustfmt
-      - uses: Swatinem/rust-cache@v2
-      - uses: actions/setup-node@v7
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 22
           cache: npm
-      - uses: taiki-e/install-action@v2
+      - uses: taiki-e/install-action@43dc658ea8a4fa76c68a84c0acd17c34169b6e2a # v2
         with:
           tool: just
-      - run: npm ci
+      # Sem os scripts de instalação das dependências; o único que o projeto
+      # usa, o patch-package, roda à parte.
+      - run: npm ci --ignore-scripts
+      - run: npx patch-package
       - run: just check
       # A tag, o package.json, o Cargo.toml e o CHANGELOG.md precisam dizer a
       # mesma versão. O tauri.conf.json lê a do package.json.
@@ -37,63 +47,87 @@ jobs:
           test "$(jq -r .version package.json)" = "$version"
           test "$cargo_version" = "$version"
           grep -q "^## \[$version\]" CHANGELOG.md
-      # Notas: a seção da versão no CHANGELOG.md, sem o título.
+      # Builda o app: binário, AppImage, .deb e .rpm.
+      - run: npx tauri build
+      # Tudo o que o job publish usa sai daqui, numa pasta só: os pacotes, as
+      # notas (a seção da versão no CHANGELOG.md, sem o título) e o conteúdo
+      # da `main`. A `main` guarda só o build, como no island-omarchy: o
+      # binário sem símbolos, os ícones, o install.sh (que instala o binário
+      # quando não há código), o README, a LICENSE e um VERSION.
       - run: |
           version="${GITHUB_REF_NAME#v}"
+          mkdir -p out/packages out/main/icons
+          cp target/release/bundle/appimage/*.AppImage target/release/bundle/deb/*.deb target/release/bundle/rpm/*.rpm out/packages/
           awk -v v="$version" '
             index($0, "## [" v "]") == 1 { on = 1; next }
             on && /^## \[/ { exit }
             on && /^\[/ { exit }
             on { print }
-          ' CHANGELOG.md > notes.md
-      - id: notes
-        run: |
-          {
-            echo 'body<<EOF_NOTES'
-            cat notes.md
-            echo 'EOF_NOTES'
-          } >> "$GITHUB_OUTPUT"
-      # Builda o app e cria a GitHub Release com os artefatos (AppImage, .deb, .rpm).
-      - uses: tauri-apps/tauri-action@v0
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
+          ' CHANGELOG.md > out/notes.md
+          install -Dm755 target/release/folio out/main/folio
+          strip out/main/folio
+          cp src-tauri/icons/{32x32,64x64,128x128,128x128@2x,icon}.png src-tauri/icons/icon.svg out/main/icons/
+          cp install.sh README.md LICENSE out/main/
+          echo "$version" > out/main/VERSION
+      # O upload-artifact não preserva a permissão de execução (limitação
+      # documentada). Sem o tar, o binário da `main` chegaria ao publish sem
+      # `+x` e o `install.sh --no-build` falharia.
+      - run: tar -cf release.tar -C out .
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          tagName: ${{ github.ref_name }}
-          releaseName: ${{ github.ref_name }}
-          releaseBody: ${{ steps.notes.outputs.body }}
-          releaseDraft: false
-          prerelease: false
-      # A `main` guarda só o build, como no island-omarchy: o binário sem
-      # símbolos, os ícones, o install.sh (que instala o binário quando não há
-      # código), o README, a LICENSE e um VERSION, num commit por versão
-      # (`build: vX.Y.Z`) e numa história própria, sem os commits da `dev`. É o
-      # que se clona para instalar sem compilar. Na primeira versão ela nasce
-      # órfã. Uma tag que não é mais nova que a `main` (rodada de novo, ou
-      # versão antiga) não mexe nela.
-      - run: |
+          name: release
+          path: release.tar
+          if-no-files-found: error
+
+  # Só publica o que o job build entregou: não instala dependências nem roda
+  # código do projeto. É o único job com permissão de escrita.
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: release
+      # Desfaz o tar do job build, com as permissões originais.
+      - run: mkdir out && tar -xf release.tar -C out
+      - name: Create the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" out/packages/* \
+            --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" \
+            --notes-file out/notes.md --verify-tag
+      # Um commit por versão (`build: vX.Y.Z`) e numa história própria, sem os
+      # commits da `dev`. É o que se clona para instalar sem compilar. Na
+      # primeira versão a `main` nasce órfã. Uma tag que não é mais nova que a
+      # `main` (rodada de novo, ou versão antiga) não mexe nela.
+      - name: Update main with the build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
           version="${GITHUB_REF_NAME#v}"
+          gh auth setup-git
+          git init -q repo
+          cd repo
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
           if git ls-remote --exit-code --heads origin main >/dev/null; then
             git fetch --depth 1 origin main
-            git worktree add main-build FETCH_HEAD
-            current=$(cat main-build/VERSION)
+            git checkout -q FETCH_HEAD
+            current=$(cat VERSION)
             newest=$(printf '%s\n' "$current" "$version" | sort -V | tail -1)
             if [ "$current" = "$version" ] || [ "$newest" != "$version" ]; then
               echo "main já está na $current; nada a publicar"
               exit 0
             fi
-            find main-build -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+            find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
           else
-            git worktree add --orphan -b main-build main-build
+            git checkout -q --orphan main-build
           fi
-          install -Dm755 target/release/folio main-build/folio
-          strip main-build/folio
-          mkdir -p main-build/icons
-          cp src-tauri/icons/{32x32,64x64,128x128,128x128@2x,icon}.png src-tauri/icons/icon.svg main-build/icons/
-          cp install.sh README.md LICENSE main-build/
-          echo "$version" > main-build/VERSION
-          cd main-build
+          cp -a ../out/main/. .
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -A
-          git commit -m "build: v$version"
+          git commit -q -m "build: v$version"
           git push origin HEAD:main

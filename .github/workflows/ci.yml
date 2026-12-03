@@ -5,29 +5,35 @@ on:
     branches: [dev]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   # O nome do job é o check `ci` exigido pelo ruleset da `dev`.
   ci:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       # Dependências de sistema do Tauri 2 no Linux (WebKitGTK 4.1).
       - run: |
           sudo apt-get update
           sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
         with:
           components: clippy, rustfmt
           targets: aarch64-linux-android
-      - uses: Swatinem/rust-cache@v2
-      - uses: actions/setup-node@v7
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 22
           cache: npm
-      - uses: taiki-e/install-action@v2
+      - uses: taiki-e/install-action@43dc658ea8a4fa76c68a84c0acd17c34169b6e2a # v2
         with:
           tool: just,cargo-deny
-      - run: npm ci
+      # Sem os scripts de instalação das dependências (cadeia de suprimentos);
+      # o único que o projeto usa, o patch-package, roda à parte.
+      - run: npm ci --ignore-scripts
+      - run: npx patch-package
       - run: just check
       # Dependencies: advisories, licenses, bans and sources (deny.toml), and
       # the production npm packages. In this job to block the merge.
