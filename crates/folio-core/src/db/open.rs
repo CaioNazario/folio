@@ -3,6 +3,7 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
+use rusqlite::config::DbConfig;
 use rusqlite::{Connection, ErrorCode};
 
 use super::functions::register_functions;
@@ -130,11 +131,15 @@ fn quarantine(path: &Path) -> Result<()> {
 /// WAL with `synchronous = NORMAL` survives crashes without losing committed
 /// transactions (spec 01, guarantee 6).
 fn apply_pragmas(conn: &Connection) -> rusqlite::Result<()> {
+    // The file may come from someone else (a shared workspace): no schema
+    // edits behind SQLite's back (spec 02).
+    conn.set_db_config(DbConfig::SQLITE_DBCONFIG_DEFENSIVE, true)?;
     conn.execute_batch(
         "PRAGMA journal_mode = WAL;
          PRAGMA synchronous = NORMAL;
          PRAGMA foreign_keys = ON;
-         PRAGMA busy_timeout = 5000;",
+         PRAGMA busy_timeout = 5000;
+         PRAGMA trusted_schema = OFF;",
     )
 }
 
@@ -173,6 +178,46 @@ mod tests {
         assert_eq!(pragma_i64(&db.conn, "synchronous"), 1, "NORMAL");
         assert_eq!(pragma_i64(&db.conn, "foreign_keys"), 1);
         assert_eq!(pragma_i64(&db.conn, "busy_timeout"), 5000);
+    }
+
+    #[test]
+    fn open_turns_trusted_schema_off() {
+        let dir = tempfile::tempdir().unwrap();
+
+        let db = open_database(&dir.path().join("folio.db"), &[]).unwrap();
+
+        assert_eq!(pragma_i64(&db.conn, "trusted_schema"), 0);
+    }
+
+    #[test]
+    fn open_turns_defensive_mode_on() {
+        let dir = tempfile::tempdir().unwrap();
+
+        let db = open_database(&dir.path().join("folio.db"), &[]).unwrap();
+
+        let defensive = db.conn.db_config(DbConfig::SQLITE_DBCONFIG_DEFENSIVE);
+        assert_eq!(defensive, Ok(true));
+    }
+
+    #[test]
+    fn open_does_not_run_a_planted_trigger_that_calls_a_direct_only_function() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("folio.db");
+        let first = open_database(&path, &[]).unwrap();
+        first
+            .conn
+            .execute_batch(
+                "CREATE TABLE t (x);
+                 CREATE TRIGGER planted AFTER INSERT ON t
+                 BEGIN SELECT folio_word_start('a', 'a'); END;",
+            )
+            .unwrap();
+        drop(first);
+        let reopened = open_database(&path, &[]).unwrap();
+
+        let inserted = reopened.conn.execute("INSERT INTO t VALUES (1)", []);
+
+        assert!(inserted.is_err());
     }
 
     fn db_path() -> (tempfile::TempDir, PathBuf) {

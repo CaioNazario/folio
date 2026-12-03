@@ -13,8 +13,13 @@ use crate::search::{has_word_starting_with, normalize_file_name};
 ///   starts with `prefix`, for ranking search results.
 pub fn register_functions(conn: &Connection) -> rusqlite::Result<()> {
     let flags = FunctionFlags::SQLITE_UTF8 | FunctionFlags::SQLITE_DETERMINISTIC;
-    conn.create_scalar_function("folio_normalize", 1, flags, normalize_path)?;
-    conn.create_scalar_function("folio_word_start", 2, flags, word_start)
+    // The schema's own triggers call `folio_normalize`, and with
+    // `trusted_schema` off only an innocuous (pure) function may run from the
+    // schema: a planted trigger cannot reach anything else (spec 02).
+    let schema = flags | FunctionFlags::SQLITE_INNOCUOUS;
+    conn.create_scalar_function("folio_normalize", 1, schema, normalize_path)?;
+    let queries = flags | FunctionFlags::SQLITE_DIRECTONLY;
+    conn.create_scalar_function("folio_word_start", 2, queries, word_start)
 }
 
 fn normalize_path(ctx: &mut Context<'_>) -> rusqlite::Result<String> {
