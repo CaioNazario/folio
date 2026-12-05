@@ -142,15 +142,15 @@ O comportamento do backend no Android é especificado em `specs/`, cada um na su
 
 ## Critérios de aceite
 
-- [ ] No Android com menos de 840px de largura ou menos de 480px de altura, a sidebar fica na gaveta e a área principal ocupa a largura inteira; o celular deitado continua na gaveta; com 840px ou mais de largura e 480px ou mais de altura, o layout é o do desktop.
-- [ ] O desktop não muda em nenhuma largura.
-- [ ] Nada fica embaixo da barra de status nem da barra de navegação, nos dois temas, em retrato e em paisagem.
-- [ ] A gaveta abre pelo botão, fecha pelo fundo, pelo voltar e pela troca de view, e guarda pastas abertas e rolagem.
-- [ ] Toque longo abre o menu de contexto em folha inferior, com o item de favorito; rolar não abre.
-- [ ] Mais e Converter abrem em folha inferior na view de documento.
-- [ ] Pinça ajusta o zoom do leitor, e a interface não amplia.
-- [ ] O voltar do sistema segue a ordem de "Voltar do sistema".
-- [ ] Todo controle tocável tem pelo menos 44×44 px.
-- [ ] Os itens de "Fora desta spec" não aparecem nos menus no Android.
-- [ ] Validado no aparelho (`npm run tauri android build` instalado via `adb`), não só no navegador com a largura reduzida.
-- [ ] `just check` verde.
+- [x] No Android com menos de 840px de largura ou menos de 480px de altura, a sidebar fica na gaveta e a área principal ocupa a largura inteira; o celular deitado continua na gaveta; com 840px ou mais de largura e 480px ou mais de altura, o layout é o do desktop.
+- [x] O desktop não muda em nenhuma largura.
+- [x] Nada fica embaixo da barra de status nem da barra de navegação, nos dois temas, em retrato e em paisagem.
+- [x] A gaveta abre pelo botão, fecha pelo fundo, pelo voltar e pela troca de view, e guarda pastas abertas e rolagem.
+- [x] Toque longo abre o menu de contexto em folha inferior, com o item de favorito; rolar não abre.
+- [x] Mais e Converter abrem em folha inferior na view de documento.
+- [x] Pinça ajusta o zoom do leitor, e a interface não amplia.
+- [x] O voltar do sistema segue a ordem de "Voltar do sistema".
+- [x] Todo controle tocável tem pelo menos 44×44 px.
+- [x] Os itens de "Fora desta spec" não aparecem nos menus no Android.
+- [x] Validado no aparelho (`npm run tauri android build` instalado via `adb`), não só no navegador com a largura reduzida.
+- [x] `just check` verde.
