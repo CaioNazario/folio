@@ -44,6 +44,7 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 ### Security
 
 - The `url` and `cookie` dependencies were updated to versions that fix published security advisories.
+- A password-protected DOCX whose encryption header is larger than 16 KB is now refused as an invalid document before it is decrypted. A real one is a few KB, and the cap keeps a crafted file away from an outdated XML parser inside a dependency (RUSTSEC-2026-0194, RUSTSEC-2026-0195).
 
 ## [0.1.0] - 2026-11-29
 

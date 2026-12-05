@@ -6,8 +6,8 @@
 unmaintained = "workspace"
 yanked = "deny"
 ignore = [
-    { id = "RUSTSEC-2026-0194", reason = "quick-xml 0.38 pinned by office-crypto and citationberg; see #21" },
-    { id = "RUSTSEC-2026-0195", reason = "quick-xml 0.38 pinned by office-crypto and citationberg; see #21" },
+    { id = "RUSTSEC-2026-0194", reason = "quick-xml 0.38 pinned by office-crypto and citationberg, with no fixed release; office-crypto only gets an EncryptionInfo of at most 16 KiB (spec 07), citationberg only parses styles bundled with Typst" },
+    { id = "RUSTSEC-2026-0195", reason = "quick-xml 0.38 pinned by office-crypto and citationberg, with no fixed release; office-crypto only gets an EncryptionInfo of at most 16 KiB (spec 07), citationberg only parses styles bundled with Typst" },
 ]
 
 [licenses]

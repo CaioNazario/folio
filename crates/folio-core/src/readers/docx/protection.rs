@@ -24,6 +24,9 @@ pub fn package_bytes<'a>(
 
 /// The package inside the encrypted container `bytes`.
 fn decrypt(bytes: &[u8], password: &str) -> Result<Vec<u8>, ReadError> {
+    if encryption_info_len(bytes) > MAX_ENCRYPTION_INFO_BYTES {
+        return Err(ReadError::Failed("encryption info too large".into()));
+    }
     let decrypted = office_decrypt(bytes, password)?;
     // `office-crypto` does not check the password: a wrong one decrypts
     // into noise instead of a ZIP.
@@ -54,6 +57,20 @@ fn office_decrypt(bytes: &[u8], password: &str) -> Result<Vec<u8>, ReadError> {
 
 fn is_zip(bytes: &[u8]) -> bool {
     zip::ZipArchive::new(Cursor::new(bytes)).is_ok()
+}
+
+/// The largest `EncryptionInfo` stream handed to `office-crypto` (spec 07,
+/// "Criptografia do DOCX protegido"). A real one is a few KB; the cap keeps
+/// a crafted XML away from the old `quick-xml` it parses with
+/// (RUSTSEC-2026-0194 and 0195).
+const MAX_ENCRYPTION_INFO_BYTES: u64 = 16 * 1024;
+
+/// The size of the `EncryptionInfo` stream of the encrypted container
+/// `bytes`, which `is_encrypted` already found.
+fn encryption_info_len(bytes: &[u8]) -> u64 {
+    cfb::CompoundFile::open(Cursor::new(bytes))
+        .and_then(|compound| compound.entry("EncryptionInfo"))
+        .map_or(u64::MAX, |entry| entry.len())
 }
 
 /// Whether `bytes` are the Office encrypted container: an OLE compound
@@ -116,6 +133,49 @@ mod tests {
         }
         compound.flush().unwrap();
         compound.into_inner().into_inner()
+    }
+
+    /// `PROTECTED` with its `EncryptionInfo` stream padded to `size` bytes:
+    /// the real XML, then spaces, which `office-crypto` still parses.
+    fn protected_with_encryption_info_of(size: usize) -> Vec<u8> {
+        use std::io::{Read, Write};
+        let mut compound =
+            cfb::CompoundFile::open(std::io::Cursor::new(PROTECTED.to_vec())).unwrap();
+        let mut info = Vec::new();
+        compound
+            .open_stream("EncryptionInfo")
+            .unwrap()
+            .read_to_end(&mut info)
+            .unwrap();
+        info.resize(size, b' ');
+        compound
+            .create_stream("EncryptionInfo")
+            .unwrap()
+            .write_all(&info)
+            .unwrap();
+        compound.flush().unwrap();
+        compound.into_inner().into_inner()
+    }
+
+    #[test]
+    fn read_docx_refuses_protected_docx_with_oversized_encryption_info() {
+        let bytes = protected_with_encryption_info_of(16 * 1024 + 1);
+
+        let result = read_docx(&bytes, Some("folio"));
+
+        assert_eq!(
+            result,
+            Err(ReadError::Failed("encryption info too large".into()))
+        );
+    }
+
+    #[test]
+    fn read_docx_reads_protected_docx_with_encryption_info_at_the_limit() {
+        let bytes = protected_with_encryption_info_of(16 * 1024);
+
+        let model = read_docx(&bytes, Some("folio")).unwrap();
+
+        assert_eq!(model, read_docx(PROTECTED, Some("folio")).unwrap());
     }
 
     #[test]
