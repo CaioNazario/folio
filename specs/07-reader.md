@@ -336,6 +336,6 @@ Nenhuma engine depende de binário do sistema. pdf.js e docx-preview rodam no we
 - [x] Imagem relativa dentro do workspace aparece no MD; imagem remota não é baixada e vira espaço reservado.
 - [x] Um TXT de 50 MB abre sem travar, com o aviso de corte.
 - [x] Cada estado do palco (carregando, senha, inválido, não encontrado, falha ao exibir, vazio) aparece na situação certa.
-- [ ] Propriedades mostra arquivo, metadados e conversões, com os avisos de desatualizado.
+- [x] Propriedades mostra arquivo, metadados e conversões, com os avisos de desatualizado.
 - [x] Os atalhos de teclado funcionam e não disparam enquanto o foco está num campo de texto.
 - [x] A CSP está definida no `tauri.conf.json` e nenhum documento consegue carregar recurso da rede.
