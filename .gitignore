@@ -21,5 +21,6 @@ node_modules/
 .DS_Store
 
 # Secondary files stay local (AGENTS.md, "Ideias e hurdles"): never committed.
+/ideias.md
 /hurdle.md
 /security.md

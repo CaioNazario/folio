@@ -22,7 +22,7 @@ O Folio é um leitor e gerenciador local de documentos (Rust + Tauri 2 + React).
   - Quando algo morder e a solução aparecer, registre no `hurdle.md`, no formato sintoma, causa, solução.
   - Sem solução ainda, o lugar é o `notes/`.
 - **`security.md`:** mapa dos riscos de segurança conhecidos, das issues abertas e do que já está protegido. Atualize quando um risco for resolvido ou aparecer.
-- **Arquivos secundários são locais:** `hurdle.md`, `security.md`, `notes/` e `pendencias.md` estão no `.gitignore` (ou no `.git/info/exclude`) e nunca são commitados nem enviados ao repositório. Nada versionado (código, specs, README, notas de release) aponta para eles.
+- **Arquivos secundários são locais:** `ideias.md`, `hurdle.md`, `security.md`, `notes/` e `pendencias.md` estão no `.gitignore` (ou no `.git/info/exclude`) e nunca são commitados nem enviados ao repositório. Nada versionado (código, specs, README, notas de release) aponta para eles.
 
 ## Arquitetura, repositório e CI
 

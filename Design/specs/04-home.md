@@ -31,7 +31,7 @@ Os cards não têm ação no protótipo. No produto:
   - **Lista:** as pastas primeiro (ícone `folder` 14px `--icon`, nome, `chevron-right` 13px `--tx-5`), depois os documentos (chip de formato e nome), nas linhas do diálogo "Importar para…" (`padding: 7px 9px`, raio 12, 13px `--tx-1`, hover `--hover-3`). Pasta abre; documento inválido aparece em `--tx-8`, sem clique. Pasta vazia: "Nenhum documento nesta pasta".
   - **Documento escolhido:** "Converter {nome} para", os formatos disponíveis para ele (como no dropdown Converter do Reader, `05-document-view.md`), a nota "O original é preservado. O novo arquivo é criado ao lado dele." e o botão "Voltar". Sem conversão disponível: "Este documento não pode ser convertido".
   - Escolhido o formato, o diálogo fecha e a conversão segue o fluxo do Reader: o aviso e a senha de um documento protegido, a fila com o toast, o derivado aberto no fim.
-  - Converter um arquivo de fora do workspace continua em `ideias.md`.
+  - Converter um arquivo de fora do workspace fica para depois da 0.1.0.
 
 ## Continuar de onde parou
 - Cabeçalho (margin-top 40): flex, `align-items: baseline`, `space-between`

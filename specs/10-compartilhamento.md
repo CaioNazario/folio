@@ -89,7 +89,7 @@ O build Android já compila, sem os crates só de desktop (`arboard`, `drag`, `t
 - A pasta sob o cursor fica destacada. Parar 1 s sobre uma pasta fechada a abre, para soltar numa subpasta dela.
 - Perto da borda de cima ou de baixo da lista (36 px), a lista rola sozinha, mais rápido quanto mais perto da borda. A roda do mouse também rola durante o arraste.
 - `Esc` cancela. Soltar fora de uma pasta não faz nada; soltar na pasta em que o documento já está também não.
-- Arrastar um projeto ou pasta, e arrastar da Entrada para uma pasta, ficam fora da 0.1.0 (`ideias.md`).
+- Arrastar um projeto ou pasta, e arrastar da Entrada para uma pasta, ficam fora da 0.1.0.
 
 ### Copiar arquivo
 

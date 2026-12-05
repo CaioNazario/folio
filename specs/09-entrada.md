@@ -68,7 +68,7 @@ O Folio não altera, renomeia nem converte arquivos na Entrada: para converter, 
 
 ### Android
 
-A Entrada fica na pasta `Download` privada do app (o caminho que o Tauri dá como pasta de downloads). Ler a `Download/` pública passa por MediaStore/SAF e continua em `ideias.md`.
+A Entrada fica na pasta `Download` privada do app (o caminho que o Tauri dá como pasta de downloads). Ler a `Download/` pública passa por MediaStore/SAF e fica para depois.
 
 ### Abrir com o Folio (Android)
 
@@ -79,7 +79,7 @@ O Folio aparece em "Abrir com" do Android para PDF, DOCX, MD e TXT, e pode ser m
 - **Recebimento:** a URI vai ao command `receive_opened`, que a copia como na importação (`content://` para um temporário, com o nome do arquivo) e o core a publica **na pasta da Entrada**, com a cópia segura da garantia 2 (sufixo em colisão). A Entrada é o lugar dos arquivos que chegaram de fora: o arquivo continua lá depois que o app fecha, a URI do Android não.
 - **Abertura:** o arquivo recebido abre na pré-visualização da Entrada, com "Mover para…" para levá-lo ao workspace. A gaveta fecha, se estiver aberta.
 - **Arquivo que não é documento** (sem extensão dos quatro formatos): não é copiado; o toast de erro diz "O Folio não abre esse formato". Um arquivo que o app de origem não deixa ler (sem permissão, um arquivo só na nuvem) dá o erro de acesso (`Unreadable`), não o de formato.
-- **Fora daqui:** o desktop ("Abrir pelo sistema" no Linux, com o `.desktop` e o argumento de linha de comando) continua em `ideias.md`.
+- **Fora daqui:** o desktop ("Abrir pelo sistema" no Linux, com o `.desktop` e o argumento de linha de comando) fica para depois.
 
 ## Importação
 
