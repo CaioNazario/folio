@@ -1,5 +1,6 @@
 # PRD: documento de produto local, nunca versionado
 /PRD*.md
+/prd/
 
 # Rust
 /target/

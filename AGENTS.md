@@ -11,7 +11,7 @@ O Folio é um leitor e gerenciador local de documentos (Rust + Tauri 2 + React).
 
 ## PRD
 
-- **Não leia o PRD (`PRD — Folio V1 (2).md`) por conta própria**, nem para tirar dúvida: as specs já trazem o que vale. Ele só é lido quando o mantenedor pedir.
+- **Não leia os PRDs (`prd/`, ex.: `prd/PRD — Folio V1 (2).md`) por conta própria**, nem para tirar dúvida: as specs já trazem o que vale. Ele só é lido quando o mantenedor pedir.
 - **A cada release minor ou major** (`X.Y.0` ou `X.0.0`), antes do commit `chore(release)`, lembre o mantenedor de comparar o direcionamento atual do projeto com o PRD e pergunte se deve lê-lo. O objetivo é acompanhar a evolução e ver onde o projeto se afastou do PRD.
 
 ## Ideias e hurdles
