@@ -47,12 +47,12 @@ Os de disco (cheio, sem permissão) seguem a spec 01. `TrashItemNotFound` quando
 
 ## Critérios de aceite
 
-- [ ] Excluir um documento move o arquivo para `.folio/trash/<uuid>/<nome>` e o registra na tabela `trash`.
-- [ ] Excluir uma pasta ou projeto move a pasta inteira.
-- [ ] O documento excluído sai da interface e fica ausente no índice.
-- [ ] Um arquivo da Entrada excluído vai para a Lixeira do Folio.
-- [ ] Restaurar devolve o item com o mesmo id, trata nome ocupado e pasta de origem apagada.
-- [ ] Itens com mais de 30 dias são apagados de vez; os mais novos ficam.
-- [ ] Esvaziar a lixeira apaga tudo.
-- [ ] Os itens de `.folio/trash/` sobrevivem a um banco perdido e são reconhecidos.
-- [ ] Um nome adulterado em `.folio/trash/` nunca escapa da pasta do uuid.
+- [x] Excluir um documento move o arquivo para `.folio/trash/<uuid>/<nome>` e o registra na tabela `trash`.
+- [x] Excluir uma pasta ou projeto move a pasta inteira.
+- [x] O documento excluído sai da interface e fica ausente no índice.
+- [x] Um arquivo da Entrada excluído vai para a Lixeira do Folio.
+- [x] Restaurar devolve o item com o mesmo id, trata nome ocupado e pasta de origem apagada.
+- [x] Itens com mais de 30 dias são apagados de vez; os mais novos ficam.
+- [x] Esvaziar a lixeira apaga tudo.
+- [x] Os itens de `.folio/trash/` sobrevivem a um banco perdido e são reconhecidos.
+- [x] Um nome adulterado em `.folio/trash/` nunca escapa da pasta do uuid.
