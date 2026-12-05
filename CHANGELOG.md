@@ -7,6 +7,7 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 ### Added
 
 - A new workspace now starts with a default project, "Geral" ("General" in English), when its folder has no projects yet. Opening an existing workspace never creates anything.
+- Folio runs on Android (64-bit ARM, Android 7.0 or newer), released apart as preview builds. The sidebar becomes a drawer, menus open as bottom sheets, controls are sized for touch, and the Reader fills the screen and zooms with a pinch. "Import document" copies the files picked in Android's file picker, and Folio shows up in "Open with" for PDF, DOCX, Markdown and text files, bringing the file into the Inbox. Documents live in the app's own folder, which other apps cannot read and which Android deletes when Folio is uninstalled. "Copy file", "Show in folder" and dragging a document out are not available there yet.
 
 ### Changed
 
@@ -37,6 +38,12 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 - A DOCX whose XML is nested hundreds of thousands of levels deep no longer crashes Folio: past 256 levels it is refused as an invalid document.
 - A workspace whose `.folio` (or `tmp`, `lock` or `folio.db` inside it) is a symbolic link is no longer opened: Folio shows an error instead of emptying and writing into the folder the link points to.
 - On Android, a file the source app does not let Folio read is now reported as such: an import counts it apart from the ignored formats, with its own toast, and "Open with" shows an access error instead of the raw `content://` address.
+- When an import leaves files out, its toast now shows a red dot instead of the green one of success.
+- A short conversion no longer leaves a "Converting" toast on screen for good, with a Cancel button that did nothing.
+
+### Security
+
+- The `url` and `cookie` dependencies were updated to versions that fix published security advisories.
 
 ## [0.1.0] - 2026-11-29
 
