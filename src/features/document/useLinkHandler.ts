@@ -4,8 +4,7 @@ import { useToast } from '@/components/ui/toast-context'
 import type { DocumentRef } from '@/features/sidebar/types'
 import type { LinkTarget } from '@/lib/bindings/LinkTarget'
 import { useReportError } from '@/lib/useReportError'
-import { followLink } from './api'
-import { useExternalLink, type ExternalLink } from './useExternalLink'
+import { followLink, openExternalLink } from './api'
 import { scrollToHeading } from './pageScroll'
 
 // Name to show while a linked document opens: the last part of the href.
@@ -18,7 +17,27 @@ function linkedName(href: string): string {
   }
 }
 
-// Goes where the core said a link leads; External waits for the user's
+// Sends an external link to the backend, which asks the user in a native
+// dialog before opening it (specs/07-reader.md, "Links").
+function useOpenExternal(documentId: string | null) {
+  const { t } = useTranslation()
+  const report = useReportError()
+  return useCallback(
+    (url: string) => {
+      if (!documentId) return
+      const prompt = {
+        title: t('document.externalLink.title'),
+        body: t('document.externalLink.body'),
+        open: t('document.externalLink.open'),
+        cancel: t('document.externalLink.cancel'),
+      }
+      openExternalLink(documentId, url, prompt).catch(report)
+    },
+    [documentId, t, report],
+  )
+}
+
+// Goes where the core said a link leads; External goes to the backend's
 // confirmation, and Ignored does nothing.
 function useFollowTarget(open: (ref: DocumentRef) => void, ask: (url: string) => void) {
   const { t } = useTranslation()
@@ -35,12 +54,11 @@ function useFollowTarget(open: (ref: DocumentRef) => void, ask: (url: string) =>
 }
 
 // Follows a link clicked in the document as the core resolves it
-// (specs/07-reader.md, "Links"); an external one comes back in `external`,
-// for the confirmation dialog.
+// (specs/07-reader.md, "Links").
 export function useLinkHandler(documentId: string | null, open: (ref: DocumentRef) => void) {
   const report = useReportError()
-  const external: ExternalLink = useExternalLink(documentId)
-  const follow = useFollowTarget(open, external.ask)
+  const openExternal = useOpenExternal(documentId)
+  const follow = useFollowTarget(open, openExternal)
   const onLink = useCallback(
     (href: string) => {
       if (!documentId) return
@@ -48,5 +66,5 @@ export function useLinkHandler(documentId: string | null, open: (ref: DocumentRe
     },
     [documentId, follow, report],
   )
-  return { onLink, external }
+  return { onLink }
 }

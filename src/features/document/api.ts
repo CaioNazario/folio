@@ -3,6 +3,7 @@ import type { DisplayText } from '@/lib/bindings/DisplayText'
 import type { Document } from '@/lib/bindings/Document'
 import type { DocumentProperties } from '@/lib/bindings/DocumentProperties'
 import type { DocumentView } from '@/lib/bindings/DocumentView'
+import type { ExternalLinkPrompt } from '@/lib/bindings/ExternalLinkPrompt'
 import type { LinkTarget } from '@/lib/bindings/LinkTarget'
 import type { MarkdownContent } from '@/lib/bindings/MarkdownContent'
 import type { ReadingPosition } from '@/lib/bindings/ReadingPosition'
@@ -67,15 +68,17 @@ export function savePosition(id: string, position: ReadingPosition): Promise<voi
 }
 
 // The backend resolves the link and opens nothing: an External one comes
-// back for the UI to confirm with the user.
+// back, and the UI hands it to openExternalLink.
 export function followLink(id: string, href: string): Promise<LinkTarget> {
   return invoke<LinkTarget>('follow_link', { id, href })
 }
 
-// Opens an external link the user confirmed, in the system browser or mail
-// app; the backend resolves it again and only opens an External target.
-export function openExternalLink(id: string, href: string): Promise<void> {
-  return invoke<void>('open_external_link', { id, href })
+// Asks the user in a native dialog and, if confirmed, opens the link in the
+// system browser or mail app; the backend resolves it again and only an
+// External target is asked about. `prompt` carries the words in the active
+// language; the backend adds the host and the address.
+export function openExternalLink(id: string, href: string, prompt: ExternalLinkPrompt): Promise<void> {
+  return invoke<void>('open_external_link', { id, href, prompt })
 }
 
 // Everything the Properties dialog shows, in one command (specs/07-reader.md).

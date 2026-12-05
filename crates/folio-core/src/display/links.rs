@@ -2,7 +2,7 @@
 //! (spec 07, "Links").
 
 use percent_encoding::percent_decode_str;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 use uuid::Uuid;
 
@@ -28,6 +28,18 @@ pub enum LinkTarget {
     Anchor { fragment: String },
     /// Any other scheme (`file:`, `javascript:`...): nothing happens.
     Ignored,
+}
+
+/// The words of the external link confirmation, in the active language: the
+/// UI sends them, and the backend adds the host and the address it resolved
+/// itself (spec 07, "Diálogo Abrir link externo?").
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, TS)]
+#[ts(export)]
+pub struct ExternalLinkPrompt {
+    pub title: String,
+    pub body: String,
+    pub open: String,
+    pub cancel: String,
 }
 
 impl Workspace {
@@ -63,6 +75,23 @@ fn anchor(fragment: &str) -> LinkTarget {
     }
 }
 
+/// The host an external link really leads to, as the confirmation shows it
+/// (spec 07, "Diálogo Abrir link externo?").
+pub fn external_link_host(url: &str) -> Option<String> {
+    let parsed = url::Url::parse(url).ok()?;
+    if parsed.scheme() == "mailto" {
+        return mail_domain(parsed.path());
+    }
+    parsed.host_str().map(str::to_string)
+}
+
+/// The domain of the e-mail address in a `mailto:` path, as a host.
+fn mail_domain(path: &str) -> Option<String> {
+    let (_, domain) = path.rsplit_once('@')?;
+    let decoded = percent_decode_str(domain).decode_utf8().ok()?;
+    url::Host::parse(&decoded).ok().map(|host| host.to_string())
+}
+
 /// Web and e-mail addresses leave the app; any other scheme does nothing.
 fn external(scheme: &str, href: &str) -> LinkTarget {
     match scheme {
@@ -77,6 +106,36 @@ fn external(scheme: &str, href: &str) -> LinkTarget {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn external_link_host_is_the_lowercase_host_of_an_https_url() {
+        let host = external_link_host("https://Exemplo.ORG/Caminho?q=1");
+
+        assert_eq!(host.as_deref(), Some("exemplo.org"));
+    }
+
+    #[test]
+    fn external_link_host_ignores_user_info_before_the_at_sign() {
+        let host = external_link_host("https://banco.com@golpe.com/entrar");
+
+        assert_eq!(host.as_deref(), Some("golpe.com"));
+    }
+
+    #[test]
+    fn external_link_host_of_international_domain_is_punycode() {
+        let web = external_link_host("https://аpple.com/");
+        let mail = external_link_host("mailto:ana@аpple.com");
+
+        assert_eq!(web.as_deref(), Some("xn--pple-43d.com"));
+        assert_eq!(mail.as_deref(), Some("xn--pple-43d.com"));
+    }
+
+    #[test]
+    fn external_link_host_of_mailto_is_the_domain() {
+        let host = external_link_host("mailto:Ana@Exemplo.org?subject=Oi");
+
+        assert_eq!(host.as_deref(), Some("exemplo.org"));
+    }
     use crate::Error;
     use crate::documents::test_docs::write_doc;
     use crate::workspace::test_env::TestEnv;

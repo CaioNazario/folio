@@ -1837,6 +1837,7 @@ dependencies = [
  "typst-layout",
  "typst-pdf",
  "unicode-normalization",
+ "url",
  "uuid",
  "zip",
 ]

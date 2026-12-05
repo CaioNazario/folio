@@ -1,11 +1,13 @@
 //! Opening documents in the Reader (specs 06 and 07).
 
 use folio_core::display::{
-    DisplayText, DocumentProperties, DocumentView, LinkTarget, MarkdownContent,
+    DisplayText, DocumentProperties, DocumentView, ExternalLinkPrompt, LinkTarget, MarkdownContent,
+    external_link_host,
 };
 use folio_core::recents::ReadingPosition;
 use tauri::ipc::Response;
 use tauri::{AppHandle, State};
+use tauri_plugin_dialog::{DialogExt, MessageDialogButtons, MessageDialogKind};
 use tauri_plugin_opener::OpenerExt;
 use uuid::Uuid;
 
@@ -60,25 +62,53 @@ pub fn follow_link(
     with_workspace(&state, |workspace| workspace.resolve_link(id, &href))
 }
 
-/// Opens an external link the user confirmed, in the system browser or mail
-/// app, so the webview never gets the opener. The core resolves it again:
-/// only an `External` target opens, anything else is dropped.
+/// Asks the user, in a native dialog no script in the webview can answer,
+/// before an external link leaves the app (spec 07, "Diálogo Abrir link
+/// externo?"). The core resolves the link again: only an `External` target is
+/// asked about, and only a confirmed one opens, in the system browser or mail
+/// app, so the webview never gets the opener.
 #[tauri::command]
 pub fn open_external_link(
     app: AppHandle,
     state: State<'_, AppState>,
     id: Uuid,
     href: String,
+    prompt: ExternalLinkPrompt,
 ) -> CommandResult<()> {
     let target = with_workspace(&state, |workspace| workspace.resolve_link(id, &href))?;
-    if let LinkTarget::External { url } = &target {
-        open_external(&app, url);
+    if let LinkTarget::External { url } = target {
+        ask_to_open(&app, &prompt, url);
     }
     Ok(())
 }
 
-/// Opens `url` with the system's handler; a failure only goes to the log,
-/// like a click that the desktop did not answer.
+/// Shows the native confirmation for `url` and opens it if the user agrees.
+fn ask_to_open(app: &AppHandle, prompt: &ExternalLinkPrompt, url: String) {
+    let handle = app.clone();
+    app.dialog()
+        .message(confirmation_text(prompt, &url))
+        .title(&prompt.title)
+        .kind(MessageDialogKind::Warning)
+        .buttons(MessageDialogButtons::OkCancelCustom(
+            prompt.open.clone(),
+            prompt.cancel.clone(),
+        ))
+        .show(move |confirmed| {
+            if confirmed {
+                open_external(&handle, &url);
+            }
+        });
+}
+
+/// The body of the confirmation: the words from the UI, then the host and the
+/// full address, both from the backend.
+fn confirmation_text(prompt: &ExternalLinkPrompt, url: &str) -> String {
+    match external_link_host(url) {
+        Some(host) => format!("{}\n\n{host}\n\n{url}", prompt.body),
+        None => format!("{}\n\n{url}", prompt.body),
+    }
+}
+
 fn open_external(app: &AppHandle, url: &str) {
     if let Err(error) = app.opener().open_url(url, None::<&str>) {
         log::warn!("cannot open external link: {error}");

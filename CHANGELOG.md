@@ -45,6 +45,7 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 
 - The `url` and `cookie` dependencies were updated to versions that fix published security advisories.
 - A password-protected DOCX whose encryption header is larger than 16 KB is now refused as an invalid document before it is decrypted. A real one is a few KB, and the cap keeps a crafted file away from an outdated XML parser inside a dependency (RUSTSEC-2026-0194, RUSTSEC-2026-0195).
+- Opening a link from a document now asks in the system's own dialog, outside the app's web view, with the site and the full address shown by the backend. The question used to be part of the page, where a malicious script could answer it and send document content to an outside site.
 
 ## [0.1.0] - 2026-11-29
 

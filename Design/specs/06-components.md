@@ -45,9 +45,7 @@ Fundo `--pop`, borda 1px `--bar`, raio 18, padding 5, sombra `--shadow-2`, z-ind
 - Sem animação de entrada ou saída
 
 ## Diálogo de link externo
-- Dialog (acima) com o título "Abrir link externo?", um texto curto mandando conferir o endereço e o endereço **completo**, em Mono 12px `--tx-8`, quebrando em qualquer ponto (nunca cortado, nunca com reticências)
-- O `host` do endereço, o que decide para onde o link vai (com `usuario@` antes, é o que vem depois do `@`), em `--tx-1` e peso 600; o resto fica em `--tx-8`. Endereço `mailto:` não tem destaque
-- Dois botões à direita: "Cancelar" (secundário, com o foco inicial) e "Abrir". `Esc`, clicar fora e Fechar cancelam. Não há "sempre permitir este site"
+- Não é um componente do app: é o diálogo nativo do sistema, aberto pelo Rust (`specs/07-reader.md`, "Diálogo Abrir link externo?"). Um diálogo no WebView poderia ser respondido por um script. Os textos vêm do i18n (`document.externalLink`); o host e o endereço completo, do Rust
 
 ## Diálogo de nome
 - Dialog (acima) com um formulário: o campo do nome, com rótulo acessível, foco e texto selecionado ao abrir, e o botão primário à direita, desabilitado com o campo vazio. `Enter` envia.

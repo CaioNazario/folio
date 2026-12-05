@@ -265,7 +265,6 @@ export const pt = {
       body: 'O link vai abrir no navegador ou no app de e-mail do sistema. Confira o endereço antes de continuar.',
       open: 'Abrir',
       cancel: 'Cancelar',
-      close: 'Fechar',
     },
     image: {
       remote: 'Imagem remota não carregada:',

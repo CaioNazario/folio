@@ -264,7 +264,6 @@ export const en = {
       body: 'The link will open in your system browser or mail app. Check the address before you continue.',
       open: 'Open',
       cancel: 'Cancel',
-      close: 'Close',
     },
     image: {
       remote: 'Remote image not loaded:',
