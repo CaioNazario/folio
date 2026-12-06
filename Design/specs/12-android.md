@@ -121,11 +121,37 @@ O botão ou gesto de voltar do Android desfaz o passo mais recente, nesta ordem.
 
 O app escuta o evento com o `onBackButtonPress` do `@tauri-apps/api/app`, no shell, e só deixa o Android fechar quando nada da lista se aplica.
 
+## Acesso aos arquivos
+
+No Android 11 ou mais novo, sem a permissão "Acesso a todos os arquivos", o app abre nesta tela antes de qualquer outra, a cada início enquanto a permissão faltar (`specs/03-workspace.md`, "Workspace no Android"). No Android 7 a 10 ela não existe.
+
+- **Cartão:** o mesmo da escolha do workspace, centralizado, com as margens seguras: logo, título, três parágrafos e os botões à direita, todos com 44px de altura mínima.
+- **Textos** (chaves em `workspace.access`, `11-i18n.md`):
+
+| Chave | pt-BR | en |
+|---|---|---|
+| `title` | Permitir acesso aos arquivos | Allow file access |
+| `why` | Com o acesso, o Folio guarda seus documentos em Documentos/Folio, onde o gerenciador de arquivos e o computador também os encontram, e eles continuam no celular se você desinstalar o app. | With access, Folio keeps your documents in Documents/Folio, where your file manager and computer can find them too, and they stay on your phone if you uninstall the app. |
+| `permission` | O Android chama essa permissão de "Acesso a todos os arquivos". O Folio só lê e grava na pasta dele e nos arquivos que você importa. | Android calls this permission "All files access". Folio only reads and writes its own folder and the files you import. |
+| `without` | Sem ela, os documentos ficam na pasta do app e são apagados se você desinstalar o Folio. | Without it, your documents stay in the app's folder and are deleted if you uninstall Folio. |
+| `allow` | Permitir | Allow |
+| `notNow` | Agora não | Not now |
+| `notGranted` | O acesso não foi concedido. | Access was not granted. |
+| `moving` | Movendo seus documentos para Documentos/Folio… | Moving your documents to Documents/Folio… |
+| `moveFailed` | Não foi possível mover os documentos. Eles continuam na pasta do app. | Couldn't move your documents. They are still in the app's folder. |
+
+- **"Permitir"** (o botão principal, como "Criar e abrir") abre a tela do sistema pelo `request_storage_access`. Ao voltar:
+  - **Concedida:** o cartão troca os botões pelo texto `moving` (`role="status"`) enquanto o `migrate_to_public_workspace` roda, e depois segue para o workspace. Sem nada para mover, a troca é instantânea.
+  - **Negada:** o cartão fica, com `notGranted` abaixo dos parágrafos.
+  - **Falha na migração:** `moveFailed` em `--danger` (`role="alert"`), e "Permitir" vira "Tentar de novo" (`workspace.retry`), que chama a migração outra vez.
+- **"Agora não"** segue com a pasta privada nesta execução. A tela volta no próximo início.
+- O voltar do sistema nesta tela deixa o Android tratar (o app vai para segundo plano), como na Home.
+
 ## Escolha do workspace
 
-- A tela "Onde guardar seus documentos?" (`specs/03-workspace.md`) funciona com o diretório padrão. Hoje o padrão no Android é a pasta privada do app (`Android/data/…`), que o sistema apaga ao desinstalar.
-- O cartão não mostra o caminho da pasta: no Android ele é a pasta privada do app, um caminho técnico que ninguém encontra no gerenciador de arquivos e que carrega o identificador do app. A descrição também muda, porque não há pasta à vista: em vez de "organiza os documentos desta pasta e das subpastas", diz que o Folio organiza ali os documentos, em projetos e pastas. No lugar da caixa Mono vai um segundo texto, no estilo da descrição, que explica que os documentos importados são cópias e que os originais ficam onde estavam. "Criar e abrir" continua usando o diretório padrão do backend.
-- O botão "Escolher outra pasta" some no Android até `specs/03-workspace.md` definir o acesso a pastas do usuário: o seletor de pasta do plugin de diálogo não existe no mobile. Pelo mesmo motivo, "Trocar pasta" e "Escolher pasta" da Entrada somem.
+- A tela "Onde guardar seus documentos?" (`specs/03-workspace.md`) funciona com o diretório padrão, que no Android depende da permissão (`specs/03-workspace.md`, "Workspace no Android"): `Documents/Folio` público com ela, a pasta privada do app (`Android/data/…`, apagada ao desinstalar) sem ela.
+- O cartão não mostra o caminho da pasta: no Android ele é técnico (`/storage/emulated/0/…`, ou a pasta privada, que ninguém encontra no gerenciador de arquivos e que carrega o identificador do app). Onde os documentos ficam já foi dito na tela de "Acesso aos arquivos". A descrição também muda, porque não há pasta à vista: em vez de "organiza os documentos desta pasta e das subpastas", diz que o Folio organiza ali os documentos, em projetos e pastas. No lugar da caixa Mono vai um segundo texto, no estilo da descrição, que explica que os documentos importados são cópias e que os originais ficam onde estavam. "Criar e abrir" continua usando o diretório padrão do backend.
+- O botão "Escolher outra pasta" some no Android: o workspace é sempre o diretório padrão (`specs/03-workspace.md`), e o seletor de pasta do plugin de diálogo não existe no mobile. Pelo mesmo motivo, "Trocar pasta" e "Escolher pasta" da Entrada somem.
 - Um seletor do sistema que falha mostra o toast de erro "Não foi possível abrir o seletor do sistema", em qualquer plataforma; na tela de escolha do workspace, que vem antes do shell e do toast, a mensagem aparece no cartão, como os erros do core. Antes, o erro passava calado e o botão parecia não responder.
 
 ## Fora desta spec
@@ -134,7 +160,7 @@ O comportamento do backend no Android é especificado em `specs/`, cada um na su
 
 | Assunto | Spec | Até lá, na UI |
 |---|---|---|
-| Pasta do workspace fora da área privada do app (permissão de acesso a arquivos e seletor) | `specs/03-workspace.md` | Só o diretório padrão |
+| Seletor de pasta do workspace (outra pasta além de `Documents/Folio`) | `specs/03-workspace.md` | Só o diretório padrão |
 | "Compartilhar via…" com o share sheet nativo, no lugar de "Copiar arquivo" e de arrastar para fora | `specs/10-compartilhamento.md` | "Copiar arquivo" some dos menus |
 | "Mostrar na pasta" | `specs/10-compartilhamento.md` | Some dos menus |
 | Importar: o seletor de arquivos do Android devolve URIs `content://`, não caminhos | `specs/09-entrada.md`, "Importação" | Já especificado: o `src-tauri` copia para um temporário e o core importa de lá |
@@ -153,4 +179,8 @@ O comportamento do backend no Android é especificado em `specs/`, cada um na su
 - [x] Todo controle tocável tem pelo menos 44×44 px.
 - [x] Os itens de "Fora desta spec" não aparecem nos menus no Android.
 - [x] Validado no aparelho (`npm run tauri android build` instalado via `adb`), não só no navegador com a largura reduzida.
+- [ ] No Android 11+ sem a permissão, a tela "Acesso aos arquivos" aparece antes de tudo; "Agora não" abre a pasta privada, e "Permitir" abre a tela do sistema.
+- [ ] Ao voltar com a permissão, os documentos aparecem em `Documents/Folio` (gerenciador de arquivos e `adb`) e o Folio abre ali.
+- [ ] Ao voltar sem a permissão, o cartão continua, com o aviso.
+- [ ] Os textos da tela existem em pt-BR e en.
 - [x] `just check` verde.

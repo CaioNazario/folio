@@ -61,7 +61,7 @@ Cada camada tem uma única responsabilidade e uma única fonte de verdade.
 |---|---|---|---|
 | 01 | [integridade](01-integridade.md) | Garantias transversais: sem sobrescrita, temporários, lixeira, disco antes do banco, banco recuperável, lock do workspace | — |
 | 02 | [persistencia](02-persistencia.md) | Banco global e do workspace, abertura, migrações, caminhos em bytes, `WorkspaceStore` | S7 |
-| 03 | [workspace](03-workspace.md) | Modelo de vault, abertura, diretório default, workspace aninhado, operações em projetos e pastas, ícones | — |
+| 03 | [workspace](03-workspace.md) | Modelo de vault, abertura, diretório default, workspace no Android, workspace aninhado, operações em projetos e pastas, ícones | S10 |
 | 04 | [documentos](04-documentos.md) | Reconhecimento, protegidos por senha, links simbólicos, id estável, tabelas do índice, derivados e avisos de desatualizado | — |
 | 05 | [indexacao](05-indexacao.md) | Reconciliação, escaneamento em segundo plano, hash, reconexão, ausentes por 30 dias, reindexação | S5, S6 |
 | 06 | [busca-favoritos-recentes](06-busca-favoritos-recentes.md) | Busca por nome normalizado, filtros, favoritos, recentes, continuar de onde parou | — |
@@ -95,6 +95,7 @@ Cada spike fica no topo da spec que ele bloqueia e se resolve antes da parte que
 | S7 | Workspace em pasta sincronizada (adiado; decisão provisória na spec) | 02 |
 | S8 | "Copiar arquivo" no Wayland/Hyprland | 10 |
 | S9 | Arrastar para fora no WebKitGTK/Wayland | 10 |
+| S10 | Armazenamento compartilhado do Android: rename sem substituir e permissões em `Documents/`, plugin Kotlin do app | 03 |
 
 ## Fora do escopo da 0.1.0
 

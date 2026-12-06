@@ -29,7 +29,7 @@ O `WorkspaceStore` e a tabela `meta` são implementados no início da spec 03, j
 | Banco | Arquivo | Guarda | Se sumir |
 |---|---|---|---|
 | Global | `<dados do app>/folio.db` | Workspaces conhecidos e recentes, preferências, caminho da Entrada | Volta o diálogo da primeira execução; perde a lista de workspaces e as preferências |
-| Do workspace | `<workspace>/.folio/folio.db` | Ids, metadados, índice de busca, ícones, favoritos, recentes, relações de conversão | Reindexa a partir do disco; perde favoritos, ícones, recentes e relações |
+| Do workspace | `<workspace>/.folio/folio.db` (no Android, `<dados do app>/workspaces/<chave>/folio.db`, ver "`WorkspaceStore`") | Ids, metadados, índice de busca, ícones, favoritos, recentes, relações de conversão | Reindexa a partir do disco; perde favoritos, ícones, recentes e relações |
 
 **Diretório de dados do app:** fixo, com o nome do app, sem o identificador do bundle:
 
@@ -41,7 +41,7 @@ O `WorkspaceStore` e a tabela `meta` são implementados no início da spec 03, j
 
 No desktop, o `src-tauri` parte do diretório de dados do usuário (`data_dir` do Tauri) e acrescenta `folio`/`Folio`; não usa o `app_data_dir`, que deriva do identificador `app.folio.document`. O `src-tauri` resolve o caminho e o passa ao `folio-core`, que não conhece o Tauri.
 
-**Por que o banco do workspace fica dentro dele:** copiar ou mover a pasta do workspace leva junto favoritos, ícones e relações, e o futuro repo git mora no mesmo `.folio/`.
+**Por que o banco do workspace fica dentro dele:** copiar ou mover a pasta do workspace leva junto favoritos, ícones e relações, e o futuro repo git mora no mesmo `.folio/`. A exceção é o Android, onde o workspace pode ficar no armazenamento compartilhado (spec 03, "Workspace no Android"): lá o banco vai para o armazenamento interno do app.
 
 ## Abertura
 
@@ -114,7 +114,7 @@ Todo caminho no banco do workspace é relativo à raiz (`Faculdade/TCC/Trabalho.
 
 ### No banco global: `Location`
 
-A referência absoluta a um diretório (workspace ou Downloads) é um tipo que aceita caminho (desktop) ou URI persistida (Android, SAF), nunca uma coluna de texto que assume `/home/...`. Na 0.1.0 só a variante de caminho é implementada, guardada em bytes como o `RelativePath`; a de URI chega com a versão Android.
+A referência absoluta a um diretório (workspace ou Downloads) é um tipo que aceita caminho (desktop) ou URI persistida (SAF), nunca uma coluna de texto que assume `/home/...`. Só a variante de caminho é implementada, guardada em bytes como o `RelativePath`. O Android também usa caminhos (spec 03, "Workspace no Android"); a variante de URI só entra se o Folio passar a usar o SAF (por exemplo, para ir para a Play Store).
 
 Caminhos absolutos só existem no banco global.
 
@@ -127,9 +127,15 @@ O local do estado do workspace fica atrás de uma trait no core, para que a dife
 **Banco não confiável:** o `folio.db` de um workspace compartilhado vem de outra pessoa, então ao abrir qualquer banco o Folio liga `PRAGMA trusted_schema = OFF` e o modo defensivo do SQLite (`SQLITE_DBCONFIG_DEFENSIVE`). Com isso, um gatilho ou uma visão plantados no arquivo só podem chamar funções inofensivas: `folio_normalize`, que o próprio esquema usa, é registrada como `SQLITE_INNOCUOUS`, e `folio_word_start`, que só as consultas do Folio usam, como `SQLITE_DIRECTONLY` (não roda a partir do esquema).
 
 **Só do dono:** o banco guarda nomes de arquivos, recentes e favoritos, então o estado é privado. `.folio/` e `.folio/tmp/` nascem com `0700`; `lock`, `folio.db` e os `-wal`/`-shm` do SQLite, com `0600` (o banco é criado vazio com esse modo antes de o SQLite abri-lo, e os arquivos auxiliares herdam o modo). Um `.folio/` de uma versão anterior, aberto para todos, é fechado na abertura. Se ele é de outro usuário (pasta compartilhada) e a permissão não pode ser mudada, fica como está, sem erro.
-- **Storage interno** (futuro, Android com pasta externa via SAF): o banco no storage interno do app, indexado pelo id do workspace, porque o SQLite precisa de um caminho de arquivo real. Especificado com a versão Android.
+- **Armazenamento interno do app** (Android, `AppStorageStore`): `folio.db` e `lock` em `<dados do app>/workspaces/<chave>/`, e só o que precisa estar no mesmo sistema de arquivos dos documentos fica no workspace: `.folio/tmp/` (o rename atômico da spec 01) e `.folio/trash/` (spec 11).
+  - **Por quê:** no armazenamento compartilhado do Android (`Documents/`) o sistema não guarda permissões Unix, então o `0600` do banco e do lock não vale lá, e qualquer app com acesso aos arquivos poderia plantar um `folio.db`. No armazenamento interno, só o Folio lê e grava.
+  - **Chave:** o BLAKE3, em hexadecimal, dos bytes do caminho canônico da raiz. O mesmo caminho reabre o mesmo banco; caminhos diferentes têm bancos separados. A chave vem do caminho, e não do id do banco global, para a store não depender da ordem da abertura (o registro no banco global vem depois do banco, spec 03).
+  - **No workspace:** `.folio/`, `.folio/tmp/` e `.folio/trash/` são criados sem exigir modo (o armazenamento compartilhado não guarda `0700`); continuam recusando link simbólico (`UnsafeStateDir`). Um `.folio/folio.db` ou `.folio/lock` no workspace é ignorado: nunca é aberto nem apagado.
+  - **Consequência aceita:** mover a pasta pelo computador, ou desinstalar o app, perde favoritos, ícones, recentes e relações, nunca documentos (o "teste do banco" da spec 00). O banco novo é reconstruído pela reindexação.
+  - Vale para todo workspace do Android, público ou privado: uma store por plataforma. O `.folio/folio.db` dos builds de teste anteriores fica para trás (o Android ainda não teve release).
+  - Mantém o banco não confiável e as permissões de "Só do dono" para tudo o que fica em `<dados do app>/workspaces/<chave>/`.
 
-Na 0.1.0 a única implementação é a de `.folio/` (`FolioDirStore`), testada em diretório temporário; as operações só de banco são testadas com SQLite em memória.
+Cada implementação é testada em diretório temporário; as operações só de banco são testadas com SQLite em memória.
 
 ## Critérios de aceite
 
@@ -142,3 +148,5 @@ Na 0.1.0 a única implementação é a de `.folio/` (`FolioDirStore`), testada e
 - [x] Um documento com nome que não é UTF-8 é indexado, aparece na interface com `�` no lugar dos bytes inválidos e abre, renomeia, move e vai para a lixeira como os outros.
 - [x] O banco global fica em `~/.local/share/folio/` no Linux (ou `$XDG_DATA_HOME/folio/`).
 - [x] Apagar os dois bancos não perde nenhum documento.
+- [ ] No Android, `folio.db` e `lock` ficam em `<dados do app>/workspaces/<chave>/`, e no workspace só `.folio/tmp/` e `.folio/trash/`.
+- [ ] No Android, um `folio.db` plantado em `<workspace>/.folio/` não é aberto.
