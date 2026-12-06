@@ -9,8 +9,8 @@ use crate::integrity::{WorkspaceGuard, create_private_dir, ensure_private_file, 
 use crate::{Error, Result};
 
 /// Opens the state of a workspace: its lock, temp dir and database. Desktop
-/// keeps it in `<workspace>/.folio/`; Android with SAF will keep it in app
-/// storage.
+/// keeps it in `<workspace>/.folio/` (`FolioDirStore`); Android keeps the
+/// database and lock in app storage (`AppStorageStore`).
 pub trait WorkspaceStore: Send + Sync {
     /// Takes exclusive hold of the state of the workspace at `root`, empties
     /// its temp dir and opens its database with `migrations`.
@@ -50,7 +50,7 @@ impl WorkspaceStore for FolioDirStore {
 /// `.folio/` is Folio's own directory, so finding it already there is normal,
 /// as long as it is a real directory: a symlink would send the state (and the
 /// emptying of `tmp/`) to wherever it points.
-fn create_dir_if_missing(dir: &Path) -> Result<()> {
+pub(super) fn create_dir_if_missing(dir: &Path) -> Result<()> {
     match create_private_dir(dir) {
         Err(e) if e.kind() != io::ErrorKind::AlreadyExists => return Err(Error::io(dir, e)),
         _ => {}
@@ -60,7 +60,7 @@ fn create_dir_if_missing(dir: &Path) -> Result<()> {
     tighten_dir(dir).map_err(|e| Error::io(dir, e))
 }
 
-fn refuse_symlink(path: &Path) -> Result<()> {
+pub(super) fn refuse_symlink(path: &Path) -> Result<()> {
     match fs::symlink_metadata(path) {
         Ok(meta) if meta.file_type().is_symlink() => Err(Error::UnsafeStateDir(path.to_path_buf())),
         _ => Ok(()),

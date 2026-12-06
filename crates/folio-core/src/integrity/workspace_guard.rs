@@ -20,8 +20,13 @@ impl WorkspaceGuard {
     /// `folio_dir/tmp`. The lock comes first so another window's temp files
     /// are never deleted.
     pub fn acquire(folio_dir: &Path) -> Result<Self> {
-        let lock = lock_exclusive(&folio_dir.join("lock"))?;
-        let tmp_dir = folio_dir.join("tmp");
+        Self::acquire_split(&folio_dir.join("lock"), folio_dir.join("tmp"))
+    }
+
+    /// Like `acquire`, for a lock kept apart from the temp dir (spec 02,
+    /// `AppStorageStore`).
+    pub fn acquire_split(lock_path: &Path, tmp_dir: PathBuf) -> Result<Self> {
+        let lock = lock_exclusive(lock_path)?;
         empty_dir(&tmp_dir)?;
         Ok(Self {
             _lock: lock,

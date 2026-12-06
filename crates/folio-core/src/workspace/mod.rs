@@ -1,6 +1,7 @@
 //! The workspace: a vault-style directory marked by `.folio/`, its projects
 //! and folders (spec 03).
 
+mod app_storage_store;
 pub(crate) mod checked_dir;
 mod chosen;
 mod contents;
@@ -20,6 +21,7 @@ mod summary;
 pub(crate) mod test_env;
 mod validate;
 
+pub use app_storage_store::AppStorageStore;
 pub use contents::{DirContents, FolderEntry};
 pub use default_dir::default_workspace_dir;
 pub use listing::{DirEntry, DirKind};
