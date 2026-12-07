@@ -28,15 +28,16 @@ impl AppStorageStore {
 
     /// `<app data>/workspaces/<key>/`, the key being the BLAKE3 of the bytes
     /// of the canonical root, so the same folder always finds its state.
-    fn state_dir(&self, root: &Path) -> Result<PathBuf> {
+    pub(super) fn state_dir(&self, root: &Path) -> Result<PathBuf> {
         let canonical = fs::canonicalize(root).map_err(|e| Error::io(root, e))?;
         let key = blake3::hash(canonical.as_os_str().as_bytes()).to_hex();
         Ok(self.workspaces_dir.join(key.as_str()))
     }
-}
 
-impl WorkspaceStore for AppStorageStore {
-    fn open(&self, root: &Path, migrations: &[&str]) -> Result<WorkspaceState> {
+    /// Takes the lock of the workspace at `root` and empties its `tmp/`; while
+    /// the guard lives, nothing else opens or moves the workspace. Also
+    /// returns its state dir.
+    pub(super) fn hold(&self, root: &Path) -> Result<(WorkspaceGuard, PathBuf)> {
         let state_dir = self.state_dir(root)?;
         create_dir_if_missing(&self.workspaces_dir)?;
         create_dir_if_missing(&state_dir)?;
@@ -44,6 +45,13 @@ impl WorkspaceStore for AppStorageStore {
         create_dir_if_missing(&folio)?;
         refuse_symlink(&folio.join("tmp"))?;
         let guard = WorkspaceGuard::acquire_split(&state_dir.join("lock"), folio.join("tmp"))?;
+        Ok((guard, state_dir))
+    }
+}
+
+impl WorkspaceStore for AppStorageStore {
+    fn open(&self, root: &Path, migrations: &[&str]) -> Result<WorkspaceState> {
+        let (guard, state_dir) = self.hold(root)?;
         let db_path = state_dir.join("folio.db");
         ensure_private_file(&db_path).map_err(|e| Error::io(&db_path, e))?;
         let db = open_database(&db_path, migrations)?;

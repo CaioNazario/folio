@@ -7,7 +7,7 @@ mod purge;
 mod restore;
 mod send;
 #[cfg(test)]
-mod test_support;
+pub(crate) mod test_support;
 
 pub use purge::TRASH_RETENTION_MS;
 pub(crate) use send::Entry;

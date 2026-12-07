@@ -25,7 +25,7 @@ pub fn move_by_copy(from: &Path, dest_dir: &Path) -> Result<PathBuf> {
 
 /// Fails with [`Error::CopyMismatch`] unless `copy` has the same BLAKE3 hash
 /// as `source`.
-fn verify_copy(source: &Path, copy: &Path) -> Result<()> {
+pub(crate) fn verify_copy(source: &Path, copy: &Path) -> Result<()> {
     if hash_file(source)? == hash_file(copy)? {
         return Ok(());
     }

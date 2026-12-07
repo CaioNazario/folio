@@ -7,7 +7,10 @@ use std::sync::Arc;
 use crate::db::GlobalDb;
 use crate::services::Services;
 use crate::testing::{ManualClock, SequentialIds};
-use crate::workspace::{FolioDirStore, Workspace};
+use crate::workspace::{AppStorageStore, FolioDirStore, Workspace, WorkspaceStore};
+
+/// Where `with_app_storage` keeps the app's data, inside the home.
+const APP_DATA: &str = ".app-data";
 
 pub struct TestEnv {
     home: tempfile::TempDir,
@@ -18,6 +21,24 @@ pub struct TestEnv {
 impl TestEnv {
     /// A fresh home with the global database in it; the clock starts at 1000.
     pub fn new() -> Self {
+        Self::with_store(|_| Box::new(FolioDirStore))
+    }
+
+    /// Like `new`, with the workspace state in app storage (Android), kept in
+    /// `<home>/.app-data`.
+    pub fn with_app_storage() -> Self {
+        Self::with_store(|home| {
+            fs::create_dir(home.join(APP_DATA)).unwrap();
+            Box::new(AppStorageStore::new(&home.join(APP_DATA)))
+        })
+    }
+
+    /// The store of `with_app_storage`, for code that needs it by type.
+    pub fn app_storage(&self) -> AppStorageStore {
+        AppStorageStore::new(&self.home().join(APP_DATA))
+    }
+
+    fn with_store(store: impl FnOnce(&Path) -> Box<dyn WorkspaceStore>) -> Self {
         let home = tempfile::tempdir().unwrap();
         let clock = Arc::new(ManualClock::at(1_000));
         let ids = Arc::new(SequentialIds::default());
@@ -26,7 +47,7 @@ impl TestEnv {
         let services = Services {
             home: home.path().to_path_buf(),
             global,
-            store: Box::new(FolioDirStore),
+            store: store(home.path()),
             clock: clock.clone(),
             ids,
         };
