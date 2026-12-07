@@ -161,11 +161,11 @@ O WebView nunca informa a permissão nem o caminho: ele chama os commands abaixo
 
 **Se `RENAME_NOREPLACE` não funcionar** lá, toda publicação no workspace público falha com `NoAtomicSupport`: a decisão volta ao mantenedor antes de qualquer código.
 
-**Resultado (06/12/2026, Redmi 12, Android 15):** em parte.
+**Resultado (06 e 07/12/2026, Redmi 12, Android 15):** resolvido.
 
 - Passo 1, rodado pelo `adb shell` (o uid do shell, que passa pelo mesmo FUSE do app): no `Documents/` público, o rename com `RENAME_NOREPLACE` funciona e recusa destino ocupado com `AlreadyExists`; publicar, mover por cópia e mover com sufixo também. O `flock` falha com `ENOSYS` e o modo dos arquivos não se mantém, o que confirma o `lock` e o banco no armazenamento interno (spec 02, `AppStorageStore`). No armazenamento interno os mesmos testes passam todos.
 - Passo 2 (07/12/2026, APK de release): o `FolioPlugin`, registrado no próprio módulo do app (sem módulo Gradle separado), responde ao Rust. Sem a permissão, o Folio abre na pasta privada; com ela (concedida por `appops`), "Criar e abrir" cria o workspace em `Documents/Folio` público, com só `tmp/` em `.folio/` (banco e lock no armazenamento interno).
-- Falta: a publicação de arquivos (rename sem substituir) com o uid do app em `Documents/`, coberta pela validação no aparelho (importar e converter no workspace público).
+- Validação no aparelho (07/12/2026): com o uid do app, a migração copia, confere e publica `Documents/Folio` por rename sem substituir, apaga o privado e não deixa `.folio-migrate-*`; os recentes vêm junto. Reabrir com a permissão vai direto ao público, e desinstalar o app deixa os documentos lá.
 
 ## Operações em projetos e pastas
 
@@ -231,9 +231,9 @@ Mais os da spec 01 (`AlreadyExists`, `WorkspaceInUse`...).
 - [x] Renomear ou mover pelo Folio preserva o ícone e atualiza o caminho de todos os documentos dentro, numa transação.
 - [x] Excluir manda o diretório inteiro para a lixeira.
 - [x] Trocar de workspace solta o lock do anterior.
-- [ ] S10 resolvido no aparelho antes do código do workspace público no Android.
-- [ ] No Android 11+ com a permissão, o diretório padrão é `Documents/Folio` público; sem ela, e sempre no 7 a 10, é a pasta privada do app.
-- [ ] Ao conceder a permissão, o workspace privado vai para `Documents/Folio` com ids, favoritos e lixeira, e a origem só é apagada depois da cópia conferida.
-- [ ] Uma `Documents/Folio` que já tem algo não é juntada: o Folio a abre e o privado fica intacto.
-- [ ] Uma falha na cópia deixa o workspace privado intacto.
-- [ ] Desinstalar o app não apaga os documentos de `Documents/Folio`.
+- [x] S10 resolvido no aparelho antes do código do workspace público no Android.
+- [x] No Android 11+ com a permissão, o diretório padrão é `Documents/Folio` público; sem ela, e sempre no 7 a 10, é a pasta privada do app.
+- [x] Ao conceder a permissão, o workspace privado vai para `Documents/Folio` com ids, favoritos e lixeira, e a origem só é apagada depois da cópia conferida.
+- [x] Uma `Documents/Folio` que já tem algo não é juntada: o Folio a abre e o privado fica intacto.
+- [x] Uma falha na cópia deixa o workspace privado intacto.
+- [x] Desinstalar o app não apaga os documentos de `Documents/Folio`.

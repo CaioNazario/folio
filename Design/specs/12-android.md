@@ -179,8 +179,8 @@ O comportamento do backend no Android é especificado em `specs/`, cada um na su
 - [x] Todo controle tocável tem pelo menos 44×44 px.
 - [x] Os itens de "Fora desta spec" não aparecem nos menus no Android.
 - [x] Validado no aparelho (`npm run tauri android build` instalado via `adb`), não só no navegador com a largura reduzida.
-- [ ] No Android 11+ sem a permissão, a tela "Acesso aos arquivos" aparece antes de tudo; "Agora não" abre a pasta privada, e "Permitir" abre a tela do sistema.
-- [ ] Ao voltar com a permissão, os documentos aparecem em `Documents/Folio` (gerenciador de arquivos e `adb`) e o Folio abre ali.
-- [ ] Ao voltar sem a permissão, o cartão continua, com o aviso.
+- [x] No Android 11+ sem a permissão, a tela "Acesso aos arquivos" aparece antes de tudo; "Agora não" abre a pasta privada, e "Permitir" abre a tela do sistema.
+- [x] Ao voltar com a permissão, os documentos aparecem em `Documents/Folio` (gerenciador de arquivos e `adb`) e o Folio abre ali.
+- [x] Ao voltar sem a permissão, o cartão continua, com o aviso.
 - [x] Os textos da tela existem em pt-BR e en.
 - [x] `just check` verde.

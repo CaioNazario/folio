@@ -148,5 +148,5 @@ Cada implementação é testada em diretório temporário; as operações só de
 - [x] Um documento com nome que não é UTF-8 é indexado, aparece na interface com `�` no lugar dos bytes inválidos e abre, renomeia, move e vai para a lixeira como os outros.
 - [x] O banco global fica em `~/.local/share/folio/` no Linux (ou `$XDG_DATA_HOME/folio/`).
 - [x] Apagar os dois bancos não perde nenhum documento.
-- [ ] No Android, `folio.db` e `lock` ficam em `<dados do app>/workspaces/<chave>/`, e no workspace só `.folio/tmp/` e `.folio/trash/`.
-- [ ] No Android, um `folio.db` plantado em `<workspace>/.folio/` não é aberto.
+- [x] No Android, `folio.db` e `lock` ficam em `<dados do app>/workspaces/<chave>/`, e no workspace só `.folio/tmp/` e `.folio/trash/`.
+- [x] No Android, um `folio.db` plantado em `<workspace>/.folio/` não é aberto.
