@@ -30,5 +30,6 @@ pub use name::{InvalidName, validate_name};
 pub use open::Workspace;
 pub use public_migration::{MigrationOutcome, migrate_to_public};
 pub use slot::{Opened, WorkspaceSlot};
+pub(crate) use store::refuse_symlink;
 pub use store::{FolioDirStore, WorkspaceState, WorkspaceStore};
 pub use summary::WorkspaceSummary;

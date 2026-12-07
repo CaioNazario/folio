@@ -19,6 +19,7 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 
 ### Fixed
 
+- A `.folio/trash` folder replaced by a link is refused: the workspace does not open and nothing is moved to the trash, instead of moving items out of the workspace or deleting old trash items wherever the link points.
 - The Inbox folder can only be set to the default one, one you pick in the folder picker, or the one already saved: a path that did not come from you is refused.
 - Files Folio creates (conversions and their images, copies on import) now get the permissions your `umask` gives, instead of being readable only by you, and a file moved across disks keeps its permissions and modification date.
 - Folio refuses to run as root (for example with `sudo`), which used to leave root-owned files in your home. `/..` and other spellings of `/` are also refused as a workspace.

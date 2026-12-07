@@ -208,7 +208,7 @@ Todas seguem a spec 01: operação real no disco, sem sobrescrita, disco antes d
 | `ForbiddenRoot` | `/` ou a home |
 | `WorldWritableRoot` | O diretório tem o bit `o+w`: qualquer usuário da máquina pode escrever nele (o erro traz o caminho) |
 | `NestedWorkspace` | Um ancestral tem `.folio/` (o erro traz o caminho do ancestral) |
-| `UnsafeStateDir` | `.folio`, `tmp`, `lock` ou `folio.db` do workspace é um link simbólico (o erro traz o caminho do link) |
+| `UnsafeStateDir` | `.folio`, `tmp`, `lock`, `folio.db` ou `trash` do workspace é um link simbólico (o erro traz o caminho do link) |
 | `InvalidName` | Falha na validação de nome (o erro traz o motivo) |
 | `OutsideWorkspace` | O pai (criar, renomear) ou o destino (mover) de uma pasta resolve para fora do workspace ou para dentro de `.folio/` |
 | `MoveIntoItself` | Destino é o próprio diretório ou um descendente |

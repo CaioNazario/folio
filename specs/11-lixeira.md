@@ -31,6 +31,7 @@ A ordem é a da garantia 5: o disco antes do banco. Se o banco falhar depois do 
 - **Projeto ou pasta:** vai inteiro, com tudo dentro. Para o índice, é o mesmo que o diretório sumir do disco (spec 05).
 - **Arquivo da Entrada:** também vai para a Lixeira do Folio, com `origin = inbox` e sem `original_path` (spec 09). Exige workspace aberto: sem workspace, a ação não existe.
 - **Falha:** se o `rename` ou a cópia falhar, nada é excluído e o erro de disco chega à interface (spec 01). Não há fallback para apagar de vez.
+- **`.folio/trash` como link simbólico:** abrir o workspace recusa com `UnsafeStateDir` (spec 03), porque a abertura apaga os itens com mais de 30 dias e apagaria o que estiver no destino do link; excluir também recusa, antes de criar ou mover qualquer coisa, para o link plantado com o workspace já aberto: o item iria parar onde o link aponta, fora do workspace. Vale nas duas plataformas; no Android com `Documents/Folio` público, qualquer app com acesso a todos os arquivos poderia plantar o link.
 - Excluir um documento não pede confirmação; excluir uma pasta ou um projeto pede (`Design/specs/`).
 
 ## Restaurar, apagar e esvaziar
@@ -56,3 +57,4 @@ Os de disco (cheio, sem permissão) seguem a spec 01. `TrashItemNotFound` quando
 - [x] Esvaziar a lixeira apaga tudo.
 - [x] Os itens de `.folio/trash/` sobrevivem a um banco perdido e são reconhecidos.
 - [x] Um nome adulterado em `.folio/trash/` nunca escapa da pasta do uuid.
+- [x] Com `.folio/trash` trocado por um link simbólico, o workspace não abre e excluir é recusado; nada é movido nem apagado.

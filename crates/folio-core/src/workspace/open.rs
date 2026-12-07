@@ -14,8 +14,8 @@ use crate::services::Services;
 use crate::workspace::icons;
 use crate::workspace::meta::{Meta, load_or_create_meta};
 use crate::workspace::schema::MIGRATIONS;
-use crate::workspace::store::WorkspaceState;
-use crate::workspace::validate::validate_root;
+use crate::workspace::store::{WorkspaceState, refuse_symlink};
+use crate::workspace::validate::{FOLIO_DIR, validate_root};
 use crate::{Error, Result};
 
 /// An open workspace. Dropping it closes the database and releases the lock,
@@ -39,6 +39,8 @@ impl Workspace {
     pub fn open(root: &Path, services: &Services) -> Result<Self> {
         validate_root(root, &services.home)?;
         let WorkspaceState { db, guard } = services.store.open(root, MIGRATIONS)?;
+        // Opening empties old trash items: never through a planted link.
+        refuse_symlink(&root.join(FOLIO_DIR).join("trash"))?;
         let meta = load_or_create_meta(&db.conn, &*services.clock, &*services.ids)
             .map_err(|e| Error::database(&db.path, e))?;
         services
@@ -292,6 +294,24 @@ mod tests {
         let link = root.join(".folio/tmp");
         assert!(matches!(result, Err(Error::UnsafeStateDir(path)) if path == link));
         assert!(elsewhere.join("precious.txt").is_file());
+    }
+
+    #[test]
+    fn opening_fails_when_trash_dir_is_a_symlink() {
+        let env = TestEnv::new();
+        let elsewhere = env.dir("Elsewhere");
+        let item = elsewhere.join("00000000-0000-0000-0000-000000000001");
+        fs::create_dir(&item).unwrap();
+        fs::write(item.join("precious.txt"), "keep").unwrap();
+        let root = env.dir("Shared");
+        fs::create_dir(root.join(".folio")).unwrap();
+        std::os::unix::fs::symlink(&elsewhere, root.join(".folio/trash")).unwrap();
+
+        let result = Workspace::open(&root, &env.services);
+
+        let link = root.join(".folio/trash");
+        assert!(matches!(result, Err(Error::UnsafeStateDir(path)) if path == link));
+        assert!(item.join("precious.txt").is_file());
     }
 
     #[test]

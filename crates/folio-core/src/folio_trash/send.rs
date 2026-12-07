@@ -9,7 +9,7 @@ use uuid::Uuid;
 use super::{TrashKind, TrashOrigin};
 use crate::integrity::{move_by_copy, rename_no_replace};
 use crate::paths::RelativePath;
-use crate::workspace::Workspace;
+use crate::workspace::{Workspace, refuse_symlink};
 use crate::{Error, Result};
 
 /// What is recorded about the item sent to the trash.
@@ -33,6 +33,8 @@ impl Workspace {
         let name = from
             .file_name()
             .ok_or_else(|| Error::io(from, io::ErrorKind::InvalidInput))?;
+        // A planted link would send the item out of the workspace.
+        refuse_symlink(&self.trash_dir())?;
         let id = self.ids.new_id();
         let dir = self.trash_dir().join(id.to_string());
         fs::create_dir_all(&dir).map_err(|e| Error::io(&dir, e))?;
@@ -167,5 +169,22 @@ mod tests {
             (row.kind, row.original_path),
             ("dir".to_string(), Some(b"Faculdade".to_vec()))
         );
+    }
+
+    #[test]
+    fn trash_document_refuses_a_symlinked_trash_dir() {
+        let env = TestEnv::new();
+        let workspace = env.open_workspace();
+        let doc = indexed(&workspace, "Faculdade/Trabalho.pdf");
+        let elsewhere = env.dir("Elsewhere");
+        let link = workspace.root().join(".folio/trash");
+        let _ = fs::remove_dir_all(&link);
+        std::os::unix::fs::symlink(&elsewhere, &link).unwrap();
+
+        let result = workspace.trash_document(doc);
+
+        assert!(matches!(result, Err(crate::Error::UnsafeStateDir(path)) if path == link));
+        assert!(workspace.root().join("Faculdade/Trabalho.pdf").is_file());
+        assert_eq!(fs::read_dir(&elsewhere).unwrap().count(), 0);
     }
 }
