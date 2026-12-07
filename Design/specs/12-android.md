@@ -182,5 +182,5 @@ O comportamento do backend no Android é especificado em `specs/`, cada um na su
 - [ ] No Android 11+ sem a permissão, a tela "Acesso aos arquivos" aparece antes de tudo; "Agora não" abre a pasta privada, e "Permitir" abre a tela do sistema.
 - [ ] Ao voltar com a permissão, os documentos aparecem em `Documents/Folio` (gerenciador de arquivos e `adb`) e o Folio abre ali.
 - [ ] Ao voltar sem a permissão, o cartão continua, com o aviso.
-- [ ] Os textos da tela existem em pt-BR e en.
+- [x] Os textos da tela existem em pt-BR e en.
 - [x] `just check` verde.

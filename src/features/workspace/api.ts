@@ -1,11 +1,28 @@
 import { invoke } from '@tauri-apps/api/core'
 import { listen, type UnlistenFn } from '@tauri-apps/api/event'
+import type { MigrationOutcome } from '@/lib/bindings/MigrationOutcome'
 import type { ScanProgress } from '@/lib/bindings/ScanProgress'
+import type { StorageAccess } from '@/lib/bindings/StorageAccess'
 import { guardPicker } from '@/lib/pickerError'
 
 // Opens the last workspace; false on first run (no workspace yet).
 export function openLastWorkspace(): Promise<boolean> {
   return invoke<boolean>('open_last_workspace')
+}
+
+// "All files access" on Android 11+; Unsupported elsewhere
+// (specs/03-workspace.md, "Workspace no Android").
+export function getStorageAccess(): Promise<StorageAccess> {
+  return invoke<StorageAccess>('get_storage_access')
+}
+
+// Opens the system screen; resolves with the state when the user comes back.
+export function requestStorageAccess(): Promise<StorageAccess> {
+  return invoke<StorageAccess>('request_storage_access')
+}
+
+export function migrateToPublicWorkspace(): Promise<MigrationOutcome> {
+  return invoke<MigrationOutcome>('migrate_to_public_workspace')
 }
 
 export function getDefaultWorkspaceDir(): Promise<string> {
