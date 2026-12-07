@@ -313,6 +313,7 @@ export const pt = {
     NoAtomicSupport: 'Este sistema de arquivos não permite renomear {{path}} sem risco de sobrescrever',
     CopyMismatch: 'A cópia de {{path}} não confere com o original. Nada foi removido.',
     WorkspaceInUse: 'Este workspace já está aberto em outra janela',
+    StorageAccessDenied: 'O acesso aos arquivos não foi concedido',
     NoWorkspaceOpen: 'Nenhum workspace aberto',
     ClipboardUnavailable: 'Não foi possível copiar: a área de transferência não está disponível',
     WorkspaceNotFound: 'Workspace não encontrado: {{path}}',

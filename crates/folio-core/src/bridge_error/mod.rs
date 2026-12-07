@@ -29,6 +29,7 @@ pub enum BridgeError {
     NoWorkspaceOpen,
     ClipboardUnavailable,
     WorkspaceInUse,
+    StorageAccessDenied,
     WorkspaceNotFound {
         path: String,
     },

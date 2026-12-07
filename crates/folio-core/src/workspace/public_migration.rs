@@ -10,14 +10,17 @@ use tempfile::TempDir;
 
 use super::app_storage_store::AppStorageStore;
 use super::validate::FOLIO_DIR;
+use crate::db::GlobalDb;
 use crate::integrity::{rename_no_replace, verify_copy};
+use crate::paths::Location;
 use crate::{Error, Result};
 
 /// Prefix of the hidden folder the copy is staged in, next to the target.
 const STAGING_PREFIX: &str = ".folio-migrate-";
 
 /// What `migrate_to_public` did.
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug, PartialEq, Eq, serde::Serialize, ts_rs::TS)]
+#[ts(export)]
 pub enum MigrationOutcome {
     /// The private workspace now lives in the public folder.
     Moved,
@@ -27,11 +30,13 @@ pub enum MigrationOutcome {
     NothingToMove,
 }
 
-/// Moves the workspace at `private` to `public`, with its state in `store`.
+/// Moves the workspace at `private` to `public`, with its state in `store`;
+/// the global database stops listing `private`.
 pub fn migrate_to_public(
     private: &Path,
     public: &Path,
     store: &AppStorageStore,
+    global: &GlobalDb,
 ) -> Result<MigrationOutcome> {
     if !private.join(FOLIO_DIR).is_dir() {
         return Ok(MigrationOutcome::NothingToMove);
@@ -45,7 +50,18 @@ pub fn migrate_to_public(
     publish_staged(staging, public)?;
     move_state(store, &private_state, public)?;
     fs::remove_dir_all(private).map_err(|e| Error::io(private, e))?;
+    forget(global, private)?;
     Ok(MigrationOutcome::Moved)
+}
+
+/// Takes `root` off the global list of known workspaces.
+fn forget(global: &GlobalDb, root: &Path) -> Result<()> {
+    let location = Location::Path(root.to_path_buf());
+    let known = global.recent_workspaces()?;
+    let Some(workspace) = known.into_iter().find(|known| known.location == location) else {
+        return Ok(());
+    };
+    global.forget_workspace(workspace.id)
 }
 
 /// Whether `dir` exists with anything in it. Never joining folders keeps an
@@ -164,22 +180,31 @@ mod tests {
     use tempfile::TempDir;
 
     use super::*;
+    use std::sync::Arc;
+
     use crate::favorites::FavoriteTarget;
     use crate::folio_trash::test_support::indexed;
     use crate::integrity::test_support::snapshot;
+    use crate::testing::{ManualClock, SequentialIds};
     use crate::workspace::test_env::TestEnv;
     use crate::workspace::{Workspace, WorkspaceStore};
 
     struct Phone {
         storage: TempDir,
         app_data: TempDir,
+        global: GlobalDb,
     }
 
     impl Phone {
         fn new() -> Self {
+            let app_data = tempfile::tempdir().unwrap();
+            let clock = Arc::new(ManualClock::at(1_000));
+            let ids = Arc::new(SequentialIds::default());
+            let global = GlobalDb::open(&app_data.path().join("folio.db"), clock, ids).unwrap();
             Self {
                 storage: tempfile::tempdir().unwrap(),
-                app_data: tempfile::tempdir().unwrap(),
+                app_data,
+                global,
             }
         }
 
@@ -205,7 +230,7 @@ mod tests {
         }
 
         fn migrate(&self) -> Result<MigrationOutcome> {
-            migrate_to_public(&self.private(), &self.public(), &self.store())
+            migrate_to_public(&self.private(), &self.public(), &self.store(), &self.global)
         }
     }
 
@@ -236,7 +261,8 @@ mod tests {
             kept
         };
 
-        migrate_to_public(&private, &public, &env.app_storage()).unwrap();
+        let global = &env.services.global;
+        migrate_to_public(&private, &public, &env.app_storage(), global).unwrap();
 
         let workspace = Workspace::open(&public, &env.services).unwrap();
         let favorite = &workspace.favorites().unwrap()[0];
@@ -334,5 +360,24 @@ mod tests {
         phone.migrate().unwrap();
 
         assert!(!leftover.exists());
+    }
+
+    #[test]
+    fn migrate_forgets_the_private_workspace_in_the_global_database() {
+        let env = TestEnv::with_app_storage();
+        let private = env.dir("private/Folio");
+        let public = env.dir("Documents").join("Folio");
+        drop(Workspace::open(&private, &env.services).unwrap());
+        let global = &env.services.global;
+
+        migrate_to_public(&private, &public, &env.app_storage(), global).unwrap();
+
+        let known: Vec<Location> = global
+            .recent_workspaces()
+            .unwrap()
+            .into_iter()
+            .map(|workspace| workspace.location)
+            .collect();
+        assert!(!known.contains(&Location::Path(private)));
     }
 }

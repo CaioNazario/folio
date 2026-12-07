@@ -90,6 +90,10 @@ pub enum Error {
     OutsideWorkspace,
     #[error("cannot read and write {0}")]
     PermissionDenied(PathBuf),
+    /// Moving to the public Documents without all-files access (spec 03,
+    /// "Workspace no Android").
+    #[error("all-files access is not granted")]
+    StorageAccessDenied,
     #[error("a symlink with a relative target cannot change directory: {0}")]
     RelativeSymlink(crate::paths::RelativePath),
     #[error("document not found: {0}")]

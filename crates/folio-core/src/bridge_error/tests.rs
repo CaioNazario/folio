@@ -273,6 +273,14 @@ fn bridge_error_of_clipboard_unavailable_has_only_its_kind() {
 }
 
 #[test]
+fn bridge_error_of_storage_access_denied_has_only_its_kind() {
+    assert_eq!(
+        bridged(Error::StorageAccessDenied),
+        json!({ "kind": "StorageAccessDenied" })
+    );
+}
+
+#[test]
 fn bridges_unreadable_as_its_kind() {
     assert_eq!(bridged(Error::Unreadable), json!({ "kind": "Unreadable" }));
 }

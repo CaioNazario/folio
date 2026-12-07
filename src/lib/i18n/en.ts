@@ -312,6 +312,7 @@ export const en = {
     NoAtomicSupport: 'This file system cannot rename {{path}} without risking an overwrite',
     CopyMismatch: 'The copy of {{path}} does not match the original. Nothing was removed.',
     WorkspaceInUse: 'This workspace is already open in another window',
+    StorageAccessDenied: 'File access was not granted',
     NoWorkspaceOpen: 'No workspace is open',
     ClipboardUnavailable: 'Could not copy: the clipboard is not available',
     WorkspaceNotFound: 'Workspace not found: {{path}}',

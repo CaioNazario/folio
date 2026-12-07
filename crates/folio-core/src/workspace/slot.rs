@@ -6,6 +6,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, PoisonError, RwLock};
 
+use super::validate::FOLIO_DIR;
 use super::{Workspace, validate_name};
 use crate::services::Services;
 use crate::{Error, Result};
@@ -40,6 +41,15 @@ impl WorkspaceSlot {
             return Ok(None);
         };
         self.open(&root, services).map(Some)
+    }
+
+    /// Android (spec 03, "Workspace no Android"): opens `default` when it is
+    /// already a workspace; `None` when the UI should offer to create it.
+    pub fn open_default(&self, default: &Path, services: &Services) -> Result<Option<Opened>> {
+        if !default.join(FOLIO_DIR).is_dir() {
+            return Ok(None);
+        }
+        self.open(default, services).map(Some)
     }
 
     /// Creates the directory `root` when needed and opens it: the
@@ -237,5 +247,29 @@ mod tests {
 
         assert!(project_names(&created.workspace).is_empty());
         assert_eq!(std::fs::read(root.join("Geral")).unwrap(), b"meu arquivo");
+    }
+
+    #[test]
+    fn open_default_opens_the_default_dir_when_it_is_a_workspace() {
+        let env = TestEnv::new();
+        let root = env.dir("Folio");
+        drop(Workspace::open(&root, &env.services).unwrap());
+        let slot = WorkspaceSlot::default();
+
+        let opened = slot.open_default(&root, &env.services).unwrap();
+
+        assert_eq!(opened.map(|o| o.workspace.root().to_path_buf()), Some(root));
+    }
+
+    #[test]
+    fn open_default_returns_none_when_the_default_dir_is_not_a_workspace() {
+        let env = TestEnv::new();
+        let root = env.dir("Folio");
+        let slot = WorkspaceSlot::default();
+
+        let opened = slot.open_default(&root, &env.services).unwrap();
+
+        assert!(opened.is_none());
+        assert!(!root.join(".folio").exists());
     }
 }

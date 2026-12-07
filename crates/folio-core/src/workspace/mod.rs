@@ -16,6 +16,7 @@ mod public_migration;
 mod schema;
 mod session;
 mod slot;
+mod storage_access;
 mod store;
 mod summary;
 #[cfg(test)]
@@ -30,6 +31,7 @@ pub use name::{InvalidName, validate_name};
 pub use open::Workspace;
 pub use public_migration::{MigrationOutcome, migrate_to_public};
 pub use slot::{Opened, WorkspaceSlot};
+pub use storage_access::StorageAccess;
 pub(crate) use store::refuse_symlink;
 pub use store::{FolioDirStore, WorkspaceState, WorkspaceStore};
 pub use summary::WorkspaceSummary;

@@ -84,6 +84,7 @@ fn kind_only(error: &Error) -> Option<BridgeError> {
         Error::NoWorkspaceOpen => BridgeError::NoWorkspaceOpen,
         Error::ClipboardUnavailable(_) => BridgeError::ClipboardUnavailable,
         Error::WorkspaceInUse => BridgeError::WorkspaceInUse,
+        Error::StorageAccessDenied => BridgeError::StorageAccessDenied,
         Error::InvalidPosition => BridgeError::InvalidPosition,
         Error::MoveIntoItself => BridgeError::MoveIntoItself,
         Error::Unreadable => BridgeError::Unreadable,
