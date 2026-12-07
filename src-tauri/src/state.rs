@@ -1,7 +1,7 @@
 //! What the app builds once at startup and shares with every command.
 
 use std::fs;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
 use folio_core::clock::SystemClock;
@@ -10,7 +10,7 @@ use folio_core::db::GlobalDb;
 use folio_core::ids::UuidV7Ids;
 use folio_core::inbox::{InboxPick, InboxWatcher};
 use folio_core::services::Services;
-use folio_core::workspace::{FolioDirStore, Workspace, WorkspaceSlot};
+use folio_core::workspace::{Workspace, WorkspaceSlot, WorkspaceStore};
 use tauri::{AppHandle, Emitter, Manager};
 
 use crate::memory;
@@ -26,6 +26,9 @@ pub struct AppState {
     pub conversions: ConversionQueue,
     /// Watches the inbox folder while the inbox is listed (spec 09).
     pub inbox_watcher: Mutex<Option<InboxWatcher>>,
+    /// `<data dir>/folio/`: the global database and, on Android, each
+    /// workspace's state (spec 02, `AppStorageStore`).
+    pub data_dir: PathBuf,
     /// Created on the first "Copiar arquivo" and kept while the app runs:
     /// on Wayland, the app that copied serves the clipboard (spec 10).
     #[cfg(desktop)]
@@ -58,6 +61,7 @@ pub fn build(app: &AppHandle) -> Result<AppState, Box<dyn std::error::Error>> {
         inbox_pick: InboxPick::default(),
         conversions: ConversionQueue::new(conversion_emitter(app.clone())),
         inbox_watcher: Mutex::default(),
+        data_dir,
         #[cfg(desktop)]
         clipboard: Mutex::default(),
     })
@@ -89,8 +93,20 @@ fn services(home: &Path, data_dir: &Path) -> folio_core::Result<Services> {
     Ok(Services {
         home: home.to_path_buf(),
         global,
-        store: Box::new(FolioDirStore),
+        store: store(data_dir),
         clock,
         ids,
     })
+}
+
+/// Desktop keeps a workspace's state in its `.folio/`; Android in app
+/// storage, since the workspace may live in shared storage (spec 02).
+#[cfg(target_os = "android")]
+fn store(data_dir: &Path) -> Box<dyn WorkspaceStore> {
+    Box::new(folio_core::workspace::AppStorageStore::new(data_dir))
+}
+
+#[cfg(not(target_os = "android"))]
+fn store(_data_dir: &Path) -> Box<dyn WorkspaceStore> {
+    Box::new(folio_core::workspace::FolioDirStore)
 }

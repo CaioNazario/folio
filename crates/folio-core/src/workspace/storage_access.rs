@@ -2,7 +2,7 @@
 //! no Android"). The Android system answers; the core only names the states.
 
 /// The state of "All files access", as the UI receives it.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, ts_rs::TS)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize, ts_rs::TS)]
 #[ts(export)]
 pub enum StorageAccess {
     /// Android 11 or newer, with the permission.

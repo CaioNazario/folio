@@ -15,6 +15,9 @@ macro_rules! command_list {
             $crate::commands::workspace::open_last_workspace,
             $crate::commands::workspace::open_workspace,
             $crate::commands::workspace::create_workspace,
+            $crate::commands::storage::get_storage_access,
+            $crate::commands::storage::request_storage_access,
+            $crate::commands::storage::migrate_to_public_workspace,
             $crate::commands::library::list_dir,
             $crate::commands::library::search_documents,
             $crate::commands::library::get_favorites,
@@ -74,6 +77,7 @@ pub mod inbox;
 pub mod library;
 pub mod preferences;
 pub mod sharing;
+pub mod storage;
 pub mod trash;
 pub mod workspace;
 

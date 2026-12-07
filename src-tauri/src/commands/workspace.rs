@@ -21,14 +21,25 @@ const SCAN_FINISHED: &str = "scan-finished";
 /// The directory the first-run dialog suggests: `Folio/` in the system's
 /// documents directory. It is also the one path `open_workspace` and
 /// `create_workspace` accept without a pick (spec 03).
-fn default_dir(app: &AppHandle, state: &AppState) -> PathBuf {
+/// On Android it is `Documents/Folio`, public with "All files access" and
+/// private without (spec 03, "Workspace no Android"), so the Rust asks the
+/// system: these commands are async, off the main thread the answer needs.
+async fn default_dir(app: &AppHandle, state: &AppState) -> PathBuf {
     let documents = app.path().document_dir().ok();
+    #[cfg(target_os = "android")]
+    if let Some(private) = documents.as_deref() {
+        let public = crate::storage::current(app).await.documents;
+        return folio_core::workspace::android_workspace_dir(public.as_deref(), private);
+    }
     default_workspace_dir(documents.as_deref(), &state.services.home)
 }
 
 #[tauri::command]
-pub fn get_default_workspace_dir(app: AppHandle, state: State<'_, AppState>) -> String {
-    default_dir(&app, &state).display().to_string()
+pub async fn get_default_workspace_dir(
+    app: AppHandle,
+    state: State<'_, AppState>,
+) -> CommandResult<String> {
+    Ok(default_dir(&app, &state).await.display().to_string())
 }
 
 /// Opens the system folder picker, in Rust, and remembers the choice: only
@@ -63,8 +74,11 @@ pub async fn pick_workspace_dir(_default_path: String) -> CommandResult<Option<S
 /// Opens the last workspace. `false` on the first run, when the UI shows the
 /// dialog to choose one.
 #[tauri::command]
-pub fn open_last_workspace(app: AppHandle, state: State<'_, AppState>) -> CommandResult<bool> {
-    let opened = state.slot.open_last(&state.services).map_err(bridged)?;
+pub async fn open_last_workspace(
+    app: AppHandle,
+    state: State<'_, AppState>,
+) -> CommandResult<bool> {
+    let opened = open_on_start(&app, &state).await.map_err(bridged)?;
     let Some(opened) = opened else {
         return Ok(false);
     };
@@ -72,15 +86,29 @@ pub fn open_last_workspace(app: AppHandle, state: State<'_, AppState>) -> Comman
     Ok(true)
 }
 
+/// Desktop opens the last workspace; Android always the default dir, so a
+/// revoked access lands in the private folder (spec 03, "Workspace no
+/// Android").
+#[cfg(not(target_os = "android"))]
+async fn open_on_start(_app: &AppHandle, state: &AppState) -> folio_core::Result<Option<Opened>> {
+    state.slot.open_last(&state.services)
+}
+
+#[cfg(target_os = "android")]
+async fn open_on_start(app: &AppHandle, state: &AppState) -> folio_core::Result<Option<Opened>> {
+    let default = default_dir(app, state).await;
+    state.slot.open_default(&default, &state.services)
+}
+
 /// Opens the workspace at `path`, which must exist and be one the user
 /// chose (`PathNotChosen` otherwise).
 #[tauri::command]
-pub fn open_workspace(
+pub async fn open_workspace(
     app: AppHandle,
     state: State<'_, AppState>,
     path: PathBuf,
 ) -> CommandResult<()> {
-    let default = default_dir(&app, &state);
+    let default = default_dir(&app, &state).await;
     let opened = state
         .slot
         .open_chosen(&path, &default, &state.services)
@@ -93,13 +121,13 @@ pub fn open_workspace(
 /// confirmation of the first-run dialog. Only a path the user chose. `default_project` is the name, in
 /// the active language, of the project a new empty workspace starts with.
 #[tauri::command]
-pub fn create_workspace(
+pub async fn create_workspace(
     app: AppHandle,
     state: State<'_, AppState>,
     path: PathBuf,
     default_project: String,
 ) -> CommandResult<()> {
-    let default = default_dir(&app, &state);
+    let default = default_dir(&app, &state).await;
     let opened = state
         .slot
         .create_chosen(&path, &default, &default_project, &state.services)

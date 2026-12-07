@@ -164,7 +164,8 @@ O WebView nunca informa a permissão nem o caminho: ele chama os commands abaixo
 **Resultado (06/12/2026, Redmi 12, Android 15):** em parte.
 
 - Passo 1, rodado pelo `adb shell` (o uid do shell, que passa pelo mesmo FUSE do app): no `Documents/` público, o rename com `RENAME_NOREPLACE` funciona e recusa destino ocupado com `AlreadyExists`; publicar, mover por cópia e mover com sufixo também. O `flock` falha com `ENOSYS` e o modo dos arquivos não se mantém, o que confirma o `lock` e o banco no armazenamento interno (spec 02, `AppStorageStore`). No armazenamento interno os mesmos testes passam todos.
-- Falta: repetir o passo 1 com o uid do app e a permissão concedida, e o passo 2 (o plugin), que é validado com o código do `src-tauri`, antes da tela da permissão.
+- Passo 2 (07/12/2026, APK de release): o `FolioPlugin`, registrado no próprio módulo do app (sem módulo Gradle separado), responde ao Rust. Sem a permissão, o Folio abre na pasta privada; com ela (concedida por `appops`), "Criar e abrir" cria o workspace em `Documents/Folio` público, com só `tmp/` em `.folio/` (banco e lock no armazenamento interno).
+- Falta: a publicação de arquivos (rename sem substituir) com o uid do app em `Documents/`, coberta pela validação no aparelho (importar e converter no workspace público).
 
 ## Operações em projetos e pastas
 

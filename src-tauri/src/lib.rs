@@ -4,6 +4,7 @@ mod memory;
 mod navigation;
 mod staging;
 mod state;
+mod storage;
 
 use tauri::ipc::Invoke;
 use tauri::{App, Manager};
@@ -14,7 +15,19 @@ pub fn run() {
     refuse_root();
     // Before any thread allocates (spec 08, "Execução").
     memory::tune_allocator();
-    let builder = tauri::Builder::default();
+    platform_plugins(tauri::Builder::default())
+        .plugin(navigation::guard())
+        .plugin(tauri_plugin_os::init())
+        .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_opener::init())
+        .setup(setup)
+        .invoke_handler(commands())
+        .run(tauri::generate_context!())
+        .expect("error while building tauri application");
+}
+
+/// The plugins only one platform has.
+fn platform_plugins(builder: tauri::Builder<tauri::Wry>) -> tauri::Builder<tauri::Wry> {
     // First, as the plugin asks: a second start only focuses this window
     // (spec 03, "Abertura"), so two windows never share a workspace.
     #[cfg(desktop)]
@@ -24,15 +37,10 @@ pub fn run() {
     // Opens the content:// URIs of the file picker (specs/09-entrada.md).
     #[cfg(target_os = "android")]
     let builder = builder.plugin(tauri_plugin_fs::init());
+    // Asks the system for "All files access" (spec 03, "Workspace no Android").
+    #[cfg(target_os = "android")]
+    let builder = builder.plugin(storage::android::plugin());
     builder
-        .plugin(navigation::guard())
-        .plugin(tauri_plugin_os::init())
-        .plugin(tauri_plugin_dialog::init())
-        .plugin(tauri_plugin_opener::init())
-        .setup(setup)
-        .invoke_handler(commands())
-        .run(tauri::generate_context!())
-        .expect("error while building tauri application");
 }
 
 /// Folio does not run as root (spec 03, "Ao iniciar o app"): it would leave
