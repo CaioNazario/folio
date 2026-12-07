@@ -24,7 +24,7 @@ mod validate;
 
 pub use app_storage_store::AppStorageStore;
 pub use contents::{DirContents, FolderEntry};
-pub use default_dir::default_workspace_dir;
+pub use default_dir::{android_workspace_dir, default_workspace_dir};
 pub use listing::{DirEntry, DirKind};
 pub use name::{InvalidName, validate_name};
 pub use open::Workspace;
