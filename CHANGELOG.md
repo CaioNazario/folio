@@ -4,6 +4,8 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-07
+
 ### Added
 
 - A new workspace now starts with a default project, "Geral" ("General" in English), when its folder has no projects yet. Opening an existing workspace never creates anything.
