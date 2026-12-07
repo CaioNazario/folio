@@ -4,6 +4,10 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 
 ## [Unreleased]
 
+### Security
+
+- The `serde_json` dependency was updated to 1.0.157, which fixes two published advisories in parsing untrusted JSON (RUSTSEC-2026-0649, RUSTSEC-2026-0650).
+
 ## [0.2.0] - 2026-12-07
 
 ### Added
