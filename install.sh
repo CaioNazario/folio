@@ -10,12 +10,15 @@
 # PREFIX (default ~/.local) chooses where everything goes.
 set -euo pipefail
 
-ID=com.caionazario.folio
+ID=app.folio.document
 ROOT=$(cd "$(dirname "$0")" && pwd)
 PREFIX=${PREFIX:-$HOME/.local}
 BIN=$PREFIX/bin/folio
 ICONS=$PREFIX/share/icons/hicolor
 DESKTOP=$PREFIX/share/applications/$ID.desktop
+# The launcher and icons of the old identifier, removed so they do not show up twice.
+OLD_ID=com.caionazario.folio
+OLD_DESKTOP=$PREFIX/share/applications/$OLD_ID.desktop
 ICON_SIZES=(32x32:32x32.png 64x64:64x64.png 128x128:128x128.png 256x256:128x128@2x.png 512x512:icon.png scalable:icon.svg)
 
 # The source has a Cargo workspace; the main branch has only the build.
@@ -55,6 +58,17 @@ build() {
   npm run tauri build -- --no-bundle
 }
 
+remove_icons() {
+  for entry in "${ICON_SIZES[@]}"; do
+    rm -f "$ICONS/${entry%%:*}/apps/$1".{png,svg}
+  done
+}
+
+remove_old_entry() {
+  rm -f "$OLD_DESKTOP"
+  remove_icons "$OLD_ID"
+}
+
 install_icons() {
   for entry in "${ICON_SIZES[@]}"; do
     local file=${entry#*:}
@@ -86,6 +100,7 @@ refresh_caches() {
 install_app() {
   [ -x "$BUILT" ] || fail "$BUILT not found; run without --no-build"
   install -Dm755 "$BUILT" "$BIN"
+  remove_old_entry
   install_icons
   write_desktop_entry
   refresh_caches
@@ -95,9 +110,8 @@ install_app() {
 
 uninstall_app() {
   rm -f "$BIN" "$DESKTOP"
-  for entry in "${ICON_SIZES[@]}"; do
-    rm -f "$ICONS/${entry%%:*}/apps/$ID".{png,svg}
-  done
+  remove_icons "$ID"
+  remove_old_entry
   refresh_caches
   echo "Folio removed. Your documents and settings were left in place."
 }

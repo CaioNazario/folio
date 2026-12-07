@@ -10,7 +10,7 @@ Everything runs locally and offline. There is no account, no cloud and no teleme
 
 - **Read** PDF, Word (DOCX), Markdown and plain text in one reader, with zoom, page navigation, full screen, and each document reopening where you stopped.
 - **Convert** between those four formats in any direction (12 conversions). The new file is created next to the original, which is never changed, and Folio remembers where it came from. Conversions keep headings, lists, emphasis and images, and run in the background with progress and cancel.
-- **Organize** the workspace from the sidebar: projects and folders, custom icons, favorites, recent documents, rename, move by dragging, and send to the trash (never a permanent delete).
+- **Organize** the workspace from the sidebar: projects and folders, custom icons, favorites, recent documents, rename, move by dragging, and send to Folio's own trash, inside the workspace, where items can be restored for 30 days.
 - **Find** any document by name, ignoring accents and case, with format filters.
 - **Inbox:** the documents in your Downloads folder, live as downloads finish, ready to preview and move into a project.
 - **Import** documents from anywhere with the file picker or by dropping them on the window.
@@ -22,13 +22,29 @@ Folio does not edit documents, and it does not search inside them yet.
 
 ## Platform
 
-Folio 0.1 runs on **Linux** (developed and tested on Arch with Hyprland, under Wayland). It is built with Rust, Tauri 2 and React, and its architecture is ready for Windows and Android, which are planned but not available yet.
+Folio 0.2 runs on **Linux** (developed and tested on Arch with Hyprland, under Wayland) and on **Android** 7.0 or newer, on 64-bit ARM phones. It is built with Rust, Tauri 2 and React; Windows is planned but not available yet.
+
+On Android, the sidebar becomes a drawer and menus open as bottom sheets. "Copy file", "Show in folder" and dragging a document out are not available there yet.
 
 ## Install
 
 ### From a release
 
-Download the AppImage, `.deb` or `.rpm` from the [releases page](https://github.com/CaioNazario/folio/releases).
+Download the AppImage, `.deb` or `.rpm` for Linux, or the `.apk` for Android, from the [releases page](https://github.com/CaioNazario/folio/releases).
+
+To check that the download is intact, also download `SHA256SUMS` from the same release, put it in the same folder as the package and run:
+
+```sh
+sha256sum --ignore-missing -c SHA256SUMS
+```
+
+It prints `OK` next to each package it finds. The checksums are published next to the files, so they catch a corrupted download, not a tampered release.
+
+### Android
+
+Open the downloaded `.apk` on the phone and allow your browser or file manager to install apps when Android asks. Folio is not on the Play Store.
+
+On Android 11 or newer, Folio asks on its first start for "All files access", so it can keep your documents in `Documents/Folio`, where a file manager and a computer can reach them and where they stay if you uninstall the app. Without it, and on Android 7 to 10, documents live in the app's own folder, which Android deletes together with the app.
 
 ### From the main branch, without building
 
