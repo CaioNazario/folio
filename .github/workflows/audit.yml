@@ -1,0 +1,32 @@
+name: audit
+
+# Weekly round: a new advisory can appear without any commit, so the check in
+# the `ci` job alone would only notice it on the next push. Lives on main
+# because GitHub runs scheduled workflows only from the default branch; it
+# audits the code on dev.
+on:
+  schedule:
+    - cron: "0 9 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: dev
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          cache: npm
+      - uses: taiki-e/install-action@43dc658ea8a4fa76c68a84c0acd17c34169b6e2a # v2
+        with:
+          tool: cargo-deny
+      - run: cargo deny check
+      - run: npm ci --ignore-scripts
+      - run: npm audit --omit=dev --audit-level=high
