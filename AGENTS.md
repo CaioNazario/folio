@@ -116,7 +116,7 @@ Valem para todo o código do projeto (Rust e TypeScript).
 3. **Indentação rasa:** no máximo 2 níveis dentro do corpo de uma função. Prefira 1; vá para 2 só se necessário.
 4. **Guard clauses e early return:** trate os casos inválidos ou triviais no início e retorne cedo, em vez de aninhar `if`/`else`.
 5. **Sem `unsafe`:** não use `unsafe` em Rust. Se parecer necessário, pare e pergunte antes. A única exceção aprovada é `src-tauri/src/memory.rs` (chamadas ao glibc para devolver memória, ver `hurdle.md`).
-6. **Código em inglês:** todo identificador (funções, testes, tipos, variantes, módulos, variáveis) e todo comentário são em inglês. Specs, documentação e textos da interface (via i18n) seguem em português.
+6. **Código em inglês:** todo identificador (funções, testes, tipos, variantes, módulos, variáveis) e todo comentário são em inglês. Specs, documentação e textos da interface (via i18n) seguem em português. Exceções, sempre em inglês: o `README.md` (é o que a página do repositório mostra) e o `CHANGELOG.md`.
 
 ### Verificação automática
 
