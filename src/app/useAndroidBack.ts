@@ -20,11 +20,12 @@ function useLayerOpen(enabled: boolean): boolean {
   return useSyncExternalStore(enabled ? watchBody : ignore, enabled ? layerShown : never)
 }
 
-type BackActions = { closeDrawer: () => void; goHome: () => void }
+type BackActions = { closeDrawer: () => void; exitFullscreen: () => void; goHome: () => void }
 
-function run(step: BackStep, { closeDrawer, goHome }: BackActions) {
+function run(step: BackStep, { closeDrawer, exitFullscreen, goHome }: BackActions) {
   if (step === 'dismiss') document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
   if (step === 'closeDrawer') closeDrawer()
+  if (step === 'exitFullscreen') exitFullscreen()
   if (step === 'home') goHome()
 }
 

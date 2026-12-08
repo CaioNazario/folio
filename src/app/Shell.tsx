@@ -12,6 +12,7 @@ import type { DocumentRef } from '@/features/sidebar/types'
 import { useDocument } from '@/features/document/useDocument'
 import { useLinkHandler } from '@/features/document/useLinkHandler'
 import { useReaderState } from '@/features/document/useReaderState'
+import { useWindowFullscreen } from '@/features/document/useWindowFullscreen'
 import { Home } from '@/features/home/components/Home'
 import { RecentsPage } from '@/features/home/components/RecentsPage'
 import { ImportDialog } from '@/features/inbox/components/ImportDialog'
@@ -36,6 +37,7 @@ import { SidebarSlot } from './SidebarSlot'
 import { TopBar } from './TopBar'
 import { useDrawerLayout } from './useDrawerLayout'
 import { useDrawerState } from './useDrawerState'
+import { useLeaveFullscreen } from './useLeaveFullscreen'
 import { useOpenedFiles } from './useOpenedFiles'
 import { RenameFolderDialog } from '@/features/folders/components/RenameFolderDialog'
 import { TrashFolderDialog } from '@/features/folders/components/TrashFolderDialog'
@@ -77,7 +79,9 @@ export function Shell() {
   const files = useDocumentFiles(view, trash.reloadAll)
   const folders = useFolderMenu(view, trash.reloadAll)
   useCopyShortcut(view.selectedId, files.onCopyFile)
-  const drawer = useDrawerState(useDrawerLayout(), view)
+  const drawer = useDrawerState(useDrawerLayout(), view, { on: reader.fullscreen, exit: reader.exitFullscreen })
+  useLeaveFullscreen(openRef ?? view.inbox?.preview ?? null, reader.exitFullscreen)
+  useWindowFullscreen(reader.fullscreen, reader.exitFullscreen)
   useOpenedFiles((item) => {
     drawer.close()
     view.openPreview(item)

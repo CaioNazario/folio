@@ -6,6 +6,7 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 
 ### Changed
 
+- Fullscreen now takes the whole screen: on the desktop the window itself goes fullscreen (leaving it with a window manager shortcut also leaves it in Folio), and on Android the status and navigation bars hide, coming back over the document for a moment with a swipe from the edge. Going to Home, the Inbox or the Trash leaves fullscreen, and on Android the back button leaves it before closing the document.
 - In fullscreen, a PDF or DOCX page fits whole on the screen at 100% zoom, by its width or its height, whichever fits; outside fullscreen, 100% is still the page filling the width.
 
 ### Security

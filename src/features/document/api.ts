@@ -1,4 +1,5 @@
 import { invoke } from '@tauri-apps/api/core'
+import { getCurrentWindow } from '@tauri-apps/api/window'
 import type { DisplayText } from '@/lib/bindings/DisplayText'
 import type { Document } from '@/lib/bindings/Document'
 import type { DocumentProperties } from '@/lib/bindings/DocumentProperties'
@@ -84,4 +85,26 @@ export function openExternalLink(id: string, href: string, prompt: ExternalLinkP
 // Everything the Properties dialog shows, in one command (specs/07-reader.md).
 export function getProperties(id: string): Promise<DocumentProperties> {
   return invoke<DocumentProperties>('get_properties', { id })
+}
+
+// The window itself (Design/specs/14-fullscreen.md, "Sistema").
+export function setWindowFullscreen(on: boolean): Promise<void> {
+  return getCurrentWindow().setFullscreen(on)
+}
+
+export function isWindowFullscreen(): Promise<boolean> {
+  return getCurrentWindow().isFullscreen()
+}
+
+export function onWindowResized(handler: () => void): Promise<() => void> {
+  return getCurrentWindow().onResized(handler)
+}
+
+type ImmersiveBridge = { setImmersive: (on: boolean) => void }
+
+// Android has no window to put in fullscreen: the activity hides the system
+// bars through the FolioAndroid bridge instead.
+export async function setImmersive(on: boolean): Promise<void> {
+  const bridge = (window as { FolioAndroid?: Partial<ImmersiveBridge> }).FolioAndroid
+  bridge?.setImmersive?.(on)
 }
