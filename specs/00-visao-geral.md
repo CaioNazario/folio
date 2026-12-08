@@ -70,6 +70,8 @@ Cada camada tem uma única responsabilidade e uma única fonte de verdade.
 | 09 | [entrada](09-entrada.md) | Entrada (Downloads, watcher, downloads em andamento, mover para projeto) e importação (seletor, arrastar, copiar) | — |
 | 10 | [compartilhamento](10-compartilhamento.md) | Mostrar na pasta, arrastar para fora, copiar arquivo, menu de contexto | S8, S9 |
 | 11 | [lixeira](11-lixeira.md) | Lixeira do Folio em `.folio/trash/`: excluir, restaurar, apagar de vez depois de 30 dias, esvaziar | — |
+| 12 | [tabelas](12-tabelas.md) | CSV e TSV lidos aos pedaços: índice de linhas, separador, cabeçalho, trechos, metadados, busca | — |
+| 13 | [imagens](13-imagens.md) | JPG e PNG: assinatura, exibição, orientação EXIF, limite de pixels, metadados | — |
 
 ## Ordem de implementação
 

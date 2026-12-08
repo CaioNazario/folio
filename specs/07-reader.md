@@ -1,6 +1,6 @@
 # 07 · Reader
 
-O Reader oferece a mesma experiência de leitura para os formatos da 0.1.0: **PDF, TXT, MD e DOCX**. XLSX, PPTX e imagens ficam para depois.
+O Reader oferece a mesma experiência de leitura para os formatos da 0.1.0: **PDF, TXT, MD e DOCX**. CSV e TSV são lidos aos pedaços e têm spec própria (spec 12), assim como JPG e PNG (spec 13); o palco, a toolbar, os estados e os atalhos desta spec valem para eles no que não for dito lá. XLSX, ODS, EPUB, RTF e PPTX ficam para depois.
 
 Esta spec cobre duas partes: a **exibição** (o que o usuário vê no palco) e os **leitores**, que transformam um arquivo no modelo de documento. Os leitores servem ao Reader, à conversão (spec 08), ao cache de metadados (tabela `document_metadata`, spec 04) e, no futuro, à busca no conteúdo.
 

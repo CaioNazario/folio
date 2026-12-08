@@ -56,6 +56,8 @@ Toda tela, componente e estilo do Folio segue o que está em `Design/`.
 | 12 | [android](12-android.md) | Layout de gaveta no celular, margens seguras, toque, folhas inferiores, voltar do sistema |
 | 13 | [lixeira](13-lixeira.md) | Linha da Lixeira na sidebar, a view com Restaurar e Esvaziar, o Dialog de esvaziar |
 | 14 | [fullscreen](14-fullscreen.md) | Fullscreen da view de documento: janela e modo imersivo, barras por cima, gaveta, página inteira |
+| 15 | [tabela](15-tabela.md) | Tabela virtual do CSV (e das planilhas): grade, cabeçalho fixo, contagem de linhas, botão de cabeçalho |
+| 16 | [imagem](16-imagem.md) | Visualizador de JPG e PNG: encaixe, zoom, arrastar, dimensões na toolbar |
 
 ## Ordem de implementação
 
