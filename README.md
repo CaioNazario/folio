@@ -66,9 +66,11 @@ You need:
 - [Node.js](https://nodejs.org/) 22 or newer, with npm
 - WebKitGTK 4.1 and the other [Tauri prerequisites for Linux](https://v2.tauri.app/start/prerequisites/#linux) (Arch: `webkit2gtk-4.1`; Debian and Ubuntu: `libwebkit2gtk-4.1-dev`)
 
-Then, from a clone of the repository (its default branch, `dev`, has the source):
+Then, from a clone of the `dev` branch, which has the source:
 
 ```sh
+git clone --branch dev https://github.com/CaioNazario/folio.git
+cd folio
 ./install.sh
 ```
 

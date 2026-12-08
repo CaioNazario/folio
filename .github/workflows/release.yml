@@ -126,7 +126,9 @@ jobs:
               echo "main já está na $current; nada a publicar"
               exit 0
             fi
-            find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+            # .github/ holds the repository automation that lives on main
+            # (the default branch); the build never replaces it.
+            find . -mindepth 1 -maxdepth 1 ! -name .git ! -name .github -exec rm -rf {} +
           else
             git checkout -q --orphan main-build
           fi
