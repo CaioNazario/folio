@@ -55,7 +55,7 @@ O protótipo criava um item de timeline; o produto segue `specs/08-conversao.md`
 - Persistência: não existe no protótipo. Recomendado salvar `theme` localmente
 
 ## Fullscreen
-Alterna `full`. Afeta o padding do wrapper (20 → 0), a borda (1px → none), o raio (16 → 0), o padding da área de leitura (8 → 4), o rótulo da toolbar (Preview → Fullscreen), o ícone e o title do botão.
+Alterna `full`. Afeta o padding do wrapper (20 → 0), a borda (1px → none), o raio (16 → 0), o padding da área de leitura (8 → 0), o rótulo da toolbar (Preview → Fullscreen), o ícone e o title do botão. No produto, também a janela, a sidebar, o cabeçalho e a toolbar, a gaveta e o encaixe da página (`14-fullscreen.md`).
 
 ## Toast
 `flash(msg)`: cancela o timer anterior, mostra a mensagem e esconde após 2600ms. Limpar o timer no unmount.

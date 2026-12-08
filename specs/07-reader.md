@@ -129,7 +129,7 @@ arquivo ─▶ core ──┤
 ### PDF
 
 - **Rolagem contínua:** o `PDFViewer` do pdf.js mostra as páginas uma abaixo da outra e só renderiza as que estão perto da tela. A página atual é a que o pdf.js considera visível; a toolbar mostra "página N de T".
-- **Zoom:** 100% é a página atual ocupando a largura do palco, e o zoom multiplica a partir daí. A largura é recalculada quando o palco muda de tamanho (janela, fullscreen).
+- **Zoom:** 100% é a página atual ocupando a largura do palco, e o zoom multiplica a partir daí. No fullscreen, 100% é a página inteira cabendo no palco (`Design/specs/14-fullscreen.md`). O ajuste é recalculado quando o palco muda de tamanho (janela, rotação, fullscreen).
 - **Teclas de página:** próxima, anterior, primeira e última página (ver "Atalhos de teclado").
 - **Posição:** a página atual é salva como `Page`. Ao reabrir, o documento vai para ela; se o PDF agora tem menos páginas, vai para a última.
 - **Senha:** o pdf.js pede pelo `onPassword`, e o palco mostra o estado Senha. A senha vai direto para o pdf.js, nunca para o core.
@@ -140,7 +140,7 @@ arquivo ─▶ core ──┤
 ### DOCX
 
 - **Páginas em rolagem contínua:** o `docx-preview` (`breakPages`, `ignoreLastRenderedPageBreak: false`, sem comentários) monta uma página por trecho entre quebras: as explícitas, as de seção, a "quebra de página antes" e as marcas que o Word grava ao salvar. As páginas sem texto nem imagem são removidas depois da renderização (S4). A página atual é a que ocupa o terço de cima do palco; a toolbar mostra "página N de T".
-- **Zoom, teclas de página e posição:** como no PDF. 100% é a página ocupando a largura do palco, pela largura que o próprio DOCX declara.
+- **Zoom, teclas de página e posição:** como no PDF. 100% é a página ocupando a largura do palco, pela largura que o próprio DOCX declara; no fullscreen, a página inteira (`Design/specs/14-fullscreen.md`).
 - **Aparência:** as páginas ficam uma abaixo da outra, com o fundo `--paper` e a sombra da página (`Design/specs/05-document-view.md`, 5.5). Dentro do DOCX as imagens não têm `max-width` (o preflight do Tailwind encolheria a zero as flutuantes), e cada página isola o próprio empilhamento.
 - **Imagem ancorada à página ou à margem:** posicionada na página, não no parágrafo, com o alinhamento ao centro e o `behindDoc` respeitados. Vem de um patch no `docx-preview` (`patches/`, aplicado pelo `patch-package` no `postinstall`); ao atualizar o `docx-preview`, refazer o patch ou conferir se ele ainda é preciso.
 - **Imagem que o webview não desenha:** um EMF que só embrulha um bitmap (um registro `EMR_STRETCHDIBITS`, sem outros desenhos) vira BMP. O resto (EMF vetorial, WMF) vira o espaço reservado de imagem `unsupported`, com o texto alternativo, como no MD.
@@ -223,8 +223,9 @@ Valem com a visualização de documento aberta e o foco fora de campos de texto:
 | `Page Down`, `→` / `Page Up`, `←` | Próxima / página anterior (PDF, DOCX); rola uma tela (MD, TXT) |
 | `Home` / `End` | Primeira / última página, ou início / fim |
 | `Ctrl` `+` / `Ctrl` `-` / `Ctrl` `0` | Mais zoom / menos zoom / 100% |
-| `F11` | Liga e desliga o fullscreen do palco |
-| `Esc` | Fecha o menu aberto; sem menu, sai do fullscreen |
+| `F11` | Liga e desliga o fullscreen (`Design/specs/14-fullscreen.md`) |
+| `Ctrl` `B` | No fullscreen, abre e fecha a gaveta |
+| `Esc` | Fecha o menu aberto; sem menu, fecha a gaveta; sem gaveta, sai do fullscreen |
 
 ### Fora da 0.1.0
 

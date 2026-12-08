@@ -42,6 +42,7 @@ Referência: Redmi 12 (HyperOS 2, Android 15), 1080×2460 com densidade 2.75, ou
 - **Painel:** largura `min(320px, 85vw)`, altura inteira, fundo `--bg`, `border-right: 1px solid --surf-4`, sombra `--shadow-2` só aberta (fechada, ela vazaria na borda da tela), z-index 35: abaixo do dropdown (40), para o menu de toque longo de uma linha aparecer por cima dela, e do diálogo (50). As margens seguras de cima e de baixo ficam dentro dele.
 - **Fundo escurecido:** `--bg` com 60% de opacidade, igual ao do diálogo. Tocar nele fecha a gaveta.
 - **Abre** pelo botão "Abrir menu". Não abre com gesto a partir da borda, porque no Android a borda é o gesto de voltar.
+- **No fullscreen**, a gaveta também vale no desktop (`14-fullscreen.md`).
 - **Fecha** com o fundo escurecido, com o voltar do sistema e com uma escolha que troca a view: abrir documento, Home pelo logo, Entrada, resultado de busca. Abrir ou fechar pasta na árvore, fixar ou buscar não fecham a gaveta.
 - **Movimento:** o painel desliza da esquerda (`translateX(-100%)` ↔ `0`) em 260ms `cubic-bezier(.32,.72,.34,1)`, a curva das pastas (`01-tokens.md`, "Motion"). O fundo faz fade em 200ms ease.
 - **Estado:** a gaveta fechada continua montada e guarda pastas abertas, rolagem e busca, como a sidebar recolhida (`02-layout.md`).
@@ -95,7 +96,8 @@ No layout de gaveta, todo menu (Mais, Converter, menu de contexto, idioma) abre 
 ### Visualização de documento (05)
 - Barra superior: "Abrir menu", o nome do documento e o botão "Mais" (44×44, ícone `ellipsis-vertical` 20px `--tx-1`, sem borda nem fundo). O breadcrumb e o badge somem: o caminho continua em Propriedades.
 - "Converter" vira o primeiro item do menu Mais, "Converter para…". Ele fecha o Mais e abre a folha do Converter (5.2), com o cabeçalho e a nota de rodapé. Sem formatos disponíveis, o item aparece desabilitado.
-- O palco fica sempre como no fullscreen (5.4): sem padding, borda nem raio. O botão fullscreen some.
+- O palco fica sempre sem padding, borda nem raio, como no fullscreen (5.4).
+- **Fullscreen:** o botão fica na toolbar, com 44×44, e o app entra no modo imersivo (`14-fullscreen.md`).
 - **A página enche o palco:** em 100%, o documento tem a largura inteira do palco, sem margem, calha nem borda em volta, e o ajuste acompanha o tamanho da janela (rotação, tela dividida). PDF: o pdf.js sem bordas de página (`removePageBorders`), com 4px entre páginas, e um documento mais baixo que o palco fica centralizado na vertical, como no visualizador de arquivos do Android. DOCX: sem a calha de 12px. MD e TXT: a página ocupa o palco inteiro, sem raio nem borda.
 - A toolbar continua, com página e zoom, e os botões de zoom passam a 44×44.
 - **Ajustar ao conteúdo** (só PDF): à direita dos botões de zoom, no mesmo estilo, com o ícone Lucide `expand` e title "Ajustar ao conteúdo". Amplia até o texto da página atual, sem as margens brancas do PDF, ocupar 94% da largura do palco, dentro dos limites do zoom, e rola até esse texto: centralizado na largura, a primeira linha perto do topo. O texto vem da camada de texto do pdf.js; numa página sem texto, o botão não faz nada. Ligado, o ícone vira `shrink`, o title vira "Voltar ao zoom anterior" e tocar de novo devolve o zoom de antes. Qualquer outro zoom (botões, pinça) desliga o ajuste. O DOCX fica sem o botão por enquanto.
@@ -115,9 +117,10 @@ O botão ou gesto de voltar do Android desfaz o passo mais recente, nesta ordem.
 1. Fecha a folha inferior (ou volta do submenu para o menu).
 2. Fecha o diálogo, como o `Esc`.
 3. Fecha a gaveta.
-4. Limpa a busca, se a gaveta está fechada e há busca ativa.
-5. Na view de documento ou na Entrada, volta para a Home.
-6. Na Home, deixa o Android tratar: o app vai para segundo plano.
+4. Sai do fullscreen (`14-fullscreen.md`).
+5. Limpa a busca, se a gaveta está fechada e há busca ativa.
+6. Na view de documento ou na Entrada, volta para a Home.
+7. Na Home, deixa o Android tratar: o app vai para segundo plano.
 
 O app escuta o evento com o `onBackButtonPress` do `@tauri-apps/api/app`, no shell, e só deixa o Android fechar quando nada da lista se aplica.
 

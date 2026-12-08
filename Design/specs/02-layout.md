@@ -25,6 +25,7 @@ Não está no protótipo: deixa o documento, ou a view aberta, com a largura da 
 - **Atalho:** `Ctrl+B` alterna as duas, fora de campos de texto.
 - Sem animação. A sidebar recolhida guarda o que tinha (pastas abertas, rolagem) e volta igual.
 - **Não é lembrada:** toda abertura do app mostra a sidebar.
+- **Fullscreen:** a sidebar recolhe sozinha, sem a faixa, e fica na gaveta; ao sair, volta como estava (`14-fullscreen.md`).
 
 ## Área principal
 - `flex: 1; min-width: 0`, coluna flex, `position: relative` (âncora do toast)

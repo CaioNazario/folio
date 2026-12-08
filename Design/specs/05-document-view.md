@@ -64,10 +64,10 @@ Palco: `flex:1`, coluna, borda 1px `--line-4` (nenhuma no fullscreen), raio 16 (
   - title: "Fullscreen" ou "Sair do fullscreen"
 
 ### Área de leitura
-`flex:1`, centraliza a página, `padding: 8px` (4px no fullscreen, transição 200ms), `overflow:hidden`.
+`flex:1`, centraliza a página, `padding: 8px` (0 no fullscreen, transição 200ms), `overflow:hidden`.
 
 ### Fullscreen
-Não é fullscreen do navegador: apenas remove o padding, a borda e o raio do palco. Sidebar e cabeçalho continuam visíveis. Abrir ou fechar também fecha os menus.
+O documento ocupa a tela inteira: janela, sidebar, cabeçalho e toolbar saem da frente. Especificado em [14-fullscreen](14-fullscreen.md).
 
 ## 5.5 Página do documento
 A página se ajusta ao palco e toda a tipografia escala com a largura (container queries).
