@@ -15,6 +15,7 @@ const LOADING_DELAY_MS = 300
 type DocxDisplayProps = {
   bytes: ArrayBuffer
   zoom: number
+  wholePage: boolean
   reading: Reading
   onPages: (pages: Pages) => void
   actions: Pick<DocumentActions, 'onRetry' | 'onLink'>
@@ -29,10 +30,10 @@ const PAGES =
 
 // DOCX on the stage (specs/07-reader.md, "DOCX"): docx-preview pages in
 // continuous scroll, with the loading and failure states over them.
-export function DocxDisplay({ bytes, zoom, reading, onPages, actions, showInFolder }: DocxDisplayProps) {
+export function DocxDisplay({ bytes, zoom, wholePage, reading, onPages, actions, showInFolder }: DocxDisplayProps) {
   const { t, i18n } = useTranslation()
   const initialPage = reading.start?.kind === 'Page' ? reading.start.page : null
-  const options = { zoom, initialPage, onPages, onLink: actions.onLink, pagerRef: reading.pagerRef, fitterRef: reading.fitterRef }
+  const options = { zoom, wholePage, initialPage, onPages, onLink: actions.onLink, pagerRef: reading.pagerRef, fitterRef: reading.fitterRef }
   const { container, phase } = usePagedView(openDocx, bytes, options)
   const showLoading = useDelayedFlag(phase.kind === 'loading', LOADING_DELAY_MS)
   useLayoutEffect(() => {

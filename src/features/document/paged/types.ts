@@ -20,6 +20,8 @@ export type PagedStart = { page: number | null; zoom: number }
 export type PagedSession = {
   turn: (move: PageMove) => void
   setZoom: (zoom: number) => void
+  /** 100% becomes the whole page in the stage (fullscreen), not the width. */
+  setWholePage: (wholePage: boolean) => void
   /** The zoom at which the current page's text fills the stage width, then
    * scrolled to; null when the engine cannot tell. */
   fitContent: () => number | null

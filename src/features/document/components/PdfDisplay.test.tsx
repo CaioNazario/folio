@@ -14,7 +14,7 @@ import { DocumentView } from './DocumentView'
 const engine = vi.hoisted(() => ({
   events: null as PagedEvents | null,
   start: null as PagedStart | null,
-  session: { turn: vi.fn(), setZoom: vi.fn(), fitContent: vi.fn(() => 180), close: vi.fn() },
+  session: { turn: vi.fn(), setZoom: vi.fn(), setWholePage: vi.fn(), fitContent: vi.fn(() => 180), close: vi.fn() },
 }))
 
 vi.mock('../pdf/pdfEngine', () => ({
@@ -163,4 +163,15 @@ test('the desktop has no "Ajustar ao conteúdo"', async () => {
   await renderPdf()
 
   expect(screen.queryByRole('button', { name: pt.document.stage.fitContent })).toBeNull()
+})
+
+test('the engine uses the whole page as 100% only in fullscreen', async () => {
+  const { user } = await renderPdf()
+  expect(engine.session.setWholePage).toHaveBeenLastCalledWith(false)
+
+  await user.click(screen.getByRole('button', { name: pt.document.stage.enterFullscreen }))
+  expect(engine.session.setWholePage).toHaveBeenLastCalledWith(true)
+
+  await user.click(screen.getByRole('button', { name: pt.document.stage.exitFullscreen }))
+  expect(engine.session.setWholePage).toHaveBeenLastCalledWith(false)
 })

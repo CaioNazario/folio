@@ -4,6 +4,10 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 
 ## [Unreleased]
 
+### Changed
+
+- In fullscreen, a PDF or DOCX page fits whole on the screen at 100% zoom, by its width or its height, whichever fits; outside fullscreen, 100% is still the page filling the width.
+
 ### Security
 
 - The `serde_json` dependency was updated to 1.0.157, which fixes two published advisories in parsing untrusted JSON (RUSTSEC-2026-0649, RUSTSEC-2026-0650).

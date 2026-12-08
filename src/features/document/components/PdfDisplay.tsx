@@ -15,6 +15,7 @@ const LOADING_DELAY_MS = 300
 type PdfDisplayProps = {
   bytes: ArrayBuffer
   zoom: number
+  wholePage: boolean
   reading: Reading
   onPages: (pages: Pages) => void
   actions: Pick<DocumentActions, 'onRetry' | 'onLink'>
@@ -29,10 +30,10 @@ const PAGES = '[--page-border:1px_solid_var(--paper-edge)] [--page-margin:12px_a
 
 // PDF on the stage (specs/07-reader.md, "PDF"): pdf.js pages in continuous
 // scroll, with the password, loading and failure states over them.
-export function PdfDisplay({ bytes, zoom, reading, onPages, actions, showInFolder }: PdfDisplayProps) {
+export function PdfDisplay({ bytes, zoom, wholePage, reading, onPages, actions, showInFolder }: PdfDisplayProps) {
   const { t } = useTranslation()
   const initialPage = reading.start?.kind === 'Page' ? reading.start.page : null
-  const options = { zoom, initialPage, onPages, onLink: actions.onLink, pagerRef: reading.pagerRef, fitterRef: reading.fitterRef }
+  const options = { zoom, wholePage, initialPage, onPages, onLink: actions.onLink, pagerRef: reading.pagerRef, fitterRef: reading.fitterRef }
   const { container, phase, submitPassword } = usePagedView(openPdf, bytes, options)
   const showLoading = useDelayedFlag(phase.kind === 'loading', LOADING_DELAY_MS)
   return (

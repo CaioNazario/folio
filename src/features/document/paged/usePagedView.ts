@@ -9,6 +9,8 @@ export type PagedPhase =
 
 export type PagedViewOptions = {
   zoom: number
+  /** Whether 100% is the whole page in the stage (fullscreen). */
+  wholePage: boolean
   /** Page to open on, where the reader stopped. */
   initialPage: number | null
   onPages: (pages: Pages) => void
@@ -66,8 +68,8 @@ function useSession(open: OpenPaged, container: RefObject<HTMLDivElement | null>
     if (!element) return
     let active = true
     const options = latest.current
-    const { zoom, initialPage } = options
-    const opened = open(element, ownCopy(bytes), { page: initialPage, zoom }, whileActive(sessionEvents(latest, setPhase), () => active))
+    const opened = open(element, ownCopy(bytes), { page: options.initialPage, zoom: options.zoom }, whileActive(sessionEvents(latest, setPhase), () => active))
+    opened.setWholePage(options.wholePage)
     session.current = opened
     expose(options, opened)
     return () => {
@@ -91,6 +93,7 @@ export function usePagedView(open: OpenPaged, bytes: ArrayBuffer, options: Paged
   const [phase, setPhase] = useState<PagedPhase>(LOADING)
   const session = useSession(open, container, bytes, latest, setPhase)
   useEffect(() => session.current?.setZoom(options.zoom), [session, options.zoom])
+  useEffect(() => session.current?.setWholePage(options.wholePage), [session, options.wholePage])
   const submitPassword = (password: string) => {
     if (phase.kind !== 'password') return
     setPhase(LOADING)

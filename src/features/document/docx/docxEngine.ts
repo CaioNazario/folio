@@ -2,9 +2,10 @@ import { renderAsync } from 'docx-preview'
 import type { PageMove } from '../pageScroll'
 import { fillsStage } from '../paged/fill'
 import type { OpenPaged, PagedEvents } from '../paged/types'
-import { watchWidth } from '../paged/watchWidth'
+import { watchSize } from '../paged/watchSize'
 import { revokeBlobUrls } from './blobUrls'
-import { declaredWidth, dropEmptyPages, pageAt, scrollToPage } from './docxPages'
+import { baseScale } from '../paged/pageFit'
+import { declaredHeight, declaredWidth, dropEmptyPages, pageAt, scrollToPage } from './docxPages'
 import { sanitizeRendered } from './sanitizeRendered'
 import { fixUndrawableImages } from './undrawableImages'
 
@@ -18,7 +19,7 @@ export const DOCX_GUTTER = 12
 /** The gutter around pages: none where a page fills the stage. */
 const gutter = () => (fillsStage() ? 0 : DOCX_GUTTER)
 
-type View = { container: HTMLDivElement; host: HTMLElement; pages: HTMLElement[]; zoom: number }
+type View = { container: HTMLDivElement; host: HTMLElement; pages: HTMLElement[]; zoom: number; wholePage: boolean }
 
 async function renderPages(host: HTMLElement, bytes: ArrayBuffer): Promise<HTMLElement[]> {
   await renderAsync(bytes, host, host, OPTIONS)
@@ -28,12 +29,16 @@ async function renderPages(host: HTMLElement, bytes: ArrayBuffer): Promise<HTMLE
   return pages
 }
 
-// 100% is the page filling the stage width; the reader stays on its page.
+const declaredSize = (page: HTMLElement) => ({ width: declaredWidth(page), height: declaredHeight(page) })
+const stageSize = (container: HTMLElement) => ({ width: container.clientWidth, height: container.clientHeight })
+
+// 100% is the page filling the stage width, or the whole declared page in
+// the stage in fullscreen; the reader stays on its page.
 function applyZoom(view: View) {
   const [first] = view.pages
   if (!first) return
   const page = view.pages[pageAt(view.container, view.pages)]
-  const fit = (view.container.clientWidth - 2 * gutter()) / declaredWidth(first)
+  const fit = baseScale(declaredSize(first), stageSize(view.container), gutter(), view.wholePage)
   view.host.style.zoom = String((fit * view.zoom) / 100)
   scrollToPage(view.container, page, gutter())
 }
@@ -86,7 +91,7 @@ function show(view: View, page: number | null, events: PagedEvents) {
   applyZoom(view)
   goTo(view, (page ?? 1) - 1)
   reportPages(view, events)
-  return [watchScroll(view, events), interceptLinks(view, events.onLink), watchWidth(view.container, () => applyZoom(view))]
+  return [watchScroll(view, events), interceptLinks(view, events.onLink), watchSize(view.container, () => applyZoom(view))]
 }
 
 function closeSession(session: { closed: boolean; stops: (() => void)[] }, host: HTMLElement) {
@@ -100,7 +105,7 @@ function closeSession(session: { closed: boolean; stops: (() => void)[] }, host:
 // rendering never mixes its pages with the next one's.
 export const openDocx: OpenPaged = (container, bytes, start, events) => {
   const host = container.appendChild(document.createElement('div'))
-  const view: View = { container, host, pages: [], zoom: start.zoom }
+  const view: View = { container, host, pages: [], zoom: start.zoom, wholePage: false }
   const session = { closed: false, stops: [] as (() => void)[] }
   renderPages(host, bytes).then((pages) => {
     // Closed while rendering: the URLs created since the close are freed here.
@@ -112,5 +117,9 @@ export const openDocx: OpenPaged = (container, bytes, start, events) => {
     view.zoom = zoom
     applyZoom(view)
   }
-  return { turn: (move) => turnPage(view, move), setZoom, fitContent: () => null, close: () => closeSession(session, host) }
+  const setWholePage = (wholePage: boolean) => {
+    view.wholePage = wholePage
+    applyZoom(view)
+  }
+  return { turn: (move) => turnPage(view, move), setZoom, setWholePage, fitContent: () => null, close: () => closeSession(session, host) }
 }

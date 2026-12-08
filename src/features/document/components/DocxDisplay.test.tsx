@@ -13,7 +13,7 @@ import { DocumentView } from './DocumentView'
 const engine = vi.hoisted(() => ({
   events: null as PagedEvents | null,
   start: null as PagedStart | null,
-  session: { turn: vi.fn(), setZoom: vi.fn(), close: vi.fn() },
+  session: { turn: vi.fn(), setZoom: vi.fn(), setWholePage: vi.fn(), close: vi.fn() },
 }))
 
 // The display is a lazy chunk: its first import, under load, took longer than

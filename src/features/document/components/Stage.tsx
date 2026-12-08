@@ -56,6 +56,7 @@ export function Stage({ content, format, reading, reader, actions }: StageProps)
             content={content}
             format={format}
             zoom={reader.zoom}
+            wholePage={reader.fullscreen}
             reading={reading}
             onPages={onPages}
             actions={actions}

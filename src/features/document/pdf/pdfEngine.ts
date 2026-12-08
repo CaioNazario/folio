@@ -4,8 +4,9 @@ import { EventBus, PDFLinkService, PDFViewer } from 'pdfjs-dist/web/pdf_viewer.m
 import type { PageMove } from '../pageScroll'
 import { fillsStage } from '../paged/fill'
 import type { OpenPaged, PagedEvents, PagedStart } from '../paged/types'
-import { watchWidth } from '../paged/watchWidth'
+import { watchSize } from '../paged/watchSize'
 import { type ContentBox, fitZoom } from '../zoom'
+import { baseScaleValue } from './scaleValue'
 
 // The pdf.js viewer behind the PDF display (specs/07-reader.md, "PDF").
 
@@ -23,10 +24,11 @@ function createViewer(container: HTMLDivElement): Viewer {
   return { eventBus, linkService, viewer }
 }
 
-// 100% is the current page filling the stage width.
-function applyZoom(viewer: PDFViewer, zoom: number) {
+// 100% is the current page filling the stage width, or the whole page in
+// the stage in fullscreen (Design/specs/14-fullscreen.md, "Página inteira").
+function applyZoom(viewer: PDFViewer, zoom: number, wholePage: boolean) {
   if (viewer.pagesCount === 0) return
-  viewer.currentScaleValue = 'page-width'
+  viewer.currentScaleValue = baseScaleValue(wholePage)
   viewer.currentScale = (viewer.currentScale * zoom) / 100
 }
 
@@ -82,10 +84,10 @@ function turnPage(viewer: PDFViewer, move: PageMove) {
 }
 
 // Opens on the saved page, or on the last one if the PDF has fewer now.
-function watchPages({ eventBus, viewer }: Viewer, start: PagedStart, zoom: () => number, events: PagedEvents) {
+function watchPages({ eventBus, viewer }: Viewer, start: PagedStart, applyNow: () => void, events: PagedEvents) {
   const report = () => events.onPages({ current: viewer.currentPageNumber, total: viewer.pagesCount })
   eventBus.on('pagesinit', () => {
-    applyZoom(viewer, zoom())
+    applyNow()
     if (start.page) viewer.currentPageNumber = Math.min(start.page, viewer.pagesCount)
     report()
   })
@@ -127,20 +129,36 @@ function closeViewer({ viewer, linkService }: Viewer, task: { destroy: () => Pro
   void task.destroy()
 }
 
+// The zoom and the base of 100%, applied to the viewer whenever either changes.
+function scaleState(viewer: PDFViewer, initial: number) {
+  let zoom = initial
+  let wholePage = false
+  const apply = () => applyZoom(viewer, zoom, wholePage)
+  const setZoom = (value: number) => {
+    zoom = value
+    apply()
+  }
+  const setWholePage = (value: boolean) => {
+    wholePage = value
+    apply()
+  }
+  return { apply, setZoom, setWholePage, zoom: () => zoom }
+}
+
 // Shows `bytes` in `container`, which must be absolutely positioned and hold
 // an empty `.pdfViewer` div. pdf.js takes the buffer: pass a copy to keep it.
 export const openPdf: OpenPaged = (container, bytes, start, events) => {
   const parts = createViewer(container)
-  let zoom = start.zoom
-  watchPages(parts, start, () => zoom, events)
+  const scale = scaleState(parts.viewer, start.zoom)
+  watchPages(parts, start, scale.apply, events)
   const task = loadDocument(bytes, parts, events)
-  const stops = [interceptLinks(container, events.onLink), watchWidth(container, () => applyZoom(parts.viewer, zoom))]
-  const fit = contentFitter(container, parts.viewer, () => zoom)
+  const stops = [interceptLinks(container, events.onLink), watchSize(container, scale.apply)]
+  const fit = contentFitter(container, parts.viewer, scale.zoom)
   const setZoom = (value: number) => {
-    zoom = value
-    applyZoom(parts.viewer, zoom)
+    scale.setZoom(value)
     fit.align()
   }
   const close = () => closeViewer(parts, task, stops)
-  return { turn: (move) => turnPage(parts.viewer, move), setZoom, fitContent: fit.measure, close }
+  const { setWholePage } = scale
+  return { turn: (move) => turnPage(parts.viewer, move), setZoom, setWholePage, fitContent: fit.measure, close }
 }

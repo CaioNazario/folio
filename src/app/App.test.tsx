@@ -12,10 +12,10 @@ import { ROOT, workspaceCommands } from './fixtures'
 
 // pdf.js and docx-preview do not run in jsdom.
 vi.mock('@/features/document/pdf/pdfEngine', () => ({
-  openPdf: vi.fn(() => ({ turn: vi.fn(), setZoom: vi.fn(), close: vi.fn() })),
+  openPdf: vi.fn(() => ({ turn: vi.fn(), setZoom: vi.fn(), setWholePage: vi.fn(), close: vi.fn() })),
 }))
 vi.mock('@/features/document/docx/docxEngine', () => ({
-  openDocx: vi.fn(() => ({ turn: vi.fn(), setZoom: vi.fn(), close: vi.fn() })),
+  openDocx: vi.fn(() => ({ turn: vi.fn(), setZoom: vi.fn(), setWholePage: vi.fn(), close: vi.fn() })),
 }))
 
 // The PDF and DOCX displays are lazy chunks: the first import of each one

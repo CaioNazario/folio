@@ -38,3 +38,10 @@ export function declaredWidth(page: HTMLElement): number {
   const width = page.style.width
   return width.endsWith('pt') ? Number.parseFloat(width) * PX_PER_PT : page.offsetWidth
 }
+
+// The page height the DOCX declares (docx-preview writes it in pt as the
+// minimum height), in CSS px.
+export function declaredHeight(page: HTMLElement): number {
+  const height = page.style.minHeight
+  return height.endsWith('pt') ? Number.parseFloat(height) * PX_PER_PT : page.offsetHeight
+}

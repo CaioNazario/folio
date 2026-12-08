@@ -23,13 +23,14 @@ type StageBodyProps = {
   content: StageContent
   format: DocumentFormat
   zoom: number
+  wholePage: boolean
   reading: Reading
   onPages: (pages: Pages) => void
   actions: Pick<DocumentActions, 'onRetry' | 'onShowInFolder' | 'onLink' | 'onPassword'>
 }
 
 // What the reading area shows for each stage state.
-export function StageBody({ content, format, zoom, reading, onPages, actions }: StageBodyProps) {
+export function StageBody({ content, format, zoom, wholePage, reading, onPages, actions }: StageBodyProps) {
   const { t } = useTranslation()
   const showLoading = useDelayedFlag(content.status === 'loading', LOADING_DELAY_MS)
   const showInFolder = hasSystemFileActions() ? <Button onClick={actions.onShowInFolder}>{t('document.showInFolder')}</Button> : null
@@ -51,7 +52,7 @@ export function StageBody({ content, format, zoom, reading, onPages, actions }: 
       const Display = content.status === 'pdf' ? PdfDisplay : DocxDisplay
       return (
         <Suspense>
-          <Display bytes={content.bytes} zoom={zoom} reading={reading} onPages={onPages} actions={actions} showInFolder={showInFolder} />
+          <Display bytes={content.bytes} zoom={zoom} wholePage={wholePage} reading={reading} onPages={onPages} actions={actions} showInFolder={showInFolder} />
         </Suspense>
       )
     }
