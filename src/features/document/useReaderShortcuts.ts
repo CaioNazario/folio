@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { type Drawer, useDrawer } from '@/components/ui/drawer-context'
 import { type PageMove, pageMove } from './pageScroll'
 import type { ReaderState } from './useReaderState'
 
@@ -24,25 +25,27 @@ function pageShortcut(event: KeyboardEvent, turnPage: TurnPage | null): (() => v
 }
 
 // `turnPage` is null while a menu is open: Radix uses Esc and the arrows there.
-function shortcut(event: KeyboardEvent, reader: ReaderState, turnPage: TurnPage | null) {
+function shortcut(event: KeyboardEvent, reader: ReaderState, turnPage: TurnPage | null, drawer: Drawer) {
   if (event.key === 'F11') return reader.toggleFullscreen
-  if (event.key === 'Escape') return reader.exitFullscreen
+  if (event.key === 'Escape') return drawer.open ? drawer.close : reader.exitFullscreen
   if (event.ctrlKey) return zoomShortcut(event, reader)
   return pageShortcut(event, turnPage)
 }
 
 // Reader shortcuts (specs/07-reader.md, "Atalhos de teclado"). Ignored inside
-// text fields; an open menu keeps Esc and the page keys for itself.
+// text fields; an open menu keeps Esc and the page keys for itself. Esc closes
+// the drawer before it leaves fullscreen (Design/specs/14-fullscreen.md, "Atalhos").
 export function useReaderShortcuts(reader: ReaderState, menuOpen: boolean, turnPage: TurnPage) {
+  const drawer = useDrawer()
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (inTextField(event.target) || (menuOpen && event.key === 'Escape')) return
-      const action = shortcut(event, reader, menuOpen ? null : turnPage)
+      const action = shortcut(event, reader, menuOpen ? null : turnPage, drawer)
       if (!action) return
       event.preventDefault()
       action()
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [reader, menuOpen, turnPage])
+  }, [reader, menuOpen, turnPage, drawer])
 }

@@ -33,6 +33,7 @@ import { forDocument, useDocumentFiles } from './useDocumentFiles'
 import { useFolderMenu } from './useFolderMenu'
 import { useCopyShortcut } from './useCopyShortcut'
 import { DrawerContext } from '@/components/ui/drawer-context'
+import { DrawerButton } from './DrawerButton'
 import { SidebarSlot } from './SidebarSlot'
 import { TopBar } from './TopBar'
 import { useDrawerLayout } from './useDrawerLayout'
@@ -100,7 +101,8 @@ export function Shell() {
   return (
     <DrawerContext value={drawer}>
       <div className="flex h-screen w-full overflow-hidden bg-bg font-sans text-tx-2 android:pt-[env(safe-area-inset-top)] android:pr-[env(safe-area-inset-right)] android:pb-[env(safe-area-inset-bottom)] android:pl-[env(safe-area-inset-left)]">
-      <SidebarSlot data={sidebar.data} tree={sidebar.tree} inbox={inboxRow} trash={trash.row} actions={actions} selectedId={view.selectedId} now={now} />
+      {reader.fullscreen && <DrawerButton />}
+      <SidebarSlot fullscreen={reader.fullscreen} data={sidebar.data} tree={sidebar.tree} inbox={inboxRow} trash={trash.row} actions={actions} selectedId={view.selectedId} now={now} />
       <main className="relative flex min-w-0 flex-1 flex-col">
         {!document && !view.inbox?.preview && <TopBar inbox={view.inbox !== null} recents={view.recents} trash={view.trash} />}
         {document ? (
