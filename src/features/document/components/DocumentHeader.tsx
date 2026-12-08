@@ -1,6 +1,7 @@
 import type { Dispatch, ReactNode, SetStateAction } from 'react'
 import { useTranslation } from 'react-i18next'
 import { MenuButton } from '@/components/ui/menu-button'
+import { cn } from '@/lib/utils'
 import type { DocumentActions, OpenDocument } from '../types'
 import { ConvertMenu } from './ConvertMenu'
 import { MoreMenu } from './MoreMenu'
@@ -19,6 +20,8 @@ type DocumentHeaderProps = {
   onOpenMenu: Dispatch<SetStateAction<OpenMenu>>
   /** Replace Converter and Mais, as for a file of the inbox. */
   controls?: ReactNode
+  /** Over the document in fullscreen: the corner belongs to the floating drawer button. */
+  overlay?: boolean
 }
 
 // Header (Design/specs/05-document-view.md, 5.1), which is also the top bar
@@ -26,11 +29,16 @@ type DocumentHeaderProps = {
 // mutually exclusive: opening one closes the other. Closing a menu only clears
 // the state while it is still the open one, since the outside click that
 // closes it may land after the other menu opened.
-export function DocumentHeader({ document, actions, openMenu, onOpenMenu, controls }: DocumentHeaderProps) {
+export function DocumentHeader({ document, actions, openMenu, onOpenMenu, controls, overlay }: DocumentHeaderProps) {
   const { t } = useTranslation()
   return (
-    <header className="flex h-14 shrink-0 items-center gap-[14px] border-b border-line-3 px-[18px] drawer:gap-1 drawer:px-2">
-      <MenuButton />
+    <header
+      className={cn(
+        'flex h-14 shrink-0 items-center gap-[14px] border-b border-line-3 px-[18px] drawer:gap-1 drawer:px-2',
+        overlay && 'bg-bg pl-[60px] drawer:pl-[60px]',
+      )}
+    >
+      {!overlay && <MenuButton />}
       <div className="min-w-0">
         <nav aria-label={t('document.breadcrumb')} className="flex gap-[7px] truncate font-mono text-[10.5px] text-tx-6 drawer:hidden">
           {document.folders.map((folder, index) => (
@@ -58,7 +66,7 @@ export function DocumentHeader({ document, actions, openMenu, onOpenMenu, contro
 }
 
 // Converter and Mais of a document of the workspace.
-function DocumentMenus({ document, actions, openMenu, onOpenMenu }: Omit<DocumentHeaderProps, 'controls'>) {
+function DocumentMenus({ document, actions, openMenu, onOpenMenu }: Omit<DocumentHeaderProps, 'controls' | 'overlay'>) {
   const toggle = (menu: Exclude<OpenMenu, null>) => (open: boolean) =>
     onOpenMenu((current) => nextMenu(current, menu, open))
   return (

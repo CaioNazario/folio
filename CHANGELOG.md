@@ -7,6 +7,7 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 ### Changed
 
 - Fullscreen now takes the whole screen: on the desktop the window itself goes fullscreen (leaving it with a window manager shortcut also leaves it in Folio), and on Android the status and navigation bars hide, coming back over the document for a moment with a swipe from the edge. Going to Home, the Inbox or the Trash leaves fullscreen, and on Android the back button leaves it before closing the document.
+- In fullscreen the document header and toolbar hide; a click or tap on the top of the screen brings them over the document, and they hide again with a click on the document or after 4 seconds, but not while a menu is open or the pointer is over them.
 - In fullscreen the sidebar steps aside into a drawer, on the desktop too: a floating menu button or Ctrl+B opens it over the document, and opening a document from it keeps fullscreen. Esc closes the drawer first, then leaves fullscreen. Leaving fullscreen brings the sidebar back as it was.
 - In fullscreen, a PDF or DOCX page fits whole on the screen at 100% zoom, by its width or its height, whichever fits; outside fullscreen, 100% is still the page filling the width.
 

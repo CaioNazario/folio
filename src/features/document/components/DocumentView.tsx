@@ -5,8 +5,11 @@ import type { DocumentActions, OpenDocument, Reading, StageContent } from '../ty
 import type { ReaderState } from '../useReaderState'
 import { useReaderShortcuts } from '../useReaderShortcuts'
 import { useReadingPosition } from '../useReadingPosition'
+import { useFullscreenBars } from '../useFullscreenBars'
+import { BarSlot } from './BarSlot'
 import { DocumentHeader, type OpenMenu } from './DocumentHeader'
 import { Stage } from './Stage'
+import { TopStrip } from './TopStrip'
 
 type DocumentViewProps = {
   document: OpenDocument
@@ -31,6 +34,7 @@ export function DocumentView({ document, content, reader, actions, preview }: Do
       reader.toggleFullscreen()
     },
   }
+  const bars = useFullscreenBars(reader.fullscreen, openMenu !== null)
   const page = useRef<HTMLElement>(null)
   const pager = useRef<Pager>(null)
   const fitter = useRef<Fitter>(null)
@@ -41,8 +45,11 @@ export function DocumentView({ document, content, reader, actions, preview }: Do
   const onPosition = useReadingPosition(saves ? document.id : null)
   const reading: Reading = { start: document.position, onPosition, pageRef: page, pagerRef: pager, fitterRef: fitter }
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      <DocumentHeader document={document} actions={actions} openMenu={openMenu} onOpenMenu={setOpenMenu} controls={preview} />
+    <div className="relative flex min-h-0 flex-1 flex-col">
+      {reader.fullscreen && !bars.shown && <TopStrip bars={bars} />}
+      <BarSlot fullscreen={reader.fullscreen} bars={bars} testId="header-bar" top="top-0">
+        <DocumentHeader document={document} actions={actions} openMenu={openMenu} onOpenMenu={setOpenMenu} controls={preview} overlay={reader.fullscreen} />
+      </BarSlot>
       <Stage
         key={`${document.id}:${content.status}`}
         content={content}
@@ -50,6 +57,7 @@ export function DocumentView({ document, content, reader, actions, preview }: Do
         reading={reading}
         reader={withMenusClosed}
         actions={actions}
+        bars={bars}
       />
     </div>
   )

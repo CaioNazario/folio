@@ -5,6 +5,8 @@ import type { Pages } from '../paged/types'
 import type { DocumentActions, DocumentFormat, Reading, StageContent } from '../types'
 import { usePinchZoom } from '../usePinchZoom'
 import type { ReaderState } from '../useReaderState'
+import type { FullscreenBars } from '../useFullscreenBars'
+import { BarSlot } from './BarSlot'
 import { StageBody } from './StageBody'
 import { StageToolbar } from './StageToolbar'
 
@@ -14,6 +16,7 @@ type StageProps = {
   reading: Reading
   reader: ReaderState
   actions: DocumentActions
+  bars: FullscreenBars
 }
 
 const MOTION = 'transition-[padding,border-radius] duration-200 ease-in-out'
@@ -21,7 +24,7 @@ const MOTION = 'transition-[padding,border-radius] duration-200 ease-in-out'
 // Stage (Design/specs/05-document-view.md, 5.4). Fullscreen only drops the
 // padding, border and radius; sidebar and header stay. In Android's drawer
 // layout the stage is always like that, and a pinch zooms (12-android.md).
-export function Stage({ content, format, reading, reader, actions }: StageProps) {
+export function Stage({ content, format, reading, reader, actions, bars }: StageProps) {
   const { t } = useTranslation()
   const [pages, setPages] = useState<Pages | null>(null)
   const area = useRef<HTMLDivElement>(null)
@@ -42,7 +45,9 @@ export function Stage({ content, format, reading, reader, actions }: StageProps)
           'drawer:rounded-none drawer:border-none',
         )}
       >
-        <StageToolbar reader={reader} pages={pages} onFit={format === 'pdf' ? () => reader.toggleFit(() => reading.fitterRef.current?.() ?? null) : undefined} />
+        <BarSlot fullscreen={reader.fullscreen} bars={bars} testId="toolbar-bar" top="top-14">
+          <StageToolbar reader={reader} pages={pages} onFit={format === 'pdf' ? () => reader.toggleFit(() => reading.fitterRef.current?.() ?? null) : undefined} />
+        </BarSlot>
         {truncated && (
           <p role="note" className="m-0 border-b border-line-3 px-3 py-1.5 text-[12px] text-tx-8">
             {t('document.stage.truncated')}
@@ -50,7 +55,8 @@ export function Stage({ content, format, reading, reader, actions }: StageProps)
         )}
         <div
           ref={area}
-          className={cn('flex min-h-0 flex-1 touch-pan-x touch-pan-y items-center justify-center overflow-hidden', MOTION, reader.fullscreen ? 'p-1' : 'p-2', 'drawer:p-0')}
+          onClick={bars.hide}
+          className={cn('flex min-h-0 flex-1 touch-pan-x touch-pan-y items-center justify-center overflow-hidden', MOTION, reader.fullscreen ? 'p-0' : 'p-2', 'drawer:p-0')}
         >
           <StageBody
             content={content}
