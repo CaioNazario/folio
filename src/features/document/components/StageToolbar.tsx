@@ -1,5 +1,6 @@
 import { Minus, Plus } from 'lucide-react'
 import type { TFunction } from 'i18next'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { useFormat } from '@/lib/i18n/useFormat'
@@ -35,29 +36,38 @@ export function StageToolbar({ reader, pages, image }: StageToolbarProps) {
       <span className="font-mono text-[10px] text-tx-5">
         {status}
       </span>
-      <div className="ml-auto flex gap-1.5">
-        <Button
-          variant="iconSmall"
-          title={t('document.stage.zoomOut')}
-          aria-label={t('document.stage.zoomOut')}
-          disabled={reader.zoom <= MIN_ZOOM}
-          onClick={reader.zoomOut}
-          className="drawer:size-11"
-        >
-          <Minus />
-        </Button>
-        <Button
-          variant="iconSmall"
-          title={t('document.stage.zoomIn')}
-          aria-label={t('document.stage.zoomIn')}
-          disabled={reader.zoom >= MAX_ZOOM}
-          onClick={reader.zoomIn}
-          className="drawer:size-11"
-        >
-          <Plus />
-        </Button>
-        <FullscreenButton fullscreen={reader.fullscreen} onToggle={reader.toggleFullscreen} />
-      </div>
+      <ToolbarControls reader={reader} />
+    </div>
+  )
+}
+
+// The zoom buttons and the fullscreen toggle, shared with the table toolbar.
+export function ToolbarControls({ reader, children }: { reader: ReaderState; children?: ReactNode }) {
+  const { t } = useTranslation()
+  return (
+    <div className="ml-auto flex gap-1.5">
+      {children}
+      <Button
+        variant="iconSmall"
+        title={t('document.stage.zoomOut')}
+        aria-label={t('document.stage.zoomOut')}
+        disabled={reader.zoom <= MIN_ZOOM}
+        onClick={reader.zoomOut}
+        className="drawer:size-11"
+      >
+        <Minus />
+      </Button>
+      <Button
+        variant="iconSmall"
+        title={t('document.stage.zoomIn')}
+        aria-label={t('document.stage.zoomIn')}
+        disabled={reader.zoom >= MAX_ZOOM}
+        onClick={reader.zoomIn}
+        className="drawer:size-11"
+      >
+        <Plus />
+      </Button>
+      <FullscreenButton fullscreen={reader.fullscreen} onToggle={reader.toggleFullscreen} />
     </div>
   )
 }

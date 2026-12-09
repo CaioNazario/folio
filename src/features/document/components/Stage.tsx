@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { type RefObject, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
 import type { Pages } from '../paged/types'
@@ -7,6 +7,7 @@ import { usePinchZoom } from '../usePinchZoom'
 import type { ReaderState } from '../useReaderState'
 import type { FullscreenBars } from '../useFullscreenBars'
 import { imageSize } from '../documentData'
+import { TableDisplay } from '@/features/table/TableDisplay'
 import { StageBody } from './StageBody'
 import { StageToolbar } from './StageToolbar'
 
@@ -33,7 +34,6 @@ export function Stage({ content, format, reading, reader, actions, bars }: Stage
     setPages(value)
     reading.onPosition({ kind: 'Page', page: value.current })
   }
-  const truncated = (content.status === 'text' || content.status === 'html') && content.truncated
   return (
     <div className={cn('flex min-w-0 flex-1 flex-col overflow-hidden', MOTION, reader.fullscreen ? 'p-0' : 'p-5', 'drawer:p-0')}>
       <section
@@ -45,31 +45,52 @@ export function Stage({ content, format, reading, reader, actions, bars }: Stage
           'drawer:rounded-none drawer:border-none',
         )}
       >
-        {!reader.fullscreen && (
-          <StageToolbar reader={reader} pages={pages} image={content.status === 'image' ? imageSize(content) : null} />
+        {content.status === 'table' ? (
+          <TableDisplay id={content.id} info={content.info} reader={reader} reading={reading} onReload={actions.onRetry} />
+        ) : (
+          <ReadingArea {...{ content, format, reading, reader, actions, bars, pages, area, onPages }} />
         )}
-        {truncated && (
-          <p role="note" className="m-0 border-b border-line-3 px-3 py-1.5 text-[12px] text-tx-8">
-            {t('document.stage.truncated')}
-          </p>
-        )}
-        <div
-          ref={area}
-          onClick={bars.hide}
-          className={cn('flex min-h-0 flex-1 touch-pan-x touch-pan-y items-center justify-center overflow-hidden', MOTION, reader.fullscreen ? 'p-0' : 'p-2', 'drawer:p-0')}
-        >
-          <StageBody
-            content={content}
-            format={format}
-            zoom={reader.zoom}
-            onZoom={reader.setZoom}
-            wholePage={reader.fullscreen}
-            reading={reading}
-            onPages={onPages}
-            actions={actions}
-          />
-        </div>
       </section>
     </div>
+  )
+}
+
+type ReadingAreaProps = StageProps & {
+  pages: Pages | null
+  area: RefObject<HTMLDivElement | null>
+  onPages: (pages: Pages) => void
+}
+
+// Toolbar, truncation note and the centered reading area of every format but tables.
+function ReadingArea({ content, format, reading, reader, actions, bars, pages, area, onPages }: ReadingAreaProps) {
+  const { t } = useTranslation()
+  const truncated = (content.status === 'text' || content.status === 'html') && content.truncated
+  return (
+    <>
+      {!reader.fullscreen && (
+        <StageToolbar reader={reader} pages={pages} image={content.status === 'image' ? imageSize(content) : null} />
+      )}
+      {truncated && (
+        <p role="note" className="m-0 border-b border-line-3 px-3 py-1.5 text-[12px] text-tx-8">
+          {t('document.stage.truncated')}
+        </p>
+      )}
+      <div
+        ref={area}
+        onClick={bars.hide}
+        className={cn('flex min-h-0 flex-1 touch-pan-x touch-pan-y items-center justify-center overflow-hidden', MOTION, reader.fullscreen ? 'p-0' : 'p-2', 'drawer:p-0')}
+      >
+        <StageBody
+          content={content}
+          format={format}
+          zoom={reader.zoom}
+          onZoom={reader.setZoom}
+          wholePage={reader.fullscreen}
+          reading={reading}
+          onPages={onPages}
+          actions={actions}
+        />
+      </div>
+    </>
   )
 }

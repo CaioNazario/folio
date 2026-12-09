@@ -1,5 +1,6 @@
 import type { RefObject } from 'react'
 import type { Format } from '@/lib/bindings/Format'
+import type { TableInfo } from '@/lib/bindings/TableInfo'
 import type { ReadingPosition } from '@/lib/bindings/ReadingPosition'
 import type { Pager } from './paged/types'
 
@@ -42,7 +43,9 @@ export type StageContent =
   /** A protected DOCX: the core needs the password; `wrong` after one was rejected. */
   | { status: 'password'; wrong: boolean }
   | { status: 'invalid' }
-  /** A valid format the stage has no display for yet (CSV). */
+  /** A CSV or TSV, opened in the core (specs/12-tabelas.md). */
+  | { status: 'table'; id: string; info: TableInfo }
+  /** A valid format the stage has no display for here (a CSV of the inbox). */
   | { status: 'notDisplayable' }
   /** The file is above the size the core reads; `limit` is that size, in bytes. */
   | { status: 'tooLarge'; limit: number }

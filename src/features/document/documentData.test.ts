@@ -38,3 +38,14 @@ it('shows an invalid image as invalid without reading it', async () => {
 it('turns the pixel limit error into its own stage state', () => {
   expect(failedContent({ kind: 'ImageTooLarge', maxMegapixels: 100 })).toEqual({ status: 'imageTooLarge', maxMegapixels: 100 })
 })
+
+it('opens a csv through the table of its source', async () => {
+  const info = { hasHeader: true }
+  const content = { ...source(), table: vi.fn().mockResolvedValue({ id: 'd1', info }) }
+  expect(await loadContent({ format: 'csv', valid: true }, content)).toEqual({ status: 'table', id: 'd1', info })
+})
+
+it('shows a failed stage when the table cannot be opened', async () => {
+  const content = { ...source(), table: vi.fn().mockRejectedValue({ kind: 'ReadFailed', id: 'd1' }) }
+  expect(await loadContent({ format: 'csv', valid: true }, content)).toEqual({ status: 'failed' })
+})

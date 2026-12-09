@@ -51,6 +51,8 @@ export function StageBody({ content, format, zoom, onZoom, wholePage, reading, o
       return <StageMessage actions={showInFolder}>{errorMessage({ kind: 'ImageTooLarge', maxMegapixels: content.maxMegapixels })}</StageMessage>
     case 'image':
       return <ImageDisplay bytes={content.bytes} format={format} size={imageSize(content)} zoom={zoom} onZoom={onZoom} invalid={invalidMessage} />
+    case 'table':
+      return null // the table fills the stage itself (Stage.tsx)
     case 'password':
       return <PasswordPrompt wrong={content.wrong} onSubmit={actions.onPassword} />
     case 'notFound':

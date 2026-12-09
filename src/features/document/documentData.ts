@@ -2,8 +2,10 @@ import type { DisplayText } from '@/lib/bindings/DisplayText'
 import type { DocumentView } from '@/lib/bindings/DocumentView'
 import type { MarkdownContent } from '@/lib/bindings/MarkdownContent'
 import { isBridgeError } from '@/lib/i18n/errors'
+import { openTable } from '@/features/table/api'
+import type { TableInfo } from '@/lib/bindings/TableInfo'
 import { getDocumentBytes, getMarkdownContent, getTextContent } from './api'
-import type { DocumentFormat, OpenDocument, StageContent } from './types'
+import type { OpenDocument, StageContent } from './types'
 
 export function toOpenDocument({ document, folders, derived, conversionTargets, position, width, height }: DocumentView): OpenDocument {
   const { id, name, format, valid } = document
@@ -27,6 +29,8 @@ export type ContentSource = {
   text: () => Promise<DisplayText>
   markdown: () => Promise<MarkdownContent>
   bytes: (password: string | null) => Promise<ArrayBuffer>
+  /** Only the workspace has tables: the inbox shows no CSV. */
+  table?: () => Promise<{ id: string; info: TableInfo }>
 }
 
 // A document of the workspace, by id.
@@ -34,9 +38,8 @@ export const workspaceSource = (id: string): ContentSource => ({
   text: () => getTextContent(id),
   markdown: () => getMarkdownContent(id),
   bytes: (password) => getDocumentBytes(id, password),
+  table: async () => ({ id, info: await openTable(id) }),
 })
-
-const NOT_DISPLAYABLE: ReadonlySet<DocumentFormat> = new Set(['csv'])
 
 // The stage content for an opened document, by format. `password` opens a
 // protected DOCX; pdf.js asks for a PDF's itself.
@@ -46,13 +49,23 @@ export async function loadContent(
   password: string | null = null,
 ): Promise<StageContent> {
   if (!document.valid) return { status: 'invalid' }
-  if (NOT_DISPLAYABLE.has(document.format)) return { status: 'notDisplayable' }
+  if (document.format === 'csv') return tableContent(source)
   try {
     if (document.format === 'txt') return { status: 'text', ...(await source.text()) }
     if (document.format === 'md') return { status: 'html', ...(await source.markdown()) }
     if (document.format === 'jpeg' || document.format === 'png') return imageContent(document, await source.bytes(null))
     if (document.format === 'pdf') return { status: 'pdf', bytes: await source.bytes(null) }
     return { status: 'docx', bytes: await source.bytes(password) }
+  } catch (error) {
+    return failedContent(error)
+  }
+}
+
+// A CSV opens in the core; a source without tables (the inbox) cannot show one.
+async function tableContent({ table }: ContentSource): Promise<StageContent> {
+  if (!table) return { status: 'notDisplayable' }
+  try {
+    return { status: 'table', ...(await table()) }
   } catch (error) {
     return failedContent(error)
   }
