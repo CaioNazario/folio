@@ -16,7 +16,7 @@ A extração dos metadados de cada formato é feita pelos leitores (spec 07). Es
 | JPEG | `.jpg`, `.jpeg` | `FF D8 FF` (spec 13) |
 | PNG | `.png` | `89 50 4E 47 0D 0A 1A 0A` (spec 13) |
 
-Qualquer outra extensão não é documento: o arquivo fica no disco e não aparece na interface. Isso inclui `.doc`, `.xlsx`, `.pptx` e imagens, que ficam para depois da 0.1.0.
+Qualquer outra extensão não é documento: o arquivo fica no disco e não aparece na interface. Isso inclui `.doc`, `.xlsx`, `.ods`, `.pptx`, `.epub`, `.rtf`, `.gif` e `.webp`, que ainda não são formatos do Folio.
 
 ## Reconhecimento
 

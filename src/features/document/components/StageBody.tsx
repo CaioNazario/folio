@@ -39,6 +39,8 @@ export function StageBody({ content, format, zoom, wholePage, reading, onPages, 
       return showLoading ? <StageMessage>{t('document.stage.loading')}</StageMessage> : null
     case 'invalid':
       return <StageMessage actions={showInFolder}>{t('document.stage.invalid', { format: format.toUpperCase() })}</StageMessage>
+    case 'notDisplayable':
+      return <StageMessage actions={showInFolder}>{t('document.stage.notDisplayable')}</StageMessage>
     case 'tooLarge':
       return <StageMessage actions={showInFolder}>{errorMessage({ kind: 'TooLarge', limit: content.limit })}</StageMessage>
     case 'password':

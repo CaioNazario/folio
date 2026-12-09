@@ -137,7 +137,7 @@ mod tests {
     #[test]
     fn list_inbox_skips_non_documents_hidden_files_and_locks() {
         let dir = tempfile::tempdir().unwrap();
-        for name in ["foto.jpg", "setup.zip", ".oculto.txt", "~$Trabalho.docx"] {
+        for name in ["foto.gif", "setup.zip", ".oculto.txt", "~$Trabalho.docx"] {
             fs::write(dir.path().join(name), "x").unwrap();
         }
         fs::write(dir.path().join(".~lock.Trabalho.docx#"), "x").unwrap();

@@ -4,6 +4,10 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 
 ## [Unreleased]
 
+### Added
+
+- CSV, TSV, JPEG and PNG files are now recognized as documents: they show up in the workspace, the Inbox and the search (with format filters), though they cannot be opened yet.
+
 ### Changed
 
 - The `main` branch now holds the source of the latest release instead of a prebuilt binary, so `./install.sh` from a clone of `main` builds Folio before installing it. The ready-to-install apps (AppImage, `.deb`, `.rpm` and the Android `.apk`) are on the releases page.

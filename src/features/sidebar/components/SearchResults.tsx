@@ -9,7 +9,7 @@ import type { Search } from '../useSearch'
 import { DocumentContextMenu } from './DocumentContextMenu'
 import { NavRow, RowName } from './NavRow'
 
-const FORMATS: Format[] = ['pdf', 'docx', 'md', 'txt']
+const FORMATS: Format[] = ['pdf', 'docx', 'md', 'txt', 'csv', 'jpeg', 'png']
 
 type SearchResultsProps = Pick<SidebarActions, 'onOpenDocument'> & { search: Search; selectedId: string | null }
 

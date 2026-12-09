@@ -18,11 +18,25 @@ pub enum Format {
     Docx,
     Md,
     Txt,
+    Csv,
+    Jpeg,
+    Png,
 }
 
 impl Format {
     /// Every format of 0.1.0, in the order the UI lists them.
-    pub const ALL: [Self; 4] = [Self::Pdf, Self::Docx, Self::Md, Self::Txt];
+    pub const ALL: [Self; 7] = [
+        Self::Pdf,
+        Self::Docx,
+        Self::Md,
+        Self::Txt,
+        Self::Csv,
+        Self::Jpeg,
+        Self::Png,
+    ];
+
+    /// The formats that convert to one another (spec 08).
+    pub const CONVERTIBLE: [Self; 4] = [Self::Pdf, Self::Docx, Self::Md, Self::Txt];
 
     /// The format of a file named `name`, by extension and ignoring case;
     /// `None` when it is not a document.
@@ -34,6 +48,9 @@ impl Format {
             b"docx" => Some(Self::Docx),
             b"md" | b"markdown" => Some(Self::Md),
             b"txt" => Some(Self::Txt),
+            b"csv" | b"tsv" => Some(Self::Csv),
+            b"jpg" | b"jpeg" => Some(Self::Jpeg),
+            b"png" => Some(Self::Png),
             _ => None,
         }
     }
@@ -45,6 +62,9 @@ impl Format {
             Self::Docx => "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
             Self::Md => "text/markdown",
             Self::Txt => "text/plain",
+            Self::Csv => "text/csv",
+            Self::Jpeg => "image/jpeg",
+            Self::Png => "image/png",
         }
     }
 }
@@ -65,6 +85,9 @@ impl Format {
             Self::Docx => "docx",
             Self::Md => "md",
             Self::Txt => "txt",
+            Self::Csv => "csv",
+            Self::Jpeg => "jpeg",
+            Self::Png => "png",
         }
     }
 }
@@ -82,6 +105,9 @@ impl FromSql for Format {
             "docx" => Ok(Self::Docx),
             "md" => Ok(Self::Md),
             "txt" => Ok(Self::Txt),
+            "csv" => Ok(Self::Csv),
+            "jpeg" => Ok(Self::Jpeg),
+            "png" => Ok(Self::Png),
             _ => Err(FromSqlError::InvalidType),
         }
     }
@@ -105,8 +131,27 @@ mod tests {
     }
 
     #[test]
+    fn csv_and_tsv_extensions_are_csv() {
+        for name in ["dados.csv", "Dados.TSV", "a.b.Csv"] {
+            assert_eq!(format_of(name), Some(Format::Csv), "{name}");
+        }
+    }
+
+    #[test]
+    fn jpg_and_jpeg_extensions_are_jpeg() {
+        for name in ["foto.jpg", "Foto.JPEG"] {
+            assert_eq!(format_of(name), Some(Format::Jpeg), "{name}");
+        }
+    }
+
+    #[test]
+    fn png_extension_is_png() {
+        assert_eq!(format_of("Logo.PNG"), Some(Format::Png));
+    }
+
+    #[test]
     fn unknown_extension_is_not_a_document() {
-        for name in ["antigo.doc", "planilha.xlsx", "foto.png", "Makefile"] {
+        for name in ["antigo.doc", "planilha.xlsx", "foto.gif", "Makefile"] {
             assert_eq!(format_of(name), None, "{name}");
         }
     }
@@ -139,5 +184,42 @@ mod tests {
         assert_eq!(Format::Docx.mime_type(), docx);
         assert_eq!(Format::Md.mime_type(), "text/markdown");
         assert_eq!(Format::Txt.mime_type(), "text/plain");
+    }
+
+    #[test]
+    fn mime_type_of_new_formats() {
+        assert_eq!(Format::Csv.mime_type(), "text/csv");
+        assert_eq!(Format::Jpeg.mime_type(), "image/jpeg");
+        assert_eq!(Format::Png.mime_type(), "image/png");
+    }
+
+    #[test]
+    fn new_formats_are_stored_by_lowercase_name() {
+        let names = [
+            (Format::Csv, "csv"),
+            (Format::Jpeg, "jpeg"),
+            (Format::Png, "png"),
+        ];
+        for (format, name) in names {
+            assert_eq!(format.as_str(), name);
+        }
+    }
+
+    #[test]
+    fn new_formats_survive_a_trip_through_sql() {
+        let conn = rusqlite::Connection::open_in_memory().unwrap();
+        for format in [Format::Csv, Format::Jpeg, Format::Png] {
+            let back: Format = conn
+                .query_row("SELECT ?1", [format], |row| row.get(0))
+                .unwrap();
+            assert_eq!(back, format);
+        }
+    }
+
+    #[test]
+    fn convertible_formats_are_the_four_text_and_office_ones() {
+        let expected = [Format::Pdf, Format::Docx, Format::Md, Format::Txt];
+        assert_eq!(Format::CONVERTIBLE, expected);
+        assert!(expected.iter().all(|format| Format::ALL.contains(format)));
     }
 }

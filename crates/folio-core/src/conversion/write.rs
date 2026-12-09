@@ -50,6 +50,12 @@ pub fn publish_derivative(
         Format::Md => {
             return publish_md(tmp_dir, dest_dir, name, model, control);
         }
+        // Only the convertible formats get here (see `read_original`).
+        Format::Csv | Format::Jpeg | Format::Png => {
+            return Err(WriteFailure::Writer(
+                "format is not a conversion target".into(),
+            ));
+        }
         Format::Txt => write_txt(model).into_bytes(),
         Format::Docx => write_docx(model).map_err(WriteFailure::Writer)?,
         Format::Pdf => write_pdf(model).map_err(WriteFailure::Writer)?,

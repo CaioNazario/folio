@@ -25,7 +25,9 @@ pub fn check_signature(format: Format, path: &Path) -> Signature {
         Format::Pdf => pdf_signature(path, MAX_DOCUMENT_BYTES),
         Format::Docx => docx_signature(path),
         Format::Md => unprotected(has_no_nul_at_start(path)),
-        Format::Txt => unprotected(is_utf16(path) || has_no_nul_at_start(path)),
+        Format::Txt | Format::Csv => unprotected(is_utf16(path) || has_no_nul_at_start(path)),
+        Format::Jpeg => unprotected(starts_with(path, JPEG_SIGNATURE)),
+        Format::Png => unprotected(starts_with(path, PNG_SIGNATURE)),
     }
 }
 
@@ -102,6 +104,14 @@ fn has_no_nul_at_start(path: &Path) -> bool {
 /// UTF-16 text is full of NUL bytes, so its byte order mark decides.
 fn is_utf16(path: &Path) -> bool {
     read_prefix(path, 2).is_some_and(|bom| bom == b"\xff\xfe" || bom == b"\xfe\xff")
+}
+
+const JPEG_SIGNATURE: &[u8] = b"\xff\xd8\xff";
+const PNG_SIGNATURE: &[u8] = b"\x89PNG\r\n\x1a\n";
+
+/// The file begins with `signature`.
+fn starts_with(path: &Path, signature: &[u8]) -> bool {
+    read_prefix(path, signature.len() as u64).is_some_and(|start| start == signature)
 }
 
 const TEXT_PROBE_LEN: u64 = 8 * 1024;
@@ -324,5 +334,53 @@ mod tests {
         let signature = pdf_signature(&path, content.len() as u64 - 1);
 
         assert_eq!(signature, VALID);
+    }
+
+    const PNG: &[u8] = b"\x89PNG\r\n\x1a\n";
+
+    #[test]
+    fn csv_with_text_is_valid() {
+        assert_eq!(check(Format::Csv, b"a,b\n1,2\n"), VALID);
+    }
+
+    #[test]
+    fn csv_with_utf16_bom_is_valid_even_with_nul_bytes() {
+        assert_eq!(check(Format::Csv, b"\xff\xfea\0,\0b\0"), VALID);
+    }
+
+    #[test]
+    fn csv_with_nul_at_start_is_invalid() {
+        assert_eq!(check(Format::Csv, b"a,b\0\n1,2"), INVALID);
+    }
+
+    #[test]
+    fn empty_csv_is_valid() {
+        assert_eq!(check(Format::Csv, b""), VALID);
+    }
+
+    #[test]
+    fn jpeg_with_signature_is_valid() {
+        assert_eq!(check(Format::Jpeg, b"\xff\xd8\xff\xe0\0\x10JFIF"), VALID);
+    }
+
+    #[test]
+    fn jpeg_with_png_content_is_invalid() {
+        assert_eq!(check(Format::Jpeg, PNG), INVALID);
+    }
+
+    #[test]
+    fn png_with_signature_is_valid() {
+        assert_eq!(check(Format::Png, &[PNG, b"\0\0\0\rIHDR"].concat()), VALID);
+    }
+
+    #[test]
+    fn png_with_truncated_signature_is_invalid() {
+        assert_eq!(check(Format::Png, &PNG[..7]), INVALID);
+    }
+
+    #[test]
+    fn empty_image_is_invalid() {
+        assert_eq!(check(Format::Jpeg, b""), INVALID);
+        assert_eq!(check(Format::Png, b""), INVALID);
     }
 }

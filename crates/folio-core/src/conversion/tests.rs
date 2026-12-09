@@ -402,3 +402,33 @@ fn md_remote_image_is_not_downloaded_and_becomes_link() {
     };
     assert_eq!(model.blocks, [Block::Paragraph(vec![link])]);
 }
+
+#[test]
+fn convert_new_format_source_fails_with_conversion_unavailable() {
+    let env = TestEnv::new();
+    let workspace = env.open_workspace();
+    let csv = indexed(&workspace, "Dados.csv", b"a,b\n1,2\n");
+
+    let result = workspace.convert(csv, Format::Txt, None);
+
+    assert!(matches!(
+        result,
+        Err(Error::ConversionUnavailable(id, Format::Txt)) if id == csv
+    ));
+    assert!(!workspace.root().join("Dados.txt").exists());
+}
+
+#[test]
+fn convert_to_new_format_fails_with_conversion_unavailable() {
+    let env = TestEnv::new();
+    let workspace = env.open_workspace();
+    let txt = indexed(&workspace, "Aula.txt", b"texto\n");
+
+    let result = workspace.convert(txt, Format::Png, None);
+
+    assert!(matches!(
+        result,
+        Err(Error::ConversionUnavailable(id, Format::Png)) if id == txt
+    ));
+    assert!(!workspace.root().join("Aula.png").exists());
+}

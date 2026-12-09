@@ -3,4 +3,4 @@
 /**
  * A format Folio reads in 0.1.0.
  */
-export type Format = "pdf" | "docx" | "md" | "txt";
+export type Format = "pdf" | "docx" | "md" | "txt" | "csv" | "jpeg" | "png";

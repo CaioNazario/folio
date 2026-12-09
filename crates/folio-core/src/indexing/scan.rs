@@ -128,6 +128,7 @@ impl Workspace {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::documents::Format;
     use crate::documents::test_docs::write_doc;
     use crate::workspace::test_env::TestEnv;
 
@@ -387,5 +388,31 @@ mod tests {
 
         assert_eq!(summary.added, 3);
         assert_eq!(all_paths(&reopened).len(), 3);
+    }
+
+    #[test]
+    fn full_scan_indexes_csv_jpeg_and_png_by_signature() {
+        let env = TestEnv::new();
+        let workspace = env.open_workspace();
+        let files: [(&str, &[u8]); 4] = [
+            ("Dados.tsv", b"a\tb\n"),
+            ("Foto.JPG", b"\xff\xd8\xff\xe0"),
+            ("Logo.png", b"\x89PNG\r\n\x1a\n"),
+            ("Falsa.png", b"texto"),
+        ];
+        for (name, content) in files {
+            write_doc(&workspace, name, content);
+        }
+
+        scan(&workspace);
+
+        let found = workspace.documents_inside(None).unwrap();
+        let found = found.iter().map(|d| (d.format, d.valid));
+        let expected = [(Format::Csv, true), (Format::Png, false)];
+        assert_eq!(found.clone().take(2).collect::<Vec<_>>(), expected);
+        assert_eq!(
+            found.skip(2).collect::<Vec<_>>(),
+            [(Format::Jpeg, true), (Format::Png, true)]
+        );
     }
 }

@@ -41,10 +41,12 @@ impl ReadingPosition {
     }
 
     /// The stored `value` read back in the unit of `format`.
-    fn from_stored(format: Format, value: f64) -> Self {
+    fn from_stored(format: Format, value: f64) -> Option<Self> {
         match format {
-            Format::Pdf | Format::Docx => Self::Page { page: value as u32 },
-            Format::Md | Format::Txt => Self::Scroll { fraction: value },
+            Format::Pdf | Format::Docx => Some(Self::Page { page: value as u32 }),
+            Format::Md | Format::Txt => Some(Self::Scroll { fraction: value }),
+            // These formats never save a position.
+            Format::Csv | Format::Jpeg | Format::Png => None,
         }
     }
 }
@@ -68,7 +70,7 @@ impl Workspace {
             .query_row(LOAD, [id.to_string()], |row| Ok((row.get(0)?, row.get(1)?)))
             .optional()
             .map_err(|e| self.db_error(e))?;
-        Ok(row.map(|(format, value)| ReadingPosition::from_stored(format, value)))
+        Ok(row.and_then(|(format, value)| ReadingPosition::from_stored(format, value)))
     }
 }
 
@@ -175,5 +177,21 @@ mod tests {
             scroll,
             serde_json::json!({ "kind": "Scroll", "fraction": 0.5 })
         );
+    }
+
+    #[test]
+    fn new_formats_accept_no_reading_position() {
+        let env = TestEnv::new();
+        let workspace = env.open_workspace();
+        let csv = opened(&workspace, "Dados.csv", b"a,b\n");
+        let png = opened(&workspace, "Logo.png", b"\x89PNG\r\n\x1a\n");
+
+        for id in [csv, png] {
+            let scroll = workspace.save_position(id, ReadingPosition::Scroll { fraction: 0.5 });
+            let page = workspace.save_position(id, ReadingPosition::Page { page: 1 });
+            assert!(matches!(scroll, Err(Error::InvalidPosition)));
+            assert!(matches!(page, Err(Error::InvalidPosition)));
+            assert_eq!(workspace.position(id).unwrap(), None);
+        }
     }
 }

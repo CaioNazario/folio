@@ -3,7 +3,7 @@ import type { DocumentView } from '@/lib/bindings/DocumentView'
 import type { MarkdownContent } from '@/lib/bindings/MarkdownContent'
 import { isBridgeError } from '@/lib/i18n/errors'
 import { getDocumentBytes, getMarkdownContent, getTextContent } from './api'
-import type { OpenDocument, StageContent } from './types'
+import type { DocumentFormat, OpenDocument, StageContent } from './types'
 
 export function toOpenDocument({ document, folders, derived, conversionTargets, position }: DocumentView): OpenDocument {
   const { id, name, format, valid } = document
@@ -35,6 +35,8 @@ export const workspaceSource = (id: string): ContentSource => ({
   bytes: (password) => getDocumentBytes(id, password),
 })
 
+const NOT_DISPLAYABLE: ReadonlySet<DocumentFormat> = new Set(['csv', 'jpeg', 'png'])
+
 // The stage content for an opened document, by format. `password` opens a
 // protected DOCX; pdf.js asks for a PDF's itself.
 export async function loadContent(
@@ -43,6 +45,7 @@ export async function loadContent(
   password: string | null = null,
 ): Promise<StageContent> {
   if (!document.valid) return { status: 'invalid' }
+  if (NOT_DISPLAYABLE.has(document.format)) return { status: 'notDisplayable' }
   try {
     if (document.format === 'txt') return { status: 'text', ...(await source.text()) }
     if (document.format === 'md') return { status: 'html', ...(await source.markdown()) }

@@ -16,6 +16,10 @@ pub fn read_model(
     images: &mut dyn FnMut(&str) -> ImageLookup,
 ) -> Result<DocumentModel, ReadError> {
     match format {
+        // Only the convertible formats get here (see `read_original`).
+        Format::Csv | Format::Jpeg | Format::Png => Err(ReadError::Failed(
+            "format is not a conversion source".into(),
+        )),
         Format::Txt => Ok(read_txt(bytes)),
         Format::Md => Ok(read_md_with(bytes, images)),
         Format::Docx => read_docx(bytes, password),

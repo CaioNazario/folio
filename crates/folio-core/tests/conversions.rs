@@ -57,6 +57,7 @@ fn source_fixture(format: Format) -> PathBuf {
         Format::Md => fixture("md/notas.md"),
         Format::Docx => fixture("docx/relatorio.docx"),
         Format::Pdf => fixture("pdf/relatorio.pdf"),
+        Format::Csv | Format::Jpeg | Format::Png => unreachable!("not a conversion source"),
     }
 }
 
@@ -66,6 +67,7 @@ fn read(format: Format, bytes: &[u8]) -> DocumentModel {
         Format::Md => read_md(bytes),
         Format::Docx => read_docx(bytes, None).unwrap(),
         Format::Pdf => read_pdf(bytes, None).unwrap(),
+        Format::Csv | Format::Jpeg | Format::Png => unreachable!("not a conversion format"),
     }
 }
 

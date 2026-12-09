@@ -191,7 +191,7 @@ mod tests {
     #[test]
     fn import_skips_non_documents_and_counts_them() {
         let s = setup();
-        let sources = ["foto.jpg", "Aula.txt", "setup.zip"].map(|name| s.pendrive.join(name));
+        let sources = ["foto.gif", "Aula.txt", "setup.zip"].map(|name| s.pendrive.join(name));
         for source in &sources {
             fs::write(source, "x").unwrap();
         }
@@ -199,13 +199,13 @@ mod tests {
         let report = s.import(&sources);
 
         assert_eq!((report.imported.len(), report.skipped), (1, 2));
-        assert!(!s.workspace.root().join("Faculdade/foto.jpg").exists());
+        assert!(!s.workspace.root().join("Faculdade/foto.gif").exists());
     }
 
     #[test]
     fn import_report_counts_no_unreadable_files_of_its_own() {
         let s = setup();
-        let sources = ["foto.jpg", "Aula.txt"].map(|name| s.pendrive.join(name));
+        let sources = ["foto.gif", "Aula.txt"].map(|name| s.pendrive.join(name));
         for source in &sources {
             fs::write(source, "x").unwrap();
         }
@@ -277,7 +277,7 @@ mod tests {
         let s = setup();
         fs::create_dir(s.workspace.root().join("Notas")).unwrap();
         let notas = RelativePath::from_bytes("Notas").unwrap();
-        let [aula, foto] = ["Aula.txt", "foto.jpg"].map(|name| s.pendrive.join(name));
+        let [aula, foto] = ["Aula.txt", "foto.gif"].map(|name| s.pendrive.join(name));
         for source in [&aula, &foto] {
             fs::write(source, "x").unwrap();
         }

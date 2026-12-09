@@ -78,7 +78,8 @@ impl Workspace {
     /// `target`.
     fn read_original(&self, id: Uuid, target: Format, limit: u64) -> Result<(Document, Vec<u8>)> {
         let (original, file, full) = self.open_valid(id)?;
-        if original.format == target {
+        let convertible = [original.format, target].map(|f| Format::CONVERTIBLE.contains(&f));
+        if original.format == target || convertible.contains(&false) {
             return Err(Error::ConversionUnavailable(id, target));
         }
         let bytes = read_capped(file, &full, limit)?;

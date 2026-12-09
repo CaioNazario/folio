@@ -43,13 +43,14 @@ impl Workspace {
     }
 }
 
-/// Every format can be converted to every other (spec 08, the 12
-/// conversions); an invalid document cannot be read, so it converts to none.
+/// The convertible formats convert to one another (spec 08, the 12
+/// conversions); an invalid document cannot be read, so it converts to none,
+/// and the other formats are neither sources nor targets.
 fn conversion_targets(document: &Document) -> Vec<Format> {
-    if !document.valid {
+    if !document.valid || !Format::CONVERTIBLE.contains(&document.format) {
         return Vec::new();
     }
-    let others = Format::ALL
+    let others = Format::CONVERTIBLE
         .into_iter()
         .filter(|format| *format != document.format);
     others.collect()
@@ -152,5 +153,20 @@ mod tests {
         let view = workspace.document_view(txt).unwrap();
 
         assert_eq!(view.position, Some(stopped));
+    }
+
+    #[test]
+    fn document_view_of_new_formats_offers_no_conversion() {
+        let env = TestEnv::new();
+        let workspace = env.open_workspace();
+        let png = b"\x89PNG\r\n\x1a\n";
+        let csv = indexed(&workspace, "Dados.csv", b"a,b\n1,2\n");
+        let jpeg = indexed(&workspace, "Foto.jpg", b"\xff\xd8\xff\xe0");
+        let png = indexed(&workspace, "Logo.png", png);
+
+        let targets =
+            [csv, jpeg, png].map(|id| workspace.document_view(id).unwrap().conversion_targets);
+
+        assert_eq!(targets, [[], [], []]);
     }
 }

@@ -441,4 +441,19 @@ mod tests {
             ["Nota b.txt", "Nota d.txt", "Nota a.txt", "Nota c.txt"]
         );
     }
+
+    #[test]
+    fn search_filters_by_new_formats() {
+        let env = TestEnv::new();
+        let workspace = env.open_workspace();
+        for path in ["A.csv", "B.jpg", "C.png", "D.txt"] {
+            indexed(&workspace, path);
+        }
+        let query = SearchQuery {
+            formats: vec![Format::Csv, Format::Png],
+            ..SearchQuery::default()
+        };
+
+        assert_eq!(found(&workspace, &query), ["A.csv", "C.png"]);
+    }
 }

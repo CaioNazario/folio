@@ -72,7 +72,8 @@ fn extract(format: Format, bytes: &[u8]) -> std::result::Result<Metadata, ReadEr
     match format {
         Format::Docx => read_docx_metadata(bytes),
         Format::Pdf => read_pdf_metadata(bytes),
-        _ => Ok(read_md(bytes).metadata),
+        Format::Md => Ok(read_md(bytes).metadata),
+        Format::Txt | Format::Csv | Format::Jpeg | Format::Png => Ok(Metadata::default()),
     }
 }
 
@@ -282,5 +283,16 @@ mod tests {
         let result = read_metadata(&path, Format::Docx, Uuid::nil(), limit);
 
         assert!(matches!(result, Err(Error::ReadFailed(_))));
+    }
+
+    #[test]
+    fn new_formats_have_empty_metadata() {
+        let env = TestEnv::new();
+        let workspace = env.open_workspace();
+        let csv = indexed(&workspace, "Dados.csv", FRONT_MATTER);
+
+        let metadata = workspace.document_metadata(csv).unwrap();
+
+        assert_eq!(metadata, Some(Metadata::default()));
     }
 }
