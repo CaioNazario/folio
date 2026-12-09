@@ -1,0 +1,134 @@
+# Changelog
+
+All notable changes to Folio. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [SemVer](https://semver.org/).
+
+## [Unreleased]
+
+## [0.3.0] - 2026-12-08
+
+### Changed
+
+- Fullscreen now takes the whole screen: on the desktop the window itself goes fullscreen (leaving it with a window manager shortcut also leaves it in Folio), and on Android the status and navigation bars hide, coming back over the document for a moment with a swipe from the edge. Going to Home, the Inbox or the Trash leaves fullscreen, and on Android the back button leaves it before closing the document.
+- In fullscreen the document header and toolbar hide; a click or tap on the top of the screen brings them over the document, and they hide again with a click on the document or after 4 seconds, but not while a menu is open or the pointer is over them.
+- In fullscreen the sidebar steps aside into a drawer, on the desktop too: a floating menu button or Ctrl+B opens it over the document, and opening a document from it keeps fullscreen. Esc closes the drawer first, then leaves fullscreen. Leaving fullscreen brings the sidebar back as it was.
+- In fullscreen, a PDF or DOCX page fits whole on the screen at 100% zoom, by its width or its height, whichever fits; outside fullscreen, 100% is still the page filling the width.
+
+### Security
+
+- The `serde_json` dependency was updated to 1.0.157, which fixes two published advisories in parsing untrusted JSON (RUSTSEC-2026-0649, RUSTSEC-2026-0650).
+
+## [0.2.0] - 2026-12-07
+
+### Added
+
+- A new workspace now starts with a default project, "Geral" ("General" in English), when its folder has no projects yet. Opening an existing workspace never creates anything.
+- Folio runs on Android (64-bit ARM, Android 7.0 or newer), with the APK attached to the release; it was only available as preview builds before. The sidebar becomes a drawer (also with the phone on its side), menus open as bottom sheets, controls are sized for touch, and content stays clear of the system bars. The Reader fills the screen, zooms with a pinch without flickering, and fits a PDF page's text to the width. "Import document" copies the files picked in Android's file picker, and Folio shows up in "Open with" for PDF, DOCX, Markdown and text files, bringing the file into the Inbox. On Android 11 or newer, Folio asks for "All files access" on start and keeps the documents in `Documents/Folio`, where the file manager and a computer can reach them and where they survive uninstalling the app; granting it moves an existing workspace there. Without the permission, and on Android 7 to 10, documents live in the app's own folder, which Android deletes when Folio is uninstalled. "Copy file", "Show in folder" and dragging a document out are not available there yet.
+
+### Changed
+
+- Clicking a web or e-mail link in a document now asks first: a dialog shows the full address, with the host highlighted, and the link opens in the browser or mail app only after "Open".
+- Deleting a document, a folder, a project or a file of the Inbox now moves it into a Folio trash inside the workspace (`.folio/trash/`) instead of the system trash, on Linux and on Android. A new "Trash" row in the sidebar opens it: each item can be restored to where it was, items are deleted for good after 30 days, and "Empty trash" (after a confirmation) deletes them all at once. The Inbox needs an open workspace to delete a file.
+- Each release now includes a `SHA256SUMS` file for the Linux packages, and the README explains how to check a download with it.
+- On Android, the first-run screen no longer shows the app folder path. It says Folio keeps a copy of each imported document and the originals stay where they were.
+- The app identifier changed to `app.folio.document`. On Android, anyone who installed Android preview 1 needs to install Folio again: it arrives as a separate app and the old one is not updated. The documents of the preview stay in the old app until it is uninstalled. On Linux nothing changes but the name of the launcher, and `install.sh` removes the old one.
+
+### Fixed
+
+- A `.folio/trash` folder replaced by a link is refused: the workspace does not open and nothing is moved to the trash, instead of moving items out of the workspace or deleting old trash items wherever the link points.
+- The Inbox folder can only be set to the default one, one you pick in the folder picker, or the one already saved: a path that did not come from you is refused.
+- Files Folio creates (conversions and their images, copies on import) now get the permissions your `umask` gives, instead of being readable only by you, and a file moved across disks keeps its permissions and modification date.
+- Folio refuses to run as root (for example with `sudo`), which used to leave root-owned files in your home. `/..` and other spellings of `/` are also refused as a workspace.
+- A folder that every user of the machine can write in, such as `/tmp`, can no longer be chosen as a workspace: Folio shows an error asking for a folder of your own.
+- A PDF or DOCX larger than 128 MB no longer has its metadata read, and a large PDF is no longer opened to check for a password, when Folio indexes it or finds it in Downloads: the document stays listed, without title or author. A DOCX that unpacks past that size has no metadata and shows as unreadable.
+- A database file that comes with a shared workspace is no longer trusted: triggers and views planted in it cannot run Folio's own SQL functions.
+- Opening or creating a workspace now only accepts the default folder, a workspace Folio already knows, or a folder chosen in the system picker, which the app itself opens. Any other path is refused with "This directory was not chosen in the system picker", and nothing is created.
+- A DOCX is now cleaned after it is rendered: scripts, frames, forms, event handlers, links to schemes other than web, e-mail or anchors, and remote style imports are removed before the pages are shown.
+- The `.folio` folder of a workspace and the database in it are now private to your user (`0700` and `0600`), and existing ones are tightened when the workspace opens.
+- The app window can no longer navigate to a page outside the app, even through a link that escapes the reader's own click handling. A test now fails if the webview's content security policy is loosened.
+- Symbolic links in the Inbox folder are no longer listed or moved: moving one used to move the link or copy its target depending on the disk.
+- Opening a workspace no longer deletes your own files that merely start with `.folio-tmp-`: only the exact temporary names Folio generates are cleaned up.
+- A web or e-mail link is now refused when the document it came from does not exist, and one longer than 4096 bytes is ignored.
+- A symbolic link to a file outside the workspace, or a broken one, is no longer listed or indexed, so a shared folder cannot slip a file like `~/.ssh/id_ed25519` in as a document. Links to files inside the workspace keep working.
+- Moving or importing a document, and creating, moving or renaming a folder or document, through a folder that is a symbolic link pointing outside the workspace (or into Folio's own `.folio` folder) is refused with an error, instead of writing there.
+- Folio no longer reads a file above 128 MiB into memory to show or convert it: the document opens with a "too large" message instead. A small DOCX that inflates past 128 MiB (a ZIP bomb) is refused as an invalid document.
+- A DOCX whose XML is nested hundreds of thousands of levels deep no longer crashes Folio: past 256 levels it is refused as an invalid document.
+- A workspace whose `.folio` (or `tmp`, `lock` or `folio.db` inside it) is a symbolic link is no longer opened: Folio shows an error instead of emptying and writing into the folder the link points to.
+- On Android, a file the source app does not let Folio read is now reported as such: an import counts it apart from the ignored formats, with its own toast, and "Open with" shows an access error instead of the raw `content://` address.
+- When an import leaves files out, its toast now shows a red dot instead of the green one of success.
+- A short conversion no longer leaves a "Converting" toast on screen for good, with a Cancel button that did nothing.
+
+### Security
+
+- The `url` and `cookie` dependencies were updated to versions that fix published security advisories.
+- A password-protected DOCX whose encryption header is larger than 16 KB is now refused as an invalid document before it is decrypted. A real one is a few KB, and the cap keeps a crafted file away from an outdated XML parser inside a dependency (RUSTSEC-2026-0194, RUSTSEC-2026-0195).
+- Opening a link from a document now asks in the system's own dialog, outside the app's web view, with the site and the full address shown by the backend. The question used to be part of the page, where a malicious script could answer it and send document content to an outside site.
+
+## [0.1.0] - 2026-11-29
+
+### Added
+
+- Folio has its own icon, the symbol of its logo, in the window, the taskbar and the app launcher.
+- `install.sh` installs Folio for the current user on Linux, with its icon and an entry in the app launcher: from the source it builds Folio first, and from the `main` branch, which holds only the built app of the latest release, it installs without building. `--uninstall` removes it and keeps documents and settings.
+- Inbox: the documents of the Downloads folder, most recent first, in a new sidebar row and view. A finished download shows up by itself, and the folder can be changed from the view's header.
+- A file of the inbox opens in the Reader as a preview, without becoming a recent. "Move to…" moves it into a project or folder, with the last destination on top, and it can also go to the trash.
+- Import documents from anywhere: "Import document" and the Home card open the file picker, and files dropped on the window are imported too, straight into a project or folder when dropped on it. Files that are not documents are ignored, a file already in the workspace is left alone and selected in the tree, and a single imported document opens in the Reader.
+- "New project" on the Home creates a project at the workspace root: a dialog asks for the name, and a name that is taken or not allowed shows why.
+- The open document can be renamed, keeping its extension, and sent to the trash from its More menu.
+- "Show in folder" opens the file manager with the document selected, from the More menu of the open document and of a file in the inbox.
+- "Copy file" puts the document on the clipboard, to paste in the file manager or a messaging app, from the More menu, the right-click menu or Ctrl+C on the selected document.
+- Drag a document of the sidebar onto a folder to move it there: the folder under the cursor lights up, a closed folder opens when the cursor rests on it, the list scrolls near its edges, and Esc cancels. Dragged out of the window, the document becomes a copy for the file manager or a messaging app.
+- The sidebar can be collapsed to a narrow strip, from a button in its header or with Ctrl+B, leaving the width of the window to the document.
+- "Convert file" on the Home finds a document of the workspace folder by folder and converts it, as from the Reader.
+- Starting Folio again focuses the window already open, instead of opening a second one on the same workspace.
+- "See all" on the Home opens every recent document Folio keeps, up to 100.
+- Search by name from the sidebar: results show while you type, with where each document is, format filters, the right-click menu and the drag; Enter opens the first and Esc clears.
+- A right click on a document of the sidebar (tree, favorites, recents) or of the inbox opens its menu: rename, show in folder, properties and trash.
+- A right click on a project or folder renames it, shows it in the file manager or sends it to the trash, after a confirmation.
+- Projects and folders can get an icon from a list of 15, chosen in their menu; it shows in the tree and on the project cards of the Home.
+- Converting a PDF keeps its images: they are extracted in reading order, and a scanned PDF becomes a document of images (Closes #1).
+- Converting a PDF to DOCX keeps the font and size of the body and the size, font and weight of each heading level.
+- Convert the open document to PDF, Word, Markdown or plain text from the Converter menu. The new file is created next to the original, which is never changed, and opens when ready. Conversions run in the background one at a time, show their progress and can be cancelled; converting a password-protected document warns that the copy will have no password.
+- Converting a Markdown document keeps its local images in the Word and PDF copies; web images are not downloaded and become links.
+- Interface in Portuguese and English, following the system language.
+- Window with the sidebar and the Folio logo.
+- Sidebar with Favorites, Projects, Recent and footer, showing the open workspace: lazily loaded project tree, pins, recent documents and workspace totals.
+- First run asks where to create the workspace, with the system Documents folder preselected; a missing workspace offers to retry or choose another.
+- Text documents open in the reader and enter the recent list.
+- Theme (light, dark, follow system) and language selectors in the sidebar footer.
+- Theme and language choices are saved and restored on the next launch.
+- Backend errors are shown in the active language.
+- Document view with header, Convert and More menus, and a reader stage with zoom, fullscreen and keyboard shortcuts, showing TXT and Markdown documents.
+- Markdown documents show their images, and clicked links open in the browser or mail app, open the linked document, or warn when Folio cannot open the file.
+- The reader remembers how far each document was scrolled and returns there when it is opened again.
+- PDF documents open in the reader, with continuous pages, the current page and total in the toolbar, zoom, page keys and a password prompt for protected files; they reopen on the page where the reader stopped.
+- Word documents (DOCX) open in the reader, with pages, the current page and total in the toolbar, zoom, page keys and a password prompt for protected files; images anchored to the page and bitmaps saved as EMF show in place, and the document reopens on the page where the reader stopped.
+- Page Down, Page Up, the left and right arrows, Home and End scroll the reader one screen or to either end.
+- Opening a document that is gone from disk refreshes the sidebar.
+- Home screen, shown when no document is open and reached from the logo: quick actions, recent documents to continue reading, and project cards that open the project in the sidebar.
+- Links to a heading inside a Markdown document scroll to that heading.
+- Projects and Recent in the sidebar say when they are empty.
+- Properties dialog, from the More menu: file facts, the document's own metadata (title, author, pages and more) and its conversions, with warnings when the original or the converted file changed; a converted document opens from there.
+
+### Changed
+
+- Converting a large PDF needs less memory at its peak: the original's bytes are freed before the new file is written.
+- Converting a PDF is faster and makes smaller files: a JPEG image the PDF shows as it is stays a JPEG, instead of being decoded and saved again as PNG.
+- The toast's dot is green when something worked and red when something went wrong.
+- Cards and lists (Home cards, "Continue where you left off", the inbox, the workspace setup) have a 2 px outline in a lighter tone, which shows in the dark theme.
+- Folio is now licensed under the GPL-3.0-or-later (previously MIT).
+
+### Fixed
+
+- Words separated by a tab in a DOCX no longer run together when it is converted.
+- On Linux, Folio gives back to the system the memory a conversion used, instead of staying at around 400 MB after converting a large PDF.
+- Closing a DOCX frees its images and fonts: each opening used to keep them in memory until the app was closed.
+- Text copied or extracted from a PDF made by a conversion no longer runs words together on tightly justified lines.
+- Long words in a table with many columns no longer run into the next cell when converting to PDF.
+- Reloading the window no longer fails with "workspace already open in another window".
+- Opening a document that is gone from disk removes it from the sidebar, recents and favorites instead of leaving it listed.
+- The scrollbar hover and the avatar letter follow the light theme.
+
+### Security
+
+- The app window has a content security policy: documents cannot load anything from the network.
+- Links clicked in a document are opened by the backend; the window itself can no longer open URLs.

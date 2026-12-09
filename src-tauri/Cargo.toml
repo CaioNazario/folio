@@ -1,0 +1,45 @@
+[package]
+name = "folio"
+description = "Leitor e gerenciador local de documentos"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lib]
+name = "folio_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2.7.4", features = [] }
+
+[dependencies]
+folio-core = { path = "../crates/folio-core" }
+serde_json = "1.0"
+serde = { version = "1.0", features = ["derive"] }
+log = "0.4"
+tauri = { version = "2.12.5", features = [] }
+tauri-plugin-log = "2"
+tauri-plugin-os = "2"
+uuid = { version = "1.29.2", features = ["serde"] }
+tempfile = "3"
+tauri-plugin-dialog = "2"
+tauri-plugin-opener = "2"
+
+# Desktop only: a mobile app has one instance, no file drag out and no
+# file clipboard (spec 10).
+[target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
+tauri-plugin-single-instance = "2"
+drag = "2"
+arboard = { version = "3.7", default-features = false, features = ["wayland-data-control"] }
+
+# Reads the content:// URIs of the Android file picker (specs/09-entrada.md).
+[target.'cfg(target_os = "android")'.dependencies]
+tauri-plugin-fs = "2"
+
+[target.'cfg(all(target_os = "linux", target_env = "gnu"))'.dependencies]
+libc = "0.2"
+
+[lints]
+workspace = true

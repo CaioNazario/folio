@@ -1,0 +1,40 @@
+# cargo-deny: run by the `ci` job and by the weekly `audit` workflow.
+
+[advisories]
+# Every vulnerability is an error. Unmaintained crates count only when a
+# workspace crate depends on them directly.
+unmaintained = "workspace"
+yanked = "deny"
+ignore = [
+    { id = "RUSTSEC-2026-0194", reason = "quick-xml 0.38 pinned by office-crypto and citationberg, with no fixed release; office-crypto only gets an EncryptionInfo of at most 16 KiB (spec 07), citationberg only parses styles bundled with Typst" },
+    { id = "RUSTSEC-2026-0195", reason = "quick-xml 0.38 pinned by office-crypto and citationberg, with no fixed release; office-crypto only gets an EncryptionInfo of at most 16 KiB (spec 07), citationberg only parses styles bundled with Typst" },
+]
+
+[licenses]
+allow = [
+    "MIT",
+    "Apache-2.0",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "Unicode-3.0",
+    "Zlib",
+    "MPL-2.0",
+    # Added after `cargo deny list`; see the justification per license below.
+    "Apache-2.0 WITH LLVM-exception", # ar_archive_writer, target-lexicon: Apache-2.0 plus a linking exception
+    "BSL-1.0",                        # clipboard-win, error-code, xxhash-rust: permissive, MIT-like
+    "CC0-1.0",                        # notify, roman-numerals-rs: public-domain dedication
+    "Unicode-DFS-2016",               # finl_unicode: the older text of Unicode-3.0
+    "GPL-3.0-or-later",               # folio and folio-core, the project's own license
+]
+confidence-threshold = 0.9
+
+[bans]
+multiple-versions = "warn"
+wildcards = "allow"
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+allow-git = []

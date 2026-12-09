@@ -1,0 +1,28 @@
+name: close-issues
+
+# GitHub only closes an issue from "Closes #N" when the commit reaches the
+# default branch (`main`, which holds only release builds). This closes it when
+# the commit reaches `dev` instead.
+on:
+  push:
+    branches: [dev]
+
+permissions:
+  issues: write
+
+jobs:
+  close-issues:
+    runs-on: ubuntu-latest
+    steps:
+      # Messages are read from the event file by jq, never interpolated into
+      # the script.
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          jq -r '.commits[] | .id as $sha | .message
+            | [scan("(?i)\\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?):?\\s+#([0-9]+)")[0]]
+            | unique[] | "\(.) \($sha)"' "$GITHUB_EVENT_PATH" |
+          while read -r issue sha; do
+            gh issue close "$issue" --comment "Closed by $sha."
+          done

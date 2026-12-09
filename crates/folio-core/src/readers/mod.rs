@@ -1,0 +1,27 @@
+//! Readers: turn a file of one format into the document model (spec 07,
+//! "Leitores"). They work on bytes and never touch the disk.
+
+mod decode;
+mod docx;
+mod error;
+mod image;
+mod keywords;
+mod md;
+mod pdf;
+mod txt;
+
+pub use decode::{decode_text, decode_text_start};
+#[cfg(test)]
+pub(crate) use docx::test_docx;
+pub use docx::{
+    check_inflated as docx_check_inflated, package_bytes as docx_package_bytes, read_docx,
+    read_docx_metadata,
+};
+pub use error::ReadError;
+pub use image::image_mime;
+pub(crate) use md::options as markdown_options;
+pub use md::{ImageLookup, read_md, read_md_with};
+#[cfg(test)]
+pub(crate) use pdf::{glyphs_of as pdf_glyphs, test_pdf};
+pub use pdf::{needs_password as pdf_needs_password, read_pdf, read_pdf_metadata, read_pdf_with};
+pub use txt::read_txt;

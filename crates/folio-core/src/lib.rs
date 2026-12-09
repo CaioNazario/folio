@@ -1,0 +1,36 @@
+//! Folio business logic: workspace, documents, conversion and index.
+//!
+//! This crate does not depend on Tauri and is testable without running the app.
+
+#![forbid(unsafe_code)]
+
+pub mod bridge_error;
+pub mod clock;
+pub mod conversion;
+pub mod db;
+pub mod display;
+pub mod documents;
+mod error;
+pub mod favorites;
+pub mod folio_trash;
+pub mod ids;
+pub mod inbox;
+pub mod indexing;
+pub mod integrity;
+pub mod metadata;
+pub mod model;
+pub mod paths;
+pub mod preferences;
+pub mod privileges;
+pub mod readers;
+pub mod recents;
+pub mod search;
+pub mod services;
+pub mod sharing;
+mod size_limit;
+#[cfg(test)]
+mod testing;
+pub mod workspace;
+pub mod writers;
+
+pub use error::{DocumentRef, Error, Result};
