@@ -22,6 +22,10 @@ type DocxDisplayProps = {
   showInFolder: ReactNode
 }
 
+// In Android's fullscreen the first page starts below the camera, and that
+// room scrolls away with it (Design/specs/14-fullscreen.md, "Página inteira").
+const BELOW_CAMERA = 'android:[&>div]:pt-[calc(env(safe-area-inset-top)+3px)]'
+
 // The engine renders into a div of its own inside the container: pages in a
 // column (gutter DOCX_GUTTER), on the paper tokens. Images keep their size:
 // the preflight's max-width would shrink floating ones to nothing (spike S4).
@@ -33,7 +37,7 @@ const PAGES =
 export function DocxDisplay({ bytes, zoom, wholePage, reading, onPages, actions, showInFolder }: DocxDisplayProps) {
   const { t, i18n } = useTranslation()
   const initialPage = reading.start?.kind === 'Page' ? reading.start.page : null
-  const options = { zoom, wholePage, initialPage, onPages, onLink: actions.onLink, pagerRef: reading.pagerRef, fitterRef: reading.fitterRef }
+  const options = { zoom, wholePage, initialPage, onPages, onLink: actions.onLink, pagerRef: reading.pagerRef }
   const { container, phase } = usePagedView(openDocx, bytes, options)
   const showLoading = useDelayedFlag(phase.kind === 'loading', LOADING_DELAY_MS)
   useLayoutEffect(() => {
@@ -41,7 +45,7 @@ export function DocxDisplay({ bytes, zoom, wholePage, reading, onPages, actions,
   }, [phase.kind, container, t, i18n.language])
   return (
     <div className="relative flex-1 self-stretch">
-      <div ref={container} className={cn('absolute inset-0 overflow-auto', PAGES, IMAGE_PLACEHOLDER, phase.kind !== 'ready' && 'invisible')} />
+      <div ref={container} className={cn('absolute inset-0 overflow-auto', PAGES, IMAGE_PLACEHOLDER, wholePage && BELOW_CAMERA, phase.kind !== 'ready' && 'invisible')} />
       <div className="absolute inset-0 flex empty:hidden">
         {phase.kind === 'failed' && <StageFailed onRetry={actions.onRetry} showInFolder={showInFolder} />}
         {showLoading && <StageMessage>{t('document.stage.loading')}</StageMessage>}

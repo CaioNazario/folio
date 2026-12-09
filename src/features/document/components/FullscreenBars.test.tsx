@@ -29,7 +29,7 @@ function View() {
 }
 
 const header = () => screen.getByTestId('header-bar')
-const toolbar = () => screen.getByTestId('toolbar-bar')
+const toolbar = () => screen.queryByRole('button', { name: pt.document.stage.zoomIn })
 const wait = (ms: number) => act(() => vi.advanceTimersByTime(ms))
 
 function enterFullscreen() {
@@ -40,20 +40,28 @@ function enterFullscreen() {
 beforeEach(() => vi.useFakeTimers())
 afterEach(() => vi.useRealTimers())
 
-test('the header and the toolbar are hidden in fullscreen', () => {
+test('the header is hidden and the toolbar is gone in fullscreen', () => {
   enterFullscreen()
 
   expect(header()).toHaveAttribute('inert')
-  expect(toolbar()).toHaveAttribute('inert')
+  expect(toolbar()).toBeNull()
 })
 
-test('a click on the top strip shows them over the document', () => {
+test('a click on the top strip shows only the header over the document', () => {
   enterFullscreen()
 
   fireEvent.click(screen.getByTestId('top-strip'))
 
   expect(header()).not.toHaveAttribute('inert')
-  expect(toolbar()).not.toHaveAttribute('inert')
+  expect(toolbar()).toBeNull()
+})
+
+test('the pointer over the top strip shows the header', () => {
+  enterFullscreen()
+
+  fireEvent.pointerEnter(screen.getByTestId('top-strip'))
+
+  expect(header()).not.toHaveAttribute('inert')
 })
 
 function showBars() {
@@ -61,16 +69,15 @@ function showBars() {
   fireEvent.click(screen.getByTestId('top-strip'))
 }
 
-test('a click on the document hides them', () => {
+test('a click on the document hides it', () => {
   showBars()
 
   fireEvent.click(screen.getByText('Primeiro parágrafo'))
 
   expect(header()).toHaveAttribute('inert')
-  expect(toolbar()).toHaveAttribute('inert')
 })
 
-test('they hide after 4 seconds without interaction', () => {
+test('it hides after 4 seconds without interaction', () => {
   showBars()
 
   wait(3900)
@@ -78,10 +85,9 @@ test('they hide after 4 seconds without interaction', () => {
   wait(200)
 
   expect(header()).toHaveAttribute('inert')
-  expect(toolbar()).toHaveAttribute('inert')
 })
 
-test('they stay while a menu is open', () => {
+test('it stays while a menu is open', () => {
   showBars()
   fireEvent.keyDown(screen.getByRole('button', { name: pt.document.more }), { key: 'Enter' })
 
@@ -91,30 +97,31 @@ test('they stay while a menu is open', () => {
   expect(header()).not.toHaveAttribute('inert')
 })
 
-test('they stay while the pointer is over them and hide 4 seconds after it leaves', () => {
+test('it stays while the pointer is over it and hides 4 seconds after it leaves', () => {
   showBars()
-  fireEvent.pointerEnter(toolbar())
+  fireEvent.pointerEnter(header())
 
   wait(10_000)
-  expect(toolbar()).not.toHaveAttribute('inert')
-  fireEvent.pointerLeave(toolbar())
+  expect(header()).not.toHaveAttribute('inert')
+  fireEvent.pointerLeave(header())
   wait(4100)
 
-  expect(toolbar()).toHaveAttribute('inert')
+  expect(header()).toHaveAttribute('inert')
 })
 
-test('leaving fullscreen puts them back in place, and entering again hides them', () => {
+test('the exit button of the header leaves fullscreen and puts the toolbar back, and entering again hides the header', () => {
   showBars()
 
-  fireEvent.click(screen.getByRole('button', { name: pt.document.stage.exitFullscreen }))
+  fireEvent.click(within(header()).getByRole('button', { name: pt.document.stage.exitFullscreen }))
   expect(header()).not.toHaveAttribute('inert')
   expect(header()).not.toHaveClass('absolute')
+  expect(toolbar()).toBeInTheDocument()
 
   fireEvent.click(screen.getByRole('button', { name: pt.document.stage.enterFullscreen }))
   expect(header()).toHaveAttribute('inert')
 })
 
-test('a click on the document does not hide them while a menu is open', () => {
+test('a click on the document does not hide it while a menu is open', () => {
   showBars()
   fireEvent.keyDown(screen.getByRole('button', { name: pt.document.more }), { key: 'Enter' })
 
@@ -123,8 +130,8 @@ test('a click on the document does not hide them while a menu is open', () => {
   expect(header()).not.toHaveAttribute('inert')
 })
 
-test('the header over the document leaves the corner to the floating drawer button', () => {
-  const drawer = { enabled: true, open: false, show: vi.fn(), close: vi.fn() }
+test('the header over the document has the drawer button on the desktop too', () => {
+  const drawer = { enabled: false, open: false, show: vi.fn(), close: vi.fn() }
   render(
     <DrawerContext value={drawer}>
       <View />
@@ -132,5 +139,7 @@ test('the header over the document leaves the corner to the floating drawer butt
   )
   fireEvent.click(screen.getByRole('button', { name: pt.document.stage.enterFullscreen }))
 
-  expect(within(header()).queryByRole('button', { name: pt.shell.openMenu })).toBeNull()
+  fireEvent.click(within(header()).getByRole('button', { name: pt.shell.openMenu }))
+
+  expect(drawer.show).toHaveBeenCalled()
 })

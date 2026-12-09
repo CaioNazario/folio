@@ -33,7 +33,6 @@ import { forDocument, useDocumentFiles } from './useDocumentFiles'
 import { useFolderMenu } from './useFolderMenu'
 import { useCopyShortcut } from './useCopyShortcut'
 import { DrawerContext } from '@/components/ui/drawer-context'
-import { DrawerButton } from './DrawerButton'
 import { SidebarSlot } from './SidebarSlot'
 import { TopBar } from './TopBar'
 import { useDrawerLayout } from './useDrawerLayout'
@@ -43,6 +42,12 @@ import { useOpenedFiles } from './useOpenedFiles'
 import { RenameFolderDialog } from '@/features/folders/components/RenameFolderDialog'
 import { TrashFolderDialog } from '@/features/folders/components/TrashFolderDialog'
 import { RenameDocumentDialog } from '@/features/document/components/RenameDocumentDialog'
+import { cn } from '@/lib/utils'
+
+const SHELL = 'flex h-screen w-full overflow-hidden bg-bg font-sans text-tx-2 android:pr-[env(safe-area-inset-right)] android:pl-[env(safe-area-inset-left)]'
+// Room for Android's status and navigation bars, which fullscreen hides: the
+// document then takes the whole height (Design/specs/14-fullscreen.md).
+const SYSTEM_BARS = 'android:pt-[env(safe-area-inset-top)] android:pb-[env(safe-area-inset-bottom)]'
 
 // Window shell (Design/specs/02-layout.md): sidebar + main area, which
 // anchors the toast over every view. The main area shows the open document,
@@ -100,8 +105,7 @@ export function Shell() {
   if (view.inbox) idle = <InboxArea inbox={inbox} preview={view.inbox.preview} reader={reader} actions={inboxActions} now={now} />
   return (
     <DrawerContext value={drawer}>
-      <div className="flex h-screen w-full overflow-hidden bg-bg font-sans text-tx-2 android:pt-[env(safe-area-inset-top)] android:pr-[env(safe-area-inset-right)] android:pb-[env(safe-area-inset-bottom)] android:pl-[env(safe-area-inset-left)]">
-      {reader.fullscreen && <DrawerButton />}
+      <div className={cn(SHELL, !reader.fullscreen && SYSTEM_BARS)}>
       <SidebarSlot fullscreen={reader.fullscreen} data={sidebar.data} tree={sidebar.tree} inbox={inboxRow} trash={trash.row} actions={actions} selectedId={view.selectedId} now={now} />
       <main className="relative flex min-w-0 flex-1 flex-col">
         {!document && !view.inbox?.preview && <TopBar inbox={view.inbox !== null} recents={view.recents} trash={view.trash} />}

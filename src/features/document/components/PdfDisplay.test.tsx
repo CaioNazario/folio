@@ -14,7 +14,7 @@ import { DocumentView } from './DocumentView'
 const engine = vi.hoisted(() => ({
   events: null as PagedEvents | null,
   start: null as PagedStart | null,
-  session: { turn: vi.fn(), setZoom: vi.fn(), setWholePage: vi.fn(), fitContent: vi.fn(() => 180), close: vi.fn() },
+  session: { turn: vi.fn(), setZoom: vi.fn(), setWholePage: vi.fn(), close: vi.fn() },
 }))
 
 vi.mock('../pdf/pdfEngine', () => ({
@@ -134,35 +134,6 @@ test('sends external links to the core', async () => {
   act(() => events.onLink('https://example.org'))
 
   expect(acts.onLink).toHaveBeenCalledWith('https://example.org')
-})
-
-test('in the drawer layout, "Ajustar ao conteúdo" zooms to the text and, pressed again, gives the zoom back', async () => {
-  const { events, user } = await renderPdf(DOC, true)
-  act(() => events.onPages({ current: 1, total: 1 }))
-
-  await user.click(screen.getByRole('button', { name: pt.document.stage.fitContent }))
-  expect(statusText()).toHaveTextContent('180%')
-  expect(engine.session.setZoom).toHaveBeenLastCalledWith(180)
-
-  await user.click(screen.getByRole('button', { name: pt.document.stage.unfit }))
-  expect(statusText()).toHaveTextContent('100%')
-})
-
-test('zooming by the buttons leaves "Ajustar ao conteúdo"', async () => {
-  const { events, user } = await renderPdf(DOC, true)
-  act(() => events.onPages({ current: 1, total: 1 }))
-
-  await user.click(screen.getByRole('button', { name: pt.document.stage.fitContent }))
-  await user.click(screen.getByRole('button', { name: pt.document.stage.zoomIn }))
-
-  expect(statusText()).toHaveTextContent('190%')
-  expect(screen.getByRole('button', { name: pt.document.stage.fitContent })).toHaveAttribute('aria-pressed', 'false')
-})
-
-test('the desktop has no "Ajustar ao conteúdo"', async () => {
-  await renderPdf()
-
-  expect(screen.queryByRole('button', { name: pt.document.stage.fitContent })).toBeNull()
 })
 
 test('the engine uses the whole page as 100% only in fullscreen', async () => {

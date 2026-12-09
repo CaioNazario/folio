@@ -1,5 +1,5 @@
 import { type Dispatch, type RefObject, type SetStateAction, useEffect, useRef, useState } from 'react'
-import type { Fitter, OpenPaged, Pager, Pages, PagedEvents, PagedSession } from './types'
+import type { OpenPaged, Pager, Pages, PagedEvents, PagedSession } from './types'
 
 export type PagedPhase =
   | { kind: 'loading' }
@@ -16,7 +16,6 @@ export type PagedViewOptions = {
   onPages: (pages: Pages) => void
   onLink: (href: string) => void
   pagerRef: RefObject<Pager | null>
-  fitterRef: RefObject<Fitter | null>
 }
 
 type SetPhase = Dispatch<SetStateAction<PagedPhase>>
@@ -54,10 +53,9 @@ function whileActive(events: PagedEvents, active: () => boolean): PagedEvents {
   return { onPassword: guard(events.onPassword), onPages: guard(events.onPages), onFailed: guard(events.onFailed), onLink: guard(events.onLink) }
 }
 
-// Hands the stage what it can ask of the session: turning pages and fitting.
-function expose({ pagerRef, fitterRef }: PagedViewOptions, session: PagedSession | null) {
+// Hands the stage what it can ask of the session: turning pages.
+function expose({ pagerRef }: PagedViewOptions, session: PagedSession | null) {
   pagerRef.current = session?.turn ?? null
-  fitterRef.current = session?.fitContent ?? null
 }
 
 // One engine session per byte buffer, closed when the display goes away.

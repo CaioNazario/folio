@@ -63,24 +63,26 @@ test('the sidebar comes back collapsed when fullscreen ends', async () => {
   expect(rail()).toBeInTheDocument()
 })
 
-test('the drawer button shows only in fullscreen', async () => {
+test('the header over the document has the drawer button only in fullscreen', async () => {
   const user = await renderApp()
   await openDocument(user)
   expect(drawerButton()).toBeNull()
 
   await user.keyboard('{F11}')
+  await user.click(screen.getByTestId('top-strip'))
   expect(drawerButton()).toBeInTheDocument()
 
   await user.keyboard('{F11}')
   expect(drawerButton()).toBeNull()
 })
 
-test('the drawer button opens the sidebar as a drawer over the document on desktop', async () => {
+test('the drawer button of the header opens the sidebar as a drawer over the document on desktop', async () => {
   const user = await renderApp()
   await openDocument(user)
   await user.keyboard('{F11}')
   expect(drawerOpen()).toBe(false)
 
+  await user.click(screen.getByTestId('top-strip'))
   await user.click(drawerButton()!)
 
   expect(drawerOpen()).toBe(true)
@@ -103,6 +105,7 @@ test('opening a document from the drawer closes it and keeps fullscreen', async 
   const user = await renderApp()
   await openDocument(user)
   await user.keyboard('{F11}')
+  await user.click(screen.getByTestId('top-strip'))
   await user.click(drawerButton()!)
 
   const projects = within(sidebar()!).getByRole('region', { name: pt.sidebar.projects })
@@ -116,6 +119,7 @@ test('Esc closes the drawer before it leaves fullscreen', async () => {
   const user = await renderApp()
   await openDocument(user)
   await user.keyboard('{F11}')
+  await user.click(screen.getByTestId('top-strip'))
   await user.click(drawerButton()!)
 
   await user.keyboard('{Escape}')
@@ -130,6 +134,7 @@ test('the drawer starts closed on the next fullscreen', async () => {
   const user = await renderApp()
   await openDocument(user)
   await user.keyboard('{F11}')
+  await user.click(screen.getByTestId('top-strip'))
   await user.click(drawerButton()!)
   await user.keyboard('{F11}')
 

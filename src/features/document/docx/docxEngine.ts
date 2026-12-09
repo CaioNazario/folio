@@ -121,5 +121,5 @@ export const openDocx: OpenPaged = (container, bytes, start, events) => {
     view.wholePage = wholePage
     applyZoom(view)
   }
-  return { turn: (move) => turnPage(view, move), setZoom, setWholePage, fitContent: () => null, close: () => closeSession(session, host) }
+  return { turn: (move) => turnPage(view, move), setZoom, setWholePage, close: () => closeSession(session, host) }
 }

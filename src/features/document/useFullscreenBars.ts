@@ -3,16 +3,16 @@ import { useEffect, useState } from 'react'
 const HIDE_AFTER_MS = 4000
 
 export type FullscreenBars = {
-  /** Header and toolbar are over the document (only meaningful in fullscreen). */
+  /** The header is over the document (only meaningful in fullscreen). */
   shown: boolean
   show: () => void
   hide: () => void
-  /** The pointer is over the header or the toolbar. */
+  /** The pointer is over the header. */
   setHovered: (hovered: boolean) => void
 }
 
-// Header and toolbar over the document in fullscreen (Design/specs/14-fullscreen.md,
-// "Barras do Folio").
+// The header over the document in fullscreen (Design/specs/14-fullscreen.md,
+// "Cabeçalho por cima").
 export function useFullscreenBars(fullscreen: boolean, menuOpen: boolean): FullscreenBars {
   const [shown, setShown] = useState(false)
   const [hovered, setHovered] = useState(false)

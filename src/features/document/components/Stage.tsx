@@ -6,7 +6,6 @@ import type { DocumentActions, DocumentFormat, Reading, StageContent } from '../
 import { usePinchZoom } from '../usePinchZoom'
 import type { ReaderState } from '../useReaderState'
 import type { FullscreenBars } from '../useFullscreenBars'
-import { BarSlot } from './BarSlot'
 import { StageBody } from './StageBody'
 import { StageToolbar } from './StageToolbar'
 
@@ -45,9 +44,9 @@ export function Stage({ content, format, reading, reader, actions, bars }: Stage
           'drawer:rounded-none drawer:border-none',
         )}
       >
-        <BarSlot fullscreen={reader.fullscreen} bars={bars} testId="toolbar-bar" top="top-14">
-          <StageToolbar reader={reader} pages={pages} onFit={format === 'pdf' ? () => reader.toggleFit(() => reading.fitterRef.current?.() ?? null) : undefined} />
-        </BarSlot>
+        {!reader.fullscreen && (
+          <StageToolbar reader={reader} pages={pages} />
+        )}
         {truncated && (
           <p role="note" className="m-0 border-b border-line-3 px-3 py-1.5 text-[12px] text-tx-8">
             {t('document.stage.truncated')}

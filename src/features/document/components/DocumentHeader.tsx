@@ -5,6 +5,7 @@ import { cn } from '@/lib/utils'
 import type { DocumentActions, OpenDocument } from '../types'
 import { ConvertMenu } from './ConvertMenu'
 import { MoreMenu } from './MoreMenu'
+import { FullscreenButton } from './FullscreenButton'
 
 export type OpenMenu = 'convert' | 'more' | null
 
@@ -20,8 +21,8 @@ type DocumentHeaderProps = {
   onOpenMenu: Dispatch<SetStateAction<OpenMenu>>
   /** Replace Converter and Mais, as for a file of the inbox. */
   controls?: ReactNode
-  /** Over the document in fullscreen: the corner belongs to the floating drawer button. */
-  overlay?: boolean
+  /** In fullscreen the header is over the document, with the drawer button and this exit (Design/specs/14-fullscreen.md). */
+  onExitFullscreen?: () => void
 }
 
 // Header (Design/specs/05-document-view.md, 5.1), which is also the top bar
@@ -29,16 +30,17 @@ type DocumentHeaderProps = {
 // mutually exclusive: opening one closes the other. Closing a menu only clears
 // the state while it is still the open one, since the outside click that
 // closes it may land after the other menu opened.
-export function DocumentHeader({ document, actions, openMenu, onOpenMenu, controls, overlay }: DocumentHeaderProps) {
+export function DocumentHeader({ document, actions, openMenu, onOpenMenu, controls, onExitFullscreen }: DocumentHeaderProps) {
   const { t } = useTranslation()
+  const overlay = onExitFullscreen !== undefined
   return (
     <header
       className={cn(
         'flex h-14 shrink-0 items-center gap-[14px] border-b border-line-3 px-[18px] drawer:gap-1 drawer:px-2',
-        overlay && 'bg-bg pl-[60px] drawer:pl-[60px]',
+        overlay && 'bg-bg pl-2',
       )}
     >
-      {!overlay && <MenuButton />}
+      <MenuButton always={overlay} />
       <div className="min-w-0">
         <nav aria-label={t('document.breadcrumb')} className="flex gap-[7px] truncate font-mono text-[10.5px] text-tx-6 drawer:hidden">
           {document.folders.map((folder, index) => (
@@ -60,13 +62,14 @@ export function DocumentHeader({ document, actions, openMenu, onOpenMenu, contro
       </div>
       <div className="ml-auto flex shrink-0 gap-1.5">
         {controls ?? <DocumentMenus document={document} actions={actions} openMenu={openMenu} onOpenMenu={onOpenMenu} />}
+        {onExitFullscreen && <FullscreenButton fullscreen onToggle={onExitFullscreen} />}
       </div>
     </header>
   )
 }
 
 // Converter and Mais of a document of the workspace.
-function DocumentMenus({ document, actions, openMenu, onOpenMenu }: Omit<DocumentHeaderProps, 'controls' | 'overlay'>) {
+function DocumentMenus({ document, actions, openMenu, onOpenMenu }: Omit<DocumentHeaderProps, 'controls' | 'onExitFullscreen'>) {
   const toggle = (menu: Exclude<OpenMenu, null>) => (open: boolean) =>
     onOpenMenu((current) => nextMenu(current, menu, open))
   return (

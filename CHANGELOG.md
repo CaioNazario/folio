@@ -12,6 +12,15 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 
 - The `main` branch now holds the source of the latest release instead of a prebuilt binary, so `./install.sh` from a clone of `main` builds Folio before installing it. The ready-to-install apps (AppImage, `.deb`, `.rpm` and the Android `.apk`) are on the releases page.
 
+### Fixed
+
+- Fullscreen on Android: the fullscreen button now shows in the toolbar, and the document covers the whole screen, starting just below the camera.
+- In fullscreen the toolbar is gone and nothing of Folio stays over the document. The header comes back over it when the pointer reaches the top of the screen (on Android, with a tap there), with the menu button that opens the sidebar and a button to leave fullscreen.
+
+### Removed
+
+- The "Fit to content" button of the Android toolbar, which looked like the fullscreen button.
+
 ## [0.3.0] - 2026-12-08
 
 ### Changed

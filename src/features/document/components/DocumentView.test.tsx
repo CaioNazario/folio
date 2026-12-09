@@ -1,4 +1,4 @@
-import { act, fireEvent, render, renderHook, screen } from '@testing-library/react'
+import { act, fireEvent, render, renderHook, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { expect, test, vi } from 'vitest'
 import { pt } from '@/lib/i18n/pt'
@@ -75,12 +75,12 @@ test('opening the more menu closes the convert menu', async () => {
   expect(screen.getByRole('menuitem', { name: pt.document.trash })).toBeInTheDocument()
 })
 
-test('the fullscreen button toggles the stage mode', async () => {
+test('the fullscreen button removes the toolbar and puts the exit in the header', async () => {
   const { user } = renderView()
   await user.click(screen.getByRole('button', { name: pt.document.stage.enterFullscreen }))
 
-  expect(statusText()).toHaveTextContent('Fullscreen')
-  expect(screen.getByRole('button', { name: pt.document.stage.exitFullscreen })).toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: pt.document.stage.zoomIn })).toBeNull()
+  expect(within(screen.getByTestId('header-bar')).getByRole('button', { name: pt.document.stage.exitFullscreen })).toBeInTheDocument()
 })
 
 test('keyboard shortcuts zoom and toggle fullscreen', async () => {
@@ -89,10 +89,10 @@ test('keyboard shortcuts zoom and toggle fullscreen', async () => {
   expect(statusText()).toHaveTextContent('120%')
 
   await user.keyboard('{Control>}0{/Control}{F11}')
-  expect(statusText()).toHaveTextContent('Fullscreen · 100%')
+  expect(screen.queryByRole('button', { name: pt.document.stage.zoomIn })).toBeNull()
 
   await user.keyboard('{Escape}')
-  expect(statusText()).toHaveTextContent('Preview')
+  expect(statusText()).toHaveTextContent('Preview · 100%')
 })
 
 test('shortcuts are ignored inside text fields', async () => {
