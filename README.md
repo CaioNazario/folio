@@ -28,15 +28,7 @@ sha256sum --ignore-missing -c SHA256SUMS
 
 It prints `OK` next to each package it finds. The checksums are published next to the files, so they catch a corrupted download, not a tampered release.
 
-Or install from the `main` branch, which holds only the built app of the latest release: the binary, its icons and the install script. It needs WebKitGTK 4.1 (Arch: `webkit2gtk-4.1`; Debian and Ubuntu: `libwebkit2gtk-4.1-0`).
-
-```sh
-git clone --depth 1 --branch main https://github.com/CaioNazario/folio.git
-cd folio
-./install.sh
-```
-
-It installs Folio for your user under `~/.local`: the `folio` binary, its icon and an entry in the app launcher. The same commands with `git pull` instead of `git clone` update it later, and `./install.sh --uninstall` removes it, leaving your documents and settings in place.
+To build it yourself instead, see [From source](#from-source).
 
 ### Android
 
@@ -56,15 +48,15 @@ You need:
 - [Node.js](https://nodejs.org/) 22 or newer, with npm
 - WebKitGTK 4.1 and the other [Tauri prerequisites for Linux](https://v2.tauri.app/start/prerequisites/#linux) (Arch: `webkit2gtk-4.1`; Debian and Ubuntu: `libwebkit2gtk-4.1-dev`)
 
-Then, from a clone of the `dev` branch, which has the source:
+Then, from a clone of the `main` branch, which holds the source of the latest release (the `dev` branch has the work in progress):
 
 ```sh
-git clone --branch dev https://github.com/CaioNazario/folio.git
+git clone --depth 1 --branch main https://github.com/CaioNazario/folio.git
 cd folio
 ./install.sh
 ```
 
-It builds Folio in release mode and installs it the same way. `PREFIX=/some/path ./install.sh` installs somewhere else, `./install.sh --no-build` installs a build you already made, and `./install.sh --uninstall` removes it.
+It builds Folio in release mode and installs it for your user under `~/.local`: the `folio` binary, its icon and an entry in the app launcher. `git pull` and `./install.sh` again update it. `PREFIX=/some/path ./install.sh` installs somewhere else, `./install.sh --no-build` installs a build you already made, and `./install.sh --uninstall` removes it, leaving your documents and settings in place.
 
 On the first run, Folio asks where to create the workspace, with `~/Documents/Folio` preselected. Any existing folder of documents works too: Folio only adds the hidden `.folio/` folder to it.
 

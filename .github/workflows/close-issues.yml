@@ -1,8 +1,8 @@
 name: close-issues
 
 # GitHub only closes an issue from "Closes #N" when the commit reaches the
-# default branch (`main`, which holds only release builds). This closes it when
-# the commit reaches `dev` instead.
+# default branch (`main`, which only moves at each release). This closes it
+# when the commit reaches `dev` instead.
 on:
   push:
     branches: [dev]

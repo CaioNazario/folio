@@ -1,5 +1,5 @@
-# Lives on main because GitHub reads the Dependabot config only from the default
-# branch. The code, and so every update, is on dev.
+# GitHub reads the Dependabot config only from the default branch (main), so a
+# change here takes effect when the next release reaches main. Updates go to dev.
 version: 2
 updates:
   - package-ecosystem: cargo

@@ -49,14 +49,11 @@ jobs:
           grep -q "^## \[$version\]" CHANGELOG.md
       # Builda o app: binário, AppImage, .deb e .rpm.
       - run: npx tauri build
-      # Tudo o que o job publish usa sai daqui, numa pasta só: os pacotes, as
-      # notas (a seção da versão no CHANGELOG.md, sem o título) e o conteúdo
-      # da `main`. A `main` guarda só o build, como no island-omarchy: o
-      # binário sem símbolos, os ícones, o install.sh (que instala o binário
-      # quando não há código), o README, a LICENSE e um VERSION.
+      # Tudo o que o job publish usa sai daqui, numa pasta só: os pacotes e as
+      # notas (a seção da versão no CHANGELOG.md, sem o título).
       - run: |
           version="${GITHUB_REF_NAME#v}"
-          mkdir -p out/packages out/main/icons
+          mkdir -p out/packages
           cp target/release/bundle/appimage/*.AppImage target/release/bundle/deb/*.deb target/release/bundle/rpm/*.rpm out/packages/
           awk -v v="$version" '
             index($0, "## [" v "]") == 1 { on = 1; next }
@@ -64,19 +61,10 @@ jobs:
             on && /^\[/ { exit }
             on { print }
           ' CHANGELOG.md > out/notes.md
-          install -Dm755 target/release/folio out/main/folio
-          strip out/main/folio
-          cp src-tauri/icons/{32x32,64x64,128x128,128x128@2x,icon}.png src-tauri/icons/icon.svg out/main/icons/
-          cp install.sh README.md LICENSE out/main/
-          echo "$version" > out/main/VERSION
-      # O upload-artifact não preserva a permissão de execução (limitação
-      # documentada). Sem o tar, o binário da `main` chegaria ao publish sem
-      # `+x` e o `install.sh --no-build` falharia.
-      - run: tar -cf release.tar -C out .
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: release
-          path: release.tar
+          path: out
           if-no-files-found: error
 
   # Só publica o que o job build entregou: não instala dependências nem roda
@@ -90,8 +78,7 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           name: release
-      # Desfaz o tar do job build, com as permissões originais.
-      - run: mkdir out && tar -xf release.tar -C out
+          path: out
       # O SHA256SUMS cobre os pacotes de Linux e sobe junto com eles, para o
       # usuário conferir o download com `sha256sum -c`.
       - name: Checksum the packages
@@ -104,37 +91,19 @@ jobs:
           gh release create "$GITHUB_REF_NAME" out/packages/* out/SHA256SUMS \
             --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" \
             --notes-file out/notes.md --verify-tag
-      # Um commit por versão (`build: vX.Y.Z`) e numa história própria, sem os
-      # commits da `dev`. É o que se clona para instalar sem compilar. Na
-      # primeira versão a `main` nasce órfã. Uma tag que não é mais nova que a
-      # `main` (rodada de novo, ou versão antiga) não mexe nela.
-      - name: Update main with the build
+      # A `main` guarda o código da última versão estável: avança até o commit
+      # da tag, sempre por fast-forward (o ruleset da `main` proíbe force push).
+      # Uma tag que a `main` já contém (rodada de novo, ou versão antiga) não
+      # mexe nela; uma `main` que não é ancestral da tag falha a release.
+      - name: Move main to the release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          version="${GITHUB_REF_NAME#v}"
-          gh auth setup-git
-          git init -q repo
-          cd repo
-          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
-          if git ls-remote --exit-code --heads origin main >/dev/null; then
-            git fetch --depth 1 origin main
-            git checkout -q FETCH_HEAD
-            current=$(cat VERSION)
-            newest=$(printf '%s\n' "$current" "$version" | sort -V | tail -1)
-            if [ "$current" = "$version" ] || [ "$newest" != "$version" ]; then
-              echo "main já está na $current; nada a publicar"
-              exit 0
-            fi
-            # .github/ holds the repository automation that lives on main
-            # (the default branch); the build never replaces it.
-            find . -mindepth 1 -maxdepth 1 ! -name .git ! -name .github -exec rm -rf {} +
-          else
-            git checkout -q --orphan main-build
-          fi
-          cp -a ../out/main/. .
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -A
-          git commit -q -m "build: v$version"
-          git push origin HEAD:main
+          status=$(gh api "repos/$GITHUB_REPOSITORY/compare/main...$GITHUB_REF_NAME" --jq .status)
+          case "$status" in
+            identical|behind) echo "main já contém $GITHUB_REF_NAME"; exit 0 ;;
+            ahead) ;;
+            *) echo "::error::main não é ancestral de $GITHUB_REF_NAME ($status)"; exit 1 ;;
+          esac
+          sha=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_REF_NAME" --jq .sha)
+          gh api -X PATCH "repos/$GITHUB_REPOSITORY/git/refs/heads/main" -f sha="$sha" -F force=false

@@ -1,9 +1,9 @@
 name: audit
 
 # Weekly round: a new advisory can appear without any commit, so the check in
-# the `ci` job alone would only notice it on the next push. Lives on main
-# because GitHub runs scheduled workflows only from the default branch; it
-# audits the code on dev.
+# the `ci` job alone would only notice it on the next push. GitHub runs
+# scheduled workflows only from the default branch (main), so a change here
+# takes effect when the next release reaches main; it audits the code on dev.
 on:
   schedule:
     - cron: "0 9 * * 1"

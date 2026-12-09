@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Installs Folio for the current user (Linux): the binary, the icon and a
-# launcher entry. From a clone of the source (the dev branch) it builds Folio
-# first; from a clone of the main branch it installs the binary built there.
+# Installs Folio for the current user (Linux) from a clone of the source: main
+# (the latest stable release) or dev. It builds Folio, then installs the binary,
+# the icon and a launcher entry.
 #
-#   ./install.sh               build (source only) and install
-#   ./install.sh --no-build    install the release binary already built
+#   ./install.sh               build and install
+#   ./install.sh --no-build    install the binary already built in target/release
 #   ./install.sh --uninstall   remove what this script installed
 #
 # PREFIX (default ~/.local) chooses where everything goes.
@@ -21,12 +21,8 @@ OLD_ID=com.caionazario.folio
 OLD_DESKTOP=$PREFIX/share/applications/$OLD_ID.desktop
 ICON_SIZES=(32x32:32x32.png 64x64:64x64.png 128x128:128x128.png 256x256:128x128@2x.png 512x512:icon.png scalable:icon.svg)
 
-# The source has a Cargo workspace; the main branch has only the build.
-if [ -f "$ROOT/Cargo.toml" ]; then
-  SOURCE=1 BUILT=$ROOT/target/release/folio ICON_DIR=$ROOT/src-tauri/icons
-else
-  SOURCE=0 BUILT=$ROOT/folio ICON_DIR=$ROOT/icons
-fi
+BUILT=$ROOT/target/release/folio
+ICON_DIR=$ROOT/src-tauri/icons
 
 fail() {
   echo "install.sh: $*" >&2
@@ -39,19 +35,13 @@ require() {
   done
 }
 
-# Building needs WebKitGTK's development files; running needs only the library.
+# Building needs WebKitGTK's development files.
 check_webkit() {
-  if [ "$SOURCE" = 1 ]; then
-    ! command -v pkg-config >/dev/null || pkg-config --exists webkit2gtk-4.1 ||
-      fail "WebKitGTK 4.1 not found (Arch: webkit2gtk-4.1, Debian/Ubuntu: libwebkit2gtk-4.1-dev)"
-    return 0
-  fi
-  ! command -v ldconfig >/dev/null || ldconfig -p | grep 'libwebkit2gtk-4\.1\.so' >/dev/null ||
-    fail "WebKitGTK 4.1 not found (Arch: webkit2gtk-4.1, Debian/Ubuntu: libwebkit2gtk-4.1-0)"
+  ! command -v pkg-config >/dev/null || pkg-config --exists webkit2gtk-4.1 ||
+    fail "WebKitGTK 4.1 not found (Arch: webkit2gtk-4.1, Debian/Ubuntu: libwebkit2gtk-4.1-dev)"
 }
 
 build() {
-  [ "$SOURCE" = 1 ] || return 0
   require cargo npm
   cd "$ROOT"
   [ -d node_modules ] || npm ci
@@ -119,7 +109,7 @@ uninstall_app() {
 [ "$(uname -s)" = Linux ] || fail "only Linux is supported for now"
 case "${1:-}" in
   "") check_webkit && build && install_app ;;
-  --no-build) check_webkit && install_app ;;
+  --no-build) install_app ;;
   --uninstall) uninstall_app ;;
   *) sed -n '2,10p' "$0"; exit 2 ;;
 esac
