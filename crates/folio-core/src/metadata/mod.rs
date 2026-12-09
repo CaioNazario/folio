@@ -19,6 +19,7 @@ use crate::readers::{
     ReadError, docx_check_inflated, read_docx_metadata, read_md, read_pdf_metadata,
 };
 use crate::size_limit::{MAX_DOCUMENT_BYTES, read_capped};
+use crate::tables::{TableLimits, table_metadata};
 use crate::workspace::Workspace;
 use crate::{Error, Result};
 
@@ -43,6 +44,17 @@ impl Workspace {
 
     /// The metadata of `doc` from the cache, extracted again when its file
     /// changed since.
+    /// Keeps the number of rows of a table in its cached metadata, as long
+    /// as the file is as `facts` say.
+    pub(crate) fn record_table_rows(&self, id: Uuid, facts: &FileFacts, rows: u32) -> Result<()> {
+        let Some(mut metadata) = self.document_metadata(id)? else {
+            return Ok(());
+        };
+        metadata.extra.insert("rows".to_string(), rows.into());
+        let conn = self.conn();
+        store::save(&conn, id, facts, &metadata).map_err(|e| self.db_error(e))
+    }
+
     fn cached_metadata(&self, doc: &Document) -> Result<Metadata> {
         let full = doc.path.resolve(self.root());
         let facts = FileFacts::read(&full)?;
@@ -60,9 +72,8 @@ impl Workspace {
 /// above it they are empty, since reading it is what the limit refuses
 /// (spec 04, "Arquivo acima do limite").
 fn read_metadata(path: &Path, format: Format, id: Uuid, limit: u64) -> Result<Metadata> {
-    // An image is read by path, from its header: the limit does not apply.
-    if matches!(format, Format::Jpeg | Format::Png) {
-        return Ok(image_metadata(path, format));
+    if let Some(metadata) = read_by_path(path, format) {
+        return metadata;
     }
     let file = File::open(path).map_err(|e| Error::io(path, e))?;
     let bytes = match read_capped(file, path, limit) {
@@ -73,6 +84,21 @@ fn read_metadata(path: &Path, format: Format, id: Uuid, limit: u64) -> Result<Me
         docx_check_inflated(&bytes, limit).map_err(|e| Error::read(id, e))?;
     }
     extract(format, &bytes).map_err(|e| Error::read(id, e))
+}
+
+/// The metadata of an image or a table, read from the start of the file by
+/// path, so the size limit does not apply; `None` for the other formats.
+fn read_by_path(path: &Path, format: Format) -> Option<Result<Metadata>> {
+    match format {
+        Format::Jpeg | Format::Png => Some(Ok(image_metadata(path, format))),
+        Format::Csv => {
+            let tsv = path
+                .extension()
+                .is_some_and(|e| e.eq_ignore_ascii_case("tsv"));
+            Some(table_metadata(path, tsv, TableLimits::default()).map_err(|e| Error::io(path, e)))
+        }
+        _ => None,
+    }
 }
 
 /// The metadata of a file in `format`, read from its `bytes`.
@@ -302,5 +328,25 @@ mod tests {
         let metadata = workspace.document_metadata(png).unwrap();
 
         assert_eq!(metadata, Some(Metadata::default()));
+    }
+
+    #[test]
+    fn csv_metadata_has_columns_separator_encoding_and_header() {
+        let env = TestEnv::new();
+        let workspace = env.open_workspace();
+        let csv = indexed(&workspace, "Dados.csv", b"name;city\nAna;Rio\n");
+
+        let metadata = workspace.document_metadata(csv).unwrap().unwrap();
+
+        assert_eq!(metadata.pages, None);
+        assert_eq!(
+            serde_json::Value::Object(metadata.extra),
+            serde_json::json!({
+                "columns": 2,
+                "separator": "Semicolon",
+                "encoding": "Utf8",
+                "header": true,
+            })
+        );
     }
 }

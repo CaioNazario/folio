@@ -1,0 +1,26 @@
+//! CSV and TSV tables, read in pieces (spec 12): the file is never loaded
+//! whole, so its size does not limit it.
+
+mod chunk;
+mod commands;
+mod encoding;
+mod feed;
+mod header;
+mod index;
+mod limits;
+mod probe;
+mod rows;
+mod separator;
+mod session;
+mod settings;
+mod summary;
+mod types;
+mod wide;
+
+pub use encoding::TableEncoding;
+pub use limits::TableLimits;
+pub use rows::TableCell;
+pub use separator::TableSeparator;
+pub use session::TableSessions;
+pub(crate) use summary::table_metadata;
+pub use types::{TableInfo, TableRows};

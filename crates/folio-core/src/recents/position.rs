@@ -17,6 +17,8 @@ pub enum ReadingPosition {
     Page { page: u32 },
     /// Fraction of the scroll, from 0 to 1 (MD, TXT).
     Scroll { fraction: f64 },
+    /// First visible data row, from 1 (CSV, TSV).
+    Row { row: u32 },
 }
 
 impl ReadingPosition {
@@ -28,6 +30,7 @@ impl ReadingPosition {
             (Self::Scroll { fraction }, Format::Md | Format::Txt) => {
                 (0.0..=1.0).contains(&fraction)
             }
+            (Self::Row { row }, Format::Csv) => row >= 1,
             _ => false,
         }
     }
@@ -37,6 +40,7 @@ impl ReadingPosition {
         match self {
             Self::Page { page } => f64::from(page),
             Self::Scroll { fraction } => fraction,
+            Self::Row { row } => f64::from(row),
         }
     }
 
@@ -45,8 +49,9 @@ impl ReadingPosition {
         match format {
             Format::Pdf | Format::Docx => Some(Self::Page { page: value as u32 }),
             Format::Md | Format::Txt => Some(Self::Scroll { fraction: value }),
+            Format::Csv => Some(Self::Row { row: value as u32 }),
             // These formats never save a position.
-            Format::Csv | Format::Jpeg | Format::Png => None,
+            Format::Jpeg | Format::Png => None,
         }
     }
 }
@@ -193,5 +198,56 @@ mod tests {
             assert!(matches!(page, Err(Error::InvalidPosition)));
             assert_eq!(workspace.position(id).unwrap(), None);
         }
+    }
+
+    #[test]
+    fn saves_and_restores_row_position_for_csv() {
+        let env = TestEnv::new();
+        let workspace = env.open_workspace();
+        let csv = opened(&workspace, "Dados.csv", b"a,b\n1,2\n");
+
+        workspace
+            .save_position(csv, ReadingPosition::Row { row: 42 })
+            .unwrap();
+
+        assert_eq!(
+            workspace.position(csv).unwrap(),
+            Some(ReadingPosition::Row { row: 42 })
+        );
+    }
+
+    #[test]
+    fn rejects_row_position_for_non_csv_document() {
+        let env = TestEnv::new();
+        let workspace = env.open_workspace();
+        let pdf = opened(&workspace, "Livro.pdf", b"%PDF-1.7\n");
+
+        let result = workspace.save_position(pdf, ReadingPosition::Row { row: 1 });
+
+        assert!(matches!(result, Err(Error::InvalidPosition)));
+    }
+
+    #[test]
+    fn rejects_row_position_below_one_for_csv() {
+        let env = TestEnv::new();
+        let workspace = env.open_workspace();
+        let csv = opened(&workspace, "Dados.csv", b"a,b\n");
+
+        let result = workspace.save_position(csv, ReadingPosition::Row { row: 0 });
+
+        assert!(matches!(result, Err(Error::InvalidPosition)));
+    }
+
+    #[test]
+    fn rejects_page_and_scroll_position_for_csv() {
+        let env = TestEnv::new();
+        let workspace = env.open_workspace();
+        let csv = opened(&workspace, "Dados.csv", b"a,b\n");
+
+        let page = workspace.save_position(csv, ReadingPosition::Page { page: 1 });
+        let scroll = workspace.save_position(csv, ReadingPosition::Scroll { fraction: 0.5 });
+
+        assert!(matches!(page, Err(Error::InvalidPosition)));
+        assert!(matches!(scroll, Err(Error::InvalidPosition)));
     }
 }

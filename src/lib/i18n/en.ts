@@ -356,6 +356,7 @@ export const en = {
     TrashItemNotFound: 'This item is no longer in the trash',
     TooLarge: 'This document is too large for Folio to open (limit {{limit}})',
     InvalidPosition: 'The reading position does not match this document',
+    DocumentChanged: 'The file changed while it was open.',
     MoveIntoItself: 'A folder cannot be moved into itself',
     InvalidName: {
       Empty: 'The name cannot be empty',

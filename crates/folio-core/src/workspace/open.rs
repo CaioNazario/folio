@@ -11,6 +11,7 @@ use crate::ids::IdGenerator;
 use crate::integrity::WorkspaceGuard;
 use crate::paths::{Location, RelativePath};
 use crate::services::Services;
+use crate::tables::TableSessions;
 use crate::workspace::icons;
 use crate::workspace::meta::{Meta, load_or_create_meta};
 use crate::workspace::schema::MIGRATIONS;
@@ -30,6 +31,8 @@ pub struct Workspace {
     // Declared before the guard: fields drop in order, so the database
     // closes before the lock is released.
     conn: Mutex<Connection>,
+    /// The tables being read (spec 12).
+    pub(crate) tables: TableSessions,
     guard: WorkspaceGuard,
 }
 
@@ -63,6 +66,7 @@ impl Workspace {
             ids: services.ids.clone(),
             clock: services.clock.clone(),
             conn: Mutex::new(db.conn),
+            tables: TableSessions::default(),
             guard,
         }
     }

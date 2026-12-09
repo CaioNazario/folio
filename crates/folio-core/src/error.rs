@@ -145,6 +145,9 @@ pub enum Error {
     /// limit.
     #[error("the image is larger than {max_megapixels} megapixels")]
     ImageTooLarge { max_megapixels: u32 },
+    /// The file of a table changed while it was open (spec 12).
+    #[error("document {0} changed while it was open")]
+    DocumentChanged(uuid::Uuid),
 }
 
 impl Error {

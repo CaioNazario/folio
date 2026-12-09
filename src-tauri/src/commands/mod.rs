@@ -39,6 +39,10 @@ macro_rules! command_list {
             $crate::commands::documents::follow_link,
             $crate::commands::documents::open_external_link,
             $crate::commands::documents::save_position,
+            $crate::commands::tables::open_table,
+            $crate::commands::tables::table_rows,
+            $crate::commands::tables::set_table_header,
+            $crate::commands::tables::close_table,
             $crate::commands::document_ops::rename_document,
             $crate::commands::document_ops::trash_document,
             $crate::commands::sharing::show_document_in_folder,
@@ -78,6 +82,7 @@ pub mod library;
 pub mod preferences;
 pub mod sharing;
 pub mod storage;
+pub mod tables;
 pub mod trash;
 pub mod workspace;
 

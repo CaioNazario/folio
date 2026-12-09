@@ -107,6 +107,12 @@ pub const MIGRATIONS: &[&str] = &[
          deleted_at INTEGER NOT NULL
      );
      CREATE INDEX trash_by_deleted_at ON trash (deleted_at);",
+    // Spec 12: what the user chose for a table, per document.
+    "CREATE TABLE table_settings (
+         document_id TEXT PRIMARY KEY NOT NULL
+             REFERENCES documents (id) ON DELETE CASCADE,
+         has_header INTEGER NOT NULL
+     );",
 ];
 
 #[cfg(test)]

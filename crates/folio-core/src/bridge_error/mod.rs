@@ -140,6 +140,10 @@ pub enum BridgeError {
     ImageTooLarge {
         max_megapixels: u32,
     },
+    /// The file of a table changed while it was open; `id` is the document.
+    DocumentChanged {
+        id: String,
+    },
 }
 
 mod convert;

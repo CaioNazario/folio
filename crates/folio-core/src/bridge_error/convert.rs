@@ -57,6 +57,7 @@ fn document_only(error: &Error) -> Option<BridgeError> {
         Error::DocumentNotFound(id) => BridgeError::DocumentNotFound { id: id.to_string() },
         Error::InvalidDocument(id) => BridgeError::InvalidDocument { id: id.to_string() },
         Error::ReadFailed(id) => BridgeError::ReadFailed { id: id.to_string() },
+        Error::DocumentChanged(id) => BridgeError::DocumentChanged { id: id.to_string() },
         Error::PasswordRequired(id) => BridgeError::PasswordRequired { id: id.to_string() },
         Error::WrongPassword(id) => BridgeError::WrongPassword { id: id.to_string() },
         Error::TrashItemNotFound(id) => BridgeError::TrashItemNotFound { id: id.to_string() },

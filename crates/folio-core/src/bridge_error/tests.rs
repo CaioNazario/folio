@@ -304,3 +304,13 @@ fn bridge_error_of_no_workspace_open_has_only_kind() {
         json!({ "kind": "NoWorkspaceOpen" })
     );
 }
+
+#[test]
+fn bridge_error_of_document_changed_carries_document_id() {
+    let id = uuid::Uuid::from_u128(7);
+
+    assert_eq!(
+        bridged(Error::DocumentChanged(id)),
+        json!({ "kind": "DocumentChanged", "id": "00000000-0000-0000-0000-000000000007" })
+    );
+}
