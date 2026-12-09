@@ -364,6 +364,7 @@ export const pt = {
     NewerDatabase: 'Este workspace foi aberto por uma versão mais nova do Folio. Atualize o app para abri-lo.',
     Database: 'Não foi possível acessar o banco de dados em {{path}}',
     Io: 'Não foi possível acessar {{path}}',
+    ImageTooLarge: 'Esta imagem é grande demais para o Folio abrir (máximo de {{maxMegapixels}} megapixels)',
   } satisfies ErrorMessages,
 }
 

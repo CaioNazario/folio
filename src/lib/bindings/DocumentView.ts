@@ -23,4 +23,8 @@ conversionTargets: Array<Format>,
 /**
  * Where the user stopped reading it, if anywhere (spec 06).
  */
-position: ReadingPosition | null, };
+position: ReadingPosition | null, 
+/**
+ * Pixels of an image, after the EXIF orientation (spec 13).
+ */
+width: number | null, height: number | null, };

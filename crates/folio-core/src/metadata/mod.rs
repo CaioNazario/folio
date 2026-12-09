@@ -3,6 +3,9 @@
 
 mod store;
 
+#[cfg(test)]
+mod image_tests;
+
 use std::fs::File;
 use std::path::Path;
 
@@ -10,6 +13,7 @@ use uuid::Uuid;
 
 use crate::documents::file_facts::FileFacts;
 use crate::documents::{Document, Format};
+use crate::images::image_metadata;
 use crate::model::Metadata;
 use crate::readers::{
     ReadError, docx_check_inflated, read_docx_metadata, read_md, read_pdf_metadata,
@@ -56,6 +60,10 @@ impl Workspace {
 /// above it they are empty, since reading it is what the limit refuses
 /// (spec 04, "Arquivo acima do limite").
 fn read_metadata(path: &Path, format: Format, id: Uuid, limit: u64) -> Result<Metadata> {
+    // An image is read by path, from its header: the limit does not apply.
+    if matches!(format, Format::Jpeg | Format::Png) {
+        return Ok(image_metadata(path, format));
+    }
     let file = File::open(path).map_err(|e| Error::io(path, e))?;
     let bytes = match read_capped(file, path, limit) {
         Err(Error::TooLarge { .. }) => return Ok(Metadata::default()),

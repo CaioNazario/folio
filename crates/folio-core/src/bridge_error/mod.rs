@@ -13,8 +13,8 @@ use crate::workspace::InvalidName;
 
 /// An [`Error`] as data the UI turns into a message in its own language.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
-#[serde(tag = "kind")]
-#[ts(export)]
+#[serde(tag = "kind", rename_all_fields = "camelCase")]
+#[ts(export, rename_all_fields = "camelCase")]
 pub enum BridgeError {
     AlreadyExists {
         path: String,
@@ -135,6 +135,10 @@ pub enum BridgeError {
     /// An operating system error; its detail goes to the log.
     Io {
         path: String,
+    },
+    /// The image is above the pixel limit; `max_megapixels` is that limit.
+    ImageTooLarge {
+        max_megapixels: u32,
     },
 }
 

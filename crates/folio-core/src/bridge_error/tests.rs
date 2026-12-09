@@ -33,6 +33,18 @@ fn bridges_too_large() {
 }
 
 #[test]
+fn bridges_image_too_large_with_max_megapixels() {
+    let error = Error::ImageTooLarge {
+        max_megapixels: 100,
+    };
+
+    assert_eq!(
+        bridged(error),
+        json!({ "kind": "ImageTooLarge", "maxMegapixels": 100 })
+    );
+}
+
+#[test]
 fn bridges_trash_item_not_found_with_its_id() {
     let id = uuid::Uuid::nil();
 

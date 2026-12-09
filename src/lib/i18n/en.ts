@@ -363,5 +363,6 @@ export const en = {
     NewerDatabase: 'This workspace was opened by a newer version of Folio. Update the app to open it.',
     Database: 'Could not access the database at {{path}}',
     Io: 'Could not access {{path}}',
+    ImageTooLarge: 'This image is too large for Folio to open (maximum of {{maxMegapixels}} megapixels)',
   },
 } satisfies Resources

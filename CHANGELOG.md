@@ -7,6 +7,7 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 ### Added
 
 - CSV, TSV, JPEG and PNG files are now recognized as documents: they show up in the workspace, the Inbox and the search (with format filters), though they cannot be opened yet.
+- Image properties: JPEG and PNG show their size, and JPEG photos also show the camera and the date taken (as on the camera clock). The location stored in a photo is never read. Images above 100 megapixels are refused with a clear message instead of freezing the app.
 
 ### Changed
 

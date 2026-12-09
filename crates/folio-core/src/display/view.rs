@@ -8,6 +8,7 @@ use uuid::Uuid;
 
 use crate::Result;
 use crate::documents::{Document, Format};
+use crate::images::displayed_size;
 use crate::paths::RelativePath;
 use crate::recents::ReadingPosition;
 use crate::workspace::Workspace;
@@ -27,19 +28,36 @@ pub struct DocumentView {
     pub conversion_targets: Vec<Format>,
     /// Where the user stopped reading it, if anywhere (spec 06).
     pub position: Option<ReadingPosition>,
+    /// Pixels of an image, after the EXIF orientation (spec 13).
+    pub width: Option<u32>,
+    pub height: Option<u32>,
 }
 
 impl Workspace {
     /// The document `id` with what the view shows around its content.
     pub fn document_view(&self, id: Uuid) -> Result<DocumentView> {
         let document = self.document(id)?;
+        let size = self.displayed_size(&document)?;
         Ok(DocumentView {
+            width: size.map(|(width, _)| width),
+            height: size.map(|(_, height)| height),
             folders: folder_names(&document.path),
             derived: self.converted_from(id)?.is_some(),
             conversion_targets: conversion_targets(&document),
             position: self.position(id)?,
             document,
         })
+    }
+}
+
+impl Workspace {
+    /// The oriented pixel size of the image `document`; none for any other
+    /// document (spec 13).
+    fn displayed_size(&self, document: &Document) -> Result<Option<(u32, u32)>> {
+        if !document.valid {
+            return Ok(None);
+        }
+        displayed_size(&document.path.resolve(self.root()), document.format)
     }
 }
 
@@ -70,7 +88,9 @@ pub(super) fn folder_names(path: &RelativePath) -> Vec<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::Error;
     use crate::documents::test_docs::write_doc;
+    use crate::images::test_images::{Exif, jpeg, png, png_declaring};
     use crate::workspace::test_env::TestEnv;
 
     fn indexed(workspace: &Workspace, path: &str, content: &[u8]) -> Uuid {
@@ -168,5 +188,81 @@ mod tests {
             [csv, jpeg, png].map(|id| workspace.document_view(id).unwrap().conversion_targets);
 
         assert_eq!(targets, [[], [], []]);
+    }
+
+    fn view_of(workspace: &Workspace, name: &str, content: &[u8]) -> Result<DocumentView> {
+        workspace.document_view(indexed(workspace, name, content))
+    }
+
+    #[test]
+    fn document_view_of_jpeg_has_rotated_width_and_height() {
+        let env = TestEnv::new();
+        let workspace = env.open_workspace();
+        let exif = Exif {
+            orientation: Some(6),
+            ..Exif::default()
+        };
+
+        let view = view_of(&workspace, "Foto.jpg", &jpeg(4, 3, Some(&exif))).unwrap();
+
+        assert_eq!((view.width, view.height), (Some(3), Some(4)));
+    }
+
+    #[test]
+    fn document_view_of_png_has_width_and_height() {
+        let env = TestEnv::new();
+        let workspace = env.open_workspace();
+
+        let view = view_of(&workspace, "Logo.png", &png(5, 2)).unwrap();
+
+        assert_eq!((view.width, view.height), (Some(5), Some(2)));
+    }
+
+    #[test]
+    fn document_view_of_non_image_has_no_dimensions() {
+        let env = TestEnv::new();
+        let workspace = env.open_workspace();
+
+        let view = view_of(&workspace, "Nota.txt", b"texto").unwrap();
+
+        assert_eq!((view.width, view.height), (None, None));
+    }
+
+    #[test]
+    fn document_view_of_image_above_limit_fails_with_image_too_large() {
+        let env = TestEnv::new();
+        let workspace = env.open_workspace();
+
+        let result = view_of(&workspace, "Imensa.png", &png_declaring(50_000, 50_000));
+
+        assert!(matches!(
+            result,
+            Err(Error::ImageTooLarge {
+                max_megapixels: 100
+            })
+        ));
+    }
+
+    #[test]
+    fn document_view_of_corrupt_image_has_no_dimensions_and_does_not_fail() {
+        let env = TestEnv::new();
+        let workspace = env.open_workspace();
+
+        let view = view_of(&workspace, "Quebrada.jpg", b"\xff\xd8\xff\x01garbage").unwrap();
+
+        assert_eq!((view.width, view.height), (None, None));
+    }
+
+    #[test]
+    fn image_has_no_saved_reading_position() {
+        let env = TestEnv::new();
+        let workspace = env.open_workspace();
+        let id = indexed(&workspace, "Logo.png", &png(2, 2));
+        workspace.record_opened(id).unwrap();
+
+        let saved = workspace.save_position(id, ReadingPosition::Scroll { fraction: 0.5 });
+
+        assert!(matches!(saved, Err(Error::InvalidPosition)));
+        assert_eq!(workspace.document_view(id).unwrap().position, None);
     }
 }

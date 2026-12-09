@@ -9,6 +9,7 @@ use std::path::Path;
 use uuid::Uuid;
 
 use crate::documents::Format;
+use crate::images::check_image_limit;
 use crate::readers::{docx_check_inflated, docx_package_bytes};
 use crate::size_limit::{MAX_DOCUMENT_BYTES, read_capped};
 use crate::workspace::Workspace;
@@ -19,6 +20,8 @@ impl Workspace {
     /// protected DOCX.
     pub fn document_bytes(&self, id: Uuid, password: Option<&str>) -> Result<Vec<u8>> {
         let (doc, file, full) = self.open_valid(id)?;
+        // The pixel limit comes before the byte limit (spec 13).
+        check_image_limit(&full, doc.format)?;
         let limit = MAX_DOCUMENT_BYTES;
         reader_bytes(file, &full, doc.format, password, id.into(), limit)
     }
@@ -49,6 +52,7 @@ mod tests {
     use super::*;
     use crate::Error;
     use crate::documents::test_docs::write_doc;
+    use crate::images::test_images::{png, png_declaring};
     use crate::readers::read_docx;
     use crate::readers::test_docx::docx;
     use crate::workspace::test_env::TestEnv;
@@ -172,5 +176,41 @@ mod tests {
             workspace.document_bytes(doc, Some("folio")).unwrap(),
             content
         );
+    }
+
+    #[test]
+    fn document_bytes_of_image_are_the_file_bytes() {
+        let env = TestEnv::new();
+        let workspace = env.open_workspace();
+        let content = png(3, 2);
+        let doc = indexed(&workspace, "Logo.png", &content);
+
+        assert_eq!(workspace.document_bytes(doc, None).unwrap(), content);
+    }
+
+    #[test]
+    fn document_bytes_of_image_above_limit_fails_with_image_too_large() {
+        let env = TestEnv::new();
+        let workspace = env.open_workspace();
+        let doc = indexed(&workspace, "Imensa.png", &png_declaring(50_000, 50_000));
+
+        let result = workspace.document_bytes(doc, None);
+
+        assert!(matches!(
+            result,
+            Err(Error::ImageTooLarge {
+                max_megapixels: 100
+            })
+        ));
+    }
+
+    #[test]
+    fn document_bytes_of_exactly_100_megapixels_png_are_returned() {
+        let env = TestEnv::new();
+        let workspace = env.open_workspace();
+        let content = png_declaring(10_000, 10_000);
+        let doc = indexed(&workspace, "Limite.png", &content);
+
+        assert_eq!(workspace.document_bytes(doc, None).unwrap(), content);
     }
 }

@@ -14,6 +14,7 @@ mod error;
 pub mod favorites;
 pub mod folio_trash;
 pub mod ids;
+pub mod images;
 pub mod inbox;
 pub mod indexing;
 pub mod integrity;

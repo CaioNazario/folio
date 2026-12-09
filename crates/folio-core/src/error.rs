@@ -141,6 +141,10 @@ pub enum Error {
         #[source]
         source: io::Error,
     },
+    /// An image above the pixel limit (spec 13); `max_megapixels` is that
+    /// limit.
+    #[error("the image is larger than {max_megapixels} megapixels")]
+    ImageTooLarge { max_megapixels: u32 },
 }
 
 impl Error {
