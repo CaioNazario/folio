@@ -289,9 +289,9 @@ mod tests {
     fn new_formats_have_empty_metadata() {
         let env = TestEnv::new();
         let workspace = env.open_workspace();
-        let csv = indexed(&workspace, "Dados.csv", FRONT_MATTER);
+        let png = indexed(&workspace, "Foto.png", b"\x89PNG\r\n\x1a\n");
 
-        let metadata = workspace.document_metadata(csv).unwrap();
+        let metadata = workspace.document_metadata(png).unwrap();
 
         assert_eq!(metadata, Some(Metadata::default()));
     }
