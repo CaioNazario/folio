@@ -12,7 +12,7 @@ export type PropertyRow = { label: string; value: string; mono: boolean }
 
 type Formatter = ReturnType<typeof useFormat>
 
-const KNOWN_EXTRA = ['creator', 'producer', 'version', 'comments', 'revision'] as const
+const KNOWN_EXTRA = ['creator', 'producer', 'version', 'comments', 'revision', 'camera'] as const
 type KnownExtra = (typeof KNOWN_EXTRA)[number]
 
 function row(label: string, value: string | null, mono = false): PropertyRow | null {
@@ -23,9 +23,19 @@ function present(rows: (PropertyRow | null)[]): PropertyRow[] {
   return rows.filter((item): item is PropertyRow => item !== null)
 }
 
-function fullDate(format: Formatter, ms: number | null): string | null {
-  return ms === null ? null : format.fullDateTime(new Date(ms))
+function fullDate(format: Formatter, ms: number | null, utc = false): string | null {
+  if (ms === null) return null
+  return utc ? format.fullDateTimeUtc(new Date(ms)) : format.fullDateTime(new Date(ms))
 }
+
+// "4032 × 3024", from the image's `extra.width` and `extra.height`.
+function dimensions(extra: Metadata['extra'], format: Formatter): string | null {
+  const { width, height } = extra
+  if (typeof width !== 'number' || typeof height !== 'number') return null
+  return `${format.number(width)} × ${format.number(height)}`
+}
+
+const IMAGE_SIZE_KEYS = ['width', 'height']
 
 export function fileRows({ document, location }: DocumentProperties, t: TFunction, format: Formatter): PropertyRow[] {
   return present([
@@ -38,17 +48,21 @@ export function fileRows({ document, location }: DocumentProperties, t: TFunctio
   ])
 }
 
-export function metadataRows(metadata: Metadata, t: TFunction, format: Formatter): PropertyRow[] {
+// `photo`: an image, whose date is shown without a time zone conversion.
+export function metadataRows(metadata: Metadata, t: TFunction, format: Formatter, photo = false): PropertyRow[] {
   const pages = metadata.pages === null ? null : format.number(metadata.pages)
   return present([
     row(t('document.propertiesDialog.title'), metadata.title),
     row(t('document.propertiesDialog.author'), metadata.author),
     row(t('document.propertiesDialog.subject'), metadata.subject),
     row(t('document.propertiesDialog.keywords'), metadata.keywords.join(', ')),
-    row(t('document.propertiesDialog.created'), fullDate(format, metadata.createdAt), true),
+    row(t('document.propertiesDialog.created'), fullDate(format, metadata.createdAt, photo), true),
     row(t('document.propertiesDialog.modified'), fullDate(format, metadata.modifiedAt), true),
+    row(t('document.propertiesDialog.dimensions'), dimensions(metadata.extra, format), true),
     row(t('document.propertiesDialog.pages'), pages, true),
-    ...Object.entries(metadata.extra).map(([key, value]) => row(extraLabel(key, t), extraText(value))),
+    ...Object.entries(metadata.extra)
+      .filter(([key]) => !IMAGE_SIZE_KEYS.includes(key))
+      .map(([key, value]) => row(extraLabel(key, t), extraText(value))),
   ])
 }
 

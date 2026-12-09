@@ -74,3 +74,9 @@ const FULL_DATE_TIME_OPTIONS: Intl.DateTimeFormatOptions = { dateStyle: 'medium'
 export function formatFullDateTime(date: Date, language: ActiveLanguage): string {
   return new Intl.DateTimeFormat(language, FULL_DATE_TIME_OPTIONS).format(date)
 }
+
+// The same, in UTC: a photo's date holds the camera's clock numbers as if
+// they were UTC, so no time zone is applied (specs/13-imagens.md).
+export function formatFullDateTimeUtc(date: Date, language: ActiveLanguage): string {
+  return new Intl.DateTimeFormat(language, { ...FULL_DATE_TIME_OPTIONS, timeZone: 'UTC' }).format(date)
+}

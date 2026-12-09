@@ -48,7 +48,7 @@ function FileBlock({ properties }: { properties: DocumentProperties }) {
 function MetadataBlock({ properties: { document, metadata } }: { properties: DocumentProperties }) {
   const { t } = useTranslation()
   const format = useFormat()
-  const rows = metadata ? metadataRows(metadata, t, format) : []
+  const rows = metadata ? metadataRows(metadata, t, format, document.format === 'jpeg' || document.format === 'png') : []
   const note = metadataNote(document, metadata, rows)
   const notes = {
     invalid: t('document.stage.invalid', { format: document.format.toUpperCase() }),

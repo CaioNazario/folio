@@ -3,8 +3,10 @@ import { errorMessage } from '@/lib/i18n/errors'
 import { hasSystemFileActions } from '@/lib/platform'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
+import { ImageDisplay } from '@/features/image/ImageDisplay'
 import type { Pages } from '../paged/types'
 import type { DocumentActions, DocumentFormat, Reading, StageContent } from '../types'
+import { imageSize } from '../documentData'
 import { useDelayedFlag } from '../useDelayedFlag'
 import { MarkdownDisplay } from './MarkdownDisplay'
 import { Page } from './Page'
@@ -23,6 +25,7 @@ type StageBodyProps = {
   content: StageContent
   format: DocumentFormat
   zoom: number
+  onZoom: (zoom: number) => void
   wholePage: boolean
   reading: Reading
   onPages: (pages: Pages) => void
@@ -30,19 +33,24 @@ type StageBodyProps = {
 }
 
 // What the reading area shows for each stage state.
-export function StageBody({ content, format, zoom, wholePage, reading, onPages, actions }: StageBodyProps) {
+export function StageBody({ content, format, zoom, onZoom, wholePage, reading, onPages, actions }: StageBodyProps) {
   const { t } = useTranslation()
   const showLoading = useDelayedFlag(content.status === 'loading', LOADING_DELAY_MS)
   const showInFolder = hasSystemFileActions() ? <Button onClick={actions.onShowInFolder}>{t('document.showInFolder')}</Button> : null
+  const invalidMessage = <StageMessage actions={showInFolder}>{t('document.stage.invalid', { format: format.toUpperCase() })}</StageMessage>
   switch (content.status) {
     case 'loading':
       return showLoading ? <StageMessage>{t('document.stage.loading')}</StageMessage> : null
     case 'invalid':
-      return <StageMessage actions={showInFolder}>{t('document.stage.invalid', { format: format.toUpperCase() })}</StageMessage>
+      return invalidMessage
     case 'notDisplayable':
       return <StageMessage actions={showInFolder}>{t('document.stage.notDisplayable')}</StageMessage>
     case 'tooLarge':
       return <StageMessage actions={showInFolder}>{errorMessage({ kind: 'TooLarge', limit: content.limit })}</StageMessage>
+    case 'imageTooLarge':
+      return <StageMessage actions={showInFolder}>{errorMessage({ kind: 'ImageTooLarge', maxMegapixels: content.maxMegapixels })}</StageMessage>
+    case 'image':
+      return <ImageDisplay bytes={content.bytes} format={format} size={imageSize(content)} zoom={zoom} onZoom={onZoom} invalid={invalidMessage} />
     case 'password':
       return <PasswordPrompt wrong={content.wrong} onSubmit={actions.onPassword} />
     case 'notFound':

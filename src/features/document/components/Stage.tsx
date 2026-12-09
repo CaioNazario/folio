@@ -6,6 +6,7 @@ import type { DocumentActions, DocumentFormat, Reading, StageContent } from '../
 import { usePinchZoom } from '../usePinchZoom'
 import type { ReaderState } from '../useReaderState'
 import type { FullscreenBars } from '../useFullscreenBars'
+import { imageSize } from '../documentData'
 import { StageBody } from './StageBody'
 import { StageToolbar } from './StageToolbar'
 
@@ -45,7 +46,7 @@ export function Stage({ content, format, reading, reader, actions, bars }: Stage
         )}
       >
         {!reader.fullscreen && (
-          <StageToolbar reader={reader} pages={pages} />
+          <StageToolbar reader={reader} pages={pages} image={content.status === 'image' ? imageSize(content) : null} />
         )}
         {truncated && (
           <p role="note" className="m-0 border-b border-line-3 px-3 py-1.5 text-[12px] text-tx-8">
@@ -61,6 +62,7 @@ export function Stage({ content, format, reading, reader, actions, bars }: Stage
             content={content}
             format={format}
             zoom={reader.zoom}
+            onZoom={reader.setZoom}
             wholePage={reader.fullscreen}
             reading={reading}
             onPages={onPages}

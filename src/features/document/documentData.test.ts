@@ -1,17 +1,40 @@
 import { expect, it, vi } from 'vitest'
-import { loadContent, type ContentSource } from './documentData'
+import { failedContent, loadContent, type ContentSource } from './documentData'
 
 const source = (): ContentSource => ({ text: vi.fn(), markdown: vi.fn(), bytes: vi.fn() }) as unknown as ContentSource
 
-it('shows csv, jpeg and png as not displayable yet without reading them', async () => {
-  for (const format of ['csv', 'jpeg', 'png'] as const) {
-    const content = source()
-    expect(await loadContent({ format, valid: true }, content)).toEqual({ status: 'notDisplayable' })
-    expect(content.bytes).not.toHaveBeenCalled()
-    expect(content.text).not.toHaveBeenCalled()
-  }
+it('shows csv as not displayable yet without reading it', async () => {
+  const content = source()
+  expect(await loadContent({ format: 'csv', valid: true }, content)).toEqual({ status: 'notDisplayable' })
+  expect(content.bytes).not.toHaveBeenCalled()
+  expect(content.text).not.toHaveBeenCalled()
 })
 
 it('shows an invalid csv as invalid', async () => {
   expect(await loadContent({ format: 'csv', valid: false }, source())).toEqual({ status: 'invalid' })
+})
+
+it('loads the bytes of a jpeg or png with the dimensions the core read', async () => {
+  const bytes = new ArrayBuffer(4)
+  for (const format of ['jpeg', 'png'] as const) {
+    const content = source()
+    vi.mocked(content.bytes).mockResolvedValue(bytes)
+    expect(await loadContent({ format, valid: true, width: 40, height: 30 }, content)).toEqual({ status: 'image', bytes, width: 40, height: 30 })
+  }
+})
+
+it('keeps an image without dimensions displayable', async () => {
+  const content = source()
+  vi.mocked(content.bytes).mockResolvedValue(new ArrayBuffer(1))
+  expect(await loadContent({ format: 'png', valid: true }, content)).toMatchObject({ status: 'image', width: null, height: null })
+})
+
+it('shows an invalid image as invalid without reading it', async () => {
+  const content = source()
+  expect(await loadContent({ format: 'jpeg', valid: false }, content)).toEqual({ status: 'invalid' })
+  expect(content.bytes).not.toHaveBeenCalled()
+})
+
+it('turns the pixel limit error into its own stage state', () => {
+  expect(failedContent({ kind: 'ImageTooLarge', maxMegapixels: 100 })).toEqual({ status: 'imageTooLarge', maxMegapixels: 100 })
 })

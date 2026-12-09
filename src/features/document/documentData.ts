@@ -5,9 +5,9 @@ import { isBridgeError } from '@/lib/i18n/errors'
 import { getDocumentBytes, getMarkdownContent, getTextContent } from './api'
 import type { DocumentFormat, OpenDocument, StageContent } from './types'
 
-export function toOpenDocument({ document, folders, derived, conversionTargets, position }: DocumentView): OpenDocument {
+export function toOpenDocument({ document, folders, derived, conversionTargets, position, width, height }: DocumentView): OpenDocument {
   const { id, name, format, valid } = document
-  return { id, name, format, folders, derived, conversions: conversionTargets, valid, protected: document.protected, position }
+  return { id, name, format, folders, derived, conversions: conversionTargets, valid, protected: document.protected, position, width, height }
 }
 
 // Which stage state a failed load shows (specs/07-reader.md, "Estados do palco").
@@ -16,6 +16,7 @@ export function failedContent(error: unknown): StageContent {
   if (error.kind === 'DocumentNotFound' || error.kind === 'InboxDocumentNotFound') return { status: 'notFound' }
   if (error.kind === 'InvalidDocument') return { status: 'invalid' }
   if (error.kind === 'TooLarge') return { status: 'tooLarge', limit: error.limit }
+  if (error.kind === 'ImageTooLarge') return { status: 'imageTooLarge', maxMegapixels: error.maxMegapixels }
   if (error.kind === 'PasswordRequired') return { status: 'password', wrong: false }
   if (error.kind === 'WrongPassword') return { status: 'password', wrong: true }
   return { status: 'failed' }
@@ -35,12 +36,12 @@ export const workspaceSource = (id: string): ContentSource => ({
   bytes: (password) => getDocumentBytes(id, password),
 })
 
-const NOT_DISPLAYABLE: ReadonlySet<DocumentFormat> = new Set(['csv', 'jpeg', 'png'])
+const NOT_DISPLAYABLE: ReadonlySet<DocumentFormat> = new Set(['csv'])
 
 // The stage content for an opened document, by format. `password` opens a
 // protected DOCX; pdf.js asks for a PDF's itself.
 export async function loadContent(
-  document: Pick<OpenDocument, 'format' | 'valid'>,
+  document: Pick<OpenDocument, 'format' | 'valid' | 'width' | 'height'>,
   source: ContentSource,
   password: string | null = null,
 ): Promise<StageContent> {
@@ -49,11 +50,21 @@ export async function loadContent(
   try {
     if (document.format === 'txt') return { status: 'text', ...(await source.text()) }
     if (document.format === 'md') return { status: 'html', ...(await source.markdown()) }
+    if (document.format === 'jpeg' || document.format === 'png') return imageContent(document, await source.bytes(null))
     if (document.format === 'pdf') return { status: 'pdf', bytes: await source.bytes(null) }
     return { status: 'docx', bytes: await source.bytes(password) }
   } catch (error) {
     return failedContent(error)
   }
+}
+
+/** The pixels of an image stage content, when the core read them. */
+export function imageSize({ width, height }: { width: number | null; height: number | null }): { width: number; height: number } | null {
+  return width === null || height === null ? null : { width, height }
+}
+
+function imageContent({ width, height }: Pick<OpenDocument, 'width' | 'height'>, bytes: ArrayBuffer): StageContent {
+  return { status: 'image', bytes, width: width ?? null, height: height ?? null }
 }
 
 /** The name split before its extension, which renaming keeps (specs/04-documentos.md, "Operações"). */

@@ -23,6 +23,9 @@ export type OpenDocument = {
   protected: boolean
   /** Where the reader stopped: a page (PDF) or a scroll fraction (MD, TXT). */
   position: ReadingPosition | null
+  /** Pixels of an image, after the EXIF orientation; absent for other formats. */
+  width?: number | null
+  height?: number | null
 }
 
 export type StageContent =
@@ -32,10 +35,14 @@ export type StageContent =
   /** pdf.js takes these bytes; the display keeps its own copy only in development. */
   | { status: 'pdf'; bytes: ArrayBuffer }
   | { status: 'docx'; bytes: ArrayBuffer }
+  /** A JPEG or PNG; the pixels are null when the header could not be read. */
+  | { status: 'image'; bytes: ArrayBuffer; width: number | null; height: number | null }
+  /** Above the pixel limit the core opens, in megapixels. */
+  | { status: 'imageTooLarge'; maxMegapixels: number }
   /** A protected DOCX: the core needs the password; `wrong` after one was rejected. */
   | { status: 'password'; wrong: boolean }
   | { status: 'invalid' }
-  /** A valid format the stage has no display for yet (CSV, JPEG, PNG). */
+  /** A valid format the stage has no display for yet (CSV). */
   | { status: 'notDisplayable' }
   /** The file is above the size the core reads; `limit` is that size, in bytes. */
   | { status: 'tooLarge'; limit: number }

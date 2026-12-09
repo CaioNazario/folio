@@ -13,7 +13,7 @@ export type DocumentEvents = {
   onNotFound: () => void
 }
 
-const SHOWN: StageContent['status'][] = ['text', 'html', 'pdf', 'docx']
+const SHOWN: StageContent['status'][] = ['text', 'html', 'pdf', 'docx', 'image']
 
 async function load(id: string, password: string | null): Promise<Omit<Loaded, 'key'>> {
   try {
