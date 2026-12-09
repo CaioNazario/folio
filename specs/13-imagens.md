@@ -20,7 +20,7 @@ Uma imagem é um documento como qualquer outro: aparece na árvore onde está no
 ## Exibição
 
 - O core entrega os bytes do arquivo (`get_document_bytes`, spec 07), e o palco os mostra num `<img>` por blob URL, como o resto do Reader. O limite de 128 MiB do Reader vale.
-- **Pixels:** uma imagem com mais de 100 megapixels (largura × altura, lidas do cabeçalho, sem decodificar) não abre: o WebView decodificaria tudo em memória (uma PNG pequena pode declarar 50.000 × 50.000). Erro `ImageTooLarge`, com o limite; a mensagem é "Esta imagem é grande demais para o Folio abrir (máximo de 100 megapixels)", e o palco mostra "Mostrar na pasta", como no `TooLarge`.
+- **Pixels:** uma imagem com mais de 100 megapixels (largura × altura, lidas do cabeçalho, sem decodificar) não abre: o WebView decodificaria tudo em memória (uma PNG pequena pode declarar 50.000 × 50.000). Erro `ImageTooLarge`, com o limite (100 MP = 100.000.000 pixels; exatamente isso abre), conferido antes do limite de bytes; a mensagem é "Esta imagem é grande demais para o Folio abrir (máximo de 100 megapixels)", e o palco mostra "Mostrar na pasta", como no `TooLarge`.
 - **Orientação EXIF:** o WebView já gira a imagem pela orientação EXIF (`image-orientation: from-image`, o padrão do CSS). O core informa as dimensões já giradas, para o palco calcular o encaixe antes de a imagem carregar.
 - **Posição:** imagens não guardam posição de leitura. Abrir de novo mostra a imagem inteira.
 
@@ -31,11 +31,13 @@ Lidos do cabeçalho, sem decodificar a imagem, e guardados em `document_metadata
 | Campo | JPEG | PNG |
 |---|---|---|
 | `extra.width`, `extra.height` | Do cabeçalho, já com a orientação EXIF | Do `IHDR` |
-| `doc_created_at` | EXIF `DateTimeOriginal` (sem fuso, lido como hora local de quem fotografou; guardado como está, sem converter) | — |
-| `extra.camera` | EXIF `Make` e `Model` | — |
+| `doc_created_at` | EXIF `DateTimeOriginal` (sem fuso, lido como hora local de quem fotografou; guardado como está, sem converter: o instante UTC com os mesmos números, que Propriedades mostra sem conversão de fuso) | — |
+| `extra.camera` | EXIF `Make` e `Model`, separados por espaço; só o `Model` quando ele já começa com o `Make` | — |
 | `title`, `author` | — | Chunks `tEXt`/`iTXt` `Title` e `Author`, quando existem |
 
 **Privacidade:** a localização (EXIF GPS) não é lida nem mostrada.
+
+O EXIF só é lido de JPEG. Uma imagem com o cabeçalho corrompido tem metadados vazios, sem erro, e abre sem dimensões. Os metadados não têm os limites da exibição: as dimensões de uma imagem acima de 100 megapixels ou de 128 MiB aparecem em Propriedades.
 
 Bibliotecas: `imagesize` (dimensões) e `kamadak-exif` (EXIF), ambas Rust puro; a licença passa pelo `cargo deny check`.
 

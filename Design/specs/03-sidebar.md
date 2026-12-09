@@ -34,7 +34,7 @@ Container: `padding: 12px 12px 8px`, coluna, gap 8px.
 - Rótulo: "Favoritos"
 - Vazio: "Fixe uma pasta ou documento com o pin para vê-lo aqui." (`padding: 2px 8px 4px`, 12px, `--tx-10`, line-height 1.45)
 - Linha: `padding: 5px 8px`, raio 12, gap 8, cursor pointer, hover fundo `--hover`
-  - Ícone 13px `--tx-5`: `folder` para pasta, `file` para arquivo
+  - Ícone 13px `--tx-5`: `folder` para pasta; para arquivo, `sheet` se é CSV, `image` se é JPG ou PNG, senão `file`
   - Nome 13px `--tx-1`, uma linha com ellipsis
   - [Botão de pin](06-components.md#botão-de-pin) à direita
 - Clique: arquivo abre o documento; pasta expande/recolhe o projeto na árvore

@@ -16,7 +16,7 @@ Só o zoom e o fullscreen, como em MD e TXT. O texto da toolbar mostra as dimens
 
 ## Ícone
 
-Na árvore, nos Recentes, nos Favoritos e na busca, o ícone de JPG e PNG é Lucide `image`.
+Nos Favoritos, o ícone de JPG e PNG é Lucide `image` em vez de `file` (`03-sidebar.md`). Na árvore, nos Recentes e na busca nada muda: lá os documentos não têm ícone por formato.
 
 ## Estados
 

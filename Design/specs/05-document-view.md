@@ -94,7 +94,7 @@ Aberto pelo item Propriedades do menu Mais (`specs/07-reader.md`, "Propriedades"
 - **Abertura:** o diálogo só aparece quando os dados chegam. Se o command falhar, nada abre e um toast diz "Não foi possível carregar as propriedades"
 - **Blocos:** Arquivo, Documento e Conversão, nessa ordem, cada um com o rótulo de seção (tom da home, `--tx-9`) e 18px entre eles
 - **Linhas:** grid com o rótulo à esquerda (coluna de 112px, 12px `--tx-8`) e o valor à direita (13px `--tx-1`, quebra de linha em palavras longas), gap vertical 6px. Datas, tamanho e páginas em Mono 11. Uma linha sem valor não aparece
-- **Datas:** completas, com ano: "18 de mar. de 2026, 21:30"
+- **Datas:** completas, com ano: "18 de mar. de 2026, 21:30". A data de uma foto (Criado de JPG, `specs/13-imagens.md`) é mostrada sem conversão de fuso: a hora do relógio da câmera
 
 | Bloco | Conteúdo |
 |---|---|

@@ -24,7 +24,7 @@ A toolbar do palco (5.4) troca página e navegação por:
 
 ## Ícone
 
-Na árvore, nos Recentes, nos Favoritos e na busca, o ícone do documento CSV é Lucide `sheet`.
+Nos Favoritos, o ícone do documento CSV é Lucide `sheet` em vez de `file` (`03-sidebar.md`). Na árvore, nos Recentes e na busca nada muda: lá os documentos não têm ícone por formato.
 
 ## Estados
 
