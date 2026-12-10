@@ -214,3 +214,44 @@ test('properties show columns, separator, encoding, header and rows', async () =
   expect(value(labels.header)).toBe('Sim')
   expect(value(labels.rows)).toBe('1.234')
 })
+
+// Tables too tall for a real scroll: the scrollbar becomes proportional.
+const HUGE = 50_000_000
+const hugeCommands = (position: unknown = null) => ({
+  open_table: () => info({ position: position as TableInfo['position'], counting: { counted: HUGE } }),
+  table_rows: (args: unknown) => {
+    const { start, count } = args as { start: number; count: number }
+    return rows(start, count, { counted: HUGE })
+  },
+})
+
+test('reaches the last row of a table with millions of rows', async () => {
+  const { calls } = await openSheet(hugeCommands())
+  const table = await grid()
+
+  fireEvent.scroll(table, { target: { scrollTop: 15_000_000 - 600 } })
+
+  expect(await screen.findByRole('rowheader', { name: '50.000.000' })).toBeInTheDocument()
+  await waitFor(() => expect(callsOf(calls, 'table_rows')).toContainEqual({ cmd: 'table_rows', args: { id: 'd-sheet', start: 49_999_800, count: 200 } }))
+})
+
+test('keeps the spacer under the cap and the first rows in place on a huge table', async () => {
+  await openSheet(hugeCommands())
+  const table = await grid()
+
+  expect((table.firstElementChild as HTMLElement).style.height).toBe('15000000px')
+  expect(screen.getByRole('rowheader', { name: '1' })).toBeInTheDocument()
+})
+
+test('opens a huge table at the saved row', async () => {
+  await openSheet(hugeCommands({ kind: 'Row', row: 25_000_001 }))
+
+  expect(await screen.findByText('nome 25000001')).toBeInTheDocument()
+})
+
+test('keeps the real height of a table below the cap', async () => {
+  await openSheet()
+  const table = await grid()
+
+  expect((table.firstElementChild as HTMLElement).style.height).toBe(`${1001 * 28}px`)
+})

@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { usePinchZoom } from '@/features/document/usePinchZoom'
 import type { TableInfo } from '@/lib/bindings/TableInfo'
 import { GridHeader } from './GridHeader'
-import { GridRow } from './GridRow'
+import { GridRows } from './GridRows'
 import type { RowStore } from './RowStore'
 import { gridLayout, renderRange, totalWidth } from './tableLayout'
 import { useColumnWidths } from './useColumnWidths'
@@ -21,8 +21,8 @@ type TableGridProps = {
 }
 
 // The virtual grid (Design/specs/15-tabela.md, "Palco"): a tall spacer sets
-// the scroll range, and only the rows near the screen exist in the DOM, each
-// at its own offset. The header and the row numbers stay fixed.
+// the scroll range (capped, then proportional), and only the rows near the
+// screen exist in the DOM. The header and the row numbers stay fixed.
 export function TableGrid({ store, info, startRow, zoom, onZoom, onTop, scroller }: TableGridProps) {
   const { t } = useTranslation()
   const { counted, complete } = store.progress
@@ -33,7 +33,6 @@ export function TableGrid({ store, info, startRow, zoom, onZoom, onTop, scroller
   usePinchZoom(scroller, zoom, onZoom)
   const { first, last } = range
   useEffect(() => store.ensure({ first, last }), [store, first, last, counted])
-  const rows = Array.from({ length: Math.max(0, last - first) }, (_, offset) => first + offset)
   return (
     <div
       ref={scroller as RefObject<HTMLDivElement | null>} // the page ref is typed for any element
@@ -45,11 +44,9 @@ export function TableGrid({ store, info, startRow, zoom, onZoom, onTop, scroller
       onTouchStart={scroll.cancelPending}
       className="min-h-0 flex-1 touch-pan-x touch-pan-y overflow-auto bg-surf-1 select-text"
     >
-      <div className="relative" style={{ width: totalWidth(layout), height: (counted + 1) * layout.rowHeight }}>
+      <div className="relative" style={{ width: totalWidth(layout), height: scroll.spacer }}>
         <GridHeader names={info.columns} named={info.hasHeader} layout={layout} onResize={setWidth} />
-        {rows.map((index) => (
-          <GridRow key={index} index={index} cells={store.row(index)} layout={layout} top={(index + 1) * layout.rowHeight} />
-        ))}
+        <GridRows store={store} layout={layout} range={range} scaled={scroll.scaled} topRow={scroll.topRow} width={totalWidth(layout)} />
       </div>
     </div>
   )

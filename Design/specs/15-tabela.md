@@ -11,6 +11,7 @@ A exibição de tabelas no palco da view de documento (`05-document-view.md`): C
 - **Largura das colunas:** calculada pelas primeiras 200 linhas (o texto mais longo, entre 64px e 320px); o usuário arrasta a borda do cabeçalho para mudar, sem salvar. Rolagem horizontal quando passa da largura do palco.
 - **Campo cortado** (mais de 32 KiB): termina com `…` e o `title` avisa "Campo cortado: mostrando os primeiros 32 KB".
 - **Rolagem virtual:** só as linhas perto da tela existem no DOM; os trechos são pedidos ao core conforme a rolagem, com uma margem de uma tela antes e depois. Linha ainda não carregada aparece com as células vazias em `--surf-2`, sem spinner.
+- **Rolagem proporcional:** o WebKitGTK não desenha elemento com mais de uns 33 milhões de px, o que corta em torno de 1,2 milhão de linhas de 28px. Acima de 15 milhões de px (`MAX_SPACER_HEIGHT`, em `scrollMapping.ts`) o espaçador para de crescer e a barra passa a ser proporcional: a linha do topo vem da fração da rolagem (`scrollTop / (altura do espaçador - altura do palco)`) aplicada às linhas (`total - linhas visíveis`), e as linhas ficam posicionadas a partir do topo da tela. A última linha é alcançável em qualquer tamanho. Abaixo do limite, a rolagem é em pixels reais, como antes. A linha do topo se mantém quando o total cresce durante a contagem, quando o zoom muda e ao retomar a linha salva. Na rolagem proporcional, uma volta de roda ou uma tecla de página move proporcionalmente mais linhas (a rolagem em pixels vezes linhas por pixel).
 - **Seleção:** o texto das células é selecionável e copiável; não há seleção de células como numa planilha.
 
 ## Toolbar
@@ -39,6 +40,7 @@ Nos Favoritos, o ícone do documento CSV é Lucide `sheet` em vez de `file` (`03
 ## Critérios de aceite
 
 - [ ] Um CSV de 10 GB rola de ponta a ponta sem travar, com o cabeçalho e a numeração fixos, nos temas escuro e claro.
+- [ ] Uma tabela com milhões de linhas (acima de ~1,2 milhão) chega à última linha arrastando a barra até o fim, e retoma na linha salva.
 - [ ] O total de linhas cresce enquanto a contagem roda e fica fixo quando termina.
 - [ ] O botão de cabeçalho alterna entre os nomes do arquivo e A, B, C…, e a linha do topo não muda.
 - [ ] No Android, as linhas têm 44px, a rolagem é por toque e a pinça ajusta o zoom.
