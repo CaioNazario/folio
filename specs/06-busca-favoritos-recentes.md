@@ -72,7 +72,7 @@ Exatamente um entre `document_id` e `path` é preenchido (`CHECK`). Cada documen
 - **Favoritar de novo** o que já é favorito não muda nada, nem a ordem.
 - **Documento:** ligado ao id, sobrevive a renomear e mover, inclusive por fora quando a indexação reconecta (spec 05). Fica oculto enquanto o documento está ausente e sai junto com ele depois de 30 dias.
 - **Pasta ou projeto:** ligado ao caminho, como os ícones (spec 03). Renomear ou mover pelo Folio atualiza o caminho; por fora, o favorito fica órfão e é removido no escaneamento da abertura (spec 05).
-- A consulta devolve, para cada favorito, o tipo, o nome e o id ou caminho, que é o que a sidebar precisa para abrir o documento ou expandir o diretório.
+- A consulta devolve, para cada favorito, o tipo, o nome e o id ou caminho, que é o que a sidebar precisa para abrir o documento ou expandir o diretório. Favorito de documento traz também o formato, que escolhe o ícone (`Design/specs/03-sidebar.md`).
 
 ## Recentes
 

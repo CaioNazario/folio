@@ -6,6 +6,7 @@ use rusqlite::Row;
 use uuid::Uuid;
 
 use crate::db::columns::uuid_column;
+use crate::documents::Format;
 use crate::paths::RelativePath;
 use crate::workspace::Workspace;
 use crate::{Error, Result};
@@ -28,6 +29,10 @@ pub struct Favorite {
     /// File or directory name; invalid UTF-8 bytes show as U+FFFD.
     pub name: String,
     pub target: FavoriteTarget,
+    /// Format of a favorite document, for its icon; absent for directories.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub format: Option<Format>,
 }
 
 impl Workspace {
@@ -109,7 +114,7 @@ const INSERT: &str = "INSERT INTO favorites (id, document_id, path, added_at)
 
 /// The path of a document favorite comes from its document, which must be
 /// on disk. Ties in `added_at` keep the insertion order through `rowid`.
-const LIST: &str = "SELECT f.id, f.document_id, coalesce(d.path, f.path)
+const LIST: &str = "SELECT f.id, f.document_id, coalesce(d.path, f.path), d.format
      FROM favorites f LEFT JOIN documents d ON d.id = f.document_id
      WHERE d.missing_since IS NULL
      ORDER BY f.added_at, f.rowid";
@@ -126,6 +131,7 @@ fn favorite_row(row: &Row<'_>) -> rusqlite::Result<Favorite> {
         id: uuid_column(row, 0)?,
         name: path.file_name().to_string_lossy().into_owned(),
         target,
+        format: row.get(3)?,
     })
 }
 
@@ -275,6 +281,18 @@ mod tests {
         );
     }
 
+    #[test]
+    fn favorite_document_reports_its_format() {
+        let env = TestEnv::new();
+        let workspace = env.open_workspace();
+        let doc = indexed(&workspace, "Dados.csv");
+        workspace.add_favorite_document(doc).unwrap();
+
+        let favorites = workspace.favorites().unwrap();
+
+        assert_eq!(favorites[0].format, Some(Format::Csv));
+    }
+
     /// `(name, target)` of each favorite, without the favorite's own id.
     fn shown(workspace: &Workspace) -> Vec<(String, FavoriteTarget)> {
         let favorites = workspace.favorites().unwrap();
@@ -381,6 +399,7 @@ mod tests {
             target: FavoriteTarget::Folder {
                 path: rel("A/Prova"),
             },
+            format: None,
         };
 
         assert_eq!(
