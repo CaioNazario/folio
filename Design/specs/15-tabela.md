@@ -35,7 +35,7 @@ Nos Favoritos, o ícone do documento CSV é Lucide `sheet` em vez de `file` (`03
 
 ## Textos (i18n)
 
-`table.rows`, `table.rowsSoFar`, `table.headerToggle`, `table.fieldCut`, `table.readFailedAfter`, `table.empty`, em pt-BR e en (`11-i18n.md`).
+`table.label` (nome acessível da grade), `table.rowNumber` (nome acessível da coluna de números), `table.rows`, `table.rowsSoFar`, `table.headerToggle`, `table.fieldCut`, `table.readFailedAfter`, `table.empty`, e os valores de Propriedades `table.yes`, `table.no`, `table.separators.*`, `table.encodings.*`, em pt-BR e en (`11-i18n.md`).
 
 ## Critérios de aceite
 

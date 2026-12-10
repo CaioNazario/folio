@@ -151,7 +151,7 @@ test('the header and the row numbers are sticky, and the first row is numbered 1
   expect(header.className).toContain('top-0')
   expect(screen.getByRole('rowheader', { name: '1' }).className).toContain('sticky')
   expect(screen.getByRole('rowheader', { name: '1' }).className).toContain('left-0')
-  expect(within(header).getByRole('columnheader', { name: '#' }).className).toContain('sticky')
+  expect(within(header).getByRole('columnheader', { name: pt.table.rowNumber }).className).toContain('sticky')
 })
 
 test('the header and the numbering stay in the document after scrolling to the end', async () => {

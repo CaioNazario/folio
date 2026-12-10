@@ -306,6 +306,7 @@ export const pt = {
   },
   table: {
     label: 'Tabela',
+    rowNumber: 'Linha',
     rows: '{{rows}} linhas',
     rowsSoFar: '{{rows}} linhas até agora',
     headerToggle: 'Primeira linha é cabeçalho',
