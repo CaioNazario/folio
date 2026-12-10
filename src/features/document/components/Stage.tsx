@@ -22,9 +22,10 @@ type StageProps = {
 
 const MOTION = 'transition-[padding,border-radius] duration-200 ease-in-out'
 
-// Stage (Design/specs/05-document-view.md, 5.4). Fullscreen only drops the
-// padding, border and radius; sidebar and header stay. In Android's drawer
-// layout the stage is always like that, and a pinch zooms (12-android.md).
+// Stage (Design/specs/05-document-view.md, 5.4). In fullscreen
+// (14-fullscreen.md) it drops the padding, border and radius and fills the
+// screen. In Android's drawer layout the stage is always like that, and a
+// pinch zooms (12-android.md).
 export function Stage({ content, format, reading, reader, actions, bars }: StageProps) {
   const { t } = useTranslation()
   const [pages, setPages] = useState<Pages | null>(null)
