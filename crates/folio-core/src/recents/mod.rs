@@ -246,4 +246,33 @@ mod tests {
 
         assert_eq!((recent.format, recent.valid), (Format::Pdf, true));
     }
+
+    #[test]
+    fn recents_report_image_formats_and_leave_out_an_invalid_png() {
+        let env = TestEnv::new();
+        let workspace = env.open_workspace();
+        open_in_order(
+            &env,
+            &workspace,
+            [
+                ("A.jpg", b"\xff\xd8\xff\xe0"),
+                ("B.png", b"\x89PNG\r\n\x1a\n"),
+                ("C.png", b"text"),
+            ],
+        );
+
+        let recents = workspace.recent_documents(3).unwrap();
+
+        let shown: Vec<_> = recents.iter().map(|r| (r.format, r.valid)).collect();
+        assert_eq!(shown, [(Format::Png, true), (Format::Jpeg, true)]);
+    }
+
+    /// Indexes each file and opens it, one millisecond after the previous one.
+    fn open_in_order(env: &TestEnv, workspace: &Workspace, files: [(&str, &[u8]); 3]) {
+        for (n, (name, bytes)) in files.into_iter().enumerate() {
+            let path = write_doc(workspace, name, bytes);
+            let id = workspace.index_file(&path).unwrap().unwrap().id;
+            opened(env, workspace, id, 1_000 + n as i64);
+        }
+    }
 }

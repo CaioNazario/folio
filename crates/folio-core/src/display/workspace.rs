@@ -173,6 +173,22 @@ mod tests {
     }
 
     #[test]
+    fn project_images_are_listed_in_their_subfolder_and_md_still_shows_them() {
+        let env = TestEnv::new();
+        let workspace = env.open_workspace();
+        let md = indexed(&workspace, "Notas/Doc.md", b"![g](img/g.png)\n");
+        indexed(&workspace, "Notas/img/g.png", PNG);
+        let dir = RelativePath::from_bytes(b"Notas/img".to_vec()).unwrap();
+
+        let listed = workspace.documents_inside(Some(&dir)).unwrap();
+
+        let shown: Vec<_> = listed.iter().map(|d| (d.format, d.valid)).collect();
+        assert_eq!(shown, [(crate::documents::Format::Png, true)]);
+        let html = workspace.markdown_content(md).unwrap().html;
+        assert!(html.contains("data:image/png;base64,"), "{html}");
+    }
+
+    #[test]
     fn md_image_with_unrecognized_content_becomes_placeholder() {
         let env = TestEnv::new();
         let workspace = env.open_workspace();

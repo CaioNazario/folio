@@ -293,6 +293,26 @@ mod tests {
         assert_eq!(favorites[0].format, Some(Format::Csv));
     }
 
+    #[test]
+    fn favorite_images_report_jpeg_and_png_formats() {
+        let env = TestEnv::new();
+        let workspace = env.open_workspace();
+        let files: [(&str, &[u8]); 2] = [
+            ("A.jpg", b"\xff\xd8\xff\xe0"),
+            ("B.png", b"\x89PNG\r\n\x1a\n"),
+        ];
+        for (name, bytes) in files {
+            let path = write_doc(&workspace, name, bytes);
+            let id = workspace.index_file(&path).unwrap().unwrap().id;
+            workspace.add_favorite_document(id).unwrap();
+        }
+
+        let favorites = workspace.favorites().unwrap();
+
+        let formats: Vec<_> = favorites.iter().map(|f| f.format).collect();
+        assert_eq!(formats, [Some(Format::Jpeg), Some(Format::Png)]);
+    }
+
     /// `(name, target)` of each favorite, without the favorite's own id.
     fn shown(workspace: &Workspace) -> Vec<(String, FavoriteTarget)> {
         let favorites = workspace.favorites().unwrap();
