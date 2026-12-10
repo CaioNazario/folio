@@ -79,11 +79,11 @@ Os tipos derivam `ts_rs::TS`. Os erros são os da spec 04 e 07 (`DocumentNotFoun
 
 ## Critérios de aceite
 
-- [ ] `.csv` e `.tsv` aparecem na árvore, na busca, em Favoritos e em Recentes; um `.csv` binário (com byte nulo) aparece como inválido.
-- [ ] Separadores `,`, `;`, tab e `|` são detectados; campos entre aspas com separador e quebra de linha dentro ficam num campo só.
-- [ ] O cabeçalho é adivinhado pela regra acima; a troca pelo botão fica salva e vale ao reabrir.
+- [x] `.csv` e `.tsv` aparecem na árvore, na busca, em Favoritos e em Recentes; um `.csv` binário (com byte nulo) aparece como inválido.
+- [x] Separadores `,`, `;`, tab e `|` são detectados; campos entre aspas com separador e quebra de linha dentro ficam num campo só.
+- [x] O cabeçalho é adivinhado pela regra acima; a troca pelo botão fica salva e vale ao reabrir.
 - [ ] Um CSV de 10 GB abre e mostra as primeiras linhas em menos de 1 segundo; a memória do processo não cresce com o tamanho do arquivo; ir para uma linha perto do fim, depois da contagem, leva menos de 1 segundo.
-- [ ] A posição (linha) é salva e restaurada ao reabrir.
-- [ ] Um arquivo alterado com o documento aberto é relido, sem mostrar linhas misturadas.
-- [ ] Uma aspa sem fechamento não trava o app nem estoura a memória.
-- [ ] Os testes do core cobrem separador, aspas, cabeçalho, codificações (UTF-8, UTF-16, Windows-1252), índice esparso e trechos, com arquivos gerados no próprio teste.
+- [x] A posição (linha) é salva e restaurada ao reabrir.
+- [x] Um arquivo alterado com o documento aberto é relido, sem mostrar linhas misturadas.
+- [x] Uma aspa sem fechamento não trava o app nem estoura a memória.
+- [x] Os testes do core cobrem separador, aspas, cabeçalho, codificações (UTF-8, UTF-16, Windows-1252), índice esparso e trechos, com arquivos gerados no próprio teste.

@@ -1,6 +1,8 @@
 //! CSV and TSV tables, read in pieces (spec 12): the file is never loaded
 //! whole, so its size does not limit it.
 
+#[cfg(test)]
+mod acceptance_tests;
 mod chunk;
 mod commands;
 mod encoding;
