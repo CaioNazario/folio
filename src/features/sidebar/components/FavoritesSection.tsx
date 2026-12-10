@@ -1,4 +1,5 @@
-import { File, Folder } from 'lucide-react'
+import { File, Folder, Image, Sheet, type LucideIcon } from 'lucide-react'
+import type { Format } from '@/lib/bindings/Format'
 import { useTranslation } from 'react-i18next'
 import { SectionLabel } from '@/components/ui/section-label'
 import type { FavoriteItem, FolderRef } from '../types'
@@ -15,6 +16,10 @@ type FavoritesSectionProps = {
   onTogglePin: (target: FavoriteItem['target']) => void
 }
 
+const FORMAT_ICONS: Partial<Record<Format, LucideIcon>> = { csv: Sheet, jpeg: Image, png: Image }
+
+const documentIcon = (format: FavoriteItem['format']) => (format && FORMAT_ICONS[format]) || File
+
 // Favorites (Design/specs/03-sidebar.md, 3.3), in insertion order.
 export function FavoritesSection({ favorites, onOpenFile, onToggleFolder, onTogglePin }: FavoritesSectionProps) {
   const { t } = useTranslation()
@@ -24,8 +29,8 @@ export function FavoritesSection({ favorites, onOpenFile, onToggleFolder, onTogg
         {t('sidebar.favorites.title')}
       </SectionLabel>
       {favorites.length === 0 && <EmptyNote>{t('sidebar.favorites.empty')}</EmptyNote>}
-      {favorites.map(({ key, name, target }) => {
-        const Icon = target.kind === 'folder' ? Folder : File
+      {favorites.map(({ key, name, target, format }) => {
+        const Icon = target.kind === 'folder' ? Folder : documentIcon(format)
         const open = () => (target.kind === 'folder' ? onToggleFolder({ path: target.path, name }) : onOpenFile(target.id, name))
         const pin = { pinned: true, onToggle: () => onTogglePin(target) }
         const row = (

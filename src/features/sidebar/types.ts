@@ -1,3 +1,4 @@
+import type { Format } from '@/lib/bindings/Format'
 import type { RelativePath } from '@/lib/bindings/RelativePath'
 
 // View models the sidebar renders, mapped from the ts-rs bindings in
@@ -10,7 +11,8 @@ export type FolderRef = { path: RelativePath; name: string }
 
 export type PinTarget = { kind: 'document'; id: string } | { kind: 'folder'; path: RelativePath }
 
-export type FavoriteItem = { key: string; name: string; target: PinTarget }
+/** `format` picks a document's icon; null for folders. */
+export type FavoriteItem = { key: string; name: string; target: PinTarget; format: Format | null }
 
 /** `icon` is the Lucide name chosen for it, null for the default folder. */
 export type TreeFolder = FolderRef & { key: string; count: number; otherWorkspace: boolean; icon: string | null }

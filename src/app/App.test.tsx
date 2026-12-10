@@ -50,6 +50,17 @@ test('loads the tree, favorites, recents and footer of the open workspace', asyn
   expect(screen.getByText('~/Documentos/Folio')).toBeInTheDocument()
 })
 
+test('a pinned document shows the icon of its format', async () => {
+  const pinned = (id: string, name: string, format: string) => ({ id, name, target: { kind: 'Document', id }, format })
+  const favorites = [pinned('d-csv', 'Notas.csv', 'csv'), pinned('d-png', 'Foto.png', 'png'), pinned('d-txt', 'Leia.txt', 'txt')]
+  await renderApp({ get_favorites: () => favorites })
+
+  const icon = (name: string) => within(section(pt.sidebar.favorites.title)).getByRole('button', { name }).parentElement?.querySelector('svg')
+  expect(icon('Notas.csv')).toHaveClass('lucide-sheet')
+  expect(icon('Foto.png')).toHaveClass('lucide-image')
+  expect(icon('Leia.txt')).toHaveClass('lucide-file')
+})
+
 test('a folder loads its documents when opened', async () => {
   const { calls, user } = await renderApp()
   await user.click(within(projects()).getByRole('button', { name: 'Faculdade' }))

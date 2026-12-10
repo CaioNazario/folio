@@ -43,9 +43,9 @@ export function toTreeLevel(contents: DirContents): TreeLevel {
   }
 }
 
-export function toFavoriteItem({ name, target }: Favorite): FavoriteItem {
+export function toFavoriteItem({ name, target, format }: Favorite): FavoriteItem {
   const pin: PinTarget = target.kind === 'Document' ? { kind: 'document', id: target.id } : { kind: 'folder', path: target.path }
-  return { key: pinKey(pin), name, target: pin }
+  return { key: pinKey(pin), name, target: pin, format: format ?? null }
 }
 
 export function toRecentItem(recent: RecentDocument): RecentItem {
