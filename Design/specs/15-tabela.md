@@ -41,6 +41,6 @@ Nos Favoritos, o ícone do documento CSV é Lucide `sheet` em vez de `file` (`03
 
 - [ ] Um CSV de 10 GB rola de ponta a ponta sem travar, com o cabeçalho e a numeração fixos, nos temas escuro e claro.
 - [ ] Uma tabela com milhões de linhas (acima de ~1,2 milhão) chega à última linha arrastando a barra até o fim, e retoma na linha salva.
-- [ ] O total de linhas cresce enquanto a contagem roda e fica fixo quando termina.
-- [ ] O botão de cabeçalho alterna entre os nomes do arquivo e A, B, C…, e a linha do topo não muda.
+- [x] O total de linhas cresce enquanto a contagem roda e fica fixo quando termina.
+- [x] O botão de cabeçalho alterna entre os nomes do arquivo e A, B, C…, e a linha do topo não muda.
 - [ ] No Android, as linhas têm 44px, a rolagem é por toque e a pinça ajusta o zoom.
