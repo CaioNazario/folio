@@ -7,6 +7,7 @@ use rusqlite::Connection;
 use uuid::Uuid;
 
 use crate::clock::Clock;
+use crate::epub::EpubSessions;
 use crate::ids::IdGenerator;
 use crate::integrity::WorkspaceGuard;
 use crate::paths::{Location, RelativePath};
@@ -33,6 +34,8 @@ pub struct Workspace {
     conn: Mutex<Connection>,
     /// The tables being read (spec 12).
     pub(crate) tables: TableSessions,
+    /// The books being read (spec 14).
+    pub(crate) epubs: EpubSessions,
     guard: WorkspaceGuard,
 }
 
@@ -67,6 +70,7 @@ impl Workspace {
             clock: services.clock.clone(),
             conn: Mutex::new(db.conn),
             tables: TableSessions::default(),
+            epubs: EpubSessions::default(),
             guard,
         }
     }

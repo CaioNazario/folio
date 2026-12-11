@@ -3,4 +3,4 @@
 /**
  * A place in a document, in the unit its format pages by.
  */
-export type ReadingPosition = { "kind": "Page", page: number, } | { "kind": "Scroll", fraction: number, } | { "kind": "Row", row: number, } | { "kind": "Sheet", sheet: number, row: number, };
+export type ReadingPosition = { "kind": "Page", page: number, } | { "kind": "Scroll", fraction: number, } | { "kind": "Row", row: number, } | { "kind": "Sheet", sheet: number, row: number, } | { "kind": "Chapter", chapter: number, fraction: number, };

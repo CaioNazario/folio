@@ -10,6 +10,7 @@ pub mod conversion;
 pub mod db;
 pub mod display;
 pub mod documents;
+pub mod epub;
 mod error;
 pub mod favorites;
 pub mod folio_trash;

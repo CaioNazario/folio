@@ -1,0 +1,20 @@
+//! EPUB books (spec 14): the package, its chapters and their contents.
+
+mod commands;
+mod layout;
+mod metadata;
+mod package;
+mod reading;
+mod session;
+mod toc;
+mod types;
+
+pub use layout::Layout;
+pub(crate) use metadata::read_epub_metadata;
+pub use reading::{EpubReading, Flow, FontFamily, LineHeight, ReadingStyle, TextWidth};
+pub(crate) use session::EpubSessions;
+pub use toc::TocEntry;
+pub use types::{EpubBook, EpubChapterInfo};
+
+#[cfg(test)]
+pub(crate) mod test_books;

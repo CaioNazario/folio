@@ -152,6 +152,9 @@ pub enum Error {
     /// password of an ODS).
     #[error("document {0} is protected in a way Folio does not open")]
     UnsupportedProtection(uuid::Uuid),
+    /// A book locked by DRM (spec 14), which Folio cannot open.
+    #[error("document {0} is locked by DRM")]
+    DrmProtected(uuid::Uuid),
     /// The file of a table changed while it was open (spec 12).
     #[error("document {0} changed while it was open")]
     DocumentChanged(uuid::Uuid),

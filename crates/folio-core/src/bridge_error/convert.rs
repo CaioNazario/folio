@@ -61,6 +61,7 @@ fn document_only(error: &Error) -> Option<BridgeError> {
         Error::UnsupportedProtection(id) => {
             BridgeError::UnsupportedProtection { id: id.to_string() }
         }
+        Error::DrmProtected(id) => BridgeError::DrmProtected { id: id.to_string() },
         Error::PasswordRequired(id) => BridgeError::PasswordRequired { id: id.to_string() },
         Error::WrongPassword(id) => BridgeError::WrongPassword { id: id.to_string() },
         Error::TrashItemNotFound(id) => BridgeError::TrashItemNotFound { id: id.to_string() },

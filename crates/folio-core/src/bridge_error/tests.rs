@@ -336,3 +336,13 @@ fn bridges_unsupported_protection_with_the_document() {
         json!({ "kind": "UnsupportedProtection", "id": "00000000-0000-0000-0000-000000000007" })
     );
 }
+
+#[test]
+fn bridges_drm_protected_with_the_document() {
+    let id = uuid::Uuid::from_u128(7);
+
+    assert_eq!(
+        bridged(Error::DrmProtected(id)),
+        json!({ "kind": "DrmProtected", "id": "00000000-0000-0000-0000-000000000007" })
+    );
+}

@@ -22,6 +22,8 @@ pub enum ReadingPosition {
     /// The open sheet, by its number in the workbook, and its first visible
     /// data row, both from 1 (XLSX, ODS).
     Sheet { sheet: u32, row: u32 },
+    /// The chapter, from 1, and the fraction of it read, from 0 to 1 (EPUB).
+    Chapter { chapter: u32, fraction: f64 },
 }
 
 impl ReadingPosition {
@@ -35,18 +37,23 @@ impl ReadingPosition {
             }
             (Self::Row { row }, Format::Csv) => row >= 1,
             (Self::Sheet { sheet, row }, Format::Xlsx | Format::Ods) => sheet >= 1 && row >= 1,
+            (Self::Chapter { chapter, fraction }, Format::Epub) => {
+                chapter >= 1 && (0.0..=1.0).contains(&fraction)
+            }
             _ => false,
         }
     }
 
     /// The stored value (the page, the fraction or the row) and, for the
-    /// positions with two numbers, the part it is in (the sheet).
+    /// positions with two numbers, the part it is in (the sheet, the
+    /// chapter).
     fn stored(self) -> (f64, Option<u32>) {
         match self {
             Self::Page { page } => (f64::from(page), None),
             Self::Scroll { fraction } => (fraction, None),
             Self::Row { row } => (f64::from(row), None),
             Self::Sheet { sheet, row } => (f64::from(row), Some(sheet)),
+            Self::Chapter { chapter, fraction } => (fraction, Some(chapter)),
         }
     }
 
@@ -60,8 +67,12 @@ impl ReadingPosition {
                 sheet,
                 row: value as u32,
             }),
+            Format::Epub => part.map(|chapter| Self::Chapter {
+                chapter,
+                fraction: value,
+            }),
             // These formats never save a position.
-            Format::Jpeg | Format::Png | Format::Epub | Format::Rtf => None,
+            Format::Jpeg | Format::Png | Format::Rtf => None,
         }
     }
 }

@@ -43,6 +43,9 @@ macro_rules! command_list {
             $crate::commands::tables::table_rows,
             $crate::commands::tables::set_table_header,
             $crate::commands::tables::close_table,
+            $crate::commands::epub::open_epub,
+            $crate::commands::epub::close_epub,
+            $crate::commands::epub::set_epub_reading,
             $crate::commands::document_ops::rename_document,
             $crate::commands::document_ops::trash_document,
             $crate::commands::sharing::show_document_in_folder,
@@ -77,6 +80,7 @@ pub mod conversion;
 pub mod dirs;
 pub mod document_ops;
 pub mod documents;
+pub mod epub;
 pub mod inbox;
 pub mod library;
 pub mod preferences;

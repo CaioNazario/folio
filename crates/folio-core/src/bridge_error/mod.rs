@@ -145,6 +145,10 @@ pub enum BridgeError {
         max_cells: u32,
     },
     /// The file of a table changed while it was open; `id` is the document.
+    /// The book is locked by DRM (spec 14); `id` is the document.
+    DrmProtected {
+        id: String,
+    },
     /// The document is protected in a way Folio does not open yet (spec
     /// 12: the password of an ODS); `id` is the document.
     UnsupportedProtection {

@@ -397,6 +397,7 @@ export const pt = {
     ImageTooLarge: 'Esta imagem é grande demais para o Folio abrir (máximo de {{maxMegapixels}} megapixels)',
     SheetTooLarge: 'Esta aba é grande demais para o Folio abrir (máximo de {{maxCells, number}} células)',
     UnsupportedProtection: 'Este arquivo está protegido por senha num formato que o Folio ainda não abre',
+    DrmProtected: 'Este livro está protegido por DRM e não pode ser aberto pelo Folio',
   } satisfies ErrorMessages,
 }
 

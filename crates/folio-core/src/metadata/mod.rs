@@ -13,6 +13,7 @@ use uuid::Uuid;
 
 use crate::documents::file_facts::FileFacts;
 use crate::documents::{Document, Format};
+use crate::epub::read_epub_metadata;
 use crate::images::image_metadata;
 use crate::model::Metadata;
 use crate::readers::{ReadError, check_inflated, read_docx_metadata, read_md, read_pdf_metadata};
@@ -70,7 +71,7 @@ impl Workspace {
 /// empty metadata, never cached: when one of them gains an extractor, no
 /// stale empty entry hides what it extracts.
 fn has_extractor(format: Format) -> bool {
-    !matches!(format, Format::Txt | Format::Epub | Format::Rtf)
+    !matches!(format, Format::Txt | Format::Rtf)
 }
 
 /// The metadata of the file at `path`, read whole only up to `limit` bytes:
@@ -113,7 +114,8 @@ fn extract(format: Format, bytes: &[u8]) -> std::result::Result<Metadata, ReadEr
         Format::Pdf => read_pdf_metadata(bytes),
         Format::Md => Ok(read_md(bytes).metadata),
         Format::Xlsx | Format::Ods => read_sheet_metadata(bytes, format),
-        Format::Txt | Format::Csv | Format::Jpeg | Format::Png | Format::Epub | Format::Rtf => {
+        Format::Epub => read_epub_metadata(bytes),
+        Format::Txt | Format::Csv | Format::Jpeg | Format::Png | Format::Rtf => {
             Ok(Metadata::default())
         }
     }
@@ -386,11 +388,7 @@ mod tests {
     fn formats_without_extractor_have_empty_metadata_that_is_not_cached() {
         let env = TestEnv::new();
         let workspace = env.open_workspace();
-        let epub = b"application/epub+zip".as_slice();
-        let docs = [
-            indexed(&workspace, "Livro.epub", &zip_of(&[("mimetype", epub)])),
-            indexed(&workspace, "Carta.rtf", b"{\\rtf1 Ol\\'e1}"),
-        ];
+        let docs = [indexed(&workspace, "Carta.rtf", b"{\\rtf1 Ol\\'e1}")];
 
         for doc in docs {
             let metadata = workspace.document_metadata(doc).unwrap();
