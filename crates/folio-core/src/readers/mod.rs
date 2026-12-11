@@ -9,14 +9,12 @@ mod keywords;
 mod md;
 mod pdf;
 mod txt;
+mod zip_limits;
 
 pub use decode::{decode_text, decode_text_start};
 #[cfg(test)]
 pub(crate) use docx::test_docx;
-pub use docx::{
-    check_inflated as docx_check_inflated, package_bytes as docx_package_bytes, read_docx,
-    read_docx_metadata,
-};
+pub use docx::{package_bytes as docx_package_bytes, read_docx, read_docx_metadata};
 pub use error::ReadError;
 pub use image::image_mime;
 pub(crate) use md::options as markdown_options;
@@ -25,3 +23,4 @@ pub use md::{ImageLookup, read_md, read_md_with};
 pub(crate) use pdf::{glyphs_of as pdf_glyphs, test_pdf};
 pub use pdf::{needs_password as pdf_needs_password, read_pdf, read_pdf_metadata, read_pdf_with};
 pub use txt::read_txt;
+pub use zip_limits::check_inflated;

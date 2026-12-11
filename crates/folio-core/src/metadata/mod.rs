@@ -15,9 +15,7 @@ use crate::documents::file_facts::FileFacts;
 use crate::documents::{Document, Format};
 use crate::images::image_metadata;
 use crate::model::Metadata;
-use crate::readers::{
-    ReadError, docx_check_inflated, read_docx_metadata, read_md, read_pdf_metadata,
-};
+use crate::readers::{ReadError, check_inflated, read_docx_metadata, read_md, read_pdf_metadata};
 use crate::size_limit::{MAX_DOCUMENT_BYTES, read_capped};
 use crate::tables::{TableLimits, table_metadata};
 use crate::workspace::Workspace;
@@ -90,7 +88,7 @@ fn read_metadata(path: &Path, format: Format, id: Uuid, limit: u64) -> Result<Me
         other => other?,
     };
     if format == Format::Docx {
-        docx_check_inflated(&bytes, limit).map_err(|e| Error::read(id, e))?;
+        check_inflated(&bytes, limit).map_err(|e| Error::read(id, e))?;
     }
     extract(format, &bytes).map_err(|e| Error::read(id, e))
 }

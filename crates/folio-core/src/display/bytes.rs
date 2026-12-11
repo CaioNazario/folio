@@ -10,7 +10,7 @@ use uuid::Uuid;
 
 use crate::documents::Format;
 use crate::images::check_image_limit;
-use crate::readers::{docx_check_inflated, docx_package_bytes};
+use crate::readers::{check_inflated, docx_package_bytes};
 use crate::size_limit::{MAX_DOCUMENT_BYTES, read_capped};
 use crate::workspace::Workspace;
 use crate::{DocumentRef, Error, Result};
@@ -43,7 +43,7 @@ pub(crate) fn reader_bytes(
     }
     let read_error = |e| Error::read_document(doc.clone(), e);
     let package = docx_package_bytes(&bytes, password).map_err(read_error)?;
-    docx_check_inflated(&package, limit).map_err(read_error)?;
+    check_inflated(&package, limit).map_err(read_error)?;
     Ok(package.into_owned())
 }
 

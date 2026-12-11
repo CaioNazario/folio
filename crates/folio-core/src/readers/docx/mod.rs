@@ -18,11 +18,11 @@ mod tables;
 pub(crate) mod test_docx;
 mod xml;
 
+use super::check_inflated;
 use context::Context;
 use metadata::metadata_of;
 pub use metadata::read_docx_metadata;
 use package::Package;
-pub use package::check_inflated;
 pub use protection::package_bytes;
 
 use super::ReadError;
