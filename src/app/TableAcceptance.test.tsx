@@ -32,7 +32,7 @@ function rowsOf(hasHeader: boolean, start: number, count: number, counted: numbe
 
 function infoOf(hasHeader: boolean, rows: TableRows, position: TableInfo['position'] = null): TableInfo {
   const columns = hasHeader ? HEADER_LINE : ['A', 'B']
-  return { encoding: 'Utf8', separator: 'Comma', hasHeader, headerGuessed: true, columns, rows, position, sheets: null, sheet: null }
+  return { encoding: 'Utf8', separator: 'Comma', hasHeader, headerGuessed: true, columns, rows, position, sheets: null, sheet: null, sheetTooLarge: null }
 }
 
 type Overrides = Parameters<typeof workspaceCommands>[0]

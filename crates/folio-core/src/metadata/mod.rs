@@ -16,6 +16,7 @@ use crate::documents::{Document, Format};
 use crate::images::image_metadata;
 use crate::model::Metadata;
 use crate::readers::{ReadError, check_inflated, read_docx_metadata, read_md, read_pdf_metadata};
+use crate::sheets::read_sheet_metadata;
 use crate::size_limit::{MAX_DOCUMENT_BYTES, read_capped};
 use crate::tables::{TableLimits, table_metadata};
 use crate::workspace::Workspace;
@@ -69,10 +70,7 @@ impl Workspace {
 /// empty metadata, never cached: when one of them gains an extractor, no
 /// stale empty entry hides what it extracts.
 fn has_extractor(format: Format) -> bool {
-    !matches!(
-        format,
-        Format::Txt | Format::Xlsx | Format::Ods | Format::Epub | Format::Rtf
-    )
+    !matches!(format, Format::Txt | Format::Epub | Format::Rtf)
 }
 
 /// The metadata of the file at `path`, read whole only up to `limit` bytes:
@@ -87,7 +85,7 @@ fn read_metadata(path: &Path, format: Format, id: Uuid, limit: u64) -> Result<Me
         Err(Error::TooLarge { .. }) => return Ok(Metadata::default()),
         other => other?,
     };
-    if format == Format::Docx {
+    if matches!(format, Format::Docx | Format::Xlsx | Format::Ods) {
         check_inflated(&bytes, limit).map_err(|e| Error::read(id, e))?;
     }
     extract(format, &bytes).map_err(|e| Error::read(id, e))
@@ -114,14 +112,10 @@ fn extract(format: Format, bytes: &[u8]) -> std::result::Result<Metadata, ReadEr
         Format::Docx => read_docx_metadata(bytes),
         Format::Pdf => read_pdf_metadata(bytes),
         Format::Md => Ok(read_md(bytes).metadata),
-        Format::Txt
-        | Format::Csv
-        | Format::Jpeg
-        | Format::Png
-        | Format::Xlsx
-        | Format::Ods
-        | Format::Epub
-        | Format::Rtf => Ok(Metadata::default()),
+        Format::Xlsx | Format::Ods => read_sheet_metadata(bytes, format),
+        Format::Txt | Format::Csv | Format::Jpeg | Format::Png | Format::Epub | Format::Rtf => {
+            Ok(Metadata::default())
+        }
     }
 }
 
@@ -334,6 +328,30 @@ mod tests {
     }
 
     #[test]
+    fn ods_inflating_past_the_limit_has_metadata_read_failed() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("Bomba.ods");
+        let mut content = b"<office:document-content>".to_vec();
+        content.resize(1 << 20, b' ');
+        let mimetype = b"application/vnd.oasis.opendocument.spreadsheet".as_slice();
+        let ods = crate::sheets::test_books::with_part(
+            &zip_of(&[("mimetype", mimetype)]),
+            "content.xml",
+            &content,
+        );
+        std::fs::write(&path, &ods).unwrap();
+        let limit = 64 * 1024;
+        assert!(
+            (ods.len() as u64) < limit,
+            "the file itself is under the limit"
+        );
+
+        let result = read_metadata(&path, Format::Ods, Uuid::nil(), limit);
+
+        assert!(matches!(result, Err(Error::ReadFailed(_))));
+    }
+
+    #[test]
     fn new_formats_have_empty_metadata() {
         let env = TestEnv::new();
         let workspace = env.open_workspace();
@@ -368,15 +386,8 @@ mod tests {
     fn formats_without_extractor_have_empty_metadata_that_is_not_cached() {
         let env = TestEnv::new();
         let workspace = env.open_workspace();
-        let ods = b"application/vnd.oasis.opendocument.spreadsheet".as_slice();
         let epub = b"application/epub+zip".as_slice();
         let docs = [
-            indexed(
-                &workspace,
-                "Notas.xlsx",
-                &zip_of(&[("xl/workbook.xml", b"<w/>")]),
-            ),
-            indexed(&workspace, "Notas.ods", &zip_of(&[("mimetype", ods)])),
             indexed(&workspace, "Livro.epub", &zip_of(&[("mimetype", epub)])),
             indexed(&workspace, "Carta.rtf", b"{\\rtf1 Ol\\'e1}"),
         ];

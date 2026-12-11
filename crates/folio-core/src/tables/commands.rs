@@ -123,6 +123,7 @@ impl Workspace {
             position: self.position(id)?,
             sheets: None,
             sheet: None,
+            sheet_too_large: None,
         })
     }
 }

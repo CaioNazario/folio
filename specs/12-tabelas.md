@@ -85,7 +85,7 @@ Uma planilha não é lida aos pedaços como o CSV: um ZIP não permite pular par
 
 - **Ordem:** a da pasta de trabalho.
 - **Ocultas não aparecem:** uma aba oculta (`hidden` e `veryHidden` no XLSX, `table:display="false"` no ODS) não vira aba no palco, como no Excel e no LibreOffice. Uma pasta de trabalho só com abas ocultas abre a primeira delas.
-- **Abas de gráfico** (`chartsheet` do XLSX) e de diálogo não têm células: não aparecem.
+- **Abas de gráfico** (`chartsheet` do XLSX) e de diálogo não têm células: não aparecem. Uma pasta de trabalho sem nenhuma aba de células (só gráficos) não abre: `ReadFailed`, estado Falha ao exibir.
 - **Aba vazia:** abre e mostra o estado vazio da tabela (`Design/specs/15-tabela.md`).
 - **Identidade:** cada aba é identificada pela posição dela na pasta de trabalho, a partir de 1, contando as ocultas e as de gráfico. É o número que vai na posição salva e nos commands.
 
@@ -97,7 +97,7 @@ O core entrega cada célula de planilha com o tipo, e o frontend escolhe como mo
 |---|---|
 | Texto | O texto, cortado em 32 KiB como no CSV |
 | Número | O valor (`f64`). Inteiros grandes que o XLSX guarda como texto continuam texto |
-| Data e hora | Data e hora locais, sem fuso, em ISO 8601 (`AAAA-MM-DDTHH:MM:SS`), quando o formato da célula é de data. O sistema de datas de 1904 do Mac é respeitado. Uma duração ISO do ODS (`PT36H`) vira texto |
+| Data e hora | Data e hora locais, sem fuso, em ISO 8601 (`AAAA-MM-DDTHH:MM:SS`), quando o formato da célula é de data. O sistema de datas de 1904 do Mac é respeitado. Uma duração vira texto ISO 8601 em horas, minutos e segundos (`PT36H00M00S`): a do ODS como o arquivo a guarda, a do XLSX (formato de duração, como `[h]:mm:ss`) calculada do valor em dias |
 | Booleano | Verdadeiro ou falso |
 | Erro | O código do erro como texto (`#DIV/0!`, `#N/A`, `#REF!`...) |
 
@@ -109,7 +109,9 @@ O formato de exibição da célula (casas decimais, moeda, porcentagem, máscara
 
 - **Tamanho do arquivo:** até 128 MiB (`MAX_DOCUMENT_BYTES`, spec 07, "Arquivos grandes"), como o DOCX: acima disso, `TooLarge`, conferido antes de ler.
 - **Descompactado (ZIP-bomba):** a soma das partes do pacote depois de descompactadas não passa de 128 MiB, como no DOCX. Uma planilha pequena que descompacta além disso é tratada como inválida por dentro (`ReadFailed`), conferido no core antes de entregar os bytes ao `calamine`.
-- **Células:** no máximo 5 milhões de células com valor por aba carregada (`MAX_SHEET_CELLS`). No ODS, as repetições (`table:number-columns-repeated` e `table:number-rows-repeated` de células com valor) contam como as células que geram, e o limite vale para a soma das abas, porque o `calamine` carrega todas. A contagem do ODS é feita numa leitura em sequência do `content.xml` antes de entregá-lo ao `calamine`. Acima do limite, a aba não abre: `SheetTooLarge { max_cells }`, e o palco mostra "Esta aba é grande demais para o Folio abrir (máximo de 5 milhões de células)", com as outras abas ainda acessíveis (no ODS, a planilha inteira não abre).
+- **Células:** no máximo 5 milhões de células com valor por aba carregada (`MAX_SHEET_CELLS`). No ODS, o `calamine` monta todas as abas já na abertura, em grade densa: o limite vale para a soma das abas e conta o que ele alocaria, numa leitura em sequência do `content.xml` feita **antes** de entregar o arquivo ao `calamine`. Por aba, contam as células de cada linha do arquivo até a última não vazia (as vazias antes dela inclusive, com as repetições de coluna) e o retângulo usado (das primeiras às últimas linha e coluna com valor, com as repetições de linha e de coluna); vale o maior dos dois. Uma única célula longe de A1 é barata (retângulo 1 × 1); duas células distantes (A1 e a linha 1.000.000, coluna 1.000) passam do limite sem que nada seja alocado. Acima do limite, a aba não abre, e o palco mostra "Esta aba é grande demais para o Folio abrir (máximo de 5 milhões de células)", com as outras abas ainda acessíveis:
+  - **XLSX** (aba a aba): o `open_table` responde normalmente, com `sheet_too_large` = o limite, `columns` e `rows` vazios e `sheets` e `sheet` como sempre, para a barra de abas continuar. O `table_rows` dessa aba devolve `SheetTooLarge { max_cells }`; as outras abas abrem.
+  - **ODS** (a soma das abas passa do limite): a planilha inteira não abre, e o `open_table` devolve `SheetTooLarge { max_cells }`, sem abas.
 - **XML:** o `calamine` lê o XML em sequência, sem recursão; as partes que o core lê em árvore (as propriedades do documento) seguem o limite de 256 níveis de aninhamento do DOCX (spec 07).
 
 ### Protegidas por senha
@@ -126,7 +128,7 @@ Lidos das propriedades do pacote, sem carregar as abas, e guardados em `document
 | Formato | De onde |
 |---|---|
 | XLSX | `docProps/core.xml`, com as regras do DOCX (spec 07, "Metadados"): título, autor, assunto, palavras-chave, comentários, revisão e datas |
-| ODS | `meta.xml`: título (`dc:title`), autor (`meta:initial-creator`; sem ele, `dc:creator`), assunto (`dc:subject`), palavras-chave (cada `meta:keyword`), comentários (`dc:description`, em `extra.comments`), revisão (`meta:editing-cycles`, em `extra.revision`), criação (`meta:creation-date`) e modificação (`dc:date`) |
+| ODS | `meta.xml`: título (`dc:title`), autor (`meta:initial-creator`; sem ele, `dc:creator`), assunto (`dc:subject`), palavras-chave (cada `meta:keyword`), comentários (`dc:description`, em `extra.comments`), revisão (`meta:editing-cycles`, em `extra.revision`), criação (`meta:creation-date`) e modificação (`dc:date`); uma data sem fuso, como o LibreOffice grava, é tomada como UTC |
 
 - `pages`: ausente.
 - `extra.sheets`: o número de abas visíveis.
@@ -168,7 +170,7 @@ A pré-visualização da Entrada (spec 09) não exibe tabelas nem planilhas: o p
 
 | Command | Recebe | Devolve |
 |---|---|---|
-| `open_table` | `id`; `sheet` (opcional, planilha); `password` (opcional, XLSX protegido) | `TableInfo`: `has_header`, `header_guessed` (se veio da adivinhação), `columns` (os nomes, ou A, B, C…), as primeiras linhas e a posição salva. No CSV, `encoding` e `separator`. Na planilha, `sheets` (as abas visíveis: posição e nome) e `sheet` (a aberta) |
+| `open_table` | `id`; `sheet` (opcional, planilha); `password` (opcional, XLSX protegido) | `TableInfo`: `has_header`, `header_guessed` (se veio da adivinhação), `columns` (os nomes, ou A, B, C…), as primeiras linhas e a posição salva. No CSV, `encoding` e `separator`. Na planilha, `sheets` (as abas visíveis: posição e nome), `sheet` (a aberta) e `sheet_too_large` (o limite de células, quando a aba aberta passa dele; ver "Limites") |
 | `table_rows` | `id`, `sheet` (opcional, planilha: outra aba que a aberta a carrega antes), `start` (linha de dado, a partir de 0), `count` (até 500) | `TableRows`: `rows` (cada campo com o valor, o tipo na planilha, e se foi cortado), `counted` (linhas contadas até agora), `complete`, `failed_after_row` (a linha N depois da qual a leitura falhou, ou ausente; só no CSV) |
 | `set_table_header` | `id`, `sheet` (opcional, planilha), `has_header` | `TableInfo` atualizado |
 | `close_table` | `id` | nada; cancela a contagem, solta o índice, as células carregadas e os bytes decifrados |
@@ -199,4 +201,4 @@ Os tipos derivam `ts_rs::TS`. Os erros são os da spec 04 e 07 (`DocumentNotFoun
 - [ ] Um XLSX protegido por senha abre com a senha certa, recusa a errada, troca de aba sem pedir de novo e nunca grava o conteúdo decifrado; um ODS protegido aparece como protegido e mostra que não abre.
 - [ ] Uma planilha que descompacta além de 128 MiB é recusada antes de chegar ao `calamine`; uma aba acima de 5 milhões de células mostra o aviso, sem estourar a memória; um ODS com repetição gigante de uma célula com valor também.
 - [ ] Os metadados do XLSX e do ODS chegam ao cache conforme a tabela acima.
-- [ ] Os testes do core cobrem assinatura, abas (ordem, ocultas, gráfico), tipos de célula, fórmula com e sem valor guardado, limites, senha e metadados, com arquivos gerados no próprio teste (sem planilha versionada).
+- [ ] Os testes do core cobrem assinatura, abas (ordem, ocultas, gráfico), tipos de célula, fórmula com e sem valor guardado, limites, senha e metadados, com arquivos gerados no próprio teste. A única planilha versionada é o XLSX protegido por senha (`crates/folio-core/tests/fixtures/xlsx/protegido.xlsx`, duas abas, gerado uma vez pelo LibreOffice), porque o `office-crypto` só decifra: não há como cifrar no teste. Segue o precedente do `protegido.docx`.

@@ -15,6 +15,7 @@ mod zip_limits;
 pub use decode::{decode_text, decode_text_start};
 #[cfg(test)]
 pub(crate) use docx::test_docx;
+pub(crate) use docx::{Element, Package, core_metadata};
 pub use docx::{read_docx, read_docx_metadata};
 pub use error::ReadError;
 pub use image::image_mime;

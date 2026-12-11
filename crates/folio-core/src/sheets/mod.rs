@@ -3,6 +3,8 @@
 mod cells;
 mod commands;
 mod grid;
+mod metadata;
+mod ods_count;
 mod session;
 mod settings;
 mod workbook;
@@ -16,6 +18,7 @@ pub(crate) mod test_books;
 
 pub(crate) use commands::is_spreadsheet;
 pub use grid::Grid;
+pub(crate) use metadata::read_sheet_metadata;
 pub(crate) use session::SheetSession;
 pub use workbook::Workbook;
 

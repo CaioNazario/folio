@@ -172,3 +172,44 @@ pub fn ods_table(name: &str, hidden: bool, rows: &str) -> String {
     };
     format!(r#"<table:table table:name="{name}"{style}>{rows}</table:table>"#)
 }
+
+/// The ZIP `package` with one more part `name`, deflated.
+pub fn with_part(package: &[u8], name: &str, content: &[u8]) -> Vec<u8> {
+    use std::io::{Cursor, Write};
+    let mut zip = zip::ZipWriter::new_append(Cursor::new(package.to_vec())).unwrap();
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated);
+    zip.start_file(name, options).unwrap();
+    zip.write_all(content).unwrap();
+    zip.finish().unwrap().into_inner()
+}
+
+/// An ODS row repeated `repeats` times: `empty` empty cells, then a text
+/// cell `value` repeated `count` times.
+pub fn ods_row(repeats: u32, empty: u32, value: &str, count: u32) -> String {
+    let gap = if empty > 0 {
+        format!(r#"<table:table-cell table:number-columns-repeated="{empty}"/>"#)
+    } else {
+        String::new()
+    };
+    let cell = format!(
+        r#"<table:table-cell office:value-type="string" table:number-columns-repeated="{count}"><text:p>{value}</text:p></table:table-cell>"#
+    );
+    format!(
+        r#"<table:table-row table:number-rows-repeated="{repeats}">{gap}{cell}</table:table-row>"#
+    )
+}
+
+/// `repeats` empty ODS rows.
+pub fn ods_empty_rows(repeats: u32) -> String {
+    format!(
+        r#"<table:table-row table:number-rows-repeated="{repeats}"><table:table-cell/></table:table-row>"#
+    )
+}
+
+/// A `meta.xml` holding the elements `properties` in `<office:meta>`.
+pub fn ods_meta(properties: &str) -> String {
+    format!(
+        r#"<?xml version="1.0" encoding="UTF-8"?><office:document-meta xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:meta="urn:oasis:names:tc:opendocument:xmlns:meta:1.0" xmlns:dc="http://purl.org/dc/elements/1.1/"><office:meta>{properties}</office:meta></office:document-meta>"#
+    )
+}

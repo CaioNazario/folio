@@ -37,4 +37,7 @@ pub struct TableInfo {
     pub sheets: Option<Vec<SheetInfo>>,
     /// The sheet of a spreadsheet the rows come from.
     pub sheet: Option<u32>,
+    /// The cell limit, when the sheet is above it: it has no columns nor
+    /// rows, and the other sheets still open (spec 12, "Limites").
+    pub sheet_too_large: Option<u32>,
 }

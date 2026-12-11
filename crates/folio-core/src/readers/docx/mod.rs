@@ -20,9 +20,11 @@ mod xml;
 use super::check_inflated;
 use super::office_protection::package_bytes;
 use context::Context;
+pub(crate) use metadata::core_metadata;
 use metadata::metadata_of;
 pub use metadata::read_docx_metadata;
-use package::Package;
+pub(crate) use package::Package;
+pub(crate) use xml::Element;
 
 use super::ReadError;
 use crate::model::DocumentModel;

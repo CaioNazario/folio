@@ -28,4 +28,9 @@ sheets: Array<SheetInfo> | null,
 /**
  * The sheet of a spreadsheet the rows come from.
  */
-sheet: number | null, };
+sheet: number | null, 
+/**
+ * The cell limit, when the sheet is above it: it has no columns nor
+ * rows, and the other sheets still open (spec 12, "Limites").
+ */
+sheetTooLarge: number | null, };

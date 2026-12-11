@@ -326,3 +326,13 @@ fn bridges_sheet_too_large_with_max_cells() {
         json!({ "kind": "SheetTooLarge", "maxCells": 5_000_000 })
     );
 }
+
+#[test]
+fn bridges_unsupported_protection_with_the_document() {
+    let id = uuid::Uuid::from_u128(7);
+
+    assert_eq!(
+        bridged(Error::UnsupportedProtection(id)),
+        json!({ "kind": "UnsupportedProtection", "id": "00000000-0000-0000-0000-000000000007" })
+    );
+}

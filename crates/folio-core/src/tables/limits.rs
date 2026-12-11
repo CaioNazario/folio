@@ -14,6 +14,10 @@ pub struct TableLimits {
     pub max_record_bytes: u64,
     /// Bytes at the start of the file that decide encoding, separator and header.
     pub probe_bytes: usize,
+    /// Bytes of a spreadsheet file, and of its package once inflated.
+    pub max_package_bytes: u64,
+    /// Cells a spreadsheet sheet may hold (spec 12, "Limites").
+    pub max_sheet_cells: u32,
 }
 
 impl Default for TableLimits {
@@ -24,6 +28,8 @@ impl Default for TableLimits {
             max_field_bytes: 32 * 1024,
             max_record_bytes: 16 * 1024 * 1024,
             probe_bytes: 64 * 1024,
+            max_package_bytes: crate::size_limit::MAX_DOCUMENT_BYTES,
+            max_sheet_cells: 5_000_000,
         }
     }
 }

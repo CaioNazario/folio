@@ -148,6 +148,10 @@ pub enum Error {
     /// A sheet above the cell limit (spec 12); `max_cells` is that limit.
     #[error("the sheet has more than {max_cells} cells")]
     SheetTooLarge { max_cells: u32 },
+    /// A document protected in a way Folio does not open yet (spec 12: the
+    /// password of an ODS).
+    #[error("document {0} is protected in a way Folio does not open")]
+    UnsupportedProtection(uuid::Uuid),
     /// The file of a table changed while it was open (spec 12).
     #[error("document {0} changed while it was open")]
     DocumentChanged(uuid::Uuid),

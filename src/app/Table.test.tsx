@@ -40,6 +40,7 @@ function info(extra: Partial<TableInfo> & { counting?: Partial<TableRows> } = {}
     position: null,
     sheets: null,
     sheet: null,
+    sheetTooLarge: null,
     ...rest,
   }
 }

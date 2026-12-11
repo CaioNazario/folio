@@ -52,7 +52,9 @@ fn pages_of(document: &Element) -> u32 {
 }
 
 /// The properties of `cp:coreProperties`, by local name.
-fn core_metadata(core: &Element) -> Metadata {
+/// The metadata in `docProps/core.xml`, shared by the Office packages (DOCX,
+/// and XLSX in spec 12).
+pub fn core_metadata(core: &Element) -> Metadata {
     let property = |name: &str| property(core, name);
     Metadata {
         title: property("title"),

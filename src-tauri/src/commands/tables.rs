@@ -10,16 +10,18 @@ use crate::state::AppState;
 
 /// Opens a table: its columns, header and first rows, and starts counting
 /// its rows in the background. A spreadsheet opens on `sheet`, or on the
-/// sheet it shows first.
+/// sheet it shows first; a protected XLSX is decrypted with `password`,
+/// kept only in memory while it is open.
 #[tauri::command]
 pub fn open_table(
     state: State<'_, AppState>,
     id: Uuid,
     sheet: Option<u32>,
+    password: Option<String>,
 ) -> CommandResult<TableInfo> {
-    with_workspace(&state, |workspace| match sheet {
-        Some(sheet) => workspace.open_table_sheet(id, sheet),
-        None => workspace.open_table(id),
+    with_workspace(&state, |workspace| match (sheet, password) {
+        (None, None) => workspace.open_table(id),
+        (sheet, password) => workspace.open_table_as(id, sheet, password.as_deref()),
     })
 }
 

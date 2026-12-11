@@ -93,6 +93,10 @@ fn load_xlsx(
     while let Some(cell) = cells.next_cell().map_err(failed)? {
         let (row, column) = cell.get_position();
         grid.put(row, column, &Data::from(cell.get_value().clone()), limits);
+        if grid.cells() > limits.max_sheet_cells {
+            *grid = Grid::too_large();
+            return Ok(());
+        }
     }
     Ok(())
 }

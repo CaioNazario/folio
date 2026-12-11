@@ -1,18 +1,20 @@
 //! The table commands on spreadsheets (spec 12, "Commands"): the same as a
 //! CSV's, with the sheet to read.
 
+use std::borrow::Cow;
 use std::sync::Arc;
 
 use uuid::Uuid;
 
 use super::Workbook;
+use super::ods_count::ods_cells;
 use super::session::{SheetSession, SheetState, SheetView};
 use crate::documents::Format;
 use crate::documents::file_facts::FileFacts;
-use crate::readers::ReadError;
+use crate::readers::{ReadError, check_inflated, package_bytes};
 use crate::recents::ReadingPosition;
-use crate::size_limit::{MAX_DOCUMENT_BYTES, read_capped};
-use crate::tables::{TableInfo, TableRows, column_names};
+use crate::size_limit::read_capped;
+use crate::tables::{TableInfo, TableLimits, TableRows, column_names};
 use crate::workspace::Workspace;
 use crate::{Error, Result};
 
@@ -35,15 +37,20 @@ impl Workspace {
         let session = self.sheet_session(id)?;
         let mut state = session.lock();
         self.show_sheet(id, &mut state, sheet)?;
-        let count = count.min(self.tables.limits().max_rows);
-        Ok(sheet_rows(&state.view, start, count))
+        let limits = self.tables.limits();
+        rows_of_view(&state.view, start, count.min(limits.max_rows), limits)
     }
 
     /// `count` data rows of the loaded sheet of `id` from data row `start`.
     pub(crate) fn spreadsheet_rows(&self, id: Uuid, start: u32, count: u32) -> Result<TableRows> {
         let session = self.sheet_session(id)?;
-        let count = count.min(self.tables.limits().max_rows);
-        Ok(sheet_rows(&session.lock().view, start, count))
+        let limits = self.tables.limits();
+        rows_of_view(
+            &session.lock().view,
+            start,
+            count.min(limits.max_rows),
+            limits,
+        )
     }
 
     /// Loads sheet `sheet` into `state`, unless it is the loaded one; the
@@ -54,6 +61,24 @@ impl Workspace {
         }
         state.view = self.load_sheet(id, &mut state.workbook, sheet)?;
         Ok(())
+    }
+
+    /// Opens the spreadsheet `id` on `sheet` (or the sheet it shows first),
+    /// decrypted with `password` when protected (spec 12, "Commands").
+    pub fn open_table_as(
+        &self,
+        id: Uuid,
+        sheet: Option<u32>,
+        password: Option<&str>,
+    ) -> Result<TableInfo> {
+        let session = match self.tables.get_sheet(id) {
+            Some(session) => self.sheet_unchanged(id, session)?,
+            None => self.start_spreadsheet(id, password)?,
+        };
+        if let Some(sheet) = sheet {
+            self.show_sheet(id, &mut session.lock(), sheet)?;
+        }
+        self.sheet_info(id, &session)
     }
 
     /// Opens sheet `sheet` of the spreadsheet `id`.
@@ -80,7 +105,7 @@ impl Workspace {
     fn sheet_session(&self, id: Uuid) -> Result<Arc<SheetSession>> {
         match self.tables.get_sheet(id) {
             Some(session) => self.sheet_unchanged(id, session),
-            None => self.start_spreadsheet(id),
+            None => self.start_spreadsheet(id, None),
         }
     }
 
@@ -93,9 +118,14 @@ impl Workspace {
         Err(Error::DocumentChanged(id))
     }
 
-    fn start_spreadsheet(&self, id: Uuid) -> Result<Arc<SheetSession>> {
+    fn start_spreadsheet(&self, id: Uuid, password: Option<&str>) -> Result<Arc<SheetSession>> {
         let (doc, file, path) = self.open_valid(id)?;
-        let bytes = read_capped(file, &path, MAX_DOCUMENT_BYTES)?;
+        // `office-crypto` decrypts the Office container, not the ODF one.
+        if doc.protected && doc.format == Format::Ods {
+            return Err(Error::UnsupportedProtection(id));
+        }
+        let bytes = read_capped(file, &path, self.tables.limits().max_package_bytes)?;
+        let bytes = self.package_of(id, doc.format, bytes, password)?;
         let facts = FileFacts::read(&path)?;
         let mut workbook = Workbook::open(bytes, doc.format).map_err(|e| read_failed(id, e))?;
         let sheet = self.saved_sheet(id, &workbook)?;
@@ -105,6 +135,29 @@ impl Workspace {
         let view = self.load_sheet(id, &mut workbook, sheet)?;
         let session = SheetSession::new(path, facts, SheetState { workbook, view });
         Ok(self.tables.insert_sheet(id, session))
+    }
+
+    /// The package of the spreadsheet `bytes`, decrypted with `password`
+    /// when protected, and checked against the limits before `calamine`
+    /// reads it. Only one copy of the bytes is kept.
+    fn package_of(
+        &self,
+        id: Uuid,
+        format: Format,
+        bytes: Vec<u8>,
+        password: Option<&str>,
+    ) -> Result<Vec<u8>> {
+        let decrypted = match package_bytes(&bytes, password).map_err(|e| read_failed(id, e))? {
+            Cow::Owned(decrypted) => Some(decrypted),
+            Cow::Borrowed(_) => None,
+        };
+        let bytes = decrypted.unwrap_or(bytes);
+        let limits = self.tables.limits();
+        check_inflated(&bytes, limits.max_package_bytes).map_err(|e| read_failed(id, e))?;
+        if format == Format::Ods {
+            check_ods_cells(id, &bytes, limits)?;
+        }
+        Ok(bytes)
     }
 
     /// The saved position, if it is on `sheet`: a position on a sheet gone
@@ -153,6 +206,10 @@ impl Workspace {
             position: self.position_in(id, view.sheet)?,
             sheets: Some(state.workbook.sheets()),
             sheet: Some(view.sheet),
+            sheet_too_large: view
+                .grid
+                .is_too_large()
+                .then_some(self.tables.limits().max_sheet_cells),
         })
     }
 }
@@ -164,6 +221,21 @@ fn columns_of(view: &SheetView) -> Vec<String> {
     column_names(&texts, view.has_header, view.grid.width() as usize)
 }
 
+/// `count` data rows of `view` from data row `start`; a sheet above the cell
+/// limit has none to give.
+fn rows_of_view(
+    view: &SheetView,
+    start: u32,
+    count: u32,
+    limits: TableLimits,
+) -> Result<TableRows> {
+    if view.grid.is_too_large() {
+        let max_cells = limits.max_sheet_cells;
+        return Err(Error::SheetTooLarge { max_cells });
+    }
+    Ok(sheet_rows(view, start, count))
+}
+
 /// `count` data rows of `view` from data row `start`.
 fn sheet_rows(view: &SheetView, start: u32, count: u32) -> TableRows {
     let header = u32::from(view.has_header);
@@ -173,6 +245,17 @@ fn sheet_rows(view: &SheetView, start: u32, count: u32) -> TableRows {
         complete: true,
         failed_after_row: None,
     }
+}
+
+/// Refuses an ODS whose sheets would make `calamine` hold more cells than
+/// the limit, before it reads them.
+fn check_ods_cells(id: Uuid, bytes: &[u8], limits: TableLimits) -> Result<()> {
+    let cells = ods_cells(bytes).map_err(|e| read_failed(id, e))?;
+    if cells > u64::from(limits.max_sheet_cells) {
+        let max_cells = limits.max_sheet_cells;
+        return Err(Error::SheetTooLarge { max_cells });
+    }
+    Ok(())
 }
 
 fn read_failed(id: Uuid, error: ReadError) -> Error {

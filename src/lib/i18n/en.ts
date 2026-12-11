@@ -395,5 +395,6 @@ export const en = {
     Io: 'Could not access {{path}}',
     ImageTooLarge: 'This image is too large for Folio to open (maximum of {{maxMegapixels}} megapixels)',
     SheetTooLarge: 'This sheet is too large for Folio to open (maximum of {{maxCells, number}} cells)',
+    UnsupportedProtection: 'This file is protected by a password in a format Folio does not open yet',
   },
 } satisfies Resources

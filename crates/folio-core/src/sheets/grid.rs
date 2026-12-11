@@ -12,6 +12,8 @@ use crate::tables::{CellKind, TableCell, TableLimits, looks_like_header};
 pub struct Grid {
     rows: BTreeMap<u32, Vec<(u32, TableCell)>>,
     width: u32,
+    cells: u32,
+    too_large: bool,
 }
 
 impl Grid {
@@ -22,7 +24,26 @@ impl Grid {
             return;
         };
         self.width = self.width.max(column + 1);
+        self.cells += 1;
         self.rows.entry(row).or_default().push((column, cell));
+    }
+
+    /// The cells with a value.
+    pub fn cells(&self) -> u32 {
+        self.cells
+    }
+
+    /// An empty grid standing for a sheet above the cell limit.
+    pub fn too_large() -> Self {
+        Self {
+            too_large: true,
+            ..Self::default()
+        }
+    }
+
+    /// The sheet was above the cell limit: it has no cells.
+    pub fn is_too_large(&self) -> bool {
+        self.too_large
     }
 
     /// The columns of the grid: from A to the last one with a value.
