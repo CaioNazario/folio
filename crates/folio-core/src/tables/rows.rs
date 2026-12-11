@@ -15,6 +15,54 @@ use super::{TableEncoding, TableLimits, TableSeparator};
 pub struct TableCell {
     pub text: String,
     pub truncated: bool,
+    pub kind: CellKind,
+}
+
+impl TableCell {
+    /// A cell of `kind` holding `text`, cut at `max_bytes` on a character
+    /// boundary.
+    pub fn cut(mut text: String, kind: CellKind, max_bytes: usize) -> Self {
+        let truncated = text.len() > max_bytes;
+        if truncated {
+            let mut end = max_bytes;
+            while !text.is_char_boundary(end) {
+                end -= 1;
+            }
+            text.truncate(end);
+        }
+        Self {
+            text,
+            truncated,
+            kind,
+        }
+    }
+}
+
+impl Default for TableCell {
+    /// An empty text cell.
+    fn default() -> Self {
+        Self {
+            text: String::new(),
+            truncated: false,
+            kind: CellKind::Text,
+        }
+    }
+}
+
+/// What a cell holds. A CSV field is always text; a spreadsheet cell keeps
+/// its type, and the text is its raw value (spec 12, "Valores das células").
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, ts_rs::TS)]
+#[ts(export)]
+pub enum CellKind {
+    Text,
+    /// The number as written by Rust (`1234.5`).
+    Number,
+    /// Local date and time, ISO 8601 (`2026-03-18T21:30:00`).
+    Date,
+    /// `true` or `false`.
+    Boolean,
+    /// The error code (`#DIV/0!`).
+    Error,
 }
 
 /// Why a record could not be read.
@@ -95,25 +143,13 @@ impl RowReader {
     }
 
     fn cell(&self, field: &[u8]) -> TableCell {
-        let mut text = decode(self.encoding.as_read(), field);
-        let truncated = text.len() > self.max_field_bytes;
-        if truncated {
-            let mut end = self.max_field_bytes;
-            while !text.is_char_boundary(end) {
-                end -= 1;
-            }
-            text.truncate(end);
-        }
-        TableCell { text, truncated }
+        let text = decode(self.encoding.as_read(), field);
+        TableCell::cut(text, CellKind::Text, self.max_field_bytes)
     }
 
     fn cells(&self, record: &csv::ByteRecord) -> Vec<TableCell> {
         let mut cells: Vec<TableCell> = record.iter().map(|field| self.cell(field)).collect();
-        let empty = TableCell {
-            text: String::new(),
-            truncated: false,
-        };
-        cells.resize(cells.len().max(self.columns), empty);
+        cells.resize(cells.len().max(self.columns), TableCell::default());
         cells
     }
 }

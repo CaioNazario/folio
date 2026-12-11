@@ -19,6 +19,9 @@ pub enum ReadingPosition {
     Scroll { fraction: f64 },
     /// First visible data row, from 1 (CSV, TSV).
     Row { row: u32 },
+    /// The open sheet, by its number in the workbook, and its first visible
+    /// data row, both from 1 (XLSX, ODS).
+    Sheet { sheet: u32, row: u32 },
 }
 
 impl ReadingPosition {
@@ -31,32 +34,34 @@ impl ReadingPosition {
                 (0.0..=1.0).contains(&fraction)
             }
             (Self::Row { row }, Format::Csv) => row >= 1,
+            (Self::Sheet { sheet, row }, Format::Xlsx | Format::Ods) => sheet >= 1 && row >= 1,
             _ => false,
         }
     }
 
-    /// The stored value: the page number or the fraction.
-    fn stored(self) -> f64 {
+    /// The stored value (the page, the fraction or the row) and, for the
+    /// positions with two numbers, the part it is in (the sheet).
+    fn stored(self) -> (f64, Option<u32>) {
         match self {
-            Self::Page { page } => f64::from(page),
-            Self::Scroll { fraction } => fraction,
-            Self::Row { row } => f64::from(row),
+            Self::Page { page } => (f64::from(page), None),
+            Self::Scroll { fraction } => (fraction, None),
+            Self::Row { row } => (f64::from(row), None),
+            Self::Sheet { sheet, row } => (f64::from(row), Some(sheet)),
         }
     }
 
-    /// The stored `value` read back in the unit of `format`.
-    fn from_stored(format: Format, value: f64) -> Option<Self> {
+    /// The stored `value` and `part` read back in the unit of `format`.
+    fn from_stored(format: Format, value: f64, part: Option<u32>) -> Option<Self> {
         match format {
             Format::Pdf | Format::Docx => Some(Self::Page { page: value as u32 }),
             Format::Md | Format::Txt => Some(Self::Scroll { fraction: value }),
             Format::Csv => Some(Self::Row { row: value as u32 }),
+            Format::Xlsx | Format::Ods => part.map(|sheet| Self::Sheet {
+                sheet,
+                row: value as u32,
+            }),
             // These formats never save a position.
-            Format::Jpeg
-            | Format::Png
-            | Format::Xlsx
-            | Format::Ods
-            | Format::Epub
-            | Format::Rtf => None,
+            Format::Jpeg | Format::Png | Format::Epub | Format::Rtf => None,
         }
     }
 }
@@ -67,8 +72,9 @@ impl Workspace {
         if !position.fits(self.document(id)?.format) {
             return Err(Error::InvalidPosition);
         }
+        let (value, part) = position.stored();
         self.conn()
-            .execute(SAVE, (id.to_string(), position.stored()))
+            .execute(SAVE, (id.to_string(), value, part))
             .map(drop)
             .map_err(|e| self.db_error(e))
     }
@@ -77,16 +83,19 @@ impl Workspace {
     pub fn position(&self, id: Uuid) -> Result<Option<ReadingPosition>> {
         let row = self
             .conn()
-            .query_row(LOAD, [id.to_string()], |row| Ok((row.get(0)?, row.get(1)?)))
+            .query_row(LOAD, [id.to_string()], |row| {
+                Ok((row.get(0)?, row.get(1)?, row.get(2)?))
+            })
             .optional()
             .map_err(|e| self.db_error(e))?;
-        Ok(row.and_then(|(format, value)| ReadingPosition::from_stored(format, value)))
+        Ok(row.and_then(|(format, value, part)| ReadingPosition::from_stored(format, value, part)))
     }
 }
 
-const SAVE: &str = "UPDATE recent_documents SET position = ?2 WHERE document_id = ?1";
+const SAVE: &str =
+    "UPDATE recent_documents SET position = ?2, position_part = ?3 WHERE document_id = ?1";
 
-const LOAD: &str = "SELECT d.format, r.position
+const LOAD: &str = "SELECT d.format, r.position, r.position_part
      FROM recent_documents r JOIN documents d ON d.id = r.document_id
      WHERE r.document_id = ?1 AND r.position IS NOT NULL";
 

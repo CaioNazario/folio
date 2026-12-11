@@ -20,8 +20,9 @@ mod types;
 mod wide;
 
 pub use encoding::TableEncoding;
+pub(crate) use header::{column_names, looks_like_header};
 pub use limits::TableLimits;
-pub use rows::TableCell;
+pub use rows::{CellKind, TableCell};
 pub use separator::TableSeparator;
 pub use session::TableSessions;
 pub(crate) use summary::table_metadata;

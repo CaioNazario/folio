@@ -16,18 +16,25 @@ use super::{TableInfo, TableRows};
 use crate::documents::Format;
 use crate::documents::file_facts::FileFacts;
 use crate::readers::ReadError;
+use crate::sheets::is_spreadsheet;
 use crate::workspace::Workspace;
 use crate::{Error, Result};
 
 impl Workspace {
     /// Opens the table `id`, and starts counting its rows.
     pub fn open_table(&self, id: Uuid) -> Result<TableInfo> {
+        if is_spreadsheet(self.document(id)?.format) {
+            return self.open_spreadsheet(id);
+        }
         let session = self.start_table(id)?;
         self.table_info(id, &session)
     }
 
     /// `count` data rows from data row `start`, as the counting stands.
     pub fn table_rows(&self, id: Uuid, start: u32, count: u32) -> Result<TableRows> {
+        if is_spreadsheet(self.document(id)?.format) {
+            return self.spreadsheet_rows(id, start, count);
+        }
         let session = self.table_session(id)?;
         let count = count.min(session.limits.max_rows);
         let rows = rows_of(id, &session, u64::from(start), u64::from(count))?;
@@ -54,8 +61,7 @@ impl Workspace {
 
     /// `session`, as long as its file is as it was when it was opened.
     fn unchanged(&self, id: Uuid, session: Arc<TableSession>) -> Result<Arc<TableSession>> {
-        let facts = FileFacts::read(&session.path)?;
-        if (facts.size, facts.modified_at) == (session.facts.size, session.facts.modified_at) {
+        if session.facts.still_match(&session.path)? {
             return Ok(session);
         }
         self.tables.remove(id);
@@ -65,6 +71,9 @@ impl Workspace {
     /// Says whether the first row of the table `id` is a header; the choice
     /// is kept for the next openings.
     pub fn set_table_header(&self, id: Uuid, has_header: bool) -> Result<TableInfo> {
+        if is_spreadsheet(self.document(id)?.format) {
+            return self.set_spreadsheet_header(id, has_header);
+        }
         let session = self.table_session(id)?;
         self.save_table_header(id, has_header)?;
         session.has_header.store(has_header, Ordering::Relaxed);
@@ -105,13 +114,15 @@ impl Workspace {
         let has_header = session.has_header();
         let probe = &session.probe;
         Ok(TableInfo {
-            encoding: probe.encoding,
-            separator: probe.separator,
+            encoding: Some(probe.encoding),
+            separator: Some(probe.separator),
             has_header,
             header_guessed: session.header_guessed.load(Ordering::Relaxed),
             columns: column_names(&probe.first_row, has_header, probe.columns),
             rows: rows_of(id, session, 0, u64::from(session.limits.max_rows))?,
             position: self.position(id)?,
+            sheets: None,
+            sheet: None,
         })
     }
 }

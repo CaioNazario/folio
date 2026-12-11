@@ -394,5 +394,6 @@ export const en = {
     Database: 'Could not access the database at {{path}}',
     Io: 'Could not access {{path}}',
     ImageTooLarge: 'This image is too large for Folio to open (maximum of {{maxMegapixels}} megapixels)',
+    SheetTooLarge: 'This sheet is too large for Folio to open (maximum of {{maxCells, number}} cells)',
   },
 } satisfies Resources

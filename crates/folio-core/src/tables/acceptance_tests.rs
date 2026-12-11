@@ -35,8 +35,8 @@ fn windows_1252_table_is_decoded_end_to_end() {
 
     let info = workspace.open_table(id).unwrap();
 
-    assert_eq!(info.encoding, TableEncoding::Windows1252);
-    assert_eq!(info.separator, TableSeparator::Semicolon);
+    assert_eq!(info.encoding, Some(TableEncoding::Windows1252));
+    assert_eq!(info.separator, Some(TableSeparator::Semicolon));
     assert_eq!(opened_row(&info, 0), ["Jos\u{e9}", "S\u{e3}o Paulo"]);
 }
 
@@ -54,7 +54,7 @@ fn utf16_table_with_bom_is_decoded_end_to_end() {
 
     let info = workspace.open_table(id).unwrap();
 
-    assert_eq!(info.encoding, TableEncoding::Utf16Le);
+    assert_eq!(info.encoding, Some(TableEncoding::Utf16Le));
     assert_eq!(opened_row(&info, 0), ["José", "São Paulo"]);
 }
 
@@ -66,7 +66,7 @@ fn pipe_table_keeps_quoted_separator_and_newline_in_one_field() {
 
     let info = workspace.open_table(id).unwrap();
 
-    assert_eq!(info.separator, TableSeparator::Pipe);
+    assert_eq!(info.separator, Some(TableSeparator::Pipe));
     assert_eq!(opened_row(&info, 0), ["x|y\nz", "w"]);
     assert_eq!(opened_row(&info, 1), ["q", "r"]);
 }

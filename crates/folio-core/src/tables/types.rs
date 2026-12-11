@@ -2,6 +2,7 @@
 
 use super::{TableCell, TableEncoding, TableSeparator};
 use crate::recents::ReadingPosition;
+use crate::sheets::SheetInfo;
 
 /// A run of data rows, and how far the counting got.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, ts_rs::TS)]
@@ -22,12 +23,18 @@ pub struct TableRows {
 #[serde(rename_all = "camelCase")]
 #[ts(export)]
 pub struct TableInfo {
-    pub encoding: TableEncoding,
-    pub separator: TableSeparator,
+    /// How a CSV was decoded; a spreadsheet has none.
+    pub encoding: Option<TableEncoding>,
+    /// The separator of a CSV; a spreadsheet has none.
+    pub separator: Option<TableSeparator>,
     pub has_header: bool,
     /// The header choice came from the guess, not from the user.
     pub header_guessed: bool,
     pub columns: Vec<String>,
     pub rows: TableRows,
     pub position: Option<ReadingPosition>,
+    /// The visible sheets of a spreadsheet, in order; a CSV has none.
+    pub sheets: Option<Vec<SheetInfo>>,
+    /// The sheet of a spreadsheet the rows come from.
+    pub sheet: Option<u32>,
 }

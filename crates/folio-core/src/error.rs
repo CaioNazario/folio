@@ -145,6 +145,9 @@ pub enum Error {
     /// limit.
     #[error("the image is larger than {max_megapixels} megapixels")]
     ImageTooLarge { max_megapixels: u32 },
+    /// A sheet above the cell limit (spec 12); `max_cells` is that limit.
+    #[error("the sheet has more than {max_cells} cells")]
+    SheetTooLarge { max_cells: u32 },
     /// The file of a table changed while it was open (spec 12).
     #[error("document {0} changed while it was open")]
     DocumentChanged(uuid::Uuid),

@@ -395,6 +395,7 @@ export const pt = {
     Database: 'Não foi possível acessar o banco de dados em {{path}}',
     Io: 'Não foi possível acessar {{path}}',
     ImageTooLarge: 'Esta imagem é grande demais para o Folio abrir (máximo de {{maxMegapixels}} megapixels)',
+    SheetTooLarge: 'Esta aba é grande demais para o Folio abrir (máximo de {{maxCells, number}} células)',
   } satisfies ErrorMessages,
 }
 

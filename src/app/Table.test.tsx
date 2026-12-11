@@ -18,7 +18,7 @@ const SHEET: Document = { ...ROOT.documents[0], id: 'd-sheet', name: 'Vendas.csv
 const SHEET_ROOT = { folders: [], documents: [SHEET] }
 const sheetView = { document: SHEET, folders: [], derived: false, conversionTargets: [], position: null, width: null, height: null }
 
-const cell = (text: string, truncated = false): TableCell => ({ text, truncated })
+const cell = (text: string, truncated = false): TableCell => ({ text, truncated, kind: 'Text' })
 const rowAt = (index: number): TableCell[] => [cell(`nome ${index + 1}`), cell(`valor ${index + 1}`)]
 const range = (start: number, count: number) => Array.from({ length: count }, (_, offset) => rowAt(start + offset))
 
@@ -38,6 +38,8 @@ function info(extra: Partial<TableInfo> & { counting?: Partial<TableRows> } = {}
     columns: ['Produto', 'Preço'],
     rows: rows(0, 200, counting),
     position: null,
+    sheets: null,
+    sheet: null,
     ...rest,
   }
 }

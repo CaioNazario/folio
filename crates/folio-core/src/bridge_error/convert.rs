@@ -13,7 +13,7 @@ impl From<&Error> for BridgeError {
             .or_else(|| document_only(error))
             .or_else(|| conversion(error))
             .or_else(|| kind_only(error))
-            .or_else(|| image_limit(error))
+            .or_else(|| content_limit(error))
             .unwrap_or_else(|| with_other_data(error))
     }
 }
@@ -97,14 +97,18 @@ fn kind_only(error: &Error) -> Option<BridgeError> {
     Some(bridged)
 }
 
-/// The error of an image above the pixel limit (spec 13).
-fn image_limit(error: &Error) -> Option<BridgeError> {
-    let Error::ImageTooLarge { max_megapixels } = error else {
-        return None;
-    };
-    Some(BridgeError::ImageTooLarge {
-        max_megapixels: *max_megapixels,
-    })
+/// The errors of content above a limit: an image's pixels (spec 13), a
+/// sheet's cells (spec 12).
+fn content_limit(error: &Error) -> Option<BridgeError> {
+    match error {
+        Error::ImageTooLarge { max_megapixels } => Some(BridgeError::ImageTooLarge {
+            max_megapixels: *max_megapixels,
+        }),
+        Error::SheetTooLarge { max_cells } => Some(BridgeError::SheetTooLarge {
+            max_cells: *max_cells,
+        }),
+        _ => None,
+    }
 }
 
 fn with_other_data(error: &Error) -> BridgeError {

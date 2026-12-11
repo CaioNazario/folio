@@ -1,0 +1,156 @@
+//! The cells of a loaded sheet, kept sparse: only the cells with a value.
+
+use std::collections::BTreeMap;
+
+use calamine::Data;
+
+use super::cells::cell_of;
+use crate::tables::{CellKind, TableCell, TableLimits, looks_like_header};
+
+/// A sheet's cells, by row and column from 0, with the grid starting at A1.
+#[derive(Debug, Default)]
+pub struct Grid {
+    rows: BTreeMap<u32, Vec<(u32, TableCell)>>,
+    width: u32,
+}
+
+impl Grid {
+    /// Keeps the value at `row` and `column`, from 0; an empty value is not
+    /// a cell.
+    pub fn put(&mut self, row: u32, column: u32, value: &Data, limits: TableLimits) {
+        let Some(cell) = cell_of(value, limits.max_field_bytes) else {
+            return;
+        };
+        self.width = self.width.max(column + 1);
+        self.rows.entry(row).or_default().push((column, cell));
+    }
+
+    /// The columns of the grid: from A to the last one with a value.
+    pub fn width(&self) -> u32 {
+        self.width
+    }
+
+    /// The rows of the grid: from row 1 to the last one with a value.
+    pub fn height(&self) -> u32 {
+        self.rows.last_key_value().map_or(0, |(row, _)| row + 1)
+    }
+
+    /// Whether the first row reads as the names of the columns (spec 12,
+    /// "Cabeçalho").
+    pub fn looks_like_header(&self) -> bool {
+        let Some(first) = self.rows(0, 1).pop() else {
+            return false;
+        };
+        // A number, date or boolean cell is data, whatever its text.
+        if first.iter().any(|cell| cell.kind != CellKind::Text) {
+            return false;
+        }
+        let texts: Vec<String> = first.into_iter().map(|cell| cell.text).collect();
+        looks_like_header(&texts)
+    }
+
+    /// `count` rows from row `start`, each as wide as the grid; none past
+    /// the last row.
+    pub fn rows(&self, start: u32, count: u32) -> Vec<Vec<TableCell>> {
+        let end = start.saturating_add(count).min(self.height());
+        (start..end).map(|row| self.row(row)).collect()
+    }
+
+    fn row(&self, row: u32) -> Vec<TableCell> {
+        let mut cells = vec![TableCell::default(); self.width as usize];
+        for (column, cell) in self.rows.get(&row).into_iter().flatten() {
+            cells[*column as usize] = cell.clone();
+        }
+        cells
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::documents::Format;
+    use crate::sheets::test_books::{number, row, sheet, text, xlsx};
+    use crate::sheets::{Grid, Workbook};
+    use crate::tables::TableLimits;
+
+    /// The grid of the only sheet of an XLSX whose `<sheetData>` is `data`.
+    fn grid_of(data: &str) -> Grid {
+        let mut workbook = Workbook::open(xlsx(&[sheet("Dados", data)]), Format::Xlsx).unwrap();
+        workbook.load(1, TableLimits::default()).unwrap()
+    }
+
+    /// The texts of every row of `grid`.
+    fn texts(grid: &Grid) -> Vec<Vec<String>> {
+        let rows = grid.rows(0, grid.height());
+        let text = |row: Vec<_>| {
+            row.into_iter()
+                .map(|c: crate::tables::TableCell| c.text)
+                .collect()
+        };
+        rows.into_iter().map(text).collect()
+    }
+
+    #[test]
+    fn grid_starts_at_a1_with_leading_empty_rows_and_columns() {
+        let grid = grid_of(&row(3, &[text("C3", "x")]));
+
+        assert_eq!(grid.height(), 3);
+        assert_eq!(texts(&grid), [["", "", ""], ["", "", ""], ["", "", "x"]]);
+    }
+
+    #[test]
+    fn empty_rows_between_values_are_kept() {
+        let data = [row(1, &[text("A1", "a")]), row(3, &[text("A3", "b")])].concat();
+
+        assert_eq!(texts(&grid_of(&data)), [["a"], [""], ["b"]]);
+    }
+
+    #[test]
+    fn columns_end_at_the_last_column_with_a_value() {
+        let data = [row(1, &[text("A1", "a")]), row(2, &[number("D2", "4")])].concat();
+
+        assert_eq!(
+            texts(&grid_of(&data)),
+            [["a", "", "", ""], ["", "", "", "4"]]
+        );
+    }
+
+    #[test]
+    fn formatting_only_cells_do_not_extend_the_grid() {
+        let styled = [r#"<c r="Z9" s="0"/>"#.to_string()];
+        let data = [row(1, &[text("A1", "a")]), row(9, &styled)].concat();
+
+        assert_eq!(texts(&grid_of(&data)), [["a"]]);
+    }
+
+    #[test]
+    fn empty_sheet_has_no_rows() {
+        let grid = grid_of("");
+
+        assert_eq!(grid.height(), 0);
+        assert!(grid.rows(0, 10).is_empty());
+    }
+
+    #[test]
+    fn sheet_header_is_guessed_from_its_first_row() {
+        let names = row(1, &[text("A1", "Nome"), text("B1", "Cidade")]);
+        let values = row(2, &[text("A2", "Ana"), text("B2", "Recife")]);
+        let gap = row(1, &[text("B1", "Cidade")]);
+
+        assert!(grid_of(&[names, values.clone()].concat()).looks_like_header());
+        assert!(!grid_of(&[gap, values].concat()).looks_like_header());
+    }
+
+    #[test]
+    fn typed_first_row_cell_makes_the_sheet_headerless() {
+        // `true` would pass for a name as text; as a boolean cell it is data.
+        let first = row(
+            1,
+            &[
+                text("A1", "Pago"),
+                r#"<c r="B1" t="b"><v>1</v></c>"#.to_string(),
+            ],
+        );
+
+        assert!(!grid_of(&first).looks_like_header());
+    }
+}

@@ -85,6 +85,7 @@ Documentos abertos no Reader do workspace atual. A lista de workspaces recentes 
 | `document_id` | PK e FK para `documents` (`ON DELETE CASCADE`) |
 | `opened_at` | ms UTC |
 | `position` | Onde o usuário parou, opcional (ver abaixo) |
+| `position_part` | Opcional: a segunda coordenada das posições com dois números, a parte em que `position` está. A aba de uma planilha (spec 12); na etapa B, o capítulo de um EPUB (spec 14), com a fração em `position`. Nas outras posições fica vazia |
 
 - **O que conta como abrir:** o documento ser exibido no Reader, inclusive o derivado que a conversão abre em seguida. Abrir um documento inválido, ou desistir na senha de um protegido, não conta.
 - Abrir de novo atualiza `opened_at`: um documento aparece uma vez só, na posição do acesso mais recente.

@@ -1,0 +1,174 @@
+//! Workbooks written in the tests (spec 12: no spreadsheet is versioned,
+//! except the protected XLSX).
+
+use crate::readers::test_docx::zip_of;
+
+/// A sheet of a test XLSX.
+pub struct XlsxSheet<'a> {
+    pub name: &'a str,
+    /// `hidden` or `veryHidden`; `None` is visible.
+    pub state: Option<&'a str>,
+    /// A chart sheet has no cells.
+    pub chart: bool,
+    /// The content of `<sheetData>`.
+    pub data: &'a str,
+}
+
+/// A visible worksheet named `name` whose `<sheetData>` is `data`.
+pub fn sheet<'a>(name: &'a str, data: &'a str) -> XlsxSheet<'a> {
+    XlsxSheet {
+        name,
+        state: None,
+        chart: false,
+        data,
+    }
+}
+
+/// An XLSX with `sheets`, in order, and the styles `cell_formats` (the
+/// `numFmtId` of each `<xf>`, so `s="N"` picks the Nth).
+pub fn xlsx_styled(sheets: &[XlsxSheet], cell_formats: &[u32], date1904: bool) -> Vec<u8> {
+    let parts = xlsx_parts(sheets, cell_formats, date1904);
+    let entries: Vec<(&str, &[u8])> = parts
+        .iter()
+        .map(|(name, xml)| (name.as_str(), xml.as_bytes()))
+        .collect();
+    zip_of(&entries)
+}
+
+/// An XLSX with `sheets`, in order, without styles.
+pub fn xlsx(sheets: &[XlsxSheet]) -> Vec<u8> {
+    xlsx_styled(sheets, &[], false)
+}
+
+fn xlsx_parts(sheets: &[XlsxSheet], cell_formats: &[u32], date1904: bool) -> Vec<(String, String)> {
+    let mut parts = vec![
+        ("_rels/.rels".to_string(), PACKAGE_RELS.to_string()),
+        (
+            "xl/workbook.xml".to_string(),
+            workbook_xml(sheets, date1904),
+        ),
+        (
+            "xl/_rels/workbook.xml.rels".to_string(),
+            workbook_rels(sheets),
+        ),
+        ("xl/styles.xml".to_string(), styles_xml(cell_formats)),
+    ];
+    for (index, sheet) in sheets.iter().enumerate() {
+        parts.push((sheet_path(index, sheet.chart), sheet_xml(sheet)));
+    }
+    parts
+}
+
+const PACKAGE_RELS: &str = r#"<?xml version="1.0" encoding="UTF-8"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>"#;
+
+fn workbook_xml(sheets: &[XlsxSheet], date1904: bool) -> String {
+    let entries: String = (1..).zip(sheets).map(sheet_entry).collect();
+    let pr = if date1904 {
+        r#"<workbookPr date1904="1"/>"#
+    } else {
+        ""
+    };
+    format!(
+        r#"<?xml version="1.0" encoding="UTF-8"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">{pr}<sheets>{entries}</sheets></workbook>"#
+    )
+}
+
+/// The `<sheet>` of the workbook for the sheet numbered `id`.
+fn sheet_entry((id, sheet): (usize, &XlsxSheet)) -> String {
+    let state = sheet
+        .state
+        .map(|s| format!(r#" state="{s}""#))
+        .unwrap_or_default();
+    format!(
+        r#"<sheet name="{}" sheetId="{id}"{state} r:id="rId{id}"/>"#,
+        sheet.name
+    )
+}
+
+fn workbook_rels(sheets: &[XlsxSheet]) -> String {
+    let rels: String = sheets
+        .iter()
+        .enumerate()
+        .map(|(index, sheet)| {
+            let kind = if sheet.chart { "chartsheet" } else { "worksheet" };
+            let target = sheet_path(index, sheet.chart).replacen("xl/", "", 1);
+            format!(
+                r#"<Relationship Id="rId{}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/{kind}" Target="{target}"/>"#,
+                index + 1
+            )
+        })
+        .collect();
+    format!(
+        r#"<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">{rels}</Relationships>"#
+    )
+}
+
+fn styles_xml(cell_formats: &[u32]) -> String {
+    let xfs: String = cell_formats
+        .iter()
+        .map(|id| format!(r#"<xf numFmtId="{id}" applyNumberFormat="1"/>"#))
+        .collect();
+    format!(
+        r#"<?xml version="1.0" encoding="UTF-8"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cellXfs count="{}">{xfs}</cellXfs></styleSheet>"#,
+        cell_formats.len()
+    )
+}
+
+fn sheet_path(index: usize, chart: bool) -> String {
+    let folder = if chart { "chartsheets" } else { "worksheets" };
+    format!("xl/{folder}/sheet{}.xml", index + 1)
+}
+
+fn sheet_xml(sheet: &XlsxSheet) -> String {
+    let ns = r#"xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main""#;
+    if sheet.chart {
+        return format!(r#"<?xml version="1.0" encoding="UTF-8"?><chartsheet {ns}/>"#);
+    }
+    format!(
+        r#"<?xml version="1.0" encoding="UTF-8"?><worksheet {ns}><sheetData>{}</sheetData></worksheet>"#,
+        sheet.data
+    )
+}
+
+/// An inline text cell at `at`.
+pub fn text(at: &str, value: &str) -> String {
+    format!(r#"<c r="{at}" t="inlineStr"><is><t>{value}</t></is></c>"#)
+}
+
+/// A number cell at `at`.
+pub fn number(at: &str, value: &str) -> String {
+    format!(r#"<c r="{at}"><v>{value}</v></c>"#)
+}
+
+/// A row numbered `number`, from 1, with `cells`.
+pub fn row(number: u32, cells: &[String]) -> String {
+    format!(r#"<row r="{number}">{}</row>"#, cells.concat())
+}
+
+/// An ODS whose `<office:spreadsheet>` holds `tables`, with the automatic
+/// style `hidden` that hides a table.
+pub fn ods(tables: &str) -> Vec<u8> {
+    let content = format!(
+        r#"<?xml version="1.0" encoding="UTF-8"?><office:document-content xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0" xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" office:version="1.3"><office:automatic-styles><style:style style:name="hidden" style:family="table"><style:table-properties table:display="false"/></style:style></office:automatic-styles><office:body><office:spreadsheet>{tables}</office:spreadsheet></office:body></office:document-content>"#
+    );
+    let mimetype = b"application/vnd.oasis.opendocument.spreadsheet".as_slice();
+    zip_of(&[
+        ("mimetype", mimetype),
+        ("META-INF/manifest.xml", ODS_MANIFEST.as_bytes()),
+        ("content.xml", content.as_bytes()),
+    ])
+}
+
+const ODS_MANIFEST: &str = r#"<?xml version="1.0" encoding="UTF-8"?><manifest:manifest xmlns:manifest="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0" manifest:version="1.3"><manifest:file-entry manifest:full-path="/" manifest:media-type="application/vnd.oasis.opendocument.spreadsheet"/><manifest:file-entry manifest:full-path="content.xml" manifest:media-type="text/xml"/></manifest:manifest>"#;
+
+/// An ODS table named `name` with `rows` (`<table:table-row>` elements);
+/// `hidden` gives it the style that hides it.
+pub fn ods_table(name: &str, hidden: bool, rows: &str) -> String {
+    let style = if hidden {
+        r#" table:style-name="hidden""#
+    } else {
+        ""
+    };
+    format!(r#"<table:table table:name="{name}"{style}>{rows}</table:table>"#)
+}

@@ -113,6 +113,17 @@ pub const MIGRATIONS: &[&str] = &[
              REFERENCES documents (id) ON DELETE CASCADE,
          has_header INTEGER NOT NULL
      );",
+    // Spec 12: what the user chose for each sheet of a spreadsheet, and the
+    // second number of a position (spec 06): the sheet of a spreadsheet, the
+    // chapter of an EPUB.
+    "CREATE TABLE sheet_settings (
+         document_id TEXT NOT NULL
+             REFERENCES documents (id) ON DELETE CASCADE,
+         sheet INTEGER NOT NULL,
+         has_header INTEGER NOT NULL,
+         PRIMARY KEY (document_id, sheet)
+     );
+     ALTER TABLE recent_documents ADD COLUMN position_part INTEGER;",
 ];
 
 #[cfg(test)]
@@ -144,5 +155,28 @@ mod tests {
             .query_row("SELECT name_norm FROM documents", [], |row| row.get(0))
             .unwrap();
         assert_eq!(name_norm, "relatorio q1.pdf");
+    }
+
+    #[test]
+    fn migration_keeps_the_position_of_recent_documents() {
+        let mut conn = Connection::open_in_memory().unwrap();
+        register_functions(&conn).unwrap();
+        let before_sheets = MIGRATIONS.len() - 1;
+        migrate(&mut conn, &MIGRATIONS[..before_sheets]).unwrap();
+        conn.execute_batch(
+            "INSERT INTO documents (id, path, format, valid, protected, size, modified_at)
+                 VALUES ('a', CAST('Livro.pdf' AS BLOB), 'pdf', 1, 0, 0, 0);
+             INSERT INTO recent_documents (document_id, opened_at, position)
+                 VALUES ('a', 1, 12);",
+        )
+        .unwrap();
+
+        migrate(&mut conn, MIGRATIONS).unwrap();
+
+        let sql = "SELECT position, position_part FROM recent_documents";
+        let stored: (f64, Option<i64>) = conn
+            .query_row(sql, [], |row| Ok((row.get(0)?, row.get(1)?)))
+            .unwrap();
+        assert_eq!(stored, (12.0, None));
     }
 }

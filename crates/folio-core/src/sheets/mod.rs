@@ -1,0 +1,29 @@
+//! Spreadsheets, XLSX and ODS, read with `calamine` (spec 12, "Planilhas").
+
+mod cells;
+mod commands;
+mod grid;
+mod session;
+mod settings;
+mod workbook;
+
+#[cfg(test)]
+#[path = "commands_tests.rs"]
+mod commands_tests;
+
+#[cfg(test)]
+pub(crate) mod test_books;
+
+pub(crate) use commands::is_spreadsheet;
+pub use grid::Grid;
+pub(crate) use session::SheetSession;
+pub use workbook::Workbook;
+
+/// A visible sheet of a workbook: its number among all the sheets of the
+/// workbook, from 1, and its name.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, ts_rs::TS)]
+#[ts(export)]
+pub struct SheetInfo {
+    pub number: u32,
+    pub name: String,
+}

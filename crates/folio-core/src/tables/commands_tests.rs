@@ -31,7 +31,7 @@ fn open_table_returns_header_columns_and_first_rows() {
     assert_eq!(info.columns, ["name", "city"]);
     assert_eq!(
         (info.encoding, info.separator),
-        (TableEncoding::Utf8, TableSeparator::Comma)
+        (Some(TableEncoding::Utf8), Some(TableSeparator::Comma))
     );
     assert_eq!((info.has_header, info.header_guessed), (true, true));
     assert_eq!(texts(&info.rows), [["Ana", "Rio"], ["Bia", "SP"]]);
@@ -335,7 +335,7 @@ fn encoding_is_decided_by_the_start_and_a_later_bad_byte_becomes_a_replacement()
 
     let info = workspace.open_table(id).unwrap();
 
-    assert_eq!(info.encoding, TableEncoding::Utf8);
+    assert_eq!(info.encoding, Some(TableEncoding::Utf8));
     assert_eq!(texts(&info.rows)[1], ["c", "caf\u{fffd}"]);
 }
 

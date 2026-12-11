@@ -18,7 +18,7 @@ const SHEET: Document = { ...ROOT.documents[0], id: 'd-sheet', name: 'Vendas.csv
 const sheetView = { document: SHEET, folders: [], derived: false, conversionTargets: [], position: null, width: null, height: null }
 const HEADER_LINE = ['Produto', 'Preço']
 
-const cell = (text: string): TableCell => ({ text, truncated: false })
+const cell = (text: string): TableCell => ({ text, truncated: false, kind: 'Text' })
 const lineAt = (line: number) => (line === 0 ? HEADER_LINE : [`nome ${line}`, `valor ${line}`]).map(cell)
 const dataAt = (row: number) => lineAt(row + 1)
 
@@ -32,7 +32,7 @@ function rowsOf(hasHeader: boolean, start: number, count: number, counted: numbe
 
 function infoOf(hasHeader: boolean, rows: TableRows, position: TableInfo['position'] = null): TableInfo {
   const columns = hasHeader ? HEADER_LINE : ['A', 'B']
-  return { encoding: 'Utf8', separator: 'Comma', hasHeader, headerGuessed: true, columns, rows, position }
+  return { encoding: 'Utf8', separator: 'Comma', hasHeader, headerGuessed: true, columns, rows, position, sheets: null, sheet: null }
 }
 
 type Overrides = Parameters<typeof workspaceCommands>[0]

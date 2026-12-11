@@ -314,3 +314,15 @@ fn bridge_error_of_document_changed_carries_document_id() {
         json!({ "kind": "DocumentChanged", "id": "00000000-0000-0000-0000-000000000007" })
     );
 }
+
+#[test]
+fn bridges_sheet_too_large_with_max_cells() {
+    let error = Error::SheetTooLarge {
+        max_cells: 5_000_000,
+    };
+
+    assert_eq!(
+        bridged(error),
+        json!({ "kind": "SheetTooLarge", "maxCells": 5_000_000 })
+    );
+}

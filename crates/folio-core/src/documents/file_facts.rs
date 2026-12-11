@@ -20,6 +20,13 @@ pub struct FileFacts {
 impl FileFacts {
     /// Reads the facts of the real file behind `path`. A broken symlink gets
     /// the link's own facts: it still appears, as an invalid document.
+    /// Whether the file at `path` still has the size and modification time
+    /// of these facts.
+    pub fn still_match(&self, path: &Path) -> Result<bool> {
+        let now = Self::read(path)?;
+        Ok((now.size, now.modified_at) == (self.size, self.modified_at))
+    }
+
     pub fn read(path: &Path) -> Result<Self> {
         let metadata = fs::metadata(path)
             .or_else(|_| fs::symlink_metadata(path))

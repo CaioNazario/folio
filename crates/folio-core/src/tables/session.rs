@@ -12,6 +12,7 @@ use super::TableLimits;
 use super::index::{Index, count};
 use super::probe::Probe;
 use crate::documents::file_facts::FileFacts;
+use crate::sheets::SheetSession;
 
 /// Whether the first row is a header, and where that came from.
 #[derive(Debug, Clone, Copy)]
@@ -89,6 +90,7 @@ impl Drop for TableSession {
 /// The tables open in a workspace, by document.
 pub struct TableSessions {
     open: Mutex<HashMap<Uuid, Arc<TableSession>>>,
+    sheets: Mutex<HashMap<Uuid, Arc<SheetSession>>>,
     limits: Mutex<TableLimits>,
 }
 
@@ -115,9 +117,26 @@ impl TableSessions {
         self.lock().get(&id).cloned()
     }
 
-    /// Drops the table of `id`, which stops its counting.
+    /// Drops the table of `id`: a CSV stops its counting, a spreadsheet lets
+    /// go of its bytes.
     pub fn remove(&self, id: Uuid) {
         self.lock().remove(&id);
+        self.lock_sheets().remove(&id);
+    }
+
+    /// Keeps the spreadsheet `session` for `id`.
+    pub fn insert_sheet(&self, id: Uuid, session: SheetSession) -> Arc<SheetSession> {
+        let session = Arc::new(session);
+        self.lock_sheets().insert(id, session.clone());
+        session
+    }
+
+    pub fn get_sheet(&self, id: Uuid) -> Option<Arc<SheetSession>> {
+        self.lock_sheets().get(&id).cloned()
+    }
+
+    fn lock_sheets(&self) -> std::sync::MutexGuard<'_, HashMap<Uuid, Arc<SheetSession>>> {
+        self.sheets.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
     fn lock(&self) -> std::sync::MutexGuard<'_, HashMap<Uuid, Arc<TableSession>>> {
@@ -129,6 +148,7 @@ impl Default for TableSessions {
     fn default() -> Self {
         Self {
             open: Mutex::default(),
+            sheets: Mutex::default(),
             limits: Mutex::new(TableLimits::default()),
         }
     }

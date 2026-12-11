@@ -1,4 +1,5 @@
-//! Reading CSV and TSV tables in pieces (spec 12).
+//! Reading tables in pieces: CSV and TSV, and the sheets of XLSX and ODS
+//! spreadsheets (spec 12).
 
 use folio_core::tables::{TableInfo, TableRows};
 use tauri::State;
@@ -8,31 +9,49 @@ use super::{CommandResult, with_workspace};
 use crate::state::AppState;
 
 /// Opens a table: its columns, header and first rows, and starts counting
-/// its rows in the background.
+/// its rows in the background. A spreadsheet opens on `sheet`, or on the
+/// sheet it shows first.
 #[tauri::command]
-pub fn open_table(state: State<'_, AppState>, id: Uuid) -> CommandResult<TableInfo> {
-    with_workspace(&state, |workspace| workspace.open_table(id))
+pub fn open_table(
+    state: State<'_, AppState>,
+    id: Uuid,
+    sheet: Option<u32>,
+) -> CommandResult<TableInfo> {
+    with_workspace(&state, |workspace| match sheet {
+        Some(sheet) => workspace.open_table_sheet(id, sheet),
+        None => workspace.open_table(id),
+    })
 }
 
-/// `count` data rows from data row `start`, as far as the counting got.
+/// `count` data rows from data row `start`, as far as the counting got; of
+/// sheet `sheet` of a spreadsheet, or of the loaded one.
 #[tauri::command]
 pub fn table_rows(
     state: State<'_, AppState>,
     id: Uuid,
+    sheet: Option<u32>,
     start: u32,
     count: u32,
 ) -> CommandResult<TableRows> {
-    with_workspace(&state, |workspace| workspace.table_rows(id, start, count))
+    with_workspace(&state, |workspace| match sheet {
+        Some(sheet) => workspace.table_sheet_rows(id, sheet, start, count),
+        None => workspace.table_rows(id, start, count),
+    })
 }
 
-/// Says whether the first row is a header; the choice is kept per document.
+/// Says whether the first row is a header; the choice is kept per document,
+/// and per sheet of a spreadsheet (`sheet`, or the loaded one).
 #[tauri::command]
 pub fn set_table_header(
     state: State<'_, AppState>,
     id: Uuid,
+    sheet: Option<u32>,
     has_header: bool,
 ) -> CommandResult<TableInfo> {
     with_workspace(&state, |workspace| {
+        if let Some(sheet) = sheet {
+            workspace.open_table_sheet(id, sheet)?;
+        }
         workspace.set_table_header(id, has_header)
     })
 }

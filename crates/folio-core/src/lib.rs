@@ -28,6 +28,7 @@ pub mod recents;
 pub mod search;
 pub mod services;
 pub mod sharing;
+pub mod sheets;
 mod size_limit;
 pub mod tables;
 #[cfg(test)]
