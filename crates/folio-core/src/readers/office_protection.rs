@@ -1,6 +1,7 @@
-//! DOCX protected by password: the Office encrypted container (spec 04),
-//! decrypted in memory with `office-crypto`. Neither the password nor the
-//! decrypted package ever reaches the disk.
+//! Office packages protected by password (DOCX, and XLSX in spec 12): the
+//! Office encrypted container (spec 04), decrypted in memory with
+//! `office-crypto`. Neither the password nor the decrypted package ever
+//! reaches the disk.
 
 use std::borrow::Cow;
 use std::io::Cursor;
@@ -8,9 +9,9 @@ use std::panic;
 
 use crate::readers::ReadError;
 
-/// The ZIP package of a DOCX: `bytes` themselves, or decrypted with
+/// The ZIP package of an Office file: `bytes` themselves, or decrypted with
 /// `password` when protected. A password is ignored for an unprotected
-/// DOCX.
+/// package.
 pub fn package_bytes<'a>(
     bytes: &'a [u8],
     password: Option<&str>,
@@ -83,13 +84,13 @@ fn is_encrypted(bytes: &[u8]) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use super::super::read_docx;
-    use super::super::test_docx::docx;
     use crate::model::{Block, Inline};
     use crate::readers::ReadError;
+    use crate::readers::read_docx;
+    use crate::readers::test_docx::docx;
 
     /// Saved by LibreOffice with the password `folio`.
-    const PROTECTED: &[u8] = include_bytes!("../../../tests/fixtures/docx/protegido.docx");
+    const PROTECTED: &[u8] = include_bytes!("../../tests/fixtures/docx/protegido.docx");
 
     #[test]
     fn read_docx_with_right_password_reads_protected_docx() {

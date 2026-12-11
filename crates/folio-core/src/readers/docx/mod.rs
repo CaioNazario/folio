@@ -10,7 +10,6 @@ mod metadata;
 mod numbering;
 mod package;
 mod page_breaks;
-mod protection;
 mod rels;
 mod styles;
 mod tables;
@@ -19,11 +18,11 @@ pub(crate) mod test_docx;
 mod xml;
 
 use super::check_inflated;
+use super::office_protection::package_bytes;
 use context::Context;
 use metadata::metadata_of;
 pub use metadata::read_docx_metadata;
 use package::Package;
-pub use protection::package_bytes;
 
 use super::ReadError;
 use crate::model::DocumentModel;
