@@ -36,7 +36,7 @@ impl Workspace {
             return self.spreadsheet_rows(id, start, count);
         }
         let session = self.table_session(id)?;
-        let count = count.min(session.limits.max_rows);
+        let count = session.chunk_rows(count);
         let rows = rows_of(id, &session, u64::from(start), u64::from(count))?;
         self.record_rows_once(id, &session, &rows)?;
         Ok(rows)
@@ -119,7 +119,7 @@ impl Workspace {
             has_header,
             header_guessed: session.header_guessed.load(Ordering::Relaxed),
             columns: column_names(&probe.first_row, has_header, probe.columns),
-            rows: rows_of(id, session, 0, u64::from(session.limits.max_rows))?,
+            rows: rows_of(id, session, 0, u64::from(session.chunk_rows(u32::MAX)))?,
             position: self.position(id)?,
             sheets: None,
             sheet: None,

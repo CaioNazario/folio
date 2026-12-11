@@ -1,6 +1,6 @@
 import type { TableRows } from '@/lib/bindings/TableRows'
 import { tableRows } from './api'
-import { type Chunks, evict, isStale, mergeProgress, type Progress, progressOf, seedChunks } from './chunkCache'
+import { type Chunks, evict, isPartial, isStale, mergeProgress, type Progress, progressOf, seedChunks } from './chunkCache'
 import { reportFailure } from './tableErrors'
 import { CHUNK, chunkOf, chunksIn, type Range } from './tableLayout'
 
@@ -56,15 +56,25 @@ export class RowStore {
     tableRows(this.id, 0, 1).then((answer) => this.merge(answer), (error: unknown) => this.fail(error))
   }
 
+  // Asks for the rows of the chunk `index` it does not hold yet; a partial
+  // answer is followed by a request for the rest.
   private fetch(index: number) {
     this.asked.add(index)
-    tableRows(this.id, index * CHUNK, CHUNK)
-      .then((answer) => this.accept(index, answer), (error: unknown) => this.fail(error))
-      .finally(() => this.asked.delete(index))
+    const held = this.chunks.get(index)?.rows ?? []
+    tableRows(this.id, index * CHUNK + held.length, CHUNK - held.length)
+      .then((answer) => this.accept(index, held, answer), (error: unknown) => this.fail(error))
+      .finally(() => this.continue(index))
   }
 
-  private accept(index: number, answer: TableRows) {
-    this.chunks.set(index, { rows: answer.rows, counted: answer.counted })
+  private continue(index: number) {
+    this.asked.delete(index)
+    if (this.chunks.get(index)?.partial) this.fetch(index)
+  }
+
+  private accept(index: number, held: TableRows['rows'], answer: TableRows) {
+    const rows = [...held, ...answer.rows]
+    const partial = answer.rows.length > 0 && isPartial(rows, index, answer.counted)
+    this.chunks.set(index, { rows, counted: answer.counted, partial })
     evict(this.chunks, index)
     this.columnsSeen = Math.max(this.columnsSeen, widest(answer.rows))
     this.merge(answer)

@@ -457,3 +457,23 @@ fn protected_ods_is_unsupported_protection() {
 
     assert!(matches!(result, Err(crate::Error::UnsupportedProtection(found)) if found == id));
 }
+
+#[test]
+fn rows_of_a_wide_sheet_are_capped_by_cells() {
+    let env = TestEnv::new();
+    let workspace = env.open_workspace();
+    // A cell in XFD1 makes the sheet 16,384 columns wide.
+    let rows: Vec<String> = (1..=20)
+        .map(|n| row(n, &[text(&format!("A{n}"), &n.to_string())]))
+        .collect();
+    let data = [rows.concat(), row(21, &[text("XFD21", "fim")])].concat();
+    let id = spreadsheet(&workspace, "Larga.xlsx", &xlsx(&[sheet("Dados", &data)]));
+    workspace.open_table(id).unwrap();
+    workspace.set_table_header(id, false).unwrap();
+
+    let first = workspace.table_sheet_rows(id, 1, 0, 500).unwrap();
+    let next = workspace.table_sheet_rows(id, 1, 6, 500).unwrap();
+
+    assert_eq!(first.rows.len(), 6);
+    assert_eq!(next.rows[0][0].text, "7");
+}

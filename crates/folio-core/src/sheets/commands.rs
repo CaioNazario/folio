@@ -38,19 +38,14 @@ impl Workspace {
         let mut state = session.lock();
         self.show_sheet(id, &mut state, sheet)?;
         let limits = self.tables.limits();
-        rows_of_view(&state.view, start, count.min(limits.max_rows), limits)
+        rows_of_view(&state.view, start, count, limits)
     }
 
     /// `count` data rows of the loaded sheet of `id` from data row `start`.
     pub(crate) fn spreadsheet_rows(&self, id: Uuid, start: u32, count: u32) -> Result<TableRows> {
         let session = self.sheet_session(id)?;
         let limits = self.tables.limits();
-        rows_of_view(
-            &session.lock().view,
-            start,
-            count.min(limits.max_rows),
-            limits,
-        )
+        rows_of_view(&session.lock().view, start, count, limits)
     }
 
     /// Loads sheet `sheet` into `state`, unless it is the loaded one; the
@@ -196,22 +191,25 @@ impl Workspace {
     fn sheet_info(&self, id: Uuid, session: &SheetSession) -> Result<TableInfo> {
         let state = session.lock();
         let view = &state.view;
+        let limits = self.tables.limits();
         Ok(TableInfo {
             encoding: None,
             separator: None,
             has_header: view.has_header,
             header_guessed: view.header_guessed,
             columns: columns_of(view),
-            rows: sheet_rows(view, 0, self.tables.limits().max_rows),
+            rows: first_rows(view, limits),
             position: self.position_in(id, view.sheet)?,
             sheets: Some(state.workbook.sheets()),
             sheet: Some(view.sheet),
-            sheet_too_large: view
-                .grid
-                .is_too_large()
-                .then_some(self.tables.limits().max_sheet_cells),
+            sheet_too_large: view.grid.is_too_large().then_some(limits.max_sheet_cells),
         })
     }
+}
+
+/// The rows `open_table` gives of `view`: as many as one request.
+fn first_rows(view: &SheetView, limits: TableLimits) -> TableRows {
+    sheet_rows(view, 0, limits.chunk_rows(u32::MAX, view.grid.width()))
 }
 
 /// The names of the columns of `view`: its first row, or A, B, C...
@@ -233,6 +231,7 @@ fn rows_of_view(
         let max_cells = limits.max_sheet_cells;
         return Err(Error::SheetTooLarge { max_cells });
     }
+    let count = limits.chunk_rows(count, view.grid.width());
     Ok(sheet_rows(view, start, count))
 }
 

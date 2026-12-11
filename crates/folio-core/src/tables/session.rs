@@ -68,6 +68,13 @@ impl TableSession {
         session
     }
 
+    /// The rows one request gives out of `count` asked, by the columns the
+    /// table opened with (spec 12).
+    pub fn chunk_rows(&self, count: u32) -> u32 {
+        let width = u32::try_from(self.probe.columns).unwrap_or(u32::MAX);
+        self.limits.chunk_rows(count, width)
+    }
+
     pub fn has_header(&self) -> bool {
         self.has_header.load(Ordering::Relaxed)
     }

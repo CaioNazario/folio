@@ -18,6 +18,18 @@ pub struct TableLimits {
     pub max_package_bytes: u64,
     /// Cells a spreadsheet sheet may hold (spec 12, "Limites").
     pub max_sheet_cells: u32,
+    /// Cells one request gives at most: a wide table gets fewer rows.
+    pub max_chunk_cells: u32,
+}
+
+impl TableLimits {
+    /// The rows one request gives out of `count` asked, for a table
+    /// `width` columns wide: at most `max_rows`, and at most
+    /// `max_chunk_cells` cells, but always one row (spec 12).
+    pub fn chunk_rows(&self, count: u32, width: u32) -> u32 {
+        let by_cells = (self.max_chunk_cells / width.max(1)).max(1);
+        count.min(self.max_rows).min(by_cells)
+    }
 }
 
 impl Default for TableLimits {
@@ -30,6 +42,7 @@ impl Default for TableLimits {
             probe_bytes: 64 * 1024,
             max_package_bytes: crate::size_limit::MAX_DOCUMENT_BYTES,
             max_sheet_cells: 5_000_000,
+            max_chunk_cells: 100_000,
         }
     }
 }

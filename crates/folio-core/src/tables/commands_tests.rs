@@ -450,3 +450,23 @@ fn csv_metadata_extra_rows_is_absent_before_count_finishes() {
 
     assert_eq!(metadata.extra.get("rows"), None);
 }
+
+#[test]
+fn table_rows_of_a_wide_csv_are_capped_by_cells() {
+    let env = TestEnv::new();
+    let workspace = env.open_workspace();
+    let id = table(
+        &workspace,
+        "Larga.csv",
+        b"a,b,c,d\n1,2,3,4\n5,6,7,8\n9,10,11,12\n",
+    );
+    workspace.tables.use_limits(TableLimits {
+        max_chunk_cells: 8,
+        ..TableLimits::default()
+    });
+
+    let info = workspace.open_table(id).unwrap();
+    let rows = workspace.table_rows(id, 0, 500).unwrap();
+
+    assert_eq!((info.rows.rows.len(), rows.rows.len()), (2, 2));
+}

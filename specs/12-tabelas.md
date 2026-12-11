@@ -39,7 +39,7 @@ Como o TXT (spec 07, leitor de TXT), com `encoding_rs`: pela marca de início (B
 
 1. **Abrir** lê só os primeiros 64 KiB: codificação, separador, cabeçalho e o número de colunas. O palco já mostra as primeiras linhas.
 2. **Contagem em segundo plano:** o core percorre o arquivo uma vez, em sequência, sem guardar o conteúdo, e anota a posição em bytes do início de uma linha a cada 1.000 linhas (o índice esparso). Usa o mesmo parser da leitura, então uma quebra de linha dentro de aspas não conta como linha nova. O índice fica em memória enquanto o documento está aberto; não vai para o banco. Ele é refeito a cada abertura.
-3. **Trechos:** o frontend pede linhas por intervalo (`table_rows`), no máximo 500 por pedido. O core pula para a posição anotada mais próxima antes do início e lê dali até o fim do trecho. Um trecho além do que a contagem já alcançou é lido em sequência a partir da última posição anotada.
+3. **Trechos:** o frontend pede linhas por intervalo (`table_rows`), no máximo 500 linhas e 100 mil células por pedido: uma tabela larga recebe menos linhas (100 mil ÷ colunas, ao menos uma), e o frontend pede o resto a partir da última linha que veio. Vale também para as planilhas. O core pula para a posição anotada mais próxima antes do início e lê dali até o fim do trecho. Um trecho além do que a contagem já alcançou é lido em sequência a partir da última posição anotada.
 4. **Progresso:** cada resposta traz quantas linhas a contagem já achou e se terminou. Enquanto não termina, o total aparece como "12.400.000 linhas até agora" e a rolagem vai até onde já foi contado.
 5. **Fechar** o documento (`close_table`) cancela a contagem e solta o índice. Um `table_rows` de uma tabela que não está aberta a abre antes, como o `open_table`.
 
@@ -171,7 +171,7 @@ A pré-visualização da Entrada (spec 09) não exibe tabelas nem planilhas: o p
 | Command | Recebe | Devolve |
 |---|---|---|
 | `open_table` | `id`; `sheet` (opcional, planilha); `password` (opcional, XLSX protegido) | `TableInfo`: `has_header`, `header_guessed` (se veio da adivinhação), `columns` (os nomes, ou A, B, C…), as primeiras linhas e a posição salva. No CSV, `encoding` e `separator`. Na planilha, `sheets` (as abas visíveis: posição e nome), `sheet` (a aberta) e `sheet_too_large` (o limite de células, quando a aba aberta passa dele; ver "Limites") |
-| `table_rows` | `id`, `sheet` (opcional, planilha: outra aba que a aberta a carrega antes), `start` (linha de dado, a partir de 0), `count` (até 500) | `TableRows`: `rows` (cada campo com o valor, o tipo na planilha, e se foi cortado), `counted` (linhas contadas até agora), `complete`, `failed_after_row` (a linha N depois da qual a leitura falhou, ou ausente; só no CSV) |
+| `table_rows` | `id`, `sheet` (opcional, planilha: outra aba que a aberta a carrega antes), `start` (linha de dado, a partir de 0), `count` (até 500; a resposta para em 100 mil células) | `TableRows`: `rows` (cada campo com o valor, o tipo na planilha, e se foi cortado), `counted` (linhas contadas até agora), `complete`, `failed_after_row` (a linha N depois da qual a leitura falhou, ou ausente; só no CSV) |
 | `set_table_header` | `id`, `sheet` (opcional, planilha), `has_header` | `TableInfo` atualizado |
 | `close_table` | `id` | nada; cancela a contagem, solta o índice, as células carregadas e os bytes decifrados |
 

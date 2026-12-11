@@ -258,3 +258,19 @@ test('keeps the real height of a table below the cap', async () => {
 
   expect((table.firstElementChild as HTMLElement).style.height).toBe(`${1001 * 28}px`)
 })
+
+test('asks for the rest of a chunk the core gave in part', async () => {
+  const { calls } = await openSheet({
+    table_rows: (args: unknown) => {
+      const { start, count } = args as { start: number; count: number }
+      // A wide table: the core gives at most 50 rows per answer.
+      return rows(start, Math.min(count, 50))
+    },
+  })
+  const table = await grid()
+
+  fireEvent.scroll(table, { target: { scrollTop: 28 * 500 } })
+
+  await waitFor(() => expect(callsOf(calls, 'table_rows')).toContainEqual({ cmd: 'table_rows', args: { id: 'd-sheet', start: 450, count: 150 } }))
+  expect(await screen.findByText('nome 501')).toBeInTheDocument()
+})
