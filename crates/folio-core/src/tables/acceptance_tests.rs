@@ -15,8 +15,9 @@ fn table(workspace: &Workspace, name: &str, content: &[u8]) -> Uuid {
     workspace.index_file(&path).unwrap().unwrap().id
 }
 
-fn first_row(info: &TableInfo, row: usize) -> Vec<&str> {
-    info.rows.rows[row]
+/// The texts of the row at `index` among the rows `open_table` returned.
+fn opened_row(info: &TableInfo, index: usize) -> Vec<&str> {
+    info.rows.rows[index]
         .iter()
         .map(|c| c.text.as_str())
         .collect()
@@ -36,7 +37,7 @@ fn windows_1252_table_is_decoded_end_to_end() {
 
     assert_eq!(info.encoding, TableEncoding::Windows1252);
     assert_eq!(info.separator, TableSeparator::Semicolon);
-    assert_eq!(first_row(&info, 0), ["Jos\u{e9}", "S\u{e3}o Paulo"]);
+    assert_eq!(opened_row(&info, 0), ["Jos\u{e9}", "S\u{e3}o Paulo"]);
 }
 
 #[test]
@@ -54,7 +55,7 @@ fn utf16_table_with_bom_is_decoded_end_to_end() {
     let info = workspace.open_table(id).unwrap();
 
     assert_eq!(info.encoding, TableEncoding::Utf16Le);
-    assert_eq!(first_row(&info, 0), ["José", "São Paulo"]);
+    assert_eq!(opened_row(&info, 0), ["José", "São Paulo"]);
 }
 
 #[test]
@@ -66,8 +67,8 @@ fn pipe_table_keeps_quoted_separator_and_newline_in_one_field() {
     let info = workspace.open_table(id).unwrap();
 
     assert_eq!(info.separator, TableSeparator::Pipe);
-    assert_eq!(first_row(&info, 0), ["x|y\nz", "w"]);
-    assert_eq!(first_row(&info, 1), ["q", "r"]);
+    assert_eq!(opened_row(&info, 0), ["x|y\nz", "w"]);
+    assert_eq!(opened_row(&info, 1), ["q", "r"]);
 }
 
 #[test]
