@@ -70,8 +70,10 @@ Cada camada tem uma única responsabilidade e uma única fonte de verdade.
 | 09 | [entrada](09-entrada.md) | Entrada (Downloads, watcher, downloads em andamento, mover para projeto) e importação (seletor, arrastar, copiar) | — |
 | 10 | [compartilhamento](10-compartilhamento.md) | Mostrar na pasta, arrastar para fora, copiar arquivo, menu de contexto | S8, S9 |
 | 11 | [lixeira](11-lixeira.md) | Lixeira do Folio em `.folio/trash/`: excluir, restaurar, apagar de vez depois de 30 dias, esvaziar | — |
-| 12 | [tabelas](12-tabelas.md) | CSV e TSV lidos aos pedaços: índice de linhas, separador, cabeçalho, trechos, metadados, busca | — |
+| 12 | [tabelas](12-tabelas.md) | CSV e TSV lidos aos pedaços (índice de linhas, separador, trechos) e planilhas XLSX e ODS com abas (`calamine`, valores das células, limites, XLSX com senha); cabeçalho, posição, metadados | — |
 | 13 | [imagens](13-imagens.md) | JPG e PNG: assinatura, exibição, orientação EXIF, limite de pixels, metadados | — |
+| 14 | [epub](14-epub.md) | EPUB 2 e 3, reflowable e fixed-layout: DRM e fontes ofuscadas, pacote, sanitização dos capítulos, CSS do livro, sumário, posição, preferências de leitura, limites, metadados | S11 |
+| 15 | [rtf](15-rtf.md) | RTF: leitor próprio (tokens, codificações, destinos), RTF → modelo de documento, exibição como o MD, limites, metadados | — |
 
 ## Ordem de implementação
 
@@ -81,6 +83,7 @@ A ordem é a dos números. Cada spec é escrita antes da feature dela, e os spik
 - **01 (integridade)** é escrita primeiro: as garantias dela valem desde a primeira linha de código e são cobertas pelos testes de cada spec seguinte.
 - **07 (reader):** modelo de documento, depois leitores e exibição na ordem TXT → MD → DOCX → PDF.
 - **08 (conversão):** escritores na ordem TXT → MD → DOCX → PDF.
+- **Etapa B (12, 14 e 15, só leitura):** reconhecimento dos quatro formatos (XLSX, ODS, EPUB, RTF) → planilhas (12) → EPUB (14) → RTF (15) no core; depois as abas, o EPUB e a integração no frontend. O S11 se resolve antes da exibição do EPUB, não antes do core dele.
 
 ## Spikes
 
@@ -98,6 +101,7 @@ Cada spike fica no topo da spec que ele bloqueia e se resolve antes da parte que
 | S8 | "Copiar arquivo" no Wayland/Hyprland | 10 |
 | S9 | Arrastar para fora no WebKitGTK/Wayland | 10 |
 | S10 | Armazenamento compartilhado do Android: rename sem substituir e permissões em `Documents/`, plugin Kotlin do app | 03 |
+| S11 | EPUB no WebKitGTK: capítulo numa shadow root com o CSS e as fontes do livro, paginação por colunas CSS, fixed-layout escalado | 14 |
 
 ## Fora do escopo da 0.1.0
 

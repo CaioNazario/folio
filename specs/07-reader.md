@@ -1,6 +1,6 @@
 # 07 · Reader
 
-O Reader oferece a mesma experiência de leitura para os formatos da 0.1.0: **PDF, TXT, MD e DOCX**. CSV e TSV são lidos aos pedaços e têm spec própria (spec 12), assim como JPG e PNG (spec 13); o palco, a toolbar, os estados e os atalhos desta spec valem para eles no que não for dito lá. XLSX, ODS, EPUB, RTF e PPTX ficam para depois.
+O Reader oferece a mesma experiência de leitura para os formatos da 0.1.0: **PDF, TXT, MD e DOCX**. CSV, TSV, XLSX e ODS são tabelas e têm spec própria (spec 12), assim como JPG e PNG (spec 13), EPUB (spec 14) e RTF (spec 15); o palco, a toolbar, os estados e os atalhos desta spec valem para eles no que não for dito lá. PPTX fica para depois.
 
 Esta spec cobre duas partes: a **exibição** (o que o usuário vê no palco) e os **leitores**, que transformam um arquivo no modelo de documento. Os leitores servem ao Reader, à conversão (spec 08), ao cache de metadados (tabela `document_metadata`, spec 04) e, no futuro, à busca no conteúdo.
 
@@ -118,12 +118,13 @@ arquivo ─▶ core ──┤
 | DOCX | `docx-preview` | Bytes do arquivo (decifrados em memória, se protegido) | Aproximadas: as quebras explícitas e as marcas de página que o Word grava ao salvar, sem páginas vazias (o `docx-preview` não diagrama páginas; S4) |
 | MD | `comrak` → HTML, sanitizado com `ammonia` | HTML pronto e o front matter separado | Rolagem contínua |
 | TXT | Própria (texto com `white-space: pre-wrap`) | Texto decodificado (ver o leitor de TXT) | Rolagem contínua |
+| RTF | Leitor próprio → modelo de documento → HTML, sanitizado com `ammonia` (spec 15) | HTML pronto, como o MD | Rolagem contínua |
 
 - **Bytes pela ponte:** PDF e DOCX chegam como binário puro (`tauri::ipc::Response`), sem JSON nem base64.
 - **Markdown seguro:** o `comrak` roda sem HTML embutido (`render.unsafe = false`) e a saída passa pelo `ammonia`. Um `.md` nunca executa script no app.
 - **Documento protegido por senha** (spec 04): o PDF pede a senha pelo `onPassword` do pdf.js; o DOCX pede a senha no frontend, e o core decifra com `office-crypto` antes de entregar os bytes. A senha vai junto no command e nunca é guardada; o conteúdo decifrado nunca vai para o disco.
 - **Front matter:** só em YAML, entre linhas `---` no início do arquivo. É separado do corpo e não aparece como texto: os campos vão para os metadados (spec 04) e aparecem em Propriedades. Um bloco entre `+++` (TOML) não é reconhecido e aparece como texto comum.
-- **Controles** (aparência em `Design/specs/05-document-view.md`): zoom, página atual e total, navegação entre páginas e tela cheia. Em MD e TXT, que rolam continuamente, a toolbar mostra só o zoom. Zoom de 50% a 300%, em passos de 10%, igual para todos os documentos durante a sessão.
+- **Controles** (aparência em `Design/specs/05-document-view.md`): zoom, página atual e total, navegação entre páginas e tela cheia. Em MD, TXT e RTF, que rolam continuamente, a toolbar mostra só o zoom. Zoom de 50% a 300%, em passos de 10%, igual para todos os documentos durante a sessão.
 - **Posição:** o documento abre onde o usuário parou (página no PDF e no DOCX, fração da rolagem no MD e no TXT), e a exibição informa a posição ao sair (spec 06).
 
 ### PDF
@@ -202,7 +203,9 @@ O palco tem um estado para cada situação, todos com os tokens e componentes de
 | Inválido | Documento inválido (spec 04) | O motivo ("Este arquivo não é um PDF válido") e "Mostrar na pasta" |
 | Não encontrado | O arquivo sumiu do disco | "Este documento não está mais no disco"; a árvore é reconciliada (spec 05) |
 | Falha ao exibir | Passou na assinatura, mas o leitor ou a engine falhou (arquivo corrompido por dentro) | "Não foi possível exibir este documento", com "Tentar de novo" e "Mostrar na pasta". O detalhe técnico vai para o log |
-| Vazio | MD ou TXT sem conteúdo | "Documento vazio" |
+| Vazio | MD, TXT ou RTF sem conteúdo | "Documento vazio" |
+| DRM | EPUB protegido por DRM (spec 14) | "Este livro está protegido por DRM e não pode ser aberto pelo Folio" e "Mostrar na pasta" |
+| Proteção não suportada | ODS protegido por senha (spec 12) | "Este arquivo está protegido por senha num formato que o Folio ainda não abre" e "Mostrar na pasta" |
 
 ### Propriedades
 
@@ -306,6 +309,10 @@ Os leitores também extraem os metadados que vão para o cache `document_metadat
 | DOCX | `docProps/core.xml` (título, autor, assunto, palavras-chave, comentários, revisão, datas); páginas: o total que o Word grava ao salvar (`<Pages>` em `docProps/app.xml`); sem ele, ou se não for um número, aproximadas: uma, mais uma por quebra de página explícita (um DOCX do Google Docs não tem `app.xml`). As palavras-chave são separadas por vírgula ou ponto e vírgula; as datas vêm em W3CDTF; comentários (`dc:description`) e revisão vão para `extra` como `comments` e `revision`. Propriedade vazia é ignorada, e um DOCX sem `core.xml` só tem as páginas |
 | MD | Front matter: `title`, `author`, `tags` (ou `keywords`; lista ou um texto só), `date`; os demais campos vão para `extra`, convertidos de YAML para JSON. `date` vira a data de criação interna: instante RFC 3339 ou `AAAA-MM-DD` (meia-noite UTC); uma data ilegível fica em `extra` como texto. Front matter com YAML inválido continua fora do corpo e não gera metadados |
 | TXT | Nenhum: só o filesystem |
+| CSV, XLSX, ODS | Spec 12 |
+| JPEG, PNG | Spec 13 |
+| EPUB | Spec 14 |
+| RTF | Spec 15 |
 
 Documento protegido por senha não tem metadados extraídos (spec 04).
 

@@ -1,41 +1,67 @@
 # 15 · Tabela
 
-A exibição de tabelas no palco da view de documento (`05-document-view.md`): CSV e TSV agora; XLSX e ODS, com as abas, na etapa B. O comportamento está em `specs/12-tabelas.md`.
+A exibição de tabelas no palco da view de documento (`05-document-view.md`): CSV e TSV, e as planilhas XLSX e ODS, com as abas. O comportamento está em `specs/12-tabelas.md`.
 
 ## Palco
 
 - No lugar da página (5.5), a tabela ocupa o palco inteiro, sem papel: fundo `--surf-1`, sem a sombra nem a borda da página. No fullscreen (`14-fullscreen.md`), o mesmo.
 - **Grade:** células com padding `4px 10px`, Plex Mono 12px `--tx-2`, uma linha só com ellipsis (o texto inteiro no `title`). Bordas de 1px `--line-3` entre células. Linhas com altura fixa de 28px (44px no layout de gaveta, `12-android.md`), para a rolagem virtual saber a posição de cada uma.
 - **Cabeçalho:** fixo no topo ao rolar, fundo `--surf-2`, Plex Sans 12px/600 `--tx-1`. Sem cabeçalho no arquivo, mostra A, B, C… em `--tx-8`.
-- **Número da linha:** coluna fixa à esquerda, Plex Mono 11px `--tx-8`, alinhada à direita, fundo `--surf-2`, com a numeração das linhas de dado a partir de 1, formatada pelo `Intl` (`1.234.567`).
+- **Número da linha:** coluna fixa à esquerda, Plex Mono 11px `--tx-8`, alinhada à direita, fundo `--surf-2`, formatada pelo `Intl` (`1.234.567`). No CSV, a numeração das linhas de dado a partir de 1. Na planilha, o número da linha na planilha (`specs/12-tabelas.md`, "Leitura"): com cabeçalho, a primeira linha de dado é a 2.
 - **Largura das colunas:** calculada pelas primeiras 200 linhas (o texto mais longo, entre 64px e 320px); o usuário arrasta a borda do cabeçalho para mudar, sem salvar. Rolagem horizontal quando passa da largura do palco.
 - **Campo cortado** (mais de 32 KiB): termina com `…` e o `title` avisa "Campo cortado: mostrando os primeiros 32 KB".
 - **Rolagem virtual:** só as linhas perto da tela existem no DOM; os trechos são pedidos ao core conforme a rolagem, com uma margem de uma tela antes e depois. Linha ainda não carregada aparece com as células vazias em `--surf-2`, sem spinner.
 - **Rolagem proporcional:** o WebKitGTK não desenha elemento com mais de uns 33 milhões de px, o que corta em torno de 1,2 milhão de linhas de 28px. Acima de 15 milhões de px (`MAX_SPACER_HEIGHT`, em `scrollMapping.ts`) o espaçador para de crescer e a barra passa a ser proporcional: a linha do topo vem da fração da rolagem (`scrollTop / (altura do espaçador - altura do palco)`) aplicada às linhas (`total - linhas visíveis`), e as linhas ficam posicionadas a partir do topo da tela. A última linha é alcançável em qualquer tamanho. Abaixo do limite, a rolagem é em pixels reais, como antes. A linha do topo se mantém quando o total cresce durante a contagem, quando o zoom muda e ao retomar a linha salva. Na rolagem proporcional, uma volta de roda ou uma tecla de página move proporcionalmente mais linhas (a rolagem em pixels vezes linhas por pixel).
 - **Seleção:** o texto das células é selecionável e copiável; não há seleção de células como numa planilha.
 
+### Valores das células da planilha
+
+O core entrega o valor com o tipo; a célula o formata no idioma ativo:
+
+| Tipo | Como aparece |
+|---|---|
+| Texto | Como no CSV, alinhado à esquerda |
+| Número | Pelo `Intl.NumberFormat` do idioma, até 10 casas decimais, sem separador de milhar (`1234,5` em pt-BR, `1234.5` em en), alinhado à direita. Sem o formato de exibição do arquivo (moeda, porcentagem) |
+| Data e hora | Pelo `Intl.DateTimeFormat`, sem conversão de fuso: só a data quando a hora é 00:00:00, data e hora senão (`18/03/2026`, `18/03/2026 21:30`); só a hora quando a data é o dia zero da planilha (`21:30`). Alinhada à direita |
+| Booleano | "VERDADEIRO" e "FALSO" (`table.true`, `table.false`), centralizado |
+| Erro | O código (`#DIV/0!`) em `--tx-8`, centralizado |
+
+## Abas
+
+Só nas planilhas, e só com mais de uma aba visível: com uma aba só, a barra não aparece e a planilha fica igual a um CSV.
+
+- **Barra de abas:** embaixo da grade, como no Excel e no LibreOffice, altura 30px (44px no layout de gaveta), fundo `--surf-2`, `border-top: 1px solid --line-3`. Rolagem horizontal quando as abas não cabem, sem barra visível (roda do mouse e arrasto), com um degradê de 16px nas pontas que têm mais abas escondidas.
+- **Aba:** Plex Sans 12px `--tx-5`, `padding: 0 12px`, uma linha com ellipsis até 200px (o nome inteiro no `title`), separadas por 1px `--line-3`. Hover `--hover-3`. A aba aberta: `--tx-1`, fundo `--surf-1` (a cor da grade, para parecer ligada a ela) e uma linha de 2px `--nav-accent` em cima.
+- **Trocar de aba:** clicar, ou `Ctrl` `Page Down` / `Ctrl` `Page Up` (próxima / anterior, como nas planilhas). A grade troca de conteúdo e volta para a linha do topo em que aquela aba estava nesta sessão (a primeira, se ainda não foi aberta); a largura das colunas é calculada de novo. A aba aberta rola para ficar visível.
+- **Acessibilidade:** `role="tablist"` com `aria-label` "Abas da planilha", cada aba `role="tab"` com `aria-selected`, setas ← → movem o foco entre as abas, `Enter` e espaço abrem.
+- **Fullscreen:** a barra de abas continua, embaixo do documento.
+- **Android:** as abas têm 44px de altura e rolam com o dedo.
 ## Toolbar
 
 A toolbar do palco (5.4) troca página e navegação por:
 
-- **Linhas:** Plex Mono 11px `--tx-5`, "{N} linhas" quando a contagem terminou; "{N} linhas até agora" enquanto conta. N pelo `Intl`.
-- **Primeira linha é cabeçalho:** botão de alternância no estilo "Ícone pequeno", ícone Lucide `heading`, `aria-pressed`, title "Primeira linha é cabeçalho". Mudar recarrega a grade mantendo a linha do topo.
+- **Linhas:** Plex Mono 11px `--tx-5`, "{N} linhas" quando a contagem terminou; "{N} linhas até agora" enquanto conta. N pelo `Intl`. Na planilha, as linhas da aba aberta, sempre exatas.
+- **Primeira linha é cabeçalho:** botão de alternância no estilo "Ícone pequeno", ícone Lucide `heading`, `aria-pressed`, title "Primeira linha é cabeçalho". Mudar recarrega a grade mantendo a linha do topo. Na planilha, vale para a aba aberta.
 - **Zoom:** os mesmos botões; o zoom escala o tamanho da fonte e a altura das linhas (50% a 300%).
 - Fullscreen, como nos outros formatos.
 
 ## Ícone
 
-Nos Favoritos, o ícone do documento CSV é Lucide `sheet` em vez de `file` (`03-sidebar.md`). Na árvore, nos Recentes e na busca nada muda: lá os documentos não têm ícone por formato.
+Nos Favoritos, o ícone do documento CSV, XLSX e ODS é Lucide `sheet` em vez de `file` (`03-sidebar.md`). Na árvore, nos Recentes e na busca nada muda: lá os documentos não têm ícone por formato.
 
 ## Estados
 
 - **Carregando:** o estado de carregamento do palco (`specs/07-reader.md`, "Estados do palco") até chegarem as primeiras linhas.
 - **Falha no meio:** se a leitura falha depois de uma linha, as anteriores continuam e uma faixa no rodapé da grade, Plex Sans 12px `--tx-8`, diz "Não foi possível ler o arquivo depois da linha {N}".
-- **Vazio:** um CSV sem nenhuma linha mostra "Este arquivo não tem linhas" no centro do palco, `--tx-8`.
+- **Vazio:** um CSV sem nenhuma linha mostra "Este arquivo não tem linhas" no centro do palco, `--tx-8`. Uma aba de planilha vazia mostra "Esta aba não tem células", e a barra de abas continua.
+- **Aba grande demais** (`SheetTooLarge`): "Esta aba é grande demais para o Folio abrir (máximo de 5 milhões de células)" no centro do palco, `--tx-8`, com "Mostrar na pasta"; a barra de abas continua (no ODS, que não abre inteiro, o palco mostra a mensagem sem a barra).
+- **Senha (XLSX):** o estado Senha do palco (`specs/07-reader.md`, "Estados do palco"), como no DOCX.
+- **Proteção não suportada (ODS):** o estado do palco de `specs/07-reader.md`.
+- **Pré-visualização da Entrada:** "O Folio ainda não exibe este formato", como hoje para o CSV.
 
 ## Textos (i18n)
 
-`table.label` (nome acessível da grade), `table.rowNumber` (nome acessível da coluna de números), `table.rows`, `table.rowsSoFar`, `table.headerToggle`, `table.fieldCut`, `table.readFailedAfter`, `table.empty`, e os valores de Propriedades `table.yes`, `table.no`, `table.separators.*`, `table.encodings.*`, em pt-BR e en (`11-i18n.md`).
+`table.label` (nome acessível da grade), `table.rowNumber` (nome acessível da coluna de números), `table.rows`, `table.rowsSoFar`, `table.headerToggle`, `table.fieldCut`, `table.readFailedAfter`, `table.empty`, e os valores de Propriedades `table.yes`, `table.no`, `table.separators.*`, `table.encodings.*`. Das planilhas: `table.sheets` (nome acessível da barra de abas), `table.sheetEmpty`, `table.sheetTooLarge`, `table.true`, `table.false`, e em Propriedades o rótulo de `extra.sheets` ("Abas"). Tudo em pt-BR e en (`11-i18n.md`).
 
 ## Critérios de aceite
 
@@ -44,3 +70,7 @@ Nos Favoritos, o ícone do documento CSV é Lucide `sheet` em vez de `file` (`03
 - [x] O total de linhas cresce enquanto a contagem roda e fica fixo quando termina.
 - [x] O botão de cabeçalho alterna entre os nomes do arquivo e A, B, C…, e a linha do topo não muda.
 - [ ] No Android, as linhas têm 44px, a rolagem é por toque e a pinça ajusta o zoom.
+- [ ] Uma planilha com várias abas mostra a barra de abas embaixo da grade; clicar e `Ctrl` `Page Down`/`Page Up` trocam de aba, e cada aba volta para a linha em que estava; com uma aba só, a barra não aparece.
+- [ ] Número, data, booleano e erro aparecem formatados pelo idioma ativo, nos temas escuro e claro.
+- [ ] A barra de abas tem os papéis de `tablist` e `tab` e é navegável pelo teclado.
+- [ ] Aba vazia, aba grande demais, XLSX com senha e ODS protegido mostram o estado certo.

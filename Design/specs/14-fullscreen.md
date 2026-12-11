@@ -48,7 +48,8 @@ Substitui o fullscreen do protótipo, que só tirava o padding, a borda e o raio
 - O zoom multiplica a partir daí, e o ajuste acompanha o tamanho da tela (rotação, janela).
 - No DOCX, a página inteira vem da largura e da altura que o próprio DOCX declara.
 - No Android, a primeira página do PDF e do DOCX começa abaixo da câmera (`safe-area-inset-top` mais 3px). Esse espaço fica no começo do documento e sobe com ele ao rolar; o resto da leitura usa a tela inteira.
-- MD e TXT rolam continuamente e continuam ajustados pela largura.
+- MD, TXT e RTF rolam continuamente e continuam ajustados pela largura.
+- EPUB: o reflowable ocupa o palco sem a moldura da página; o fixed-layout, a página inteira cabendo na tela (`17-epub.md`).
 
 ## Atalhos
 

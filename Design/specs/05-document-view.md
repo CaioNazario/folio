@@ -57,7 +57,7 @@ Palco: `flex:1`, coluna, borda 1px `--line-4` (nenhuma no fullscreen), raio 16 (
 
 ### Toolbar
 `padding: 8px 12px; gap: 10px; border-bottom: 1px solid --line-3`, fundo `--surf-2`.
-- Texto em Mono 10px `--tx-5`: "Preview · página 1 de 4 · 100%". MD e TXT rolam continuamente e não têm páginas: "Preview · 100%". A toolbar não existe no fullscreen (`14-fullscreen.md`)
+- Texto em Mono 10px `--tx-5`: "Preview · página 1 de 4 · 100%". MD, TXT e RTF rolam continuamente e não têm páginas: "Preview · 100%". Tabelas, planilhas, imagens e EPUB têm o texto e os botões da spec de cada um (`15-tabela.md`, `16-imagem.md`, `17-epub.md`). A toolbar não existe no fullscreen (`14-fullscreen.md`)
 - Botões de zoom (não estão no protótipo): "Menos zoom" e "Mais zoom", à esquerda do fullscreen, com o mesmo estilo dele e ícones Lucide `minus` e `plus` 13px. Desabilitados nos limites (50% e 300%)
 - Botão fullscreen: 26×24, borda 1px `--line-6`, raio 10, fundo `--pop`, `--tx-3`, hover `--hover-3`
   - Ícones `maximize` e `minimize` (13px) sobrepostos em crossfade de 160ms

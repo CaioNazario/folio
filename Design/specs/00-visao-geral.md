@@ -58,6 +58,7 @@ Toda tela, componente e estilo do Folio segue o que está em `Design/`.
 | 14 | [fullscreen](14-fullscreen.md) | Fullscreen da view de documento: janela e modo imersivo, barras por cima, gaveta, página inteira |
 | 15 | [tabela](15-tabela.md) | Tabela virtual do CSV (e das planilhas): grade, cabeçalho fixo, contagem de linhas, botão de cabeçalho |
 | 16 | [imagem](16-imagem.md) | Visualizador de JPG e PNG: encaixe, zoom, arrastar, dimensões na toolbar |
+| 17 | [epub](17-epub.md) | Leitor de EPUB: reflowable (paginação ou rolagem, cores do tema, opções de leitura) e fixed-layout (uma página por vez), sumário, links, atalhos |
 
 ## Ordem de implementação
 
@@ -71,6 +72,7 @@ Ordem planejada. Cada etapa só consome dados reais quando o command do backend 
 6. Interações (07) ligadas ao backend: abrir documento, favoritos, recentes, conversão, tema persistido
 7. Pendências de `10-known-issues.md`, resolvidas na spec da tela que cada uma afeta
 8. Android (12), depois da 0.1.0, quando a plataforma entrar no roadmap
+9. Etapa B (só leitura): abas das planilhas sobre a tabela (15), depois o EPUB (17), que espera o spike S11 (`specs/14-epub.md`). O RTF não tem spec própria aqui: usa a exibição do MD (05)
 
 O `08-data.md` não é implementado: os tipos reais vêm de `src/lib/bindings/` (ts-rs) e os dados, dos commands do Tauri.
 
@@ -79,7 +81,7 @@ O `08-data.md` não é implementado: os tipos reais vêm de `src/lib/bindings/` 
 O protótipo mostra coisas que a 0.1.0 não entrega (ver "Fora do escopo da 0.1.0" em `specs/00-visao-geral.md`). A aparência vale; o comportamento abaixo não.
 
 - **Versões e timeline:** o badge "v1/v2/v3", os tokens reservados de diff (`--add-*`, `--del-*`, `--mod-*`) e a nota "entra na timeline como derivado" do dropdown Converter dependem de versionamento, que está fora da 0.1.0. O badge só mostra "derivado".
-- **Formatos de conversão:** o dropdown oferece PDF, MD, TXT, PNG e JPG. Na 0.1.0 os formatos são PDF, TXT, MD e DOCX, e o dropdown só lista as conversões disponíveis para o documento aberto.
+- **Formatos de conversão:** o dropdown oferece PDF, MD, TXT, PNG e JPG. Na 0.1.0 os formatos são PDF, TXT, MD e DOCX, e o dropdown só lista as conversões disponíveis para o documento aberto. CSV, imagens, planilhas, EPUB e RTF são só leitura: o dropdown não aparece para eles.
 - **Página do documento:** no protótipo é um layout fixo (kicker, título, autoria, blocos). No produto, o conteúdo vem da engine de cada formato; a moldura (fundo `--paper`, sombra, raio, borda) é a do protótipo.
 - **Tags:** "Adicionar tag" do menu Mais fica fora da 0.1.0.
 - **Dados mock:** nomes, contagens, tamanhos e o caminho "~/Documentos" do rodapé são ilustrativos.

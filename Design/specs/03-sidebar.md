@@ -34,7 +34,7 @@ Container: `padding: 12px 12px 8px`, coluna, gap 8px.
 - Rótulo: "Favoritos"
 - Vazio: "Fixe uma pasta ou documento com o pin para vê-lo aqui." (`padding: 2px 8px 4px`, 12px, `--tx-10`, line-height 1.45)
 - Linha: `padding: 5px 8px`, raio 12, gap 8, cursor pointer, hover fundo `--hover`
-  - Ícone 13px `--tx-5`: `folder` para pasta; para arquivo, `sheet` se é CSV, `image` se é JPG ou PNG, senão `file`
+  - Ícone 13px `--tx-5`: `folder` para pasta; para arquivo, `sheet` se é CSV, XLSX ou ODS, `image` se é JPG ou PNG, `book-open` se é EPUB, senão `file`
   - Nome 13px `--tx-1`, uma linha com ellipsis
   - [Botão de pin](06-components.md#botão-de-pin) à direita
 - Clique: arquivo abre o documento; pasta expande/recolhe o projeto na árvore
@@ -45,7 +45,7 @@ Container: `padding: 12px 12px 8px`, coluna, gap 8px.
 Comportamento e ordem dos resultados em `specs/06-busca-favoritos-recentes.md`. A apresentação, que o protótipo não tem:
 
 - **Ao digitar:** 150 ms depois da última tecla, a área rolável troca Favoritos, Entrada, Projetos e Recentes pelos resultados. Apagar o texto, `Esc` no campo ou o `x` voltam às seções.
-- **Filtros de formato:** uma linha de botões PDF, DOCX, MD, TXT logo acima dos resultados (Mono 10px, maiúsculas, `padding: 2px 8px`, raio 10, borda 1px `--line-6`, `--tx-8`; ligado: borda `--nav-accent`, `--tx-1`). Combinam entre si; nenhum ligado é todos. Os filtros de projeto e pasta do core ficam sem tela na 0.1.0.
+- **Filtros de formato:** botões PDF, DOCX, MD, TXT, CSV, JPEG, PNG, XLSX, ODS, EPUB e RTF logo acima dos resultados, que quebram em mais de uma linha quando não cabem na largura da sidebar (gap 4px) (Mono 10px, maiúsculas, `padding: 2px 8px`, raio 10, borda 1px `--line-6`, `--tx-8`; ligado: borda `--nav-accent`, `--tx-1`). Combinam entre si; nenhum ligado é todos. Os filtros de projeto e pasta do core ficam sem tela na 0.1.0.
 - **Resultados:** rótulo de seção "Resultados", e cada documento numa linha de navegação: chip de formato, o nome (13px `--tx-1`) e, abaixo, onde ele está ("Faculdade/TCC", Mono 10px `--tx-8`; nada na raiz). O documento aberto tem fundo `--surf-4`. Clique abre; os resultados continuam até a busca ser limpa.
 - **Sem resultado:** "Nenhum documento encontrado", 12px `--tx-8`.
 - `Enter` no campo abre o primeiro resultado.

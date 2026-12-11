@@ -43,7 +43,7 @@ Combinam entre si e com o texto (o texto pode ser vazio quando há filtro):
 
 | Filtro | Valores | Observações |
 |---|---|---|
-| Formato | Um ou mais de PDF, DOCX, MD, TXT | |
+| Formato | Um ou mais dos formatos do índice (spec 04): PDF, DOCX, MD, TXT, CSV, JPEG, PNG, XLSX, ODS, EPUB, RTF | |
 | Projeto | Um projeto, ou "Sem projeto" | |
 | Pasta | Um diretório | Inclui as subpastas: é um intervalo de bytes no caminho (spec 02) |
 
@@ -99,10 +99,14 @@ O Reader guarda onde o usuário parou e, ao reabrir, volta para lá:
 | Formato | `position` |
 |---|---|
 | PDF, DOCX | Número da página |
-| MD, TXT | Fração da rolagem (0 a 1) |
+| MD, TXT, RTF | Fração da rolagem (0 a 1) |
+| CSV | Primeira linha de dado visível (spec 12) |
+| XLSX, ODS | Aba e primeira linha de dado visível nela (spec 12) |
+| EPUB | Capítulo e fração lida dele (spec 14) |
+| JPEG, PNG | Nenhuma: a imagem abre sempre encaixada (spec 13) |
 
 - O frontend informa a posição ao sair do documento (trocar de documento, ir para a Home, fechar a janela). O core só guarda.
-- O tipo da posição segue o formato: página (a partir de 1) para PDF e DOCX, fração de 0 a 1 para MD e TXT. Posição de outro tipo, ou fração fora do intervalo, é recusada.
+- O tipo da posição segue o formato: página (a partir de 1) para PDF e DOCX, fração de 0 a 1 para MD, TXT e RTF, e as variantes das specs 12 e 14 para tabelas, planilhas e EPUB (`Row`, `Sheet`, `Chapter`). Posição de outro tipo, número menor que 1 ou fração fora do intervalo é recusada.
 - Ao abrir, o core devolve a posição salva junto com o conteúdo. Página que não existe mais (o documento mudou) cai na última página; essa correção depende do número de páginas e é feita com o Reader (spec 07).
 - Documento protegido por senha também guarda a posição: o número da página não revela conteúdo.
 

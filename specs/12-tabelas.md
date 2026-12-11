@@ -1,6 +1,6 @@
 # 12 · Tabelas
 
-Arquivos de dados em tabela: **CSV e TSV**. XLSX e ODS entram aqui na etapa B, com as abas. Esta spec cobre o reconhecimento, a leitura em pedaços (um CSV pode ter vários GB), a posição, os metadados e os commands. A aparência está em `Design/specs/15-tabela.md`.
+Arquivos de dados em tabela: **CSV e TSV**, e as planilhas **XLSX e ODS**, com as abas. Esta spec cobre o reconhecimento, a leitura em pedaços (um CSV pode ter vários GB), as abas, a posição, os metadados e os commands. A aparência está em `Design/specs/15-tabela.md`.
 
 Só leitura: a conversão de tabelas fica para depois (`ideias.md` não é spec; até virar spec, o menu Converter não aparece para estes formatos).
 
@@ -9,32 +9,33 @@ Só leitura: a conversão de tabelas fica para depois (`ideias.md` não é spec;
 | Formato | Extensões (sem diferenciar maiúsculas) | Assinatura exigida |
 |---|---|---|
 | CSV | `.csv`, `.tsv` | Texto, como o TXT (spec 04): começa com a marca de UTF-16 (`FF FE` ou `FE FF`), ou não tem byte nulo nos primeiros 8 KiB |
+| XLSX | `.xlsx` | ZIP (`PK\x03\x04`) que contém `xl/workbook.xml`; ou, se protegido por senha, o contêiner criptografado do Office (CFB, `D0 CF 11 E0`, com os streams `EncryptionInfo` e `EncryptedPackage`), como no DOCX (spec 04) |
+| ODS | `.ods` | ZIP (`PK\x03\x04`) com uma entrada `mimetype` cujo conteúdo, sem espaços nas pontas, é `application/vnd.oasis.opendocument.spreadsheet` |
 
-O `.tsv` é um CSV com o separador fixo em tab. Os dois são o formato `csv` no índice (`documents.format`, spec 04).
+O `.tsv` é um CSV com o separador fixo em tab. Os dois são o formato `csv` no índice (`documents.format`, spec 04); XLSX e ODS são os formatos `xlsx` e `ods`.
 
-## Sem limite de tamanho
+`.xls` (o formato binário antigo do Excel), `.xlsm` (com macros), `.xlsb` e `.fods` não são documentos (spec 04).
+
+---
+
+## CSV e TSV
+
+### Sem limite de tamanho
 
 O limite de 128 MiB do Reader (spec 07, "Arquivos grandes") **não vale** para o CSV: nada do arquivo atravessa a ponte inteiro, e a memória usada não cresce com o tamanho dele. Um CSV de 10 GB abre como um de 10 KB; só a contagem de linhas demora mais.
 
-## Decodificação
+### Decodificação
 
 Como o TXT (spec 07, leitor de TXT), com `encoding_rs`: pela marca de início (BOM) quando existe (UTF-8, UTF-16 LE ou BE), senão UTF-8, com fallback para Windows-1252. A codificação é decidida pelos primeiros 64 KiB e vale para o arquivo inteiro; um byte inválido no meio vira `�`, sem falhar.
 
-## Separador
+### Separador
 
 - `.tsv`: tab.
 - `.csv`: detectado nos primeiros 64 KiB entre `,`, `;`, tab e `|`. Vence o que dá o mesmo número de campos (mais de um) no maior número de linhas; empate fica com `,`. Nenhum dá mais de um campo: `,`, e o arquivo é uma tabela de uma coluna.
 - Campos entre aspas duplas seguem a RFC 4180: o separador e a quebra de linha dentro das aspas fazem parte do campo, e `""` é uma aspa. `\r\n` e `\n` encerram a linha.
 - Uma linha em branco (sem nenhum caractere) é ignorada: não é dado, não conta na contagem nem na numeração das linhas.
 
-## Cabeçalho
-
-- **Adivinhado:** a primeira linha é cabeçalho, a menos que algum campo dela esteja vazio, ou seja um número ou uma data (o mesmo reconhecimento de número e data vale para os dois casos: inteiro ou decimal, com `,` ou `.`, com sinal; datas `AAAA-MM-DD`, `DD/MM/AAAA` e `DD-MM-AAAA`, com hora opcional).
-- **Corrigido pelo usuário:** o botão "Primeira linha é cabeçalho" (`Design/specs/15-tabela.md`) troca a escolha. A escolha do usuário fica salva por documento e vale nas próximas aberturas, até ele trocar de novo.
-- Onde fica: tabela `table_settings` do banco do workspace (`document_id` PK com FK para `documents` e `ON DELETE CASCADE`, `has_header` booleano), numa migração nova (spec 02). Perder o banco perde só essa preferência, e o cabeçalho volta a ser adivinhado.
-- Sem cabeçalho, as colunas se chamam A, B, C… (como numa planilha), e a primeira linha é dado.
-
-## Leitura em pedaços
+### Leitura em pedaços
 
 1. **Abrir** lê só os primeiros 64 KiB: codificação, separador, cabeçalho e o número de colunas. O palco já mostra as primeiras linhas.
 2. **Contagem em segundo plano:** o core percorre o arquivo uma vez, em sequência, sem guardar o conteúdo, e anota a posição em bytes do início de uma linha a cada 1.000 linhas (o índice esparso). Usa o mesmo parser da leitura, então uma quebra de linha dentro de aspas não conta como linha nova. O índice fica em memória enquanto o documento está aberto; não vai para o banco. Ele é refeito a cada abertura.
@@ -48,13 +49,7 @@ Como o TXT (spec 07, leitor de TXT), com `encoding_rs`: pela marca de início (B
 - Um campo passa para o frontend com no máximo 32 KiB; o resto é cortado e o campo vem marcado como cortado.
 - Uma linha (registro) com mais de 16 MiB, quase sempre uma aspa sem fechamento, faz a leitura parar ali: as linhas anteriores continuam visíveis e o palco avisa "Não foi possível ler o arquivo depois da linha N". O trecho que a alcança devolve as linhas lidas antes dela e `failed_after_row` = N; a contagem para em N e termina.
 
-**Arquivo mudou com o documento aberto:** se o tamanho ou o `modified_at` mudam, o próximo `table_rows` devolve `DocumentChanged`, e o palco reabre o documento do começo da posição salva.
-
-## Posição
-
-Nova variante de `ReadingPosition` (spec 06, "Continuar de onde parou"): `Row { row }`, a primeira linha de dado visível, a partir de 1. Trocar o cabeçalho não renumera a posição salva. Ao reabrir, a tabela vai para ela; se o arquivo agora tem menos linhas, vai para a última. Enquanto a contagem não chegou nela, o palco mostra a posição assim que ela for contada.
-
-## Metadados
+### Metadados do CSV
 
 Extraídos dos primeiros 64 KiB, sem percorrer o arquivo, e guardados em `document_metadata` (spec 04):
 
@@ -62,22 +57,127 @@ Extraídos dos primeiros 64 KiB, sem percorrer o arquivo, e guardados em `docume
 - `extra`: `columns` (número de colunas), `separator`, `encoding`, `header` (se a primeira linha é cabeçalho).
 - `extra.rows`: o total de linhas de dado, preenchido no cache quando uma contagem do Reader termina para aquele `size` e `modified_at`. Antes disso, Propriedades não mostra linhas.
 
+---
+
+## Planilhas: XLSX e ODS
+
+### Engine
+
+O crate `calamine` (MIT, Rust puro, sem `unsafe` no código dele; avaliado em 11/12/2026 na versão 0.40). Ele lê XLSX e ODS de um `Read + Seek` em memória, o que permite entregar a ele os bytes de um XLSX já decifrado. O `calamine` não tem limite próprio contra ZIP-bomba nem contra a repetição de células do ODS: os limites abaixo são conferidos pelo core **antes** de entregar os bytes a ele.
+
+- **XLSX:** as células são lidas em sequência (`worksheet_cells_reader`) e guardadas pelo core só as que têm valor. Nunca se monta a grade densa (`worksheet_range`): uma aba com uma célula em A1 e outra em XFD1048576 seria uma grade de 17 bilhões de células.
+- **ODS:** o `calamine` lê o `content.xml` inteiro e guarda todas as abas na abertura; não há leitura por linhas. Por isso o limite de células do ODS vale para a soma das abas (ver "Limites").
+- **Fórmula:** a célula mostra o **valor calculado que o arquivo guardou** (o `<v>` do XLSX, o `office:value` do ODS). O Folio não calcula fórmulas. Uma fórmula sem valor guardado (arquivo gerado por uma biblioteca que não calcula) aparece vazia.
+
+### Leitura
+
+Uma planilha não é lida aos pedaços como o CSV: um ZIP não permite pular para o meio de uma parte comprimida. Abrir uma aba carrega as células dela na memória do core, e os trechos (`table_rows`) saem dessa cópia.
+
+1. **Abrir** (`open_table`) lê a lista de abas e carrega a aba pedida (a da posição salva; sem ela, a primeira visível). A contagem termina na abertura: `complete` já vem verdadeiro, e o total de linhas é exato.
+2. **Uma aba por vez:** trocar de aba solta as células da anterior e carrega a nova. No ODS, que o `calamine` lê inteiro, as abas ficam todas carregadas enquanto o documento está aberto.
+3. **Trechos** e **fechar:** como no CSV (no máximo 500 linhas por pedido; `close_table` solta tudo).
+
+**A grade começa em A1**, como na planilha: uma tabela que começa em C3 mostra as colunas A e B e as linhas 1 e 2 vazias. As colunas vão de A até a última coluna com valor na aba, e as linhas, da 1 até a última linha com valor. Linhas vazias no meio aparecem vazias (diferente do CSV, onde a linha em branco é ignorada); células com só formatação, sem valor, não contam.
+
+**Numeração das linhas:** a coluna de números mostra o número da linha na planilha, para bater com o Excel e o LibreOffice. Com cabeçalho, a linha do cabeçalho é a 1 e a primeira de dado é a 2. A posição salva (`Sheet { sheet, row }`, abaixo) continua contando linhas de dado a partir de 1, como no CSV.
+
+### Abas
+
+- **Ordem:** a da pasta de trabalho.
+- **Ocultas não aparecem:** uma aba oculta (`hidden` e `veryHidden` no XLSX, `table:display="false"` no ODS) não vira aba no palco, como no Excel e no LibreOffice. Uma pasta de trabalho só com abas ocultas abre a primeira delas.
+- **Abas de gráfico** (`chartsheet` do XLSX) e de diálogo não têm células: não aparecem.
+- **Aba vazia:** abre e mostra o estado vazio da tabela (`Design/specs/15-tabela.md`).
+- **Identidade:** cada aba é identificada pela posição dela na pasta de trabalho, a partir de 1, contando as ocultas e as de gráfico. É o número que vai na posição salva e nos commands.
+
+### Valores das células
+
+O core entrega cada célula de planilha com o tipo, e o frontend escolhe como mostrá-la no idioma ativo (`Design/specs/15-tabela.md`):
+
+| Tipo | O que o core entrega |
+|---|---|
+| Texto | O texto, cortado em 32 KiB como no CSV |
+| Número | O valor (`f64`). Inteiros grandes que o XLSX guarda como texto continuam texto |
+| Data e hora | Data e hora locais, sem fuso, em ISO 8601 (`AAAA-MM-DDTHH:MM:SS`), quando o formato da célula é de data. O sistema de datas de 1904 do Mac é respeitado. Uma duração ISO do ODS (`PT36H`) vira texto |
+| Booleano | Verdadeiro ou falso |
+| Erro | O código do erro como texto (`#DIV/0!`, `#N/A`, `#REF!`...) |
+
+O formato de exibição da célula (casas decimais, moeda, porcentagem, máscara) **não é aplicado**: o `calamine` só diz se o número é uma data. `0,25` com formato de porcentagem aparece como `0,25`. Fica para depois, se fizer falta.
+
+**Fica de fora:** células mescladas (o valor aparece na célula de cima à esquerda; as outras ficam vazias), linhas e colunas ocultas (aparecem normalmente), estilos, cores, comentários, imagens, gráficos e hiperlinks das células (só o texto).
+
+### Limites
+
+- **Tamanho do arquivo:** até 128 MiB (`MAX_DOCUMENT_BYTES`, spec 07, "Arquivos grandes"), como o DOCX: acima disso, `TooLarge`, conferido antes de ler.
+- **Descompactado (ZIP-bomba):** a soma das partes do pacote depois de descompactadas não passa de 128 MiB, como no DOCX. Uma planilha pequena que descompacta além disso é tratada como inválida por dentro (`ReadFailed`), conferido no core antes de entregar os bytes ao `calamine`.
+- **Células:** no máximo 5 milhões de células com valor por aba carregada (`MAX_SHEET_CELLS`). No ODS, as repetições (`table:number-columns-repeated` e `table:number-rows-repeated` de células com valor) contam como as células que geram, e o limite vale para a soma das abas, porque o `calamine` carrega todas. A contagem do ODS é feita numa leitura em sequência do `content.xml` antes de entregá-lo ao `calamine`. Acima do limite, a aba não abre: `SheetTooLarge { max_cells }`, e o palco mostra "Esta aba é grande demais para o Folio abrir (máximo de 5 milhões de células)", com as outras abas ainda acessíveis (no ODS, a planilha inteira não abre).
+- **XML:** o `calamine` lê o XML em sequência, sem recursão; as partes que o core lê em árvore (as propriedades do documento) seguem o limite de 256 níveis de aninhamento do DOCX (spec 07).
+
+### Protegidas por senha
+
+- **XLSX com senha de abertura:** decifrado com o `office-crypto`, em memória, como o DOCX (spec 04, "Documentos protegidos por senha"), inclusive o limite de 16 KiB do stream `EncryptionInfo` (spec 07). O palco mostra o estado Senha; a senha vai no `open_table`. Os bytes decifrados ficam na memória do core enquanto o documento está aberto, para trocar de aba sem pedir a senha de novo, e são soltos no `close_table`. Nunca vão para o disco.
+- **ODS com senha de abertura** (o `META-INF/manifest.xml` tem `manifest:encryption-data`): o `office-crypto` só decifra o contêiner do Office, não o do ODF. O ODS protegido é **válido e protegido** no índice (aparece na árvore e na busca), mas não abre: `UnsupportedProtection`, e o palco mostra "Este arquivo está protegido por senha num formato que o Folio ainda não abre", com "Mostrar na pasta".
+- **Proteção de planilha ou de estrutura** (impede editar, não abrir; `sheetProtection` e `workbookProtection` no XLSX, `table:protected` no ODS) não é criptografia: a planilha abre normalmente, sem pedir nada.
+- Documento protegido não tem metadados extraídos (spec 04).
+
+### Metadados das planilhas
+
+Lidos das propriedades do pacote, sem carregar as abas, e guardados em `document_metadata` (spec 04):
+
+| Formato | De onde |
+|---|---|
+| XLSX | `docProps/core.xml`, com as regras do DOCX (spec 07, "Metadados"): título, autor, assunto, palavras-chave, comentários, revisão e datas |
+| ODS | `meta.xml`: título (`dc:title`), autor (`meta:initial-creator`; sem ele, `dc:creator`), assunto (`dc:subject`), palavras-chave (cada `meta:keyword`), comentários (`dc:description`, em `extra.comments`), revisão (`meta:editing-cycles`, em `extra.revision`), criação (`meta:creation-date`) e modificação (`dc:date`) |
+
+- `pages`: ausente.
+- `extra.sheets`: o número de abas visíveis.
+- Um arquivo sem as propriedades só tem `extra.sheets`.
+
+---
+
+## Cabeçalho
+
+Vale para o CSV e para cada aba de planilha.
+
+- **Adivinhado:** a primeira linha é cabeçalho, a menos que algum campo dela esteja vazio, ou seja um número ou uma data (o mesmo reconhecimento de número e data vale para os dois casos: inteiro ou decimal, com `,` ou `.`, com sinal; datas `AAAA-MM-DD`, `DD/MM/AAAA` e `DD-MM-AAAA`, com hora opcional). Na planilha, uma célula de tipo número, data ou booleano também conta como dado. Como a grade da planilha começa em A1, uma tabela que não começa ali (linha 1 com células vazias) fica sem cabeçalho.
+- **Corrigido pelo usuário:** o botão "Primeira linha é cabeçalho" (`Design/specs/15-tabela.md`) troca a escolha. A escolha do usuário fica salva por documento (e, na planilha, por aba) e vale nas próximas aberturas, até ele trocar de novo.
+- Onde fica: tabela `table_settings` do banco do workspace (`document_id` PK com FK para `documents` e `ON DELETE CASCADE`, `has_header` booleano), para o CSV; e tabela `sheet_settings` (`document_id` com FK para `documents` e `ON DELETE CASCADE`, `sheet` inteiro a partir de 1, `has_header` booleano; PK `document_id` + `sheet`), para as planilhas, numa migração nova (spec 02). Perder o banco perde só essa preferência, e o cabeçalho volta a ser adivinhado.
+- Sem cabeçalho, as colunas se chamam A, B, C… (como numa planilha), e a primeira linha é dado.
+
+## Arquivo mudou com o documento aberto
+
+Se o tamanho ou o `modified_at` mudam, o próximo `table_rows` devolve `DocumentChanged`, e o palco reabre o documento do começo da posição salva. Vale para o CSV e para as planilhas.
+
+## Posição
+
+Variantes de `ReadingPosition` (spec 06, "Continuar de onde parou"):
+
+- **CSV:** `Row { row }`, a primeira linha de dado visível, a partir de 1.
+- **Planilha:** `Sheet { sheet, row }`: a aba aberta (pela posição na pasta de trabalho, a partir de 1) e a primeira linha de dado visível nela, a partir de 1.
+
+Trocar o cabeçalho não renumera a posição salva. Ao reabrir, a tabela vai para ela; se o arquivo agora tem menos linhas, vai para a última; se a aba não existe mais ou ficou oculta, abre a primeira aba visível, na linha 1. Enquanto a contagem do CSV não chegou na linha, o palco mostra a posição assim que ela for contada. Durante a sessão, cada aba lembra a própria linha do topo (no frontend); só a aba aberta e a linha dela são salvas.
+
 ## Busca
 
-A busca do Folio é pelo nome do arquivo (spec 06): CSVs entram nela como qualquer documento. O conteúdo não é indexado, como nos outros formatos.
+A busca do Folio é pelo nome do arquivo (spec 06): tabelas e planilhas entram nela como qualquer documento. O conteúdo não é indexado, como nos outros formatos.
+
+## Entrada
+
+A pré-visualização da Entrada (spec 09) não exibe tabelas nem planilhas: o palco mostra "O Folio ainda não exibe este formato", com "Mostrar na pasta". Mover o arquivo para o workspace o abre normalmente.
 
 ## Commands
 
 | Command | Recebe | Devolve |
 |---|---|---|
-| `open_table` | `id` | `TableInfo`: `encoding`, `separator`, `has_header`, `header_guessed` (se veio da adivinhação), `columns` (os nomes, ou A, B, C…), as primeiras linhas e a posição salva |
-| `table_rows` | `id`, `start` (linha de dado, a partir de 0), `count` (até 500) | `TableRows`: `rows` (cada campo com o texto e se foi cortado), `counted` (linhas contadas até agora), `complete`, `failed_after_row` (a linha N depois da qual a leitura falhou, ou ausente) |
-| `set_table_header` | `id`, `has_header` | `TableInfo` atualizado |
-| `close_table` | `id` | nada; cancela a contagem e solta o índice |
+| `open_table` | `id`; `sheet` (opcional, planilha); `password` (opcional, XLSX protegido) | `TableInfo`: `has_header`, `header_guessed` (se veio da adivinhação), `columns` (os nomes, ou A, B, C…), as primeiras linhas e a posição salva. No CSV, `encoding` e `separator`. Na planilha, `sheets` (as abas visíveis: posição e nome) e `sheet` (a aberta) |
+| `table_rows` | `id`, `sheet` (opcional, planilha: outra aba que a aberta a carrega antes), `start` (linha de dado, a partir de 0), `count` (até 500) | `TableRows`: `rows` (cada campo com o valor, o tipo na planilha, e se foi cortado), `counted` (linhas contadas até agora), `complete`, `failed_after_row` (a linha N depois da qual a leitura falhou, ou ausente; só no CSV) |
+| `set_table_header` | `id`, `sheet` (opcional, planilha), `has_header` | `TableInfo` atualizado |
+| `close_table` | `id` | nada; cancela a contagem, solta o índice, as células carregadas e os bytes decifrados |
 
-Os tipos derivam `ts_rs::TS`. Os erros são os da spec 04 e 07 (`DocumentNotFound`, `InvalidDocument`, `ReadFailed`), mais `DocumentChanged`.
+Os tipos derivam `ts_rs::TS`. Os erros são os da spec 04 e 07 (`DocumentNotFound`, `InvalidDocument`, `ReadFailed`, `TooLarge`, `PasswordRequired`, `WrongPassword`), mais `DocumentChanged`, `SheetTooLarge { max_cells }` e `UnsupportedProtection`.
 
 ## Critérios de aceite
+
+### CSV
 
 - [x] `.csv` e `.tsv` aparecem na árvore, na busca, em Favoritos e em Recentes; um `.csv` binário (com byte nulo) aparece como inválido.
 - [x] Separadores `,`, `;`, tab e `|` são detectados; campos entre aspas com separador e quebra de linha dentro ficam num campo só.
@@ -87,3 +187,16 @@ Os tipos derivam `ts_rs::TS`. Os erros são os da spec 04 e 07 (`DocumentNotFoun
 - [x] Um arquivo alterado com o documento aberto é relido, sem mostrar linhas misturadas.
 - [x] Uma aspa sem fechamento não trava o app nem estoura a memória.
 - [x] Os testes do core cobrem separador, aspas, cabeçalho, codificações (UTF-8, UTF-16, Windows-1252), índice esparso e trechos, com arquivos gerados no próprio teste.
+
+### Planilhas
+
+- [ ] `.xlsx` e `.ods` aparecem na árvore, na busca, em Favoritos e em Recentes; um `.xlsx` que é um DOCX renomeado (ZIP sem `xl/workbook.xml`) e um `.ods` com outro `mimetype` aparecem como inválidos.
+- [ ] As abas visíveis aparecem na ordem da pasta de trabalho; as ocultas e as de gráfico, não.
+- [ ] Texto, número, data, booleano e erro aparecem pelo tipo; uma fórmula mostra o valor guardado no arquivo.
+- [ ] A grade começa em A1 e a numeração bate com a da planilha, com e sem cabeçalho.
+- [ ] O cabeçalho é adivinhado por aba, e a troca fica salva por aba.
+- [ ] A posição (aba e linha) é salva e restaurada ao reabrir; uma aba que sumiu abre a primeira visível.
+- [ ] Um XLSX protegido por senha abre com a senha certa, recusa a errada, troca de aba sem pedir de novo e nunca grava o conteúdo decifrado; um ODS protegido aparece como protegido e mostra que não abre.
+- [ ] Uma planilha que descompacta além de 128 MiB é recusada antes de chegar ao `calamine`; uma aba acima de 5 milhões de células mostra o aviso, sem estourar a memória; um ODS com repetição gigante de uma célula com valor também.
+- [ ] Os metadados do XLSX e do ODS chegam ao cache conforme a tabela acima.
+- [ ] Os testes do core cobrem assinatura, abas (ordem, ocultas, gráfico), tipos de célula, fórmula com e sem valor guardado, limites, senha e metadados, com arquivos gerados no próprio teste (sem planilha versionada).

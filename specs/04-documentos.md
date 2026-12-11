@@ -4,7 +4,7 @@ Um documento é um arquivo do workspace que o Folio reconhece como documento. Es
 
 A extração dos metadados de cada formato é feita pelos leitores (spec 07). Esta spec define onde eles ficam; até os leitores existirem, o índice tem só os dados do filesystem.
 
-## Formatos da 0.1.0
+## Formatos
 
 | Formato | Extensões (sem diferenciar maiúsculas) | Assinatura exigida |
 |---|---|---|
@@ -15,8 +15,12 @@ A extração dos metadados de cada formato é feita pelos leitores (spec 07). Es
 | CSV | `.csv`, `.tsv` | Texto, como o TXT (spec 12) |
 | JPEG | `.jpg`, `.jpeg` | `FF D8 FF` (spec 13) |
 | PNG | `.png` | `89 50 4E 47 0D 0A 1A 0A` (spec 13) |
+| XLSX | `.xlsx` | ZIP que contém `xl/workbook.xml`; ou, se protegido por senha, o contêiner criptografado do Office, como no DOCX (spec 12) |
+| ODS | `.ods` | ZIP com a entrada `mimetype` `application/vnd.oasis.opendocument.spreadsheet` (spec 12) |
+| EPUB | `.epub` | ZIP com a entrada `mimetype` `application/epub+zip` (spec 14) |
+| RTF | `.rtf` | Começa com `{\rtf` (spec 15) |
 
-Qualquer outra extensão não é documento: o arquivo fica no disco e não aparece na interface. Isso inclui `.doc`, `.xlsx`, `.ods`, `.pptx`, `.epub`, `.rtf`, `.gif` e `.webp`, que ainda não são formatos do Folio.
+Qualquer outra extensão não é documento: o arquivo fica no disco e não aparece na interface. Isso inclui `.doc`, `.xls`, `.xlsm`, `.pptx`, `.gif` e `.webp`, que ainda não são formatos do Folio.
 
 ## Reconhecimento
 
@@ -60,9 +64,9 @@ Um documento protegido por senha é **válido**: ver "Documentos protegidos por 
 |---|---|---|
 | `id` | UUID, PK | Folio |
 | `path` | `RelativePath`, único | Disco |
-| `format` | `pdf`, `docx`, `md`, `txt` | Extensão |
+| `format` | `pdf`, `docx`, `md`, `txt`, `csv`, `jpeg`, `png`, `xlsx`, `ods`, `epub`, `rtf` | Extensão |
 | `valid` | booleano | Assinatura |
-| `protected` | booleano | Assinatura (DOCX) ou senha de abertura (PDF): o PDF não abre com a senha vazia. Para não ler PDFs inteiros no escaneamento, só é aberto o PDF que cita `/Encrypt` nos primeiros ou nos últimos 64 KiB, onde fica o trailer |
+| `protected` | booleano | Assinatura (DOCX, XLSX), `manifest.xml` cifrado (ODS, spec 12), DRM (EPUB, spec 14) ou senha de abertura (PDF): o PDF não abre com a senha vazia. Para não ler PDFs inteiros no escaneamento, só é aberto o PDF que cita `/Encrypt` nos primeiros ou nos últimos 64 KiB, onde fica o trailer |
 | `size` | bytes | Filesystem |
 | `modified_at` | ms UTC | Filesystem (mtime) |
 | `created_at` | ms UTC, opcional | Filesystem (birth time, via `statx`; nem todo filesystem tem) |
@@ -73,7 +77,7 @@ Um documento protegido por senha é **válido**: ver "Documentos protegidos por 
 **Derivados, não guardados:**
 
 - Nome e extensão: o último componente do caminho.
-- MIME type: do formato (`application/pdf`, `application/vnd.openxmlformats-officedocument.wordprocessingml.document`, `text/markdown`, `text/plain`).
+- MIME type: do formato (`application/pdf`, `application/vnd.openxmlformats-officedocument.wordprocessingml.document`, `text/markdown`, `text/plain`, `text/csv`, `image/jpeg`, `image/png`, `application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`, `application/vnd.oasis.opendocument.spreadsheet`, `application/epub+zip`, `application/rtf`).
 - Projeto: o primeiro componente do caminho, quando há mais de um. Sem projeto: o documento está na raiz.
 - Pasta: os componentes entre o projeto e o nome.
 
@@ -93,7 +97,7 @@ Cache dos metadados do formato, preenchido pelos leitores (spec 07). Uma linha p
 | `extra` | JSON com o que é próprio do formato: criador, produtor e versão do PDF; comentários e revisão do DOCX; os demais campos do front matter do MD |
 | `extracted_from` | `size` + `modified_at` do arquivo na extração, em duas colunas (`extracted_size`, `extracted_modified_at`) |
 
-**Arquivo acima do limite** (`MAX_DOCUMENT_BYTES`, spec 07, "Arquivos grandes"): os metadados não são extraídos, porque extraí-los leria o arquivo inteiro, e isso roda para todo documento indexado e para tudo que cai na Entrada. O documento continua listado e indexado, com os metadados vazios (sem título nem autor), e o cache guarda esse vazio enquanto o arquivo não mudar. Um DOCX cujas partes descompactadas passam do limite (ZIP-bomba) falha com `ReadFailed`, como no leitor, e continua listado. A assinatura de um PDF acima do limite não faz o teste de criptografia (`protected` fica `false`): quem decide é o leitor ao abrir, onde o `TooLarge` já aparece.
+**Arquivo acima do limite** (`MAX_DOCUMENT_BYTES`, spec 07, "Arquivos grandes"): os metadados não são extraídos, porque extraí-los leria o arquivo inteiro, e isso roda para todo documento indexado e para tudo que cai na Entrada. O documento continua listado e indexado, com os metadados vazios (sem título nem autor), e o cache guarda esse vazio enquanto o arquivo não mudar. Um DOCX, XLSX, ODS ou EPUB cujas partes descompactadas passam do limite (ZIP-bomba) falha com `ReadFailed`, como no leitor, e continua listado. A assinatura de um PDF acima do limite não faz o teste de criptografia (`protected` fica `false`): quem decide é o leitor ao abrir, onde o `TooLarge` já aparece.
 
 O cache vale enquanto `extracted_from` bate com o arquivo; se não bate, é recalculado na próxima vez que alguém pedir os metadados. Apagar a tabela inteira não perde nada: tudo volta dos arquivos.
 
@@ -131,12 +135,14 @@ Trabalho.pdf ──converted_to──▶ Trabalho.docx
 
 ## Documentos protegidos por senha
 
-PDF e DOCX podem ter senha de abertura. O Folio os exibe e converte, pedindo a senha.
+PDF, DOCX e XLSX podem ter senha de abertura. O Folio exibe os três, pedindo a senha, e converte PDF e DOCX. O ODS protegido é reconhecido, mas não abre (spec 12); o EPUB não tem senha, e o protegido é o com DRM (spec 14), que nunca abre.
 
 | Formato | Como é reconhecido | Como abre |
 |---|---|---|
 | PDF | Assinatura `%PDF-` normal; não abre com a senha vazia (ver `protected`) | O pdf.js pede a senha pelo callback `onPassword`; o leitor do core (spec 07) recebe a mesma senha |
 | DOCX | Contêiner criptografado do Office no lugar do ZIP | O core decifra com o crate `office-crypto` (MIT, Rust puro) e entrega ao `docx-preview` e ao leitor os bytes do DOCX decifrado |
+| XLSX | Contêiner criptografado do Office no lugar do ZIP, como o DOCX | O core decifra com o `office-crypto` e entrega os bytes ao `calamine` (spec 12) |
+| ODS | `META-INF/manifest.xml` com `manifest:encryption-data` | Não abre: `UnsupportedProtection` (spec 12) |
 
 - **A senha nunca é guardada:** nem no banco, nem em arquivo. Ela vive só na memória enquanto o documento está aberto; fechou, reabrir pede de novo.
 - **O conteúdo decifrado nunca vai para o disco.** A decifração acontece em memória.
@@ -178,6 +184,7 @@ Documentos inválidos entram nas contagens: eles aparecem na interface.
 ## Critérios de aceite
 
 - [x] Os quatro formatos são reconhecidos pela extensão, sem diferenciar maiúsculas, e confirmados pela assinatura.
+- [ ] XLSX, ODS, EPUB e RTF são reconhecidos pela extensão e confirmados pela assinatura da tabela de formatos.
 - [x] Um `.pdf` com conteúdo HTML aparece como documento inválido, com aviso, e não abre.
 - [x] Um `.md` com byte nulo no início aparece como documento inválido.
 - [x] Um DOCX e um PDF protegidos por senha aparecem como válidos, abrem com a senha certa e recusam a errada.
