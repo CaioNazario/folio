@@ -108,6 +108,14 @@ Duas branches permanentes, as mesmas para todas as plataformas. Plataformas se s
 
 - O app precisa ser instalado via `install.sh`, na raiz do repositório.
 
+### Builds e memória
+
+A máquina de desenvolvimento tem pouca RAM, e builds paralelos já derrubaram o terminal por falta de memória (ver `hurdle.md`).
+
+- **Um build por vez, nunca em paralelo:** nada de dois comandos que compilam (`cargo build`, `cargo test`, `cargo clippy`, `just check`, `npx tauri build`, `npx tauri android build`) ao mesmo tempo, nem entre agentes e subagentes diferentes. Subagentes podem trabalhar em paralelo; as compilações deles, não.
+- **Jobs e prioridade limitados:** `CARGO_BUILD_JOBS=4 nice -n 10 <comando>`.
+- **Buildou, `cargo clean`:** todo build de app ou pacote (`cargo build`, `npx tauri build`, `npx tauri android build`) termina com `cargo clean` assim que acaba, no `target/` que ele usou (inclusive o de `CARGO_TARGET_DIR`). Os ciclos de `cargo test` e `just check` de uma tarefa reaproveitam o `target/` entre si, e a tarefa termina com `cargo clean` quando é concluída.
+
 ## Regras de código
 
 Valem para todo o código do projeto (Rust e TypeScript).
