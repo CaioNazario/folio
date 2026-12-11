@@ -3,29 +3,14 @@ import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { pt } from '@/lib/i18n/pt'
+import { stubStage } from '@/test-utils'
 import { ImageDisplay } from './ImageDisplay'
 
 // The stage is 400 x 300; a 800 x 600 image fits at half size.
-const BOX = { width: 400, height: 300 }
-const stage: { resize: (size: { width: number; height: number }) => void } = { resize: () => undefined }
-const resize = (size: { width: number; height: number }) => stage.resize(size)
-const createObjectURL = vi.fn(() => 'blob:folio-image')
-const revokeObjectURL = vi.fn()
+let stage: ReturnType<typeof stubStage>
 
 beforeEach(() => {
-  vi.stubGlobal(
-    'ResizeObserver',
-    class {
-      constructor(callback: ResizeObserverCallback) {
-        stage.resize = (size) => callback([{ contentRect: size } as ResizeObserverEntry], this as unknown as ResizeObserver)
-      }
-      observe() {
-        resize(BOX)
-      }
-      disconnect() {}
-    },
-  )
-  Object.assign(URL, { createObjectURL, revokeObjectURL })
+  stage = stubStage({ width: 400, height: 300 })
   Element.prototype.getBoundingClientRect = () => ({ left: 0, top: 0, width: 400, height: 300, right: 400, bottom: 300, x: 0, y: 0, toJSON: () => ({}) })
 })
 
@@ -47,16 +32,16 @@ test('shows the image from a blob url of its bytes with the right type', () => {
 
   expect(picture()).toHaveAttribute('src', 'blob:folio-image')
   expect(picture()).toHaveAttribute('decoding', 'async')
-  expect((createObjectURL.mock.calls[0] as unknown as [Blob])[0].type).toBe('image/jpeg')
+  expect((stage.createObjectURL.mock.calls[0] as unknown as [Blob])[0].type).toBe('image/jpeg')
 })
 
 test('revokes the blob url when it unmounts', () => {
   const { unmount } = render(<Harness />)
-  expect(revokeObjectURL).not.toHaveBeenCalled()
+  expect(stage.revokeObjectURL).not.toHaveBeenCalled()
 
   unmount()
 
-  expect(revokeObjectURL).toHaveBeenCalledWith('blob:folio-image')
+  expect(stage.revokeObjectURL).toHaveBeenCalledWith('blob:folio-image')
 })
 
 test('fits a large image to the stage, whole', () => {
@@ -74,7 +59,7 @@ test('keeps a small image at its real size', () => {
 test('refits when the stage changes size', () => {
   render(<Harness />)
 
-  act(() => resize({ width: 200, height: 300 }))
+  act(() => stage.resize({ width: 200, height: 300 }))
 
   expect(shown()).toEqual(['200px', '150px'])
 })

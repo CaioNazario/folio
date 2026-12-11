@@ -5,7 +5,7 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { DEFAULT_PREFERENCES } from '@/features/preferences/api'
 import type { Document } from '@/lib/bindings/Document'
 import { pt } from '@/lib/i18n/pt'
-import { mockCommands } from '@/test-utils'
+import { mockCommands, stubStage } from '@/test-utils'
 import { App } from './App'
 import { ROOT, workspaceCommands } from './fixtures'
 
@@ -16,20 +16,7 @@ const photoView = { document: PHOTO, folders: [], derived: false, conversionTarg
 
 // The stage is 400 x 300; the 4032 x 3024 photo fits at about a tenth of its size.
 beforeEach(() => {
-  vi.stubGlobal(
-    'ResizeObserver',
-    class {
-      callback: ResizeObserverCallback
-      constructor(callback: ResizeObserverCallback) {
-        this.callback = callback
-      }
-      observe() {
-        this.callback([{ contentRect: { width: 400, height: 300 } } as ResizeObserverEntry], this as unknown as ResizeObserver)
-      }
-      disconnect() {}
-    },
-  )
-  Object.assign(URL, { createObjectURL: () => 'blob:foto', revokeObjectURL: vi.fn() })
+  stubStage({ width: 400, height: 300 })
 })
 
 afterEach(() => {
