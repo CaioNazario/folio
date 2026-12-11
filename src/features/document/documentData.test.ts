@@ -10,6 +10,16 @@ it('shows csv as not displayable yet without reading it', async () => {
   expect(content.text).not.toHaveBeenCalled()
 })
 
+it('shows xlsx, ods, epub and rtf as not displayable yet without reading them', async () => {
+  for (const format of ['xlsx', 'ods', 'epub', 'rtf'] as const) {
+    const content = source()
+    expect(await loadContent({ format, valid: true }, content)).toEqual({ status: 'notDisplayable' })
+    expect(content.bytes).not.toHaveBeenCalled()
+    expect(content.text).not.toHaveBeenCalled()
+    expect(content.markdown).not.toHaveBeenCalled()
+  }
+})
+
 it('shows an invalid csv as invalid', async () => {
   expect(await loadContent({ format: 'csv', valid: false }, source())).toEqual({ status: 'invalid' })
 })

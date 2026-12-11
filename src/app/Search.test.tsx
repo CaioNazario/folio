@@ -45,6 +45,14 @@ test('a format filter narrows the search', async () => {
   await waitFor(() => expect(calls).toContainEqual({ cmd: 'search_documents', args: { text: 'trab', formats: ['pdf'] } }))
 })
 
+test('the format filters include spreadsheets, epub and rtf', async () => {
+  const { sidebar, user, field } = await renderApp()
+  await user.type(field, 'trab')
+  await results(sidebar).findByRole('button', { name: 'Trabalho v3.txt' })
+
+  for (const format of ['xlsx', 'ods', 'epub', 'rtf']) expect(sidebar.getByRole('button', { name: format })).toBeInTheDocument()
+})
+
 test('a search with no match says so', async () => {
   const { sidebar, user, field } = await renderApp([])
 

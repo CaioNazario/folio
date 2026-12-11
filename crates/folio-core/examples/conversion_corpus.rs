@@ -69,7 +69,10 @@ fn convert_all(workspace: &Workspace, name: &str) {
     let Some(original) = indexed(workspace, name) else {
         return;
     };
-    for target in Format::ALL.into_iter().filter(|f| *f != original.format) {
+    for target in Format::CONVERTIBLE
+        .into_iter()
+        .filter(|f| *f != original.format)
+    {
         let result = workspace.convert(original.id, target, None);
         let outcome = result.map_or_else(|e| format!("FAILED: {e}"), |d| format!("ok {}", d.name));
         println!("{name} -> {}: {outcome}", target.as_str());

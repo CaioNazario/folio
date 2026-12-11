@@ -214,9 +214,9 @@ mod tests {
         let env = TestEnv::new();
         let workspace = env.open_workspace();
         let doc = indexed(&workspace, "Notas/Doc.md");
-        write_doc(&workspace, "Notas/Planilha.xlsx", b"PK");
+        write_doc(&workspace, "Notas/Planilha.xls", b"PK");
 
-        let target = workspace.resolve_link(doc, "Planilha.xlsx").unwrap();
+        let target = workspace.resolve_link(doc, "Planilha.xls").unwrap();
 
         assert_eq!(target, LinkTarget::Unsupported);
     }

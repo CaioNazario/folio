@@ -51,7 +51,12 @@ impl ReadingPosition {
             Format::Md | Format::Txt => Some(Self::Scroll { fraction: value }),
             Format::Csv => Some(Self::Row { row: value as u32 }),
             // These formats never save a position.
-            Format::Jpeg | Format::Png => None,
+            Format::Jpeg
+            | Format::Png
+            | Format::Xlsx
+            | Format::Ods
+            | Format::Epub
+            | Format::Rtf => None,
         }
     }
 }

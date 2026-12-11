@@ -61,6 +61,18 @@ test('a pinned document shows the icon of its format', async () => {
   expect(icon('Leia.txt')).toHaveClass('lucide-file')
 })
 
+test('pinned spreadsheets show the sheet icon, an epub the book icon and an rtf the file icon', async () => {
+  const pinned = (id: string, name: string, format: string) => ({ id, name, target: { kind: 'Document', id }, format })
+  const names = { xlsx: 'Notas.xlsx', ods: 'Notas.ods', epub: 'Livro.epub', rtf: 'Carta.rtf' }
+  await renderApp({ get_favorites: () => Object.entries(names).map(([format, name]) => pinned(`d-${format}`, name, format)) })
+
+  const icon = (name: string) => within(section(pt.sidebar.favorites.title)).getByRole('button', { name }).parentElement?.querySelector('svg')
+  expect(icon(names.xlsx)).toHaveClass('lucide-sheet')
+  expect(icon(names.ods)).toHaveClass('lucide-sheet')
+  expect(icon(names.epub)).toHaveClass('lucide-book-open')
+  expect(icon(names.rtf)).toHaveClass('lucide-file')
+})
+
 test('a folder loads its documents when opened', async () => {
   const { calls, user } = await renderApp()
   await user.click(within(projects()).getByRole('button', { name: 'Faculdade' }))

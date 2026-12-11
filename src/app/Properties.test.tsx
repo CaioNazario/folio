@@ -79,6 +79,13 @@ test('says the metadata was not extracted for a protected document', async () =>
   expect(await screen.findByText(labels.protected)).toBeInTheDocument()
 })
 
+test('says a protected epub is locked by drm, not by a password', async () => {
+  await openProperties(() => properties({ document: { ...README, format: 'epub', protected: true }, metadata: null }))
+
+  expect(await screen.findByText(labels.drm)).toBeInTheDocument()
+  expect(screen.queryByText(labels.protected)).toBeNull()
+})
+
 test('says the metadata could not be read for a valid document without it', async () => {
   await openProperties(() => properties({ metadata: null }))
 

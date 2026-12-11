@@ -6,6 +6,7 @@ pub(crate) mod file_facts;
 mod format;
 pub(crate) mod index;
 mod ops;
+mod packages;
 mod signature;
 #[cfg(test)]
 pub(crate) mod test_docs;

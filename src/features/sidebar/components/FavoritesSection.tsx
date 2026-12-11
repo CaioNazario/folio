@@ -1,4 +1,4 @@
-import { File, Folder, Image, Sheet, type LucideIcon } from 'lucide-react'
+import { BookOpen, File, Folder, Image, Sheet, type LucideIcon } from 'lucide-react'
 import type { Format } from '@/lib/bindings/Format'
 import { useTranslation } from 'react-i18next'
 import { SectionLabel } from '@/components/ui/section-label'
@@ -16,7 +16,7 @@ type FavoritesSectionProps = {
   onTogglePin: (target: FavoriteItem['target']) => void
 }
 
-const FORMAT_ICONS: Partial<Record<Format, LucideIcon>> = { csv: Sheet, jpeg: Image, png: Image }
+const FORMAT_ICONS: Partial<Record<Format, LucideIcon>> = { csv: Sheet, xlsx: Sheet, ods: Sheet, jpeg: Image, png: Image, epub: BookOpen }
 
 const documentIcon = (format: FavoriteItem['format']) => (format && FORMAT_ICONS[format]) || File
 

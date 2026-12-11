@@ -1,4 +1,4 @@
-//! Document formats of 0.1.0, decided by extension (spec 04).
+//! Document formats, decided by extension (spec 04).
 
 use std::ffi::OsStr;
 use std::path::Path;
@@ -7,7 +7,7 @@ use rusqlite::types::{FromSql, FromSqlError, FromSqlResult, ToSql, ToSqlOutput, 
 
 use crate::paths::os_bytes;
 
-/// A format Folio reads in 0.1.0.
+/// A format Folio recognizes (spec 04).
 #[derive(
     Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize, ts_rs::TS,
 )]
@@ -21,11 +21,15 @@ pub enum Format {
     Csv,
     Jpeg,
     Png,
+    Xlsx,
+    Ods,
+    Epub,
+    Rtf,
 }
 
 impl Format {
-    /// Every format of 0.1.0, in the order the UI lists them.
-    pub const ALL: [Self; 7] = [
+    /// Every format, in the order the UI lists them.
+    pub const ALL: [Self; 11] = [
         Self::Pdf,
         Self::Docx,
         Self::Md,
@@ -33,6 +37,10 @@ impl Format {
         Self::Csv,
         Self::Jpeg,
         Self::Png,
+        Self::Xlsx,
+        Self::Ods,
+        Self::Epub,
+        Self::Rtf,
     ];
 
     /// The formats that convert to one another (spec 08).
@@ -51,6 +59,10 @@ impl Format {
             b"csv" | b"tsv" => Some(Self::Csv),
             b"jpg" | b"jpeg" => Some(Self::Jpeg),
             b"png" => Some(Self::Png),
+            b"xlsx" => Some(Self::Xlsx),
+            b"ods" => Some(Self::Ods),
+            b"epub" => Some(Self::Epub),
+            b"rtf" => Some(Self::Rtf),
             _ => None,
         }
     }
@@ -65,6 +77,10 @@ impl Format {
             Self::Csv => "text/csv",
             Self::Jpeg => "image/jpeg",
             Self::Png => "image/png",
+            Self::Xlsx => "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            Self::Ods => "application/vnd.oasis.opendocument.spreadsheet",
+            Self::Epub => "application/epub+zip",
+            Self::Rtf => "application/rtf",
         }
     }
 }
@@ -88,6 +104,10 @@ impl Format {
             Self::Csv => "csv",
             Self::Jpeg => "jpeg",
             Self::Png => "png",
+            Self::Xlsx => "xlsx",
+            Self::Ods => "ods",
+            Self::Epub => "epub",
+            Self::Rtf => "rtf",
         }
     }
 }
@@ -108,6 +128,10 @@ impl FromSql for Format {
             "csv" => Ok(Self::Csv),
             "jpeg" => Ok(Self::Jpeg),
             "png" => Ok(Self::Png),
+            "xlsx" => Ok(Self::Xlsx),
+            "ods" => Ok(Self::Ods),
+            "epub" => Ok(Self::Epub),
+            "rtf" => Ok(Self::Rtf),
             _ => Err(FromSqlError::InvalidType),
         }
     }
@@ -150,8 +174,28 @@ mod tests {
     }
 
     #[test]
+    fn xlsx_extension_is_xlsx() {
+        assert_eq!(format_of("Notas.XLSX"), Some(Format::Xlsx));
+    }
+
+    #[test]
+    fn ods_extension_is_ods() {
+        assert_eq!(format_of("Arquivo.ODS"), Some(Format::Ods));
+    }
+
+    #[test]
+    fn epub_extension_is_epub() {
+        assert_eq!(format_of("Arquivo.EPUB"), Some(Format::Epub));
+    }
+
+    #[test]
+    fn rtf_extension_is_rtf() {
+        assert_eq!(format_of("Arquivo.RTF"), Some(Format::Rtf));
+    }
+
+    #[test]
     fn unknown_extension_is_not_a_document() {
-        for name in ["antigo.doc", "planilha.xlsx", "foto.gif", "Makefile"] {
+        for name in ["antigo.doc", "planilha.xls", "foto.gif", "Makefile"] {
             assert_eq!(format_of(name), None, "{name}");
         }
     }
@@ -209,6 +253,34 @@ mod tests {
     fn new_formats_survive_a_trip_through_sql() {
         let conn = rusqlite::Connection::open_in_memory().unwrap();
         for format in [Format::Csv, Format::Jpeg, Format::Png] {
+            let back: Format = conn
+                .query_row("SELECT ?1", [format], |row| row.get(0))
+                .unwrap();
+            assert_eq!(back, format);
+        }
+    }
+
+    #[test]
+    fn mime_type_of_spreadsheet_epub_and_rtf_formats() {
+        let xlsx = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+        assert_eq!(Format::Xlsx.mime_type(), xlsx);
+        let ods = "application/vnd.oasis.opendocument.spreadsheet";
+        assert_eq!(Format::Ods.mime_type(), ods);
+        assert_eq!(Format::Epub.mime_type(), "application/epub+zip");
+        assert_eq!(Format::Rtf.mime_type(), "application/rtf");
+    }
+
+    #[test]
+    fn spreadsheet_epub_and_rtf_formats_are_stored_by_lowercase_name() {
+        let conn = rusqlite::Connection::open_in_memory().unwrap();
+        let names = [
+            (Format::Xlsx, "xlsx"),
+            (Format::Ods, "ods"),
+            (Format::Epub, "epub"),
+            (Format::Rtf, "rtf"),
+        ];
+        for (format, name) in names {
+            assert_eq!(format.as_str(), name);
             let back: Format = conn
                 .query_row("SELECT ?1", [format], |row| row.get(0))
                 .unwrap();

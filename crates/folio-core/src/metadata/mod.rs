@@ -35,8 +35,7 @@ impl Workspace {
         if doc.protected {
             return Ok(None);
         }
-        // TXT never has metadata.
-        if doc.format == Format::Txt {
+        if !has_extractor(doc.format) {
             return Ok(Some(Metadata::default()));
         }
         self.cached_metadata(&doc).map(Some)
@@ -66,6 +65,16 @@ impl Workspace {
         store::save(&self.conn(), doc.id, &facts, &metadata).map_err(|e| self.db_error(e))?;
         Ok(metadata)
     }
+}
+
+/// Whether Folio extracts metadata from `format`. The others always have
+/// empty metadata, never cached: when one of them gains an extractor, no
+/// stale empty entry hides what it extracts.
+fn has_extractor(format: Format) -> bool {
+    !matches!(
+        format,
+        Format::Txt | Format::Xlsx | Format::Ods | Format::Epub | Format::Rtf
+    )
 }
 
 /// The metadata of the file at `path`, read whole only up to `limit` bytes:
@@ -107,7 +116,14 @@ fn extract(format: Format, bytes: &[u8]) -> std::result::Result<Metadata, ReadEr
         Format::Docx => read_docx_metadata(bytes),
         Format::Pdf => read_pdf_metadata(bytes),
         Format::Md => Ok(read_md(bytes).metadata),
-        Format::Txt | Format::Csv | Format::Jpeg | Format::Png => Ok(Metadata::default()),
+        Format::Txt
+        | Format::Csv
+        | Format::Jpeg
+        | Format::Png
+        | Format::Xlsx
+        | Format::Ods
+        | Format::Epub
+        | Format::Rtf => Ok(Metadata::default()),
     }
 }
 
@@ -348,5 +364,38 @@ mod tests {
                 "header": true,
             })
         );
+    }
+
+    #[test]
+    fn formats_without_extractor_have_empty_metadata_that_is_not_cached() {
+        let env = TestEnv::new();
+        let workspace = env.open_workspace();
+        let ods = b"application/vnd.oasis.opendocument.spreadsheet".as_slice();
+        let epub = b"application/epub+zip".as_slice();
+        let docs = [
+            indexed(
+                &workspace,
+                "Notas.xlsx",
+                &zip_of(&[("xl/workbook.xml", b"<w/>")]),
+            ),
+            indexed(&workspace, "Notas.ods", &zip_of(&[("mimetype", ods)])),
+            indexed(&workspace, "Livro.epub", &zip_of(&[("mimetype", epub)])),
+            indexed(&workspace, "Carta.rtf", b"{\\rtf1 Ol\\'e1}"),
+        ];
+
+        for doc in docs {
+            let metadata = workspace.document_metadata(doc).unwrap();
+
+            assert_eq!(metadata, Some(Metadata::default()));
+            assert_eq!(cached_rows(&workspace, doc), 0);
+        }
+    }
+
+    fn cached_rows(workspace: &Workspace, id: Uuid) -> u32 {
+        let sql = "SELECT COUNT(*) FROM document_metadata WHERE document_id = ?1";
+        workspace
+            .conn()
+            .query_row(sql, [id.to_string()], |row| row.get(0))
+            .unwrap()
     }
 }

@@ -53,6 +53,7 @@ function MetadataBlock({ properties: { document, metadata } }: { properties: Doc
   const notes = {
     invalid: t('document.stage.invalid', { format: document.format.toUpperCase() }),
     protected: t('document.propertiesDialog.protected'),
+    drm: t('document.propertiesDialog.drm'),
     unreadable: t('document.propertiesDialog.unreadable'),
     noMetadata: t('document.propertiesDialog.noMetadata'),
   }

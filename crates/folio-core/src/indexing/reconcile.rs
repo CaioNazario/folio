@@ -192,7 +192,7 @@ mod tests {
     fn reconcile_ignores_non_documents_hidden_files_and_subdirs() {
         let env = TestEnv::new();
         let workspace = env.open_workspace();
-        write_doc(&workspace, "planilha.xlsx", b"PK");
+        write_doc(&workspace, "planilha.xls", b"PK");
         write_doc(&workspace, ".rascunho.md", b"# oculto");
         write_doc(&workspace, "~$ntrato.docx", b"lock");
         write_doc(&workspace, "Faculdade/Dentro.md", b"# dentro");

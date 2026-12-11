@@ -92,13 +92,14 @@ function extraText(value: JsonValue): string | null {
   return String(value)
 }
 
-export type MetadataNote = 'invalid' | 'protected' | 'unreadable' | 'noMetadata'
+export type MetadataNote = 'invalid' | 'protected' | 'drm' | 'unreadable' | 'noMetadata'
 
 // What the Document block says instead of rows, if anything: without
 // metadata, a valid unprotected document is one whose content is unreadable.
 export function metadataNote(document: Document, metadata: Metadata | null, rows: PropertyRow[]): MetadataNote | null {
   if (!document.valid) return 'invalid'
-  if (document.protected) return 'protected'
+  // An EPUB has no password: protected means DRM (specs/14-epub.md).
+  if (document.protected) return document.format === 'epub' ? 'drm' : 'protected'
   if (metadata === null) return 'unreadable'
   return rows.length === 0 ? 'noMetadata' : null
 }

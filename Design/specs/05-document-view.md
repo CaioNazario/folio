@@ -106,7 +106,7 @@ Mensagens em 12px `--tx-8`, no lugar das linhas:
 
 | Situação | Mensagem |
 |---|---|
-| Documento protegido | "Protegido por senha: metadados não extraídos" |
+| Documento protegido | "Protegido por senha: metadados não extraídos"; num EPUB, que não tem senha, "Protegido por DRM: metadados não extraídos" (`specs/14-epub.md`) |
 | Documento inválido | "Este arquivo não é um {formato} válido" (a mesma do palco) |
 | Válido, sem proteção, sem metadados (conteúdo ilegível) | "Não foi possível ler os metadados" |
 | Metadados extraídos, mas vazios (TXT, MD sem front matter) | "Nenhum metadado no arquivo" |

@@ -5,7 +5,10 @@ import { isBridgeError } from '@/lib/i18n/errors'
 import { openTable } from '@/features/table/api'
 import type { TableInfo } from '@/lib/bindings/TableInfo'
 import { getDocumentBytes, getMarkdownContent, getTextContent } from './api'
-import type { OpenDocument, StageContent } from './types'
+import type { DocumentFormat, OpenDocument, StageContent } from './types'
+
+// Recognized formats whose display comes in a later step (specs 12, 14 and 15).
+const NOT_DISPLAYABLE: ReadonlySet<DocumentFormat> = new Set(['xlsx', 'ods', 'epub', 'rtf'])
 
 export function toOpenDocument({ document, folders, derived, conversionTargets, position, width, height }: DocumentView): OpenDocument {
   const { id, name, format, valid } = document
@@ -49,6 +52,7 @@ export async function loadContent(
   password: string | null = null,
 ): Promise<StageContent> {
   if (!document.valid) return { status: 'invalid' }
+  if (NOT_DISPLAYABLE.has(document.format)) return { status: 'notDisplayable' }
   if (document.format === 'csv') return tableContent(source)
   try {
     if (document.format === 'txt') return { status: 'text', ...(await source.text()) }

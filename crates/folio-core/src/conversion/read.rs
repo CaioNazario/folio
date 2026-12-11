@@ -17,7 +17,13 @@ pub fn read_model(
 ) -> Result<DocumentModel, ReadError> {
     match format {
         // Only the convertible formats get here (see `read_original`).
-        Format::Csv | Format::Jpeg | Format::Png => Err(ReadError::Failed(
+        Format::Csv
+        | Format::Jpeg
+        | Format::Png
+        | Format::Xlsx
+        | Format::Ods
+        | Format::Epub
+        | Format::Rtf => Err(ReadError::Failed(
             "format is not a conversion source".into(),
         )),
         Format::Txt => Ok(read_txt(bytes)),

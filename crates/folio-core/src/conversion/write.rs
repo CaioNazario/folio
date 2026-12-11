@@ -45,25 +45,32 @@ pub fn publish_derivative(
     target: Format,
     control: &Control,
 ) -> std::result::Result<PathBuf, WriteFailure> {
-    let bytes = match target {
-        // A Markdown with images also needs its `.assets` folder.
-        Format::Md => {
-            return publish_md(tmp_dir, dest_dir, name, model, control);
-        }
-        // Only the convertible formats get here (see `read_original`).
-        Format::Csv | Format::Jpeg | Format::Png => {
-            return Err(WriteFailure::Writer(
-                "format is not a conversion target".into(),
-            ));
-        }
-        Format::Txt => write_txt(model).into_bytes(),
-        Format::Docx => write_docx(model).map_err(WriteFailure::Writer)?,
-        Format::Pdf => write_pdf(model).map_err(WriteFailure::Writer)?,
-    };
+    // A Markdown with images also needs its `.assets` folder.
+    if target == Format::Md {
+        return publish_md(tmp_dir, dest_dir, name, model, control);
+    }
+    let bytes = written_bytes(model, target)?;
     if control.is_cancelled() {
         return Err(WriteFailure::Cancelled);
     }
     publish(tmp_dir, dest_dir, name, &bytes).map_err(WriteFailure::Publish)
+}
+
+/// `model` written in `target`, one of the formats written as a single file.
+fn written_bytes(
+    model: &DocumentModel,
+    target: Format,
+) -> std::result::Result<Vec<u8>, WriteFailure> {
+    match target {
+        Format::Txt => Ok(write_txt(model).into_bytes()),
+        Format::Docx => write_docx(model).map_err(WriteFailure::Writer),
+        Format::Pdf => write_pdf(model).map_err(WriteFailure::Writer),
+        // Only the convertible formats get here (see `read_original`), and
+        // the Markdown is published with its assets.
+        _ => Err(WriteFailure::Writer(
+            "format is not a conversion target".into(),
+        )),
+    }
 }
 
 fn publish(tmp_dir: &Path, dest_dir: &Path, name: &OsStr, bytes: &[u8]) -> Result<PathBuf> {

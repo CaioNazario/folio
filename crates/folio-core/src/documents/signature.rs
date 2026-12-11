@@ -5,6 +5,7 @@ use std::io::{Read, Seek, SeekFrom};
 use std::path::Path;
 
 use super::Format;
+use super::packages::{epub_signature, ods_signature};
 use crate::readers::pdf_needs_password;
 use crate::size_limit::{MAX_DOCUMENT_BYTES, read_capped};
 
@@ -14,7 +15,8 @@ pub struct Signature {
     /// The content matches the format. An invalid document still appears,
     /// with a warning, and does not open.
     pub valid: bool,
-    /// Opening needs a password (DOCX in the Office encrypted container).
+    /// Opening needs a password (PDF, DOCX, XLSX, ODS) or is locked by DRM
+    /// (EPUB).
     pub protected: bool,
 }
 
@@ -23,11 +25,15 @@ pub struct Signature {
 pub fn check_signature(format: Format, path: &Path) -> Signature {
     match format {
         Format::Pdf => pdf_signature(path, MAX_DOCUMENT_BYTES),
-        Format::Docx => docx_signature(path),
+        Format::Docx => office_signature(path, "word/document.xml"),
         Format::Md => unprotected(has_no_nul_at_start(path)),
         Format::Txt | Format::Csv => unprotected(is_utf16(path) || has_no_nul_at_start(path)),
         Format::Jpeg => unprotected(starts_with(path, JPEG_SIGNATURE)),
         Format::Png => unprotected(starts_with(path, PNG_SIGNATURE)),
+        Format::Xlsx => office_signature(path, "xl/workbook.xml"),
+        Format::Ods => ods_signature(path),
+        Format::Epub => epub_signature(path),
+        Format::Rtf => unprotected(starts_with(path, RTF_SIGNATURE)),
     }
 }
 
@@ -38,10 +44,11 @@ fn unprotected(valid: bool) -> Signature {
     }
 }
 
-/// A DOCX is a ZIP, or, when password protected, the Office encrypted
-/// container (OLE compound file) holding the encrypted package.
-fn docx_signature(path: &Path) -> Signature {
-    if is_docx_zip(path) {
+/// A DOCX or an XLSX is a ZIP holding its `main_part`, or, when password
+/// protected, the Office encrypted container (OLE compound file) holding the
+/// encrypted package.
+fn office_signature(path: &Path, main_part: &str) -> Signature {
+    if is_zip_with(path, main_part) {
         return unprotected(true);
     }
     let encrypted = is_encrypted_office(path);
@@ -88,12 +95,12 @@ fn has_pdf_header(path: &Path) -> bool {
     read_prefix(path, 1024).is_some_and(|start| start.windows(5).any(|w| w == b"%PDF-"))
 }
 
-/// A ZIP holding `word/document.xml`. Only the central directory is read.
-fn is_docx_zip(path: &Path) -> bool {
+/// A ZIP holding the entry `part`. Only the central directory is read.
+fn is_zip_with(path: &Path, part: &str) -> bool {
     let Ok(file) = File::open(path) else {
         return false;
     };
-    zip::ZipArchive::new(file).is_ok_and(|zip| zip.index_for_name("word/document.xml").is_some())
+    zip::ZipArchive::new(file).is_ok_and(|zip| zip.index_for_name(part).is_some())
 }
 
 /// Text files have no NUL byte in their first 8 KiB.
@@ -108,6 +115,7 @@ fn is_utf16(path: &Path) -> bool {
 
 const JPEG_SIGNATURE: &[u8] = b"\xff\xd8\xff";
 const PNG_SIGNATURE: &[u8] = b"\x89PNG\r\n\x1a\n";
+const RTF_SIGNATURE: &[u8] = b"{\\rtf";
 
 /// The file begins with `signature`.
 fn starts_with(path: &Path, signature: &[u8]) -> bool {
@@ -382,5 +390,47 @@ mod tests {
     fn empty_image_is_invalid() {
         assert_eq!(check(Format::Jpeg, b""), INVALID);
         assert_eq!(check(Format::Png, b""), INVALID);
+    }
+
+    #[test]
+    fn xlsx_zip_with_workbook_xml_is_valid() {
+        let content = zip_with(&["[Content_Types].xml", "xl/workbook.xml"]);
+
+        assert_eq!(check(Format::Xlsx, &content), VALID);
+    }
+
+    #[test]
+    fn non_zip_file_is_invalid_xlsx() {
+        assert_eq!(check(Format::Xlsx, b"nome;idade\nAna;30\n"), INVALID);
+    }
+
+    #[test]
+    fn zip_without_workbook_xml_is_invalid_xlsx() {
+        let content = zip_with(&["[Content_Types].xml", "word/document.xml"]);
+
+        assert_eq!(check(Format::Xlsx, &content), INVALID);
+    }
+
+    #[test]
+    fn encrypted_office_container_is_valid_protected_xlsx() {
+        let content = cfb_with(&["EncryptionInfo", "EncryptedPackage"]);
+
+        assert_eq!(
+            check(Format::Xlsx, &content),
+            Signature {
+                valid: true,
+                protected: true
+            }
+        );
+    }
+
+    #[test]
+    fn rtf_starting_with_rtf_group_is_valid() {
+        assert_eq!(check(Format::Rtf, b"{\\rtf1\\ansi Ol\\'e1}"), VALID);
+    }
+
+    #[test]
+    fn rtf_with_other_content_is_invalid() {
+        assert_eq!(check(Format::Rtf, b"<html>{\\rtf1}</html>"), INVALID);
     }
 }

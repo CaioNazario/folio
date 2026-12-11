@@ -97,7 +97,7 @@ mod tests {
     fn receive_refuses_a_file_that_is_not_a_document() {
         let origin = tempfile::tempdir().unwrap();
         let inbox = tempfile::tempdir().unwrap();
-        let source = write_file(origin.path(), "planilha.xlsx", "dados");
+        let source = write_file(origin.path(), "planilha.xls", "dados");
 
         let result = receive_into_inbox(&source, inbox.path());
 
