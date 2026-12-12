@@ -43,7 +43,7 @@ url = "2.5.9"
 uuid = { version = "1.29.2", features = ["serde", "v7"] }
 zip = { version = "9.6.0", default-features = false, features = ["deflate-flate2-zlib-rs"] }
 notify-debouncer-full = "0.8"
-imagesize = { version = "0.14.0", default-features = false, features = ["jpeg", "png"] }
+imagesize = { version = "0.15.0", default-features = false, features = ["jpeg", "png"] }
 kamadak-exif = "0.6"
 
 [lints]
