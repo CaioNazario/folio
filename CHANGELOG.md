@@ -6,6 +6,7 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 
 ### Added
 
+- Read EPUB books: reflowable books open in the reader, paginated (arrow keys, Page Up/Down, Space, or a click on the page edges) or scrolled one chapter at a time, with a table of contents, internal and external links, zoom, the reading position restored where you stopped, and a dark page that replaces the book's colors. DRM-protected books say so instead of failing.
 - Wide tables and spreadsheets with thousands of columns now scroll smoothly: only the columns on screen are drawn.
 - CSV, TSV, JPEG and PNG files are now recognized as documents: they show up in the workspace, the Inbox and the search (with format filters).
 - CSV and TSV files open as a table of any size: the separator and the text encoding are detected, the header row is guessed and can be switched with "First row is header", rows load as you scroll while the count runs in the background, and reading resumes at the row where you stopped. Properties show the columns, separator, encoding and row count.

@@ -1,0 +1,38 @@
+import { useEffect } from 'react'
+import type { Reading } from '@/features/document/types'
+import type { ReaderState } from '@/features/document/useReaderState'
+import type { EpubBook } from '@/lib/bindings/EpubBook'
+import { closeEpub } from './api'
+import { EpubPage } from './EpubPage'
+import { EpubToolbar } from './EpubToolbar'
+import { useEpubReader } from './useEpubReader'
+
+type EpubDisplayProps = {
+  id: string
+  book: EpubBook
+  reader: ReaderState
+  reading: Reading
+  onLink: (href: string) => void
+}
+
+// Releases the core's package when the book leaves the stage.
+function useCloseOnExit(id: string) {
+  useEffect(() => () => void closeEpub(id).catch(console.error), [id])
+}
+
+// A reflowable EPUB in the stage (Design/specs/17-epub.md): one chapter at a
+// time, paginated or scrolled, in a shadow root.
+export function EpubDisplay({ id, book, reader, reading, onLink }: EpubDisplayProps) {
+  const epub = useEpubReader({ id, book, zoom: reader.zoom, reading, onLink })
+  useCloseOnExit(id)
+  const paginated = epub.settings.reading.flow === 'paginated'
+  const page = paginated && epub.loaded?.data ? { current: epub.view.page + 1, total: epub.view.pages } : null
+  return (
+    <>
+      {!reader.fullscreen && (
+        <EpubToolbar reader={reader} chapter={epub.session.chapter} total={book.chapters.length} page={page} toc={book.toc} onGo={epub.navigation.go} />
+      )}
+      <EpubPage epub={epub} book={book} fullscreen={reader.fullscreen} />
+    </>
+  )
+}

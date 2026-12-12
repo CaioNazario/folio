@@ -21,7 +21,7 @@ type DocumentViewProps = {
   preview?: ReactNode
 }
 
-const SHOWN: StageContent['status'][] = ['text', 'html', 'pdf', 'docx', 'table']
+const SHOWN: StageContent['status'][] = ['text', 'html', 'pdf', 'docx', 'table', 'epub']
 
 // Document view (Design/specs/05-document-view.md): header + stage. Toggling
 // fullscreen closes the menus.

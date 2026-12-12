@@ -1,4 +1,4 @@
-import { type RefObject, useRef, useState } from 'react'
+import { type ReactNode, type RefObject, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
 import type { Pages } from '../paged/types'
@@ -8,6 +8,7 @@ import type { ReaderState } from '../useReaderState'
 import type { FullscreenBars } from '../useFullscreenBars'
 import { imageSize } from '../documentData'
 import { showInFolderAction } from './showInFolderAction'
+import { EpubDisplay } from '@/features/epub/EpubDisplay'
 import { TableDisplay } from '@/features/table/TableDisplay'
 import { StageBody } from './StageBody'
 import { StageToolbar } from './StageToolbar'
@@ -47,14 +48,19 @@ export function Stage({ content, format, reading, reader, actions, bars }: Stage
           'drawer:rounded-none drawer:border-none',
         )}
       >
-        {content.status === 'table' ? (
-          <TableDisplay id={content.id} info={content.info} reader={reader} reading={reading} onReload={actions.onRetry} showInFolder={showInFolderAction(actions.onShowInFolder)} />
-        ) : (
+        {ownStage(content, reader, reading, actions) ?? (
           <ReadingArea {...{ content, format, reading, reader, actions, bars, pages, area, onPages }} />
         )}
       </section>
     </div>
   )
+}
+
+// Tables and books fill the stage with their own toolbar and page.
+function ownStage(content: StageContent, reader: ReaderState, reading: Reading, actions: DocumentActions): ReactNode {
+  if (content.status === 'epub') return <EpubDisplay id={content.id} book={content.book} reader={reader} reading={reading} onLink={actions.onLink} />
+  if (content.status !== 'table') return null
+  return <TableDisplay id={content.id} info={content.info} reader={reader} reading={reading} onReload={actions.onRetry} showInFolder={showInFolderAction(actions.onShowInFolder)} />
 }
 
 type ReadingAreaProps = StageProps & {

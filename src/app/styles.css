@@ -43,6 +43,23 @@
   }
 }
 
+/* The EPUB stage (Design/specs/17-epub.md; specs/14-epub.md, S11). The
+   container traps whatever the book positions (even position: fixed); the
+   host of the shadow root starts from zero, and `all: initial` alone does not
+   reset font-family and direction in WebKit. */
+@utility epub-stage {
+  position: relative;
+  contain: layout paint;
+}
+
+@utility epub-host {
+  all: initial;
+  display: block;
+  font-family: serif;
+  direction: ltr;
+  unicode-bidi: normal;
+}
+
 @theme {
   --animate-sheet-in: sheet-in 260ms cubic-bezier(0.32, 0.72, 0.34, 1);
 

@@ -1,4 +1,5 @@
 import type { RefObject } from 'react'
+import type { EpubBook } from '@/lib/bindings/EpubBook'
 import type { Format } from '@/lib/bindings/Format'
 import type { TableInfo } from '@/lib/bindings/TableInfo'
 import type { ReadingPosition } from '@/lib/bindings/ReadingPosition'
@@ -49,6 +50,10 @@ export type StageContent =
   | { status: 'invalid' }
   /** A CSV or TSV, opened in the core (specs/12-tabelas.md). */
   | { status: 'table'; id: string; info: TableInfo }
+  /** An EPUB, opened in the core (specs/14-epub.md). */
+  | { status: 'epub'; id: string; book: EpubBook }
+  /** An EPUB with DRM: the core cannot open it. */
+  | { status: 'drm' }
   /** A valid format the stage has no display for here (a CSV of the inbox). */
   | { status: 'notDisplayable' }
   /** The file is above the size the core reads; `limit` is that size, in bytes. */

@@ -328,6 +328,16 @@ export const en = {
     separators: { Comma: 'Comma', Semicolon: 'Semicolon', Tab: 'Tab', Pipe: 'Pipe' },
     encodings: { Utf8: 'UTF-8', Utf16Le: 'UTF-16 LE', Utf16Be: 'UTF-16 BE', Windows1252: 'Windows-1252' },
   },
+  epub: {
+    chapterOf: 'Chapter {{chapter}} of {{total}}',
+    pageOf: 'page {{page}} of {{total}}',
+    toc: 'Table of contents',
+    untitledChapter: 'Chapter {{chapter}}',
+    nextChapter: 'Next chapter',
+    previousChapter: 'Previous chapter',
+    chapterFailed: 'This chapter could not be displayed',
+    drm: 'This book is protected by DRM and cannot be opened by Folio',
+  },
   workspace: {
     setup: {
       title: 'Where should your documents live?',

@@ -329,6 +329,16 @@ export const pt = {
     separators: { Comma: 'Vírgula', Semicolon: 'Ponto e vírgula', Tab: 'Tabulação', Pipe: 'Barra vertical' },
     encodings: { Utf8: 'UTF-8', Utf16Le: 'UTF-16 LE', Utf16Be: 'UTF-16 BE', Windows1252: 'Windows-1252' },
   },
+  epub: {
+    chapterOf: 'Capítulo {{chapter}} de {{total}}',
+    pageOf: 'página {{page}} de {{total}}',
+    toc: 'Sumário',
+    untitledChapter: 'Capítulo {{chapter}}',
+    nextChapter: 'Próximo capítulo',
+    previousChapter: 'Capítulo anterior',
+    chapterFailed: 'Não foi possível exibir este capítulo',
+    drm: 'Este livro está protegido por DRM e não pode ser aberto pelo Folio',
+  },
   workspace: {
     setup: {
       title: 'Onde guardar seus documentos?',

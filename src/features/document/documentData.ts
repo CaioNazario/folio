@@ -1,14 +1,13 @@
 import type { DisplayText } from '@/lib/bindings/DisplayText'
 import type { DocumentView } from '@/lib/bindings/DocumentView'
+import type { EpubBook } from '@/lib/bindings/EpubBook'
 import type { MarkdownContent } from '@/lib/bindings/MarkdownContent'
 import { isBridgeError } from '@/lib/i18n/errors'
+import { openEpub } from '@/features/epub/api'
 import { openTable } from '@/features/table/api'
 import type { TableInfo } from '@/lib/bindings/TableInfo'
 import { getDocumentBytes, getMarkdownContent, getTextContent } from './api'
 import type { DocumentFormat, OpenDocument, StageContent } from './types'
-
-// Recognized formats whose display comes in a later step (specs 12 and 14).
-const NOT_DISPLAYABLE: ReadonlySet<DocumentFormat> = new Set(['epub'])
 
 export function toOpenDocument({ document, folders, derived, conversionTargets, position, width, height }: DocumentView): OpenDocument {
   const { id, name, format, valid } = document
@@ -23,6 +22,7 @@ export function failedContent(error: unknown): StageContent {
   if (error.kind === 'TooLarge') return { status: 'tooLarge', limit: error.limit }
   if (error.kind === 'ImageTooLarge') return { status: 'imageTooLarge', maxMegapixels: error.maxMegapixels }
   if (error.kind === 'SheetTooLarge') return { status: 'sheetTooLarge', maxCells: error.maxCells }
+  if (error.kind === 'DrmProtected') return { status: 'drm' }
   if (error.kind === 'UnsupportedProtection') return { status: 'unsupportedProtection' }
   if (error.kind === 'PasswordRequired') return { status: 'password', wrong: false }
   if (error.kind === 'WrongPassword') return { status: 'password', wrong: true }
@@ -36,6 +36,8 @@ export type ContentSource = {
   bytes: (password: string | null) => Promise<ArrayBuffer>
   /** Only the workspace has tables: the inbox shows no CSV. */
   table?: (password: string | null) => Promise<{ id: string; info: TableInfo }>
+  /** Only the workspace has books: the inbox does not read EPUB yet. */
+  epub?: () => Promise<{ id: string; book: EpubBook }>
 }
 
 // A document of the workspace, by id.
@@ -44,6 +46,7 @@ export const workspaceSource = (id: string): ContentSource => ({
   markdown: () => getMarkdownContent(id),
   bytes: (password) => getDocumentBytes(id, password),
   table: async (password) => ({ id, info: await openTable(id, { password }) }),
+  epub: async () => ({ id, book: await openEpub(id) }),
 })
 
 // The stage content for an opened document, by format. `password` opens a
@@ -54,7 +57,7 @@ export async function loadContent(
   password: string | null = null,
 ): Promise<StageContent> {
   if (!document.valid) return { status: 'invalid' }
-  if (NOT_DISPLAYABLE.has(document.format)) return { status: 'notDisplayable' }
+  if (document.format === 'epub') return epubContent(source)
   if (isTable(document.format)) return tableContent(source, password)
   try {
     if (document.format === 'txt') return { status: 'text', ...(await source.text()) }
@@ -75,6 +78,16 @@ async function tableContent({ table }: ContentSource, password: string | null): 
   if (!table) return { status: 'notDisplayable' }
   try {
     return { status: 'table', ...(await table(password)) }
+  } catch (error) {
+    return failedContent(error)
+  }
+}
+
+// A book opens in the core; a source without books (the inbox) cannot show one.
+async function epubContent({ epub }: ContentSource): Promise<StageContent> {
+  if (!epub) return { status: 'notDisplayable' }
+  try {
+    return { status: 'epub', ...(await epub()) }
   } catch (error) {
     return failedContent(error)
   }

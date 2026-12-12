@@ -1,0 +1,96 @@
+import { useCallback, useLayoutEffect, useRef, useState } from 'react'
+import type { PageMove } from '@/features/document/pageScroll'
+import { type Geometry, pageCount, pageOfFraction } from './geometry'
+import { anchorPage, showPage } from './pagedView'
+import { atBottom, scrollScreen, scrollToAnchor, scrollToFraction } from './scrolledView'
+import type { Target } from './target'
+import type { Want } from './useEpubSession'
+import type { Mounted } from './useBookShadow'
+
+export type Edge = 'next' | 'previous'
+export type ChapterView = {
+  page: number
+  pages: number
+  /** Moves inside the chapter; at its ends, says which neighbour chapter is next. */
+  move: (move: PageMove) => Edge | null
+  /** Applies the target again (an anchor of this chapter, a new size). */
+  apply: () => void
+  /** The scroller reported a new scroll fraction (scrolled flow). */
+  scrolled: (fraction: number) => void
+}
+
+type ViewOptions = {
+  paginated: boolean
+  mounted: Mounted | null
+  geometry: Geometry
+  layout: number
+  scroller: HTMLElement | null
+  want: Want
+  report: (fraction: number) => void
+}
+
+function pageFor(want: Target, mounted: Mounted, pages: number, geometry: Geometry): number {
+  if (want.kind === 'end') return pages - 1
+  if (want.kind === 'anchor') return anchorPage(mounted.content, want.id, pages, geometry)
+  return pageOfFraction(want.fraction, pages)
+}
+
+// Lays out the chapter in columns and shows the page `want` points at.
+function layoutPaged({ mounted, geometry, want, report }: ViewOptions, set: (view: { page: number; pages: number }) => void) {
+  if (!mounted) return set({ page: 0, pages: 1 })
+  const pages = pageCount(mounted.content.scrollWidth, geometry)
+  const page = pageFor(want.get(), mounted, pages, geometry)
+  showPage(mounted.content, page, geometry)
+  want.set({ kind: 'fraction', fraction: page / pages })
+  set({ page, pages })
+  report(page / pages)
+}
+
+function layoutScrolled({ mounted, scroller, want }: ViewOptions) {
+  const target = want.get()
+  if (!mounted || !scroller) return
+  if (target.kind === 'anchor') scrollToAnchor(scroller, mounted.content, target.id)
+  else scrollToFraction(scroller, target.kind === 'end' ? 1 : target.fraction)
+}
+
+function useApply(options: ViewOptions, set: (view: { page: number; pages: number }) => void) {
+  const latest = useRef(options)
+  useLayoutEffect(() => {
+    latest.current = options
+  })
+  return useCallback(() => (latest.current.paginated ? layoutPaged(latest.current, set) : layoutScrolled(latest.current)), [set])
+}
+
+function pagedMove(view: { page: number; pages: number }, move: PageMove, options: ViewOptions): Edge | null {
+  const target = { next: view.page + 1, previous: view.page - 1, first: 0, last: view.pages - 1 }[move]
+  if (target >= view.pages) return 'next'
+  if (target < 0) return 'previous'
+  options.want.set({ kind: 'fraction', fraction: target / view.pages })
+  return null
+}
+
+function scrolledMove(scroller: HTMLElement | null, move: PageMove): Edge | null {
+  if (!scroller) return null
+  if (move === 'next' && atBottom(scroller)) return 'next'
+  if (move === 'previous' && scroller.scrollTop <= 0) return 'previous'
+  if (move === 'first' || move === 'last') scrollToFraction(scroller, move === 'first' ? 0 : 1)
+  else scrollScreen(scroller, move === 'next' ? 1 : -1)
+  return null
+}
+
+export function useChapterView(options: ViewOptions): ChapterView {
+  const [view, setView] = useState({ page: 0, pages: 1 })
+  const apply = useApply(options, useCallback((next: typeof view) => setView((now) => (now.page === next.page && now.pages === next.pages ? now : next)), []))
+  useLayoutEffect(apply, [apply, options.mounted, options.geometry, options.layout, options.paginated])
+  const move = (value: PageMove): Edge | null => {
+    if (!options.paginated) return scrolledMove(options.scroller, value)
+    const edge = pagedMove(view, value, options)
+    if (!edge) apply()
+    return edge
+  }
+  const scrolled = (fraction: number) => {
+    options.want.set({ kind: 'fraction', fraction })
+    options.report(fraction)
+  }
+  return { ...view, move, apply, scrolled }
+}

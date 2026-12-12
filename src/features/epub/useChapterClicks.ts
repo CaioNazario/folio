@@ -1,0 +1,34 @@
+import type { MouseEvent } from 'react'
+import type { EpubNavigation } from './useEpubNavigation'
+
+const EDGE = 1 / 3
+
+// The link under a click, which may be inside the shadow root: the event is
+// retargeted to its host there, the composed path keeps the real element.
+function linkOf(event: MouseEvent): Element | null {
+  const origin = event.nativeEvent.composedPath()[0]
+  return origin instanceof Element ? origin.closest('a[href]') : null
+}
+
+function edgeMove(event: MouseEvent<HTMLElement>): 'next' | 'previous' | null {
+  const { left, width } = event.currentTarget.getBoundingClientRect()
+  const ratio = (event.clientX - left) / width
+  if (ratio >= 1 - EDGE) return 'next'
+  return ratio <= EDGE ? 'previous' : null
+}
+
+// A link never navigates the webview; in pagination a click on the outer
+// thirds of the page turns it (Design/specs/17-epub.md, "Atalhos").
+export function useChapterClicks(navigation: EpubNavigation, paginated: boolean) {
+  return (event: MouseEvent<HTMLElement>) => {
+    if (event.target instanceof Element && event.target.closest('button')) return
+    const link = linkOf(event)
+    if (link) {
+      event.preventDefault()
+      return navigation.onLink(link.getAttribute('href') ?? '')
+    }
+    const dragged = window.getSelection()?.isCollapsed === false // a selection is not a turn
+    const move = paginated && !dragged ? edgeMove(event) : null
+    if (move) navigation.turn(move)
+  }
+}

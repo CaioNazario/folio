@@ -11,8 +11,8 @@ it('shows csv as not displayable yet without reading it', async () => {
   expect(content.text).not.toHaveBeenCalled()
 })
 
-it('shows xlsx, ods and epub as not displayable yet without reading them', async () => {
-  for (const format of ['xlsx', 'ods', 'epub'] as const) {
+it('shows xlsx and ods as not displayable yet without reading them', async () => {
+  for (const format of ['xlsx', 'ods'] as const) {
     const content = source()
     expect(await loadContent({ format, valid: true }, content)).toEqual({ status: 'notDisplayable' })
     expect(content.bytes).not.toHaveBeenCalled()
@@ -73,4 +73,18 @@ it('opens xlsx and ods in the table view, with the password of a protected one',
 it('turns the spreadsheet errors into their stage states', () => {
   expect(failedContent({ kind: 'SheetTooLarge', maxCells: 5_000_000 })).toEqual({ status: 'sheetTooLarge', maxCells: 5_000_000 })
   expect(failedContent({ kind: 'UnsupportedProtection', id: 'd1' })).toEqual({ status: 'unsupportedProtection' })
+})
+
+it('shows an epub of a source without books as not displayable', async () => {
+  const content = source()
+  expect(await loadContent({ format: 'epub', valid: true }, content)).toEqual({ status: 'notDisplayable' })
+  expect(content.bytes).not.toHaveBeenCalled()
+})
+
+it('opens an epub in the core and shows a drm book as protected', async () => {
+  const book = { chapters: [], toc: [], position: null }
+  const epub = vi.fn().mockResolvedValueOnce({ id: 'd-epub', book }).mockRejectedValueOnce({ kind: 'DrmProtected', id: 'd-epub' })
+  const content = { ...source(), epub }
+  expect(await loadContent({ format: 'epub', valid: true }, content)).toEqual({ status: 'epub', id: 'd-epub', book })
+  expect(await loadContent({ format: 'epub', valid: true }, content)).toEqual({ status: 'drm' })
 })
