@@ -26,6 +26,7 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 
 ### Fixed
 
+- EPUB properties show their publisher, language, description, chapter count and layout with translated labels, instead of the raw field names.
 - Fullscreen on Android: the fullscreen button now shows in the toolbar, and the document covers the whole screen, starting just below the camera.
 - In fullscreen the toolbar is gone and nothing of Folio stays over the document. The header comes back over it when the pointer reaches the top of the screen (on Android, with a tap there), with the menu button that opens the sidebar and a button to leave fullscreen.
 

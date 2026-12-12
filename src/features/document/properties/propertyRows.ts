@@ -12,7 +12,7 @@ export type PropertyRow = { label: string; value: string; mono: boolean }
 
 type Formatter = ReturnType<typeof useFormat>
 
-const KNOWN_EXTRA = ['creator', 'producer', 'version', 'comments', 'revision', 'camera', 'columns', 'separator', 'encoding', 'header', 'rows', 'sheets'] as const
+const KNOWN_EXTRA = ['creator', 'producer', 'version', 'comments', 'revision', 'camera', 'columns', 'separator', 'encoding', 'header', 'rows', 'sheets', 'publisher', 'language', 'description', 'chapters', 'layout'] as const
 type KnownExtra = (typeof KNOWN_EXTRA)[number]
 
 function row(label: string, value: string | null, mono = false): PropertyRow | null {
@@ -73,12 +73,13 @@ function extraLabel(key: string, t: TFunction): string {
   return known ? t(`document.propertiesDialog.extra.${key as KnownExtra}`) : key
 }
 
-const TABLE_KEYS = ['columns', 'separator', 'encoding', 'header', 'rows', 'sheets']
+const TABLE_KEYS = ['columns', 'separator', 'encoding', 'header', 'rows', 'sheets', 'chapters']
 
 // The table fields of a CSV (specs/12-tabelas.md, "Metadados"): the counts are
 // formatted and the enums and the flag are translated.
 function extraValue(key: string, value: JsonValue, t: TFunction, format: Formatter): string | null {
   if (typeof value === 'number' && TABLE_KEYS.includes(key)) return format.number(value)
+  if (key === 'layout' && typeof value === 'string') return t(`document.propertiesDialog.layouts.${value as 'fixed'}`, { defaultValue: value })
   if (key === 'header' && typeof value === 'boolean') return t(value ? 'table.yes' : 'table.no')
   if (key === 'separator' && typeof value === 'string') return t(`table.separators.${value as 'Comma'}`, { defaultValue: value })
   if (key === 'encoding' && typeof value === 'string') return t(`table.encodings.${value as 'Utf8'}`, { defaultValue: value })
