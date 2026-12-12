@@ -273,3 +273,21 @@ fn rtf_without_text_is_an_empty_document() {
 
     assert_eq!(blocks(rtf), []);
 }
+
+#[test]
+fn plain_resets_character_formatting() {
+    let rtf = r"{\rtf1\b\i forte\par\pard\plain normal\par}";
+
+    let bold_italic = Inline::Bold(vec![Inline::Italic(vec![Inline::Text("forte".into())])]);
+    assert_eq!(
+        blocks(rtf),
+        [Block::Paragraph(vec![bold_italic]), paragraph("normal")]
+    );
+}
+
+#[test]
+fn numbered_heading_is_a_heading_not_a_list_item() {
+    let rtf = format!(r"{{\rtf1{LISTS}\pard\outlinelevel0\ls1 Capitulo\par\pard Texto\par}}");
+
+    assert_eq!(blocks(&rtf), [heading(1, "Capitulo"), paragraph("Texto")]);
+}

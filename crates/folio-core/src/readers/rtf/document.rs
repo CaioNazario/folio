@@ -68,7 +68,10 @@ impl Builder {
         }
         self.end_table();
         let blocks = vec![self.block_of(inlines)];
-        self.pieces.push(match self.list {
+        // A numbered heading (Word and LibreOffice outline numbering) is a
+        // heading, not a list item.
+        let list = self.list.filter(|_| self.heading.is_none());
+        self.pieces.push(match list {
             Some(numbered) => Piece::Item(Item { numbered, blocks }),
             None => Piece::Blocks(blocks),
         });

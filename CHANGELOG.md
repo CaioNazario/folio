@@ -13,6 +13,7 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 - Image properties: JPEG and PNG show their size, and JPEG photos also show the camera and the date taken (as on the camera clock). The location stored in a photo is never read. Images above 100 megapixels are refused with a clear message instead of freezing the app.
 - Pinned CSV and TSV files show a spreadsheet icon in Favorites, and pinned images an image icon.
 - Recognize XLSX, ODS, EPUB and RTF files: they appear in the sidebar, search and inbox, flagged invalid when the content does not match and protected when encrypted or DRM-locked; opening them comes next.
+- Open RTF documents in the reader, and preview them from the Inbox: headings, paragraphs, bold and italic, lists, tables, PNG and JPEG images and links show like a Markdown document, text in any codepage reads correctly, and reading resumes where you stopped. Properties show the title, author, subject, keywords and dates saved in the file.
 
 ### Changed
 

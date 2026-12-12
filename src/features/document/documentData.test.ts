@@ -10,8 +10,8 @@ it('shows csv as not displayable yet without reading it', async () => {
   expect(content.text).not.toHaveBeenCalled()
 })
 
-it('shows xlsx, ods, epub and rtf as not displayable yet without reading them', async () => {
-  for (const format of ['xlsx', 'ods', 'epub', 'rtf'] as const) {
+it('shows xlsx, ods and epub as not displayable yet without reading them', async () => {
+  for (const format of ['xlsx', 'ods', 'epub'] as const) {
     const content = source()
     expect(await loadContent({ format, valid: true }, content)).toEqual({ status: 'notDisplayable' })
     expect(content.bytes).not.toHaveBeenCalled()

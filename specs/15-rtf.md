@@ -51,7 +51,7 @@ O texto destes grupos não entra no documento: `\fonttbl` (lida para as codepage
 | Texto entre `\par` | Parágrafo. `\pard` volta às propriedades padrão do parágrafo. Parágrafo vazio é descartado |
 | `\outlinelevelN` (0 a 5) no parágrafo, ou um estilo (`\sN`) cujo nome na `\stylesheet` é `heading 1` a `heading 6` (sem diferenciar maiúsculas) | Título de nível N + 1 (ou o do estilo) |
 | `\b` e `\i` (desligados por `\b0` e `\i0`) | Negrito e itálico; runs vizinhos com a mesma ênfase se juntam |
-| Parágrafo com `\lsN` e `\ilvlN` | Item de lista, aninhado pelo nível. Ordenada, a menos que o nível na `\listtable` tenha `\levelnfc23` (marcador) ou `\levelnfc255` (nenhum). O grupo `\listtext` (o marcador já desenhado) é descartado |
+| Parágrafo com `\lsN` e `\ilvlN` | Item de lista, aninhado pelo nível. Ordenada, a menos que o nível na `\listtable` tenha `\levelnfc23` (marcador) ou `\levelnfc255` (nenhum). O grupo `\listtext` (o marcador já desenhado) é descartado. Itens seguidos formam uma lista só, mesmo de listas ou tipos diferentes (como no DOCX); um parágrafo comum entre eles separa as listas |
 | Parágrafo com `\pnlvlblt` (WordPad, RTF antigo) / `\pnlvlbody` | Item de lista não ordenada / ordenada; o grupo `\pntext` é descartado |
 | `\trowd` … `\cell` … `\row` | Tabela: cada `\cell` fecha uma célula (os parágrafos dela juntados com quebra de linha), cada `\row` uma linha; linhas seguidas formam uma tabela. Tabela aninhada (`\itap` maior que 1) vira texto da célula de fora. Célula mesclada (`\clmrg`, `\clvmrg`) fica vazia |
 | `\pict` com `\pngblip` ou `\jpegblip` (hexadecimal ou `\bin`) | Imagem (PNG ou JPEG, confirmados por assinatura), com o texto alternativo da propriedade `wzDescription` do `\*\picprop`, se houver. Dentro de `\*\shppict`, é a imagem usada. Outros tipos (`\emfblip`, `\wmetafile`, `\macpict`, `\dibitmap`) são ignorados, como o EMF e o WMF no DOCX |
@@ -70,6 +70,7 @@ Como o MD (spec 07, "Exibição"): o core gera o HTML a partir do modelo de docu
 - **Links:** pelo `follow_link`, como no MD (spec 07, "Links"): `http:`, `https:` e `mailto:` perguntam; relativo para um documento do workspace abre no Folio; o resto é ignorado.
 - **Aparência:** a tipografia do Folio na página, como o MD. A formatação que o modelo não guarda (fontes, cores, alinhamento) não aparece: o RTF é lido pela estrutura, não pela aparência.
 - **Entrada:** a pré-visualização da Entrada (spec 09) exibe RTF como exibe o MD.
+- **Commands:** os mesmos do MD. O `markdown_content` e o `inbox_markdown_content` despacham pelo formato: um RTF é lido inteiro (até `MAX_DOCUMENT_BYTES`), e o `truncated` é sempre `false`. Não há command próprio do RTF.
 
 ## Limites
 

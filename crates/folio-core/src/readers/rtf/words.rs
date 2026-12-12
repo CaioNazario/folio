@@ -15,6 +15,10 @@ impl Reader<'_> {
             self.state.destination = Destination::Skipped;
             return;
         }
+        // `\upr` works in any destination, `\info` included.
+        if name == "upr" {
+            return self.upr();
+        }
         if self.word_of_destination(name, param) {
             return;
         }
@@ -52,7 +56,6 @@ impl Reader<'_> {
             "info" => self.state.destination = Destination::Info,
             "pn" => self.state.destination = Destination::ListNumber,
             "listoverridetable" => self.state.destination = Destination::ListOverrides,
-            "upr" => self.upr(),
             "ud" => self.state.destination = self.state.upr,
             name if SKIPPED.contains(&name) => self.state.destination = Destination::Skipped,
             "f" => self.state.font = param,
@@ -123,6 +126,7 @@ impl Reader<'_> {
             "uc" => self.state.uc = uc_count(param),
             "b" => self.state.emphasis.bold = param != Some(0),
             "i" => self.state.emphasis.italic = param != Some(0),
+            "plain" => self.state.emphasis = Default::default(),
             _ => return false,
         }
         true

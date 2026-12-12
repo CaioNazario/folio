@@ -7,8 +7,8 @@ import type { TableInfo } from '@/lib/bindings/TableInfo'
 import { getDocumentBytes, getMarkdownContent, getTextContent } from './api'
 import type { DocumentFormat, OpenDocument, StageContent } from './types'
 
-// Recognized formats whose display comes in a later step (specs 12, 14 and 15).
-const NOT_DISPLAYABLE: ReadonlySet<DocumentFormat> = new Set(['xlsx', 'ods', 'epub', 'rtf'])
+// Recognized formats whose display comes in a later step (specs 12 and 14).
+const NOT_DISPLAYABLE: ReadonlySet<DocumentFormat> = new Set(['xlsx', 'ods', 'epub'])
 
 export function toOpenDocument({ document, folders, derived, conversionTargets, position, width, height }: DocumentView): OpenDocument {
   const { id, name, format, valid } = document
@@ -56,7 +56,8 @@ export async function loadContent(
   if (document.format === 'csv') return tableContent(source)
   try {
     if (document.format === 'txt') return { status: 'text', ...(await source.text()) }
-    if (document.format === 'md') return { status: 'html', ...(await source.markdown()) }
+    // The core turns an RTF into the same HTML as the MD (specs/15-rtf.md).
+    if (document.format === 'md' || document.format === 'rtf') return { status: 'html', ...(await source.markdown()) }
     if (document.format === 'jpeg' || document.format === 'png') return imageContent(document, await source.bytes(null))
     if (document.format === 'pdf') return { status: 'pdf', bytes: await source.bytes(null) }
     return { status: 'docx', bytes: await source.bytes(password) }

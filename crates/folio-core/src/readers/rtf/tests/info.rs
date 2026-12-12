@@ -51,3 +51,12 @@ fn metadata_reading_stops_at_the_end_of_info() {
 
     assert_eq!(metadata.title.as_deref(), Some("T"));
 }
+
+#[test]
+fn info_field_written_twice_by_upr_is_read_once() {
+    let fields = r"{\upr{\title Rela\'e7\'e3o}{\*\ud{\title Rela\u231?\u227?o}}}";
+
+    let metadata = read_rtf_metadata(&with_info(fields)).unwrap();
+
+    assert_eq!(metadata.title.as_deref(), Some("Relação"));
+}

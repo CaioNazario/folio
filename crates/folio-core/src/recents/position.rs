@@ -32,7 +32,7 @@ impl ReadingPosition {
     fn fits(self, format: Format) -> bool {
         match (self, format) {
             (Self::Page { page }, Format::Pdf | Format::Docx) => page >= 1,
-            (Self::Scroll { fraction }, Format::Md | Format::Txt) => {
+            (Self::Scroll { fraction }, Format::Md | Format::Txt | Format::Rtf) => {
                 (0.0..=1.0).contains(&fraction)
             }
             (Self::Row { row }, Format::Csv) => row >= 1,
@@ -61,7 +61,7 @@ impl ReadingPosition {
     fn from_stored(format: Format, value: f64, part: Option<u32>) -> Option<Self> {
         match format {
             Format::Pdf | Format::Docx => Some(Self::Page { page: value as u32 }),
-            Format::Md | Format::Txt => Some(Self::Scroll { fraction: value }),
+            Format::Md | Format::Txt | Format::Rtf => Some(Self::Scroll { fraction: value }),
             Format::Csv => Some(Self::Row { row: value as u32 }),
             Format::Xlsx | Format::Ods => part.map(|sheet| Self::Sheet {
                 sheet,
@@ -72,7 +72,7 @@ impl ReadingPosition {
                 fraction: value,
             }),
             // These formats never save a position.
-            Format::Jpeg | Format::Png | Format::Rtf => None,
+            Format::Jpeg | Format::Png => None,
         }
     }
 }
@@ -147,6 +147,22 @@ mod tests {
                 Some(ReadingPosition::Page { page: 12 }),
                 Some(ReadingPosition::Scroll { fraction: 0.5 })
             )
+        );
+    }
+
+    #[test]
+    fn rtf_position_is_saved_and_restored_as_scroll() {
+        let env = TestEnv::new();
+        let workspace = env.open_workspace();
+        let rtf = opened(&workspace, "Carta.rtf", b"{\\rtf1 texto}");
+
+        workspace
+            .save_position(rtf, ReadingPosition::Scroll { fraction: 0.25 })
+            .unwrap();
+
+        assert_eq!(
+            workspace.position(rtf).unwrap(),
+            Some(ReadingPosition::Scroll { fraction: 0.25 })
         );
     }
 

@@ -8,6 +8,7 @@ mod pdf;
 mod txt;
 
 pub use docx::write_docx;
+pub(crate) use md::model_tree;
 pub use md::{MdDocument, MdImage, write_md};
 #[cfg(test)]
 pub(crate) use pdf::drawn::drawn as pdf_drawn;

@@ -8,8 +8,10 @@ use uuid::Uuid;
 
 use super::image_files::ImageResolver;
 use super::markdown::{MarkdownContent, markdown_display};
+use super::rtf::rtf_display;
 use super::{DISPLAY_TEXT_LIMIT, DisplayText, display_text};
-use crate::documents::Document;
+use crate::documents::{Document, Format};
+use crate::size_limit::MAX_DOCUMENT_BYTES;
 use crate::workspace::Workspace;
 use crate::{Error, Result};
 
@@ -21,9 +23,13 @@ impl Workspace {
     }
 
     /// The HTML of the Markdown document `id`, cut past
-    /// [`DISPLAY_TEXT_LIMIT`], with its images resolved.
+    /// [`DISPLAY_TEXT_LIMIT`], with its images resolved; an RTF document is
+    /// read whole, up to [`MAX_DOCUMENT_BYTES`] (spec 15).
     pub fn markdown_content(&self, id: Uuid) -> Result<MarkdownContent> {
         let (doc, file, full) = self.open_valid(id)?;
+        if doc.format == Format::Rtf {
+            return rtf_display(file, &full, id.into(), MAX_DOCUMENT_BYTES);
+        }
         let mut images = ImageResolver::new(self, &doc.path);
         let mut resolve = |url: &str| images.resolve(url);
         markdown_display(file, DISPLAY_TEXT_LIMIT, &mut resolve).map_err(|e| Error::io(&full, e))
@@ -136,6 +142,17 @@ mod tests {
         assert!(matches!(result, Err(Error::DocumentNotFound(id)) if id == gone));
         let notas = RelativePath::from_bytes(b"Notas".to_vec()).unwrap();
         assert!(listed_names(&workspace, Some(&notas)).is_empty());
+    }
+
+    #[test]
+    fn rtf_content_of_invalid_rtf_is_invalid_document() {
+        let env = TestEnv::new();
+        let workspace = env.open_workspace();
+        let fake = indexed(&workspace, "Carta.rtf", b"<html>{\\rtf1}</html>");
+
+        let result = workspace.markdown_content(fake);
+
+        assert!(matches!(result, Err(Error::InvalidDocument(id)) if id == fake));
     }
 
     #[test]
@@ -284,5 +301,30 @@ mod tests {
             .matches(r#"<span data-folio-image="too-large">foto</span>"#)
             .count();
         assert_eq!((embedded, refused), (5, 1));
+    }
+
+    /// An RTF saved by LibreOffice Writer 26.8 from a document with a
+    /// heading, bold, a link, a bullet list, a 2×2 table and a PNG.
+    const LIBREOFFICE_RTF: &[u8] = include_bytes!("../../tests/fixtures/rtf/libreoffice.rtf");
+
+    #[test]
+    fn libreoffice_rtf_fixture_reads_headings_list_table_image_and_link() {
+        let env = TestEnv::new();
+        let workspace = env.open_workspace();
+        let id = indexed(&workspace, "Amostra.rtf", LIBREOFFICE_RTF);
+
+        let html = workspace.markdown_content(id).unwrap().html;
+
+        let parts = [
+            // LibreOffice writes its heading style with an explicit `\b`.
+            r#"<h1 id="folio-h-relatório"><strong>Relatório</strong></h1>"#,
+            "<strong>negrito</strong>",
+            r#"<a href="https://exemplo.com/" rel="noopener noreferrer">link</a>"#,
+            "<li>Primeiro</li>",
+            "<td>d</td>",
+            r#"<img src="data:image/png;base64,"#,
+        ];
+        let missing: Vec<_> = parts.iter().filter(|part| !html.contains(*part)).collect();
+        assert!(missing.is_empty(), "missing {missing:?} in {html}");
     }
 }

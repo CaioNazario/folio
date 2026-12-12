@@ -4,9 +4,10 @@
 mod front_matter;
 mod tree;
 
+use comrak::nodes::AstNode;
 use comrak::{Arena, format_commonmark};
 
-use crate::model::DocumentModel;
+use crate::model::{Block, DocumentModel};
 use crate::readers::markdown_options;
 use front_matter::front_matter;
 use tree::Tree;
@@ -38,6 +39,18 @@ pub fn write_md(model: &DocumentModel, assets: &str) -> MdDocument {
         text: trim_quote_marks(&text),
         images: tree.into_images(),
     }
+}
+
+/// `blocks` as comrak's tree in `arena`, with the images it points to in
+/// the folder `assets`.
+pub(crate) fn model_tree<'a>(
+    arena: &'a Arena<'a>,
+    blocks: &[Block],
+    assets: &'a str,
+) -> (&'a AstNode<'a>, Vec<MdImage>) {
+    let tree = Tree::new(arena, assets);
+    let root = tree.document(blocks);
+    (root, tree.into_images())
 }
 
 /// comrak leaves a space after the `>` of a quote's blank lines.

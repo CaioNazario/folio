@@ -6,6 +6,7 @@ use std::io::{self, Read};
 use serde::Serialize;
 use ts_rs::TS;
 
+use comrak::nodes::AstNode;
 use comrak::options::Plugins;
 use comrak::{Arena, format_html_with_plugins, parse_document};
 
@@ -63,8 +64,17 @@ pub enum Unshown {
 /// what each image address becomes.
 pub fn render_markdown(markdown: &str, resolve: &mut dyn FnMut(&str) -> ImageOutcome) -> String {
     let arena = Arena::new();
+    let root = parse_document(&arena, markdown, &markdown_options());
+    render_tree(root, resolve)
+}
+
+/// The HTML of comrak's tree `root`, sanitized; `resolve` says what each
+/// image address becomes.
+pub(crate) fn render_tree<'a>(
+    root: &'a AstNode<'a>,
+    resolve: &mut dyn FnMut(&str) -> ImageOutcome,
+) -> String {
     let options = markdown_options();
-    let root = parse_document(&arena, markdown, &options);
     let images = mark_images(root);
     let mut html = String::new();
     // Writing to a `String` cannot fail.

@@ -8,7 +8,7 @@ use std::path::{Path, PathBuf};
 use super::move_in::inbox_file;
 use crate::display::{
     DISPLAY_TEXT_LIMIT, DisplayText, MarkdownContent, display_text, markdown_display,
-    outside_workspace_image, reader_bytes,
+    outside_workspace_image, reader_bytes, rtf_display,
 };
 use crate::documents::index::document_format;
 use crate::documents::{Format, check_signature};
@@ -24,7 +24,11 @@ pub fn inbox_text_content(inbox: &Path, file_name: &[u8]) -> Result<DisplayText>
 /// The HTML of the Markdown file `file_name` of the inbox folder `inbox`,
 /// cut past [`DISPLAY_TEXT_LIMIT`].
 pub fn inbox_markdown_content(inbox: &Path, file_name: &[u8]) -> Result<MarkdownContent> {
-    let (_, file, path) = open_valid(inbox, file_name)?;
+    let (format, file, path) = open_valid(inbox, file_name)?;
+    if format == Format::Rtf {
+        let doc = DocumentRef::Inbox(path.clone());
+        return rtf_display(file, &path, doc, MAX_DOCUMENT_BYTES);
+    }
     markdown_display(file, DISPLAY_TEXT_LIMIT, &mut outside_workspace_image)
         .map_err(|e| Error::io(&path, e))
 }
@@ -193,5 +197,16 @@ mod tests {
         // The decrypted package opens without a password.
         let opened = read_docx(&bytes, None).unwrap();
         assert_eq!(opened, read_docx(PROTECTED, Some("folio")).unwrap());
+    }
+
+    #[test]
+    fn inbox_preview_shows_rtf() {
+        let env = TestEnv::new();
+        let inbox = env.dir("Downloads");
+        fs::write(inbox.join("Carta.rtf"), br"{\rtf1 Ol\'e1, {\b mundo}\par}").unwrap();
+
+        let content = inbox_markdown_content(&inbox, b"Carta.rtf").unwrap();
+
+        assert_eq!(content.html, "<p>Olá, <strong>mundo</strong></p>\n");
     }
 }
