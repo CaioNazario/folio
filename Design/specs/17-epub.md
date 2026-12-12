@@ -102,11 +102,11 @@ Nos Favoritos, o ícone do EPUB é Lucide `book-open` em vez de `file` (`03-side
 ## Critérios de aceite
 
 - [ ] Um EPUB reflowable abre em paginação, com a moldura da página, nos temas escuro e claro; no escuro, as cores do livro são trocadas pelas do tema, também com "Usar estilo do livro".
-- [ ] Paginação e rolagem trocam pelas opções de leitura, e a escolha vale para todos os livros e persiste entre aberturas, sem perder a posição.
-- [ ] "Personalizar leitura" muda tamanho, fonte, espaçamento e largura na hora; "Usar estilo do livro" volta às fontes e margens do livro.
+- [x] Paginação e rolagem trocam pelas opções de leitura, e a escolha vale para todos os livros e persiste entre aberturas, sem perder a posição.
+- [x] "Personalizar leitura" muda tamanho, fonte, espaçamento e largura na hora; "Usar estilo do livro" volta às fontes e margens do livro.
 - [ ] Um livro fixed-layout mostra uma página por vez, inteira no palco, com as cores do livro, e as opções de leitura avisam que não se aplicam; um livro misto troca de modo entre capítulos.
-- [ ] O sumário mostra a hierarquia, marca o capítulo atual e leva à âncora.
-- [ ] As teclas, o clique nas bordas da página e o deslizar no Android viram as páginas e passam de capítulo.
-- [ ] O CSS do livro não muda nada fora do palco; nenhum script do livro executa.
-- [ ] Livro com DRM e capítulo quebrado mostram o estado certo.
+- [x] O sumário mostra a hierarquia, marca o capítulo atual e leva à âncora.
+- [x] As teclas, o clique nas bordas da página e o deslizar no Android viram as páginas e passam de capítulo.
+- [x] O CSS do livro não muda nada fora do palco; nenhum script do livro executa.
+- [x] Livro com DRM e capítulo quebrado mostram o estado certo.
 - [ ] Validado no WebKitGTK (`npm run tauri dev`) com o corpus do S11 e no WebView do Android.

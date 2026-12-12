@@ -71,7 +71,7 @@ Nos Favoritos, o ícone do documento CSV, XLSX e ODS é Lucide `sheet` em vez de
 - [x] O total de linhas cresce enquanto a contagem roda e fica fixo quando termina.
 - [x] O botão de cabeçalho alterna entre os nomes do arquivo e A, B, C…, e a linha do topo não muda.
 - [ ] No Android, as linhas têm 44px, a rolagem é por toque e a pinça ajusta o zoom.
-- [ ] Uma planilha com várias abas mostra a barra de abas embaixo da grade; clicar e `Ctrl` `Page Down`/`Page Up` trocam de aba, e cada aba volta para a linha em que estava; com uma aba só, a barra não aparece.
+- [x] Uma planilha com várias abas mostra a barra de abas embaixo da grade; clicar e `Ctrl` `Page Down`/`Page Up` trocam de aba, e cada aba volta para a linha em que estava; com uma aba só, a barra não aparece.
 - [ ] Número, data, booleano e erro aparecem formatados pelo idioma ativo, nos temas escuro e claro.
-- [ ] A barra de abas tem os papéis de `tablist` e `tab` e é navegável pelo teclado.
-- [ ] Aba vazia, aba grande demais, XLSX com senha e ODS protegido mostram o estado certo.
+- [x] A barra de abas tem os papéis de `tablist` e `tab` e é navegável pelo teclado.
+- [x] Aba vazia, aba grande demais, XLSX com senha e ODS protegido mostram o estado certo.

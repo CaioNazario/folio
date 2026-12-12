@@ -192,13 +192,13 @@ Os tipos derivam `ts_rs::TS`. Os erros são os da spec 04 e 07 (`DocumentNotFoun
 
 ### Planilhas
 
-- [ ] `.xlsx` e `.ods` aparecem na árvore, na busca, em Favoritos e em Recentes; um `.xlsx` que é um DOCX renomeado (ZIP sem `xl/workbook.xml`) e um `.ods` com outro `mimetype` aparecem como inválidos.
-- [ ] As abas visíveis aparecem na ordem da pasta de trabalho; as ocultas e as de gráfico, não.
-- [ ] Texto, número, data, booleano e erro aparecem pelo tipo; uma fórmula mostra o valor guardado no arquivo.
-- [ ] A grade começa em A1 e a numeração bate com a da planilha, com e sem cabeçalho.
-- [ ] O cabeçalho é adivinhado por aba, e a troca fica salva por aba.
-- [ ] A posição (aba e linha) é salva e restaurada ao reabrir; uma aba que sumiu abre a primeira visível.
-- [ ] Um XLSX protegido por senha abre com a senha certa, recusa a errada, troca de aba sem pedir de novo e nunca grava o conteúdo decifrado; um ODS protegido aparece como protegido e mostra que não abre.
-- [ ] Uma planilha que descompacta além de 128 MiB é recusada antes de chegar ao `calamine`; uma aba acima de 5 milhões de células mostra o aviso, sem estourar a memória; um ODS com repetição gigante de uma célula com valor também.
-- [ ] Os metadados do XLSX e do ODS chegam ao cache conforme a tabela acima.
-- [ ] Os testes do core cobrem assinatura, abas (ordem, ocultas, gráfico), tipos de célula, fórmula com e sem valor guardado, limites, senha e metadados, com arquivos gerados no próprio teste. A única planilha versionada é o XLSX protegido por senha (`crates/folio-core/tests/fixtures/xlsx/protegido.xlsx`, duas abas, gerado uma vez pelo LibreOffice), porque o `office-crypto` só decifra: não há como cifrar no teste. Segue o precedente do `protegido.docx`.
+- [x] `.xlsx` e `.ods` aparecem na árvore, na busca, em Favoritos e em Recentes; um `.xlsx` que é um DOCX renomeado (ZIP sem `xl/workbook.xml`) e um `.ods` com outro `mimetype` aparecem como inválidos.
+- [x] As abas visíveis aparecem na ordem da pasta de trabalho; as ocultas e as de gráfico, não.
+- [x] Texto, número, data, booleano e erro aparecem pelo tipo; uma fórmula mostra o valor guardado no arquivo.
+- [x] A grade começa em A1 e a numeração bate com a da planilha, com e sem cabeçalho.
+- [x] O cabeçalho é adivinhado por aba, e a troca fica salva por aba.
+- [x] A posição (aba e linha) é salva e restaurada ao reabrir; uma aba que sumiu abre a primeira visível.
+- [x] Um XLSX protegido por senha abre com a senha certa, recusa a errada, troca de aba sem pedir de novo e nunca grava o conteúdo decifrado; um ODS protegido aparece como protegido e mostra que não abre.
+- [x] Uma planilha que descompacta além de 128 MiB é recusada antes de chegar ao `calamine`; uma aba acima de 5 milhões de células mostra o aviso, sem estourar a memória; um ODS com repetição gigante de uma célula com valor também.
+- [x] Os metadados do XLSX e do ODS chegam ao cache conforme a tabela acima.
+- [x] Os testes do core cobrem assinatura, abas (ordem, ocultas, gráfico), tipos de célula, fórmula com e sem valor guardado, limites, senha e metadados, com arquivos gerados no próprio teste. A única planilha versionada é o XLSX protegido por senha (`crates/folio-core/tests/fixtures/xlsx/protegido.xlsx`, duas abas, gerado uma vez pelo LibreOffice), porque o `office-crypto` só decifra: não há como cifrar no teste. Segue o precedente do `protegido.docx`.

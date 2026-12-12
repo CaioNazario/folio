@@ -297,3 +297,31 @@ test('arrow_keys_inside_the_options_menu_do_not_turn_the_page', async () => {
 
   expect(screen.getByText('Capítulo 1 de 3 · página 1 de 3 · 100%')).toBeInTheDocument()
 })
+
+test('use_book_style_drops_the_custom_rules_and_saves_the_choice', async () => {
+  const { calls, user } = await openBook({ book: reflowable(), reading: { style: 'custom', line_height: 'relaxed' } })
+  await toolbar('Capítulo 1 de 3 · página 1 de 3 · 100%')
+  expect(sheet()).toContain('line-height: 1.9 !important')
+
+  await openOptions(user)
+  await user.click(screen.getByRole('radio', { name: pt.epub.reading.book }))
+
+  expect(sheet()).not.toContain('line-height: 1.9 !important')
+  expect(savedReadings(calls).at(-1)?.style).toBe('book')
+})
+
+test('toc_marks_the_current_chapter_and_follows_the_reading', async () => {
+  const labels = ['Parte I', 'Meio', 'Final']
+  const toc = labels.map((label, index) => ({ label, chapter: index + 1, anchor: null, children: [] }))
+  const { user } = await openBook({ book: { ...bookOf([REFLOWABLE, REFLOWABLE, REFLOWABLE]), toc } })
+  await toolbar('Capítulo 1 de 3 · página 1 de 3 · 100%')
+  const marked = () => screen.getAllByRole('menuitem').filter((item) => item.className.includes('border-nav-accent')).map((item) => item.textContent)
+
+  await user.click(screen.getByRole('button', { name: pt.epub.toc }))
+  expect(marked()).toEqual(['Parte I'])
+  await user.click(screen.getByRole('menuitem', { name: 'Final' }))
+  await toolbar('Capítulo 3 de 3 · página 1 de 3 · 100%')
+  await user.click(screen.getByRole('button', { name: pt.epub.toc }))
+
+  expect(marked()).toEqual(['Final'])
+})

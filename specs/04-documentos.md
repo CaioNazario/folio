@@ -184,7 +184,7 @@ Documentos inválidos entram nas contagens: eles aparecem na interface.
 ## Critérios de aceite
 
 - [x] Os quatro formatos são reconhecidos pela extensão, sem diferenciar maiúsculas, e confirmados pela assinatura.
-- [ ] XLSX, ODS, EPUB e RTF são reconhecidos pela extensão e confirmados pela assinatura da tabela de formatos.
+- [x] XLSX, ODS, EPUB e RTF são reconhecidos pela extensão e confirmados pela assinatura da tabela de formatos.
 - [x] Um `.pdf` com conteúdo HTML aparece como documento inválido, com aviso, e não abre.
 - [x] Um `.md` com byte nulo no início aparece como documento inválido.
 - [x] Um DOCX e um PDF protegidos por senha aparecem como válidos, abrem com a senha certa e recusam a errada.

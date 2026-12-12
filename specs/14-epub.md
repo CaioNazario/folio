@@ -187,17 +187,17 @@ Campo vazio é ignorado. Livro com DRM não tem metadados extraídos.
 
 ## Critérios de aceite
 
-- [ ] `.epub` aparece na árvore, na busca, em Favoritos e em Recentes; um `.epub` com outro `mimetype`, ou que não é ZIP, aparece como inválido.
-- [ ] Um EPUB com `rights.xml`, `license.lcpl` ou conteúdo cifrado no `encryption.xml` aparece como protegido por DRM, continua na árvore e na busca, e mostra que não abre; um EPUB com só fontes ofuscadas abre, com as fontes desofuscadas (IDPF e Adobe).
-- [ ] EPUB 2 (NCX) e EPUB 3 (nav) abrem com os capítulos na ordem do spine e o sumário aninhado.
-- [ ] O layout é detectado pelo OPF, inclusive a troca por capítulo; EPUB 2 é reflowable.
-- [ ] Um capítulo com `<script>`, `onclick`, `<iframe>`, `<form>` ou `javascript:` não executa nada; `<div/>` do XHTML não engole o resto do capítulo.
-- [ ] Imagens do livro, inclusive a capa em SVG embutido, aparecem; uma imagem ausente vira o espaço reservado.
-- [ ] Links entre capítulos levam ao capítulo e à âncora; um link `https:` pergunta antes de abrir.
-- [ ] As famílias que o livro declara em `@font-face` chegam como `folio-book-<P>-<nome>` (com a mesma referência em `font-family` e `font`), iguais em todos os capítulos; famílias genéricas e não declaradas não mudam; regras com `:host` ou `:host-context` não chegam.
-- [ ] O CSS do livro chega com as imagens e fontes do livro como `data:`, sem `@import` nem `url()` para fora, e um `url(` dentro de string ou comentário não engana a limpeza.
-- [ ] Um EPUB que descompacta além de 128 MiB é recusado antes de ler os capítulos; um capítulo com XML quebrado falha sozinho, e os outros abrem.
-- [ ] A posição (capítulo e fração) é salva e restaurada ao reabrir, também depois de trocar o modo ou a fonte.
-- [ ] As preferências de leitura são globais, persistem entre aberturas e um valor ilegível vale como o padrão.
-- [ ] Os metadados do OPF chegam ao cache conforme a tabela acima.
-- [ ] Os testes do core cobrem assinatura, DRM, desofuscação (IDPF e Adobe), container, OPF, layout, sumário (nav, NCX e sem sumário), sanitização, imagens, links, CSS, limites e metadados, com EPUBs gerados no próprio teste (sem livro versionado).
+- [x] `.epub` aparece na árvore, na busca, em Favoritos e em Recentes; um `.epub` com outro `mimetype`, ou que não é ZIP, aparece como inválido.
+- [x] Um EPUB com `rights.xml`, `license.lcpl` ou conteúdo cifrado no `encryption.xml` aparece como protegido por DRM, continua na árvore e na busca, e mostra que não abre; um EPUB com só fontes ofuscadas abre, com as fontes desofuscadas (IDPF e Adobe).
+- [x] EPUB 2 (NCX) e EPUB 3 (nav) abrem com os capítulos na ordem do spine e o sumário aninhado.
+- [x] O layout é detectado pelo OPF, inclusive a troca por capítulo; EPUB 2 é reflowable.
+- [x] Um capítulo com `<script>`, `onclick`, `<iframe>`, `<form>` ou `javascript:` não executa nada; `<div/>` do XHTML não engole o resto do capítulo.
+- [x] Imagens do livro, inclusive a capa em SVG embutido, aparecem; uma imagem ausente vira o espaço reservado.
+- [x] Links entre capítulos levam ao capítulo e à âncora; um link `https:` pergunta antes de abrir.
+- [x] As famílias que o livro declara em `@font-face` chegam como `folio-book-<P>-<nome>` (com a mesma referência em `font-family` e `font`), iguais em todos os capítulos; famílias genéricas e não declaradas não mudam; regras com `:host` ou `:host-context` não chegam.
+- [x] O CSS do livro chega com as imagens e fontes do livro como `data:`, sem `@import` nem `url()` para fora, e um `url(` dentro de string ou comentário não engana a limpeza.
+- [x] Um EPUB que descompacta além de 128 MiB é recusado antes de ler os capítulos; um capítulo com XML quebrado falha sozinho, e os outros abrem.
+- [x] A posição (capítulo e fração) é salva e restaurada ao reabrir, também depois de trocar o modo ou a fonte.
+- [x] As preferências de leitura são globais, persistem entre aberturas e um valor ilegível vale como o padrão.
+- [x] Os metadados do OPF chegam ao cache conforme a tabela acima.
+- [x] Os testes do core cobrem assinatura, DRM, desofuscação (IDPF e Adobe), container, OPF, layout, sumário (nav, NCX e sem sumário), sanitização, imagens, links, CSS, limites e metadados, com EPUBs gerados no próprio teste (sem livro versionado).

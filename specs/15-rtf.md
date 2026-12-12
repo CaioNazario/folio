@@ -98,11 +98,11 @@ Os da spec 04 e 07: `DocumentNotFound`, `InvalidDocument`, `ReadFailed` (grupos 
 
 ## Critérios de aceite
 
-- [ ] `.rtf` aparece na árvore, na busca, em Favoritos e em Recentes; um `.rtf` que não começa com `{\rtf` aparece como inválido.
+- [x] `.rtf` aparece na árvore, na busca, em Favoritos e em Recentes; um `.rtf` que não começa com `{\rtf` aparece como inválido.
 - [ ] RTF salvo pelo WordPad, pelo Word, pelo LibreOffice e pelo TextEdit abre com títulos, parágrafos, ênfase, listas, tabelas, imagens PNG e JPEG e links.
-- [ ] Acentos corretos em Windows-1252 (`\'e9`), em `\uN` com `\ucN`, e em fontes com `\fcharset` (cirílico, grego, japonês).
-- [ ] Cabeçalho, rodapé, notas de rodapé, tabelas de fonte, cor e estilo e o hexadecimal das imagens nunca aparecem como texto.
-- [ ] Entradas malformadas (truncada, chaves desbalanceadas, `\uc` enorme, `\bin` gigante, 100.000 grupos aninhados) não travam, não entram em pânico e não estouram a memória.
-- [ ] Os metadados do `\info` chegam ao cache conforme a tabela acima.
-- [ ] A posição (rolagem) é salva e restaurada; a pré-visualização da Entrada exibe RTF.
-- [ ] Os testes do core cobrem tokens, codificações, destinos ignorados, cada linha da tabela do modelo, limites e metadados, com RTFs escritos no próprio teste e alguns RTFs reais pequenos em `crates/folio-core/tests/fixtures/rtf/`.
+- [x] Acentos corretos em Windows-1252 (`\'e9`), em `\uN` com `\ucN`, e em fontes com `\fcharset` (cirílico, grego, japonês).
+- [x] Cabeçalho, rodapé, notas de rodapé, tabelas de fonte, cor e estilo e o hexadecimal das imagens nunca aparecem como texto.
+- [x] Entradas malformadas (truncada, chaves desbalanceadas, `\uc` enorme, `\bin` gigante, 100.000 grupos aninhados) não travam, não entram em pânico e não estouram a memória.
+- [x] Os metadados do `\info` chegam ao cache conforme a tabela acima.
+- [x] A posição (rolagem) é salva e restaurada; a pré-visualização da Entrada exibe RTF.
+- [x] Os testes do core cobrem tokens, codificações, destinos ignorados, cada linha da tabela do modelo, limites e metadados, com RTFs escritos no próprio teste e alguns RTFs reais pequenos em `crates/folio-core/tests/fixtures/rtf/`.
