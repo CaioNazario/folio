@@ -1,9 +1,24 @@
 import { invoke } from '@tauri-apps/api/core'
+import type { EpubReading } from '@/lib/bindings/EpubReading'
 import type { Language } from '@/lib/bindings/Language'
 import type { Preferences } from '@/lib/bindings/Preferences'
 import type { Theme } from '@/lib/bindings/Theme'
 
-export const DEFAULT_PREFERENCES: Preferences = { language: 'system', theme: 'dark' }
+// Mirrors `EpubReading::default` in the core (spec 14).
+const DEFAULT_EPUB_READING: EpubReading = {
+  flow: 'paginated',
+  style: 'book',
+  font_size: 100,
+  font_family: 'book',
+  line_height: 'normal',
+  text_width: 'medium',
+}
+
+export const DEFAULT_PREFERENCES: Preferences = {
+  language: 'system',
+  theme: 'dark',
+  epub_reading: DEFAULT_EPUB_READING,
+}
 
 export function getPreferences(): Promise<Preferences> {
   return invoke<Preferences>('get_preferences')

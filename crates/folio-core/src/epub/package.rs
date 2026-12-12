@@ -3,6 +3,7 @@
 
 use percent_encoding::percent_decode_str;
 
+use super::fonts::Fonts;
 use super::layout::{Layout, book_layout, itemref_layout, page_size};
 use crate::readers::{Element, Package, ReadError};
 
@@ -15,6 +16,22 @@ pub struct Opf {
     pub nav: Option<String>,
     /// The path of the EPUB 2 NCX, if any.
     pub ncx: Option<String>,
+    pub fonts: Fonts,
+}
+
+impl Opf {
+    /// The chapter, from 1, and the anchor `href`, relative to the file at
+    /// `base`, leads to.
+    pub fn target(&self, base: &str, href: &str) -> (Option<u32>, Option<String>) {
+        let (file, anchor) = href.split_once('#').unwrap_or((href, ""));
+        let anchor = (!anchor.is_empty()).then(|| anchor.to_string());
+        let path = resolve(base, file);
+        let index = self
+            .chapters
+            .iter()
+            .position(|c| Some(&c.path) == path.as_ref());
+        (index.map(|i| i as u32 + 1), anchor)
+    }
 }
 
 /// A chapter of the spine.
@@ -42,7 +59,13 @@ pub fn read_opf(package: &mut Package, path: &str) -> Result<Opf, ReadError> {
         }
     }
     let (nav, ncx) = navigation(&opf, path);
-    Ok(Opf { chapters, nav, ncx })
+    let fonts = Fonts::read(package, &opf);
+    Ok(Opf {
+        chapters,
+        nav,
+        ncx,
+        fonts,
+    })
 }
 
 /// The paths of the EPUB 3 navigation document and of the EPUB 2 NCX.

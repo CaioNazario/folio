@@ -25,3 +25,14 @@ pub struct EpubChapterInfo {
     pub width: Option<u32>,
     pub height: Option<u32>,
 }
+
+/// A chapter ready for the stage.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, ts_rs::TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct EpubChapter {
+    /// The sanitized body of the chapter.
+    pub html: String,
+    /// The CSS of the book, resolved.
+    pub css: String,
+}

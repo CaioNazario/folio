@@ -72,31 +72,48 @@ impl Element {
 /// it the tree would overflow the stack when walked or dropped.
 const MAX_DEPTH: usize = 256;
 
-/// The root element of `xml`.
+/// Resolves a named entity beyond the five of XML.
+pub type Entities = fn(&str) -> Option<&'static str>;
+
+/// The root element of `xml`; an entity beyond the five of XML fails.
 pub fn parse(xml: &str) -> Result<Element, ReadError> {
+    parse_with(xml, None)
+}
+
+/// The root element of `xml`, with the named entities of `named`; an entity
+/// it does not know stays as written in text and is dropped in attributes.
+pub fn parse_with_entities(xml: &str, named: Entities) -> Result<Element, ReadError> {
+    parse_with(xml, Some(named))
+}
+
+fn parse_with(xml: &str, named: Option<Entities>) -> Result<Element, ReadError> {
     let mut reader = Reader::from_str(xml);
     // The synthetic document node holds the root element.
     let mut stack = vec![Element::default()];
     loop {
         match reader.read_event().map_err(failed)? {
-            Event::Start(start) => open(&mut stack, element_of(&start)?)?,
-            Event::Empty(start) => push_child(&mut stack, Node::Element(element_of(&start)?)),
+            Event::Start(start) => open(&mut stack, element_of(&start, named)?)?,
+            Event::Empty(start) => {
+                push_child(&mut stack, Node::Element(element_of(&start, named)?))
+            }
             Event::End(_) => close(&mut stack)?,
             Event::Text(text) => push_text(&mut stack, &text.xml10_content()),
             Event::CData(data) => push_text(&mut stack, &data.xml10_content()),
-            Event::GeneralRef(reference) => push_text(&mut stack, &resolve(&reference)?),
+            Event::GeneralRef(reference) => push_text(&mut stack, &resolve(&reference, named)?),
             Event::Eof => return root_of(stack),
             _ => {}
         }
     }
 }
 
-fn element_of(start: &BytesStart) -> Result<Element, ReadError> {
+fn element_of(start: &BytesStart, named: Option<Entities>) -> Result<Element, ReadError> {
     let mut attributes = Vec::new();
     for attribute in start.attributes() {
         let attribute = attribute.map_err(failed)?;
         let value = attribute
-            .normalized_value(XmlVersion::Implicit1_0)
+            .normalized_value_with(XmlVersion::Implicit1_0, 1, |name| {
+                resolve_predefined_entity(name).or_else(|| named.map(|n| n(name).unwrap_or("")))
+            })
             .map_err(failed)?;
         let key = attribute.key.local_name();
         attributes.push((key.as_ref().to_string(), value.into_owned()));
@@ -142,13 +159,16 @@ fn close(stack: &mut Vec<Element>) -> Result<(), ReadError> {
     Ok(())
 }
 
-fn resolve(reference: &BytesRef) -> Result<String, ReadError> {
+fn resolve(reference: &BytesRef, named: Option<Entities>) -> Result<String, ReadError> {
     if let Some(ch) = reference.resolve_char_ref().map_err(failed)? {
         return Ok(ch.to_string());
     }
-    resolve_predefined_entity(reference)
-        .map(str::to_string)
-        .ok_or_else(|| ReadError::Failed(format!("unknown entity &{};", &**reference)))
+    let name = &**reference;
+    if let Some(text) = resolve_predefined_entity(name) {
+        return Ok(text.to_string());
+    }
+    let named = named.ok_or_else(|| ReadError::Failed(format!("unknown entity &{name};")))?;
+    Ok(named(name).map_or_else(|| format!("&{name};"), str::to_string))
 }
 
 fn root_of(mut stack: Vec<Element>) -> Result<Element, ReadError> {

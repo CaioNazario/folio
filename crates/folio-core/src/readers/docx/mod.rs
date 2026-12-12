@@ -24,7 +24,7 @@ pub(crate) use metadata::core_metadata;
 use metadata::metadata_of;
 pub use metadata::read_docx_metadata;
 pub(crate) use package::Package;
-pub(crate) use xml::{Element, Node};
+pub(crate) use xml::{Element, Node, parse_with_entities};
 
 use super::ReadError;
 use crate::model::DocumentModel;

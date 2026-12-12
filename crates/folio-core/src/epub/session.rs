@@ -6,7 +6,10 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use uuid::Uuid;
 
+use std::path::PathBuf;
+
 use super::package::Opf;
+use crate::documents::file_facts::FileFacts;
 use crate::size_limit::MAX_DOCUMENT_BYTES;
 
 /// An open book.
@@ -14,6 +17,9 @@ pub struct EpubSession {
     /// The bytes of the package: the only copy.
     pub bytes: Vec<u8>,
     pub opf: Opf,
+    /// Where the book is and how it was when opened, to notice a change.
+    pub path: PathBuf,
+    pub facts: FileFacts,
 }
 
 /// The books open in a workspace, by document.
@@ -55,7 +61,6 @@ impl EpubSessions {
         session
     }
 
-    #[cfg(test)]
     pub fn get(&self, id: Uuid) -> Option<Arc<EpubSession>> {
         self.lock().get(&id).cloned()
     }

@@ -44,6 +44,7 @@ macro_rules! command_list {
             $crate::commands::tables::set_table_header,
             $crate::commands::tables::close_table,
             $crate::commands::epub::open_epub,
+            $crate::commands::epub::epub_chapter,
             $crate::commands::epub::close_epub,
             $crate::commands::epub::set_epub_reading,
             $crate::commands::document_ops::rename_document,

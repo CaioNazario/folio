@@ -51,7 +51,7 @@ fn metadata_of(metadata: &Element) -> Metadata {
     let unreadable = date.filter(|_| created_at.is_none());
     extra.extend(unreadable.map(|d| ("date".to_string(), d.into())));
     Metadata {
-        title: texts("title").into_iter().next(),
+        title: title_of(metadata),
         author: (!authors.is_empty()).then(|| authors.join(", ")),
         keywords: texts("subject"),
         created_at,
@@ -59,6 +59,23 @@ fn metadata_of(metadata: &Element) -> Metadata {
         extra,
         ..Metadata::default()
     }
+}
+
+/// The `dc:title` refined with `title-type` `main` (EPUB 3), or else the
+/// first one.
+fn title_of(metadata: &Element) -> Option<String> {
+    let metas = metadata.descendants("meta");
+    let main = metas.into_iter().find(|m| is_main_title_type(m));
+    let id = main.and_then(|m| m.attribute("refines")?.strip_prefix('#'));
+    let titles = metadata.descendants("title");
+    let refined = id.and_then(|id| titles.into_iter().find(|t| t.attribute("id") == Some(id)));
+    let title = refined.map(|t| t.text().trim().to_string());
+    let first = || texts_of(metadata, "title").into_iter().next();
+    title.filter(|t| !t.is_empty()).or_else(first)
+}
+
+fn is_main_title_type(meta: &Element) -> bool {
+    meta.attribute("property") == Some("title-type") && meta.text().trim() == "main"
 }
 
 /// The trimmed texts of the elements `name`, the blank ones left out.
@@ -194,5 +211,17 @@ mod tests {
         assert_eq!(extra["layout"], "reflowable");
         assert_eq!(extra["date"], "no tempo do rei");
         assert_eq!(metadata.created_at, None);
+    }
+
+    #[test]
+    fn epub3_title_is_the_one_refined_as_main() {
+        let (metadata, _) = metadata_of(
+            "<dc:title id=\"t1\">Coleção Clássicos</dc:title>\
+             <dc:title id=\"t2\">Dom Casmurro</dc:title>\
+             <meta refines=\"#t1\" property=\"title-type\">collection</meta>\
+             <meta refines=\"#t2\" property=\"title-type\">main</meta>",
+        );
+
+        assert_eq!(metadata.title.as_deref(), Some("Dom Casmurro"));
     }
 }

@@ -2,7 +2,7 @@
 
 use std::cell::Cell;
 
-use super::package::{Opf, resolve};
+use super::package::Opf;
 use crate::readers::{Element, Node, Package};
 
 /// An entry of the table of contents.
@@ -144,7 +144,7 @@ impl<'a> Links<'a> {
 
     fn entry(&self, node: &Element, depth: usize) -> TocEntry {
         let (label, href, nested) = parts_of(node);
-        let (chapter, anchor) = href.map_or((None, None), |href| self.target(href));
+        let (chapter, anchor) = href.map_or((None, None), |href| self.opf.target(self.base, href));
         TocEntry {
             label: label.map(label_of).unwrap_or_default(),
             chapter,
@@ -153,19 +153,6 @@ impl<'a> Links<'a> {
                 .map(|n| self.entries(n, depth + 1))
                 .unwrap_or_default(),
         }
-    }
-
-    /// The chapter, from 1, and the anchor `href` leads to.
-    fn target(&self, href: &str) -> (Option<u32>, Option<String>) {
-        let (file, anchor) = href.split_once('#').unwrap_or((href, ""));
-        let anchor = (!anchor.is_empty()).then(|| anchor.to_string());
-        let path = resolve(self.base, file);
-        let index = self
-            .opf
-            .chapters
-            .iter()
-            .position(|c| Some(&c.path) == path.as_ref());
-        (index.map(|i| i as u32 + 1), anchor)
     }
 }
 

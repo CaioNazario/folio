@@ -1,5 +1,5 @@
 //! The app's preferences kept in the global database (spec 02):
-//! interface language and theme.
+//! interface language, theme and the reading of EPUB.
 
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
@@ -8,6 +8,7 @@ use ts_rs::TS;
 
 use crate::Result;
 use crate::db::GlobalDb;
+use crate::epub::EpubReading;
 
 /// The interface language; `System` follows the operating system.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
@@ -36,6 +37,7 @@ impl Default for Preferences {
         Self {
             language: Language::System,
             theme: Theme::Dark,
+            epub_reading: EpubReading::default(),
         }
     }
 }
@@ -46,6 +48,8 @@ impl Default for Preferences {
 pub struct Preferences {
     pub language: Language,
     pub theme: Theme,
+    /// How EPUB books are read (spec 14).
+    pub epub_reading: EpubReading,
 }
 
 impl GlobalDb {
@@ -55,6 +59,7 @@ impl GlobalDb {
         Ok(Preferences {
             language: self.stored(LANGUAGE)?.unwrap_or(defaults.language),
             theme: self.stored(THEME)?.unwrap_or(defaults.theme),
+            epub_reading: self.epub_reading()?,
         })
     }
 
@@ -104,6 +109,7 @@ mod tests {
             Preferences {
                 language: Language::System,
                 theme: Theme::Dark,
+                epub_reading: EpubReading::default(),
             }
         );
     }
@@ -147,5 +153,19 @@ mod tests {
         db.set_preference("theme", &serde_json::json!(42)).unwrap();
 
         assert_eq!(db.preferences().unwrap(), Preferences::default());
+    }
+
+    #[test]
+    fn preferences_include_the_epub_reading() {
+        let dir = tempfile::tempdir().unwrap();
+        let reading = EpubReading {
+            font_size: 150,
+            ..EpubReading::default()
+        };
+        open(&dir).set_epub_reading(reading).unwrap();
+
+        let preferences = open(&dir).preferences().unwrap();
+
+        assert_eq!(preferences.epub_reading, reading);
     }
 }

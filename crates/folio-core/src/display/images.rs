@@ -35,7 +35,7 @@ pub fn mark_images<'a>(root: &'a AstNode<'a>) -> Vec<MarkedImage> {
     images
 }
 
-fn marker(index: usize) -> String {
+pub fn marker(index: usize) -> String {
     format!("{MARKER_SCHEME}:{index}")
 }
 

@@ -1,6 +1,6 @@
 //! Reading EPUB books (spec 14).
 
-use folio_core::epub::{EpubBook, EpubReading};
+use folio_core::epub::{EpubBook, EpubChapter, EpubReading};
 use tauri::State;
 use uuid::Uuid;
 
@@ -12,6 +12,16 @@ use crate::state::AppState;
 #[tauri::command]
 pub fn open_epub(state: State<'_, AppState>, id: Uuid) -> CommandResult<EpubBook> {
     with_workspace(&state, |workspace| workspace.open_epub(id))
+}
+
+/// A chapter of an open book, from 1: its sanitized body and its CSS.
+#[tauri::command]
+pub fn epub_chapter(
+    state: State<'_, AppState>,
+    id: Uuid,
+    chapter: u32,
+) -> CommandResult<EpubChapter> {
+    with_workspace(&state, |workspace| workspace.epub_chapter(id, chapter))
 }
 
 /// Closes a book: its package is let go.

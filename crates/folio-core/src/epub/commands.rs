@@ -4,11 +4,16 @@ use std::sync::Arc;
 
 use uuid::Uuid;
 
+use super::chapter::{chapter_html, parse_chapter};
+use super::files::BookFiles;
+use super::links::Links;
 use super::package::{SpineChapter, opf_path, read_opf};
 use super::session::EpubSession;
+use super::styles::book_css;
 use super::toc::read_toc;
-use super::types::{EpubBook, EpubChapterInfo};
+use super::types::{EpubBook, EpubChapter, EpubChapterInfo};
 use crate::documents::Format;
+use crate::documents::file_facts::FileFacts;
 use crate::readers::{Package, ReadError, check_inflated};
 use crate::recents::ReadingPosition;
 use crate::size_limit::read_capped;
@@ -30,6 +35,29 @@ impl Workspace {
         })
     }
 
+    /// The chapter `chapter` (from 1) of the book `id`, ready for the stage.
+    pub fn epub_chapter(&self, id: Uuid, chapter: u32) -> Result<EpubChapter> {
+        let session = self.epub_session(id)?;
+        let spine = chapter
+            .checked_sub(1)
+            .and_then(|i| session.opf.chapters.get(i as usize));
+        let spine = spine.ok_or(Error::InvalidPosition)?;
+        read_chapter(&session, &spine.path).map_err(|e| read_failed(id, e))
+    }
+
+    /// The open book `id`, opened now if it is not; a book whose file
+    /// changed is let go.
+    fn epub_session(&self, id: Uuid) -> Result<Arc<EpubSession>> {
+        let Some(session) = self.epubs.get(id) else {
+            return self.start_epub(id);
+        };
+        if session.facts.still_match(&session.path)? {
+            return Ok(session);
+        }
+        self.epubs.remove(id);
+        Err(Error::DocumentChanged(id))
+    }
+
     /// Closes the book `id`: its package is let go.
     pub fn close_epub(&self, id: Uuid) {
         self.epubs.remove(id);
@@ -48,7 +76,13 @@ impl Workspace {
         let bytes = read_capped(file, &path, limit)?;
         check_inflated(&bytes, limit).map_err(|e| read_failed(id, e))?;
         let opf = opf_of(&bytes).map_err(|e| read_failed(id, e))?;
-        let session = EpubSession { bytes, opf };
+        let facts = FileFacts::read(&path)?;
+        let session = EpubSession {
+            bytes,
+            opf,
+            path,
+            facts,
+        };
         Ok(self.epubs.insert(id, session))
     }
 }
@@ -57,6 +91,21 @@ fn opf_of(bytes: &[u8]) -> std::result::Result<super::package::Opf, ReadError> {
     let mut package = Package::open(bytes)?;
     let path = opf_path(&mut package)?;
     read_opf(&mut package, &path)
+}
+
+fn read_chapter(session: &EpubSession, path: &str) -> std::result::Result<EpubChapter, ReadError> {
+    let mut package = Package::open(&session.bytes)?;
+    let xhtml = package.bytes(path)?;
+    let xhtml = xhtml.ok_or_else(|| ReadError::Failed(format!("missing chapter {path}")))?;
+    let document = parse_chapter(&String::from_utf8_lossy(&xhtml))?;
+    let links = Links {
+        opf: &session.opf,
+        chapter: path,
+    };
+    let mut files = BookFiles::new(&mut package, &session.opf.fonts);
+    let html = chapter_html(&document, &links, &mut |url| files.image(path, url));
+    let css = book_css(&document, path, &mut files);
+    Ok(EpubChapter { html, css })
 }
 
 /// `position` on one of `chapters` chapters: a chapter gone (the book
