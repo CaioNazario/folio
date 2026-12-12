@@ -16,7 +16,9 @@ use crate::documents::{Document, Format};
 use crate::epub::read_epub_metadata;
 use crate::images::image_metadata;
 use crate::model::Metadata;
-use crate::readers::{ReadError, check_inflated, read_docx_metadata, read_md, read_pdf_metadata};
+use crate::readers::{
+    ReadError, check_inflated, read_docx_metadata, read_md, read_pdf_metadata, read_rtf_metadata,
+};
 use crate::sheets::read_sheet_metadata;
 use crate::size_limit::{MAX_DOCUMENT_BYTES, read_capped};
 use crate::tables::{TableLimits, table_metadata};
@@ -71,7 +73,7 @@ impl Workspace {
 /// empty metadata, never cached: when one of them gains an extractor, no
 /// stale empty entry hides what it extracts.
 fn has_extractor(format: Format) -> bool {
-    !matches!(format, Format::Txt | Format::Rtf)
+    !matches!(format, Format::Txt)
 }
 
 /// The metadata of the file at `path`, read whole only up to `limit` bytes:
@@ -115,9 +117,8 @@ fn extract(format: Format, bytes: &[u8]) -> std::result::Result<Metadata, ReadEr
         Format::Md => Ok(read_md(bytes).metadata),
         Format::Xlsx | Format::Ods => read_sheet_metadata(bytes, format),
         Format::Epub => read_epub_metadata(bytes),
-        Format::Txt | Format::Csv | Format::Jpeg | Format::Png | Format::Rtf => {
-            Ok(Metadata::default())
-        }
+        Format::Rtf => read_rtf_metadata(bytes),
+        Format::Txt | Format::Csv | Format::Jpeg | Format::Png => Ok(Metadata::default()),
     }
 }
 
@@ -210,6 +211,22 @@ mod tests {
     }
 
     #[test]
+    fn rtf_metadata_is_extracted_and_cached() {
+        let env = TestEnv::new();
+        let workspace = env.open_workspace();
+        let rtf = br"{\rtf1{\info{\title Carta}{\author Ana}}Ol\'e1}";
+        let doc = indexed(&workspace, "Carta.rtf", rtf);
+
+        let metadata = workspace.document_metadata(doc).unwrap().unwrap();
+
+        assert_eq!(
+            (metadata.title.as_deref(), metadata.author.as_deref()),
+            (Some("Carta"), Some("Ana"))
+        );
+        assert_eq!(cached_title(&workspace, doc).as_deref(), Some("Carta"));
+    }
+
+    #[test]
     fn pdf_metadata_is_extracted_and_cached_on_first_request() {
         let env = TestEnv::new();
         let workspace = env.open_workspace();
@@ -224,6 +241,18 @@ mod tests {
             (Some("Ata"), Some(1))
         );
         assert_eq!(cached_title(&workspace, doc).as_deref(), Some("Ata"));
+    }
+
+    #[test]
+    fn rtf_metadata_of_unreadable_header_is_read_failed() {
+        let env = TestEnv::new();
+        let workspace = env.open_workspace();
+        let rtf = br"{\rtf1{\info{\title T}{\*\foo\bin99 }}";
+        let doc = indexed(&workspace, "Quebrado.rtf", rtf);
+
+        let result = workspace.document_metadata(doc);
+
+        assert!(matches!(result, Err(Error::ReadFailed(id)) if id == doc));
     }
 
     #[test]
@@ -388,7 +417,7 @@ mod tests {
     fn formats_without_extractor_have_empty_metadata_that_is_not_cached() {
         let env = TestEnv::new();
         let workspace = env.open_workspace();
-        let docs = [indexed(&workspace, "Carta.rtf", b"{\\rtf1 Ol\\'e1}")];
+        let docs = [indexed(&workspace, "Notas.txt", b"Ol\xc3\xa1")];
 
         for doc in docs {
             let metadata = workspace.document_metadata(doc).unwrap();

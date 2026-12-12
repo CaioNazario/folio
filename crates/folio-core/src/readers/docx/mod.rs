@@ -20,6 +20,8 @@ mod xml;
 use super::check_inflated;
 use super::office_protection::package_bytes;
 use context::Context;
+pub(crate) use inlines::merge as merge_inlines;
+pub(crate) use lists::{Item, Numbered, Piece, group as group_lists};
 pub(crate) use metadata::core_metadata;
 use metadata::metadata_of;
 pub use metadata::read_docx_metadata;

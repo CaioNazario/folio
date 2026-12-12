@@ -9,13 +9,17 @@ mod keywords;
 mod md;
 mod office_protection;
 mod pdf;
+mod rtf;
 mod txt;
 mod zip_limits;
 
 pub use decode::{decode_text, decode_text_start};
 #[cfg(test)]
 pub(crate) use docx::test_docx;
-pub(crate) use docx::{Element, Node, Package, core_metadata, parse_with_entities};
+pub(crate) use docx::{
+    Element, Item, Node, Numbered, Package, Piece, core_metadata, group_lists, merge_inlines,
+    parse_with_entities,
+};
 pub use docx::{read_docx, read_docx_metadata};
 pub use error::ReadError;
 pub use image::image_mime;
@@ -25,5 +29,6 @@ pub use office_protection::package_bytes;
 #[cfg(test)]
 pub(crate) use pdf::{glyphs_of as pdf_glyphs, test_pdf};
 pub use pdf::{needs_password as pdf_needs_password, read_pdf, read_pdf_metadata, read_pdf_with};
+pub use rtf::{read_rtf, read_rtf_metadata};
 pub use txt::read_txt;
 pub use zip_limits::check_inflated;
