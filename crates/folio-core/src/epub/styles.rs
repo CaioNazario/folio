@@ -3,14 +3,26 @@
 
 use super::css::{Reference, rewrite_css};
 use super::files::BookFiles;
+use super::font_scope::scope_fonts;
 use super::package::resolve;
 use crate::readers::Element;
 
 /// How deep `@import`s are followed.
 const MAX_IMPORT_DEPTH: u32 = 4;
 
-/// The CSS of the chapter at `chapter`, from the `<head>` of `document`.
-pub fn book_css(document: &Element, chapter: &str, files: &mut BookFiles) -> String {
+/// The CSS of the chapter at `chapter`, from the `<head>` of `document`,
+/// the fonts of the book under `font_prefix`.
+pub fn book_css(
+    document: &Element,
+    chapter: &str,
+    files: &mut BookFiles,
+    font_prefix: &str,
+) -> String {
+    let css = chapter_css(document, chapter, files);
+    scope_fonts(&css, font_prefix)
+}
+
+fn chapter_css(document: &Element, chapter: &str, files: &mut BookFiles) -> String {
     let Some(head) = document.child("head") else {
         return String::new();
     };

@@ -5,6 +5,7 @@ mod commands;
 mod css;
 mod entities;
 mod files;
+mod font_scope;
 mod fonts;
 mod layout;
 mod links;

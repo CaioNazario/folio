@@ -42,7 +42,7 @@ impl Workspace {
             .checked_sub(1)
             .and_then(|i| session.opf.chapters.get(i as usize));
         let spine = spine.ok_or(Error::InvalidPosition)?;
-        read_chapter(&session, &spine.path).map_err(|e| read_failed(id, e))
+        read_chapter(&session, id, &spine.path).map_err(|e| read_failed(id, e))
     }
 
     /// The open book `id`, opened now if it is not; a book whose file
@@ -93,7 +93,11 @@ fn opf_of(bytes: &[u8]) -> std::result::Result<super::package::Opf, ReadError> {
     read_opf(&mut package, &path)
 }
 
-fn read_chapter(session: &EpubSession, path: &str) -> std::result::Result<EpubChapter, ReadError> {
+fn read_chapter(
+    session: &EpubSession,
+    id: Uuid,
+    path: &str,
+) -> std::result::Result<EpubChapter, ReadError> {
     let mut package = Package::open(&session.bytes)?;
     let xhtml = package.bytes(path)?;
     let xhtml = xhtml.ok_or_else(|| ReadError::Failed(format!("missing chapter {path}")))?;
@@ -104,7 +108,9 @@ fn read_chapter(session: &EpubSession, path: &str) -> std::result::Result<EpubCh
     };
     let mut files = BookFiles::new(&mut package, &session.opf.fonts);
     let html = chapter_html(&document, &links, &mut |url| files.image(path, url));
-    let css = book_css(&document, path, &mut files);
+    // The tail of a v7 id is the random part: books differ in it.
+    let prefix = format!("folio-book-{}", &id.simple().to_string()[24..]);
+    let css = book_css(&document, path, &mut files, &prefix);
     Ok(EpubChapter { html, css })
 }
 

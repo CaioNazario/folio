@@ -108,6 +108,8 @@ O core entrega cada capítulo pronto para o palco: um HTML sanitizado e o CSS do
 6. **CSS do livro:** as folhas ligadas ao capítulo e os `<style>` dele, concatenados na ordem, mais os atributos `style` (que ficam no HTML). O core resolve e limpa:
    - `@import` de uma folha do próprio livro é trocado pelo conteúdo dela (até 4 níveis); qualquer outro `@import` sai.
    - `url(…)` de uma imagem do livro vira `data:` (limites de imagem acima, somados aos do capítulo); de uma fonte do livro (TTF, OTF, WOFF ou WOFF2, por assinatura, desofuscada se for o caso, até 10 MB cada), também; qualquer outro `url(…)` vira `none`.
+   - **Fontes do livro com prefixo:** no WebKit, um `@font-face` da shadow root registra a família no documento inteiro (S11). Por isso o core renomeia toda família que o livro declara em `@font-face` para `folio-book-<P>-<nome>`, entre aspas, e reescreve a mesma família em todo `font-family` e no atalho `font` das regras do livro, inclusive em listas com fallback (`font-family: Plex, serif`). `<P>` são os 8 últimos hex do id do documento (a parte aleatória do UUID v7), o mesmo em todos os capítulos do livro. Família genérica (`serif`, `sans-serif`, `monospace`, `cursive`, `fantasy`, `system-ui`, `ui-*`, `math`, `emoji`, `fangsong`) e família que o livro não declara ficam como estão. Nomes com aspas, sem aspas e com escapes valem como o mesmo nome (`"Plex Mono"`, `Plex Mono`, `Plex\ Mono`). O que o `style` de um elemento (atributo) diz sobre fontes não é reescrito.
+   - **O livro não estiliza o host:** a regra cujo seletor contém `:host` ou `:host-context` é removida inteira (também dentro de `@media`).
    - A reescrita usa um tokenizador de CSS (strings, escapes e comentários respeitados), não busca de texto: um `url(` dentro de uma string ou de um comentário não engana a limpeza.
    - O CSS não é filtrado por propriedade: o estilo do livro manda na fonte e no layout (decisão 7.2). O que o protege fica fora do CSS: a shadow root, o contêiner que corta o que passa do palco (S11) e a CSP sem nenhuma origem de rede.
 7. **Cores:** o core não mexe nas cores; quem as sobrescreve, no reflowable, é o frontend (`Design/specs/17-epub.md`, decisão 7.4).
@@ -192,6 +194,7 @@ Campo vazio é ignorado. Livro com DRM não tem metadados extraídos.
 - [ ] Um capítulo com `<script>`, `onclick`, `<iframe>`, `<form>` ou `javascript:` não executa nada; `<div/>` do XHTML não engole o resto do capítulo.
 - [ ] Imagens do livro, inclusive a capa em SVG embutido, aparecem; uma imagem ausente vira o espaço reservado.
 - [ ] Links entre capítulos levam ao capítulo e à âncora; um link `https:` pergunta antes de abrir.
+- [ ] As famílias que o livro declara em `@font-face` chegam como `folio-book-<P>-<nome>` (com a mesma referência em `font-family` e `font`), iguais em todos os capítulos; famílias genéricas e não declaradas não mudam; regras com `:host` ou `:host-context` não chegam.
 - [ ] O CSS do livro chega com as imagens e fontes do livro como `data:`, sem `@import` nem `url()` para fora, e um `url(` dentro de string ou comentário não engana a limpeza.
 - [ ] Um EPUB que descompacta além de 128 MiB é recusado antes de ler os capítulos; um capítulo com XML quebrado falha sozinho, e os outros abrem.
 - [ ] A posição (capítulo e fração) é salva e restaurada ao reabrir, também depois de trocar o modo ou a fonte.

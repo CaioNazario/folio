@@ -30,6 +30,39 @@ pub fn rewrite_css(css: &str, resolve: &mut dyn FnMut(Reference) -> Option<Strin
     scanner.out
 }
 
+/// What a [`Token`] is.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum Kind {
+    /// A name or a number, escapes decoded in `text`.
+    Ident,
+    /// A string, quotes and escapes taken off in `text`.
+    Str,
+    /// Whitespace or a comment.
+    Space,
+    /// Any other character, alone.
+    Other,
+}
+
+/// A piece of a style sheet: `raw` is how it was written.
+pub struct Token {
+    pub kind: Kind,
+    pub raw: String,
+    pub text: String,
+}
+
+/// `css` cut into tokens that put back together (`raw`s joined) give it.
+pub fn tokenize(css: &str) -> Vec<Token> {
+    let mut scanner = Scanner {
+        rest: css,
+        out: String::new(),
+    };
+    let mut tokens = Vec::new();
+    while scanner.peek().is_some() {
+        tokens.push(scanner.token());
+    }
+    tokens
+}
+
 struct Scanner<'s> {
     rest: &'s str,
     out: String,
@@ -49,6 +82,45 @@ impl<'s> Scanner<'s> {
     /// The text consumed since `start`, a former `rest`.
     fn since(&self, start: &'s str) -> &'s str {
         &start[..start.len() - self.rest.len()]
+    }
+
+    /// The token starting here.
+    fn token(&mut self) -> Token {
+        let start = self.rest;
+        let (kind, text) = self.token_parts();
+        Token {
+            kind,
+            raw: self.since(start).to_string(),
+            text,
+        }
+    }
+
+    fn token_parts(&mut self) -> (Kind, String) {
+        let c = self.peek().unwrap_or_default();
+        let escape = c == '\\' && !self.rest[1..].starts_with('\n');
+        match c {
+            c if c.is_whitespace() => (Kind::Space, self.space()),
+            '/' if self.rest.starts_with("/*") => (Kind::Space, self.comment()),
+            '"' | '\'' => (Kind::Str, self.string()),
+            c if escape || c == '_' || c == '-' || c.is_alphanumeric() => {
+                (Kind::Ident, self.ident())
+            }
+            _ => (
+                Kind::Other,
+                self.bump().map(String::from).unwrap_or_default(),
+            ),
+        }
+    }
+
+    fn space(&mut self) -> String {
+        self.rest = self.rest.trim_start();
+        String::new()
+    }
+
+    fn comment(&mut self) -> String {
+        let end = self.rest[2..].find("*/").map_or(self.rest.len(), |i| i + 4);
+        self.rest = &self.rest[end..];
+        String::new()
     }
 
     fn copy_char(&mut self) {
@@ -205,7 +277,7 @@ impl<'s> Scanner<'s> {
 }
 
 /// `text` safe inside a double-quoted CSS string.
-fn quoted(text: &str) -> String {
+pub fn quoted(text: &str) -> String {
     text.replace('\\', "\\\\").replace('"', "\\\"")
 }
 

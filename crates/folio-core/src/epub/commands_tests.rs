@@ -478,3 +478,29 @@ fn font_without_a_derivable_key_is_dropped() {
 
     assert_eq!(css_of(&bytes), "@font-face{src:none}");
 }
+
+#[test]
+fn same_book_uses_the_same_font_prefix_in_every_chapter() {
+    let style = "<style>@font-face{font-family:Plex;src:none}p{font-family:Plex}</style>";
+    let chapters = ["um.xhtml", "dois.xhtml"].map(|href| {
+        let mut chapter = xhtml(href, "Cap", "<p>a</p>");
+        chapter.content = chapter
+            .content
+            .replace("</head>", &format!("{style}</head>"));
+        chapter
+    });
+    let env = TestEnv::new();
+    let workspace = env.open_workspace();
+    let bytes = epub(&Book {
+        chapters: chapters.into(),
+        ..Book::default()
+    });
+    let id = book(&workspace, "Livro.epub", &bytes);
+
+    let first = workspace.epub_chapter(id, 1).unwrap().css;
+    let second = workspace.epub_chapter(id, 2).unwrap().css;
+
+    let family = format!("\"folio-book-{}-Plex\"", &id.simple().to_string()[24..]);
+    let expected = format!("@font-face{{font-family:{family};src:none}}p{{font-family:{family}}}");
+    assert_eq!((first, second), (expected.clone(), expected));
+}
