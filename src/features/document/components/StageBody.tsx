@@ -1,8 +1,6 @@
 import { lazy, Suspense } from 'react'
 import { errorMessage } from '@/lib/i18n/errors'
-import { hasSystemFileActions } from '@/lib/platform'
 import { useTranslation } from 'react-i18next'
-import { Button } from '@/components/ui/button'
 import { ImageDisplay } from '@/features/image/ImageDisplay'
 import type { Pages } from '../paged/types'
 import type { DocumentActions, DocumentFormat, Reading, StageContent } from '../types'
@@ -11,6 +9,7 @@ import { useDelayedFlag } from '../useDelayedFlag'
 import { MarkdownDisplay } from './MarkdownDisplay'
 import { Page } from './Page'
 import { PasswordPrompt } from './PasswordPrompt'
+import { showInFolderAction } from './showInFolderAction'
 import { StageFailed } from './StageFailed'
 import { StageMessage } from './StageMessage'
 import { TextDisplay } from './TextDisplay'
@@ -36,7 +35,7 @@ type StageBodyProps = {
 export function StageBody({ content, format, zoom, onZoom, wholePage, reading, onPages, actions }: StageBodyProps) {
   const { t } = useTranslation()
   const showLoading = useDelayedFlag(content.status === 'loading', LOADING_DELAY_MS)
-  const showInFolder = hasSystemFileActions() ? <Button onClick={actions.onShowInFolder}>{t('document.showInFolder')}</Button> : null
+  const showInFolder = showInFolderAction(actions.onShowInFolder)
   const invalidMessage = <StageMessage actions={showInFolder}>{t('document.stage.invalid', { format: format.toUpperCase() })}</StageMessage>
   switch (content.status) {
     case 'loading':
@@ -47,6 +46,10 @@ export function StageBody({ content, format, zoom, onZoom, wholePage, reading, o
       return <StageMessage actions={showInFolder}>{t('document.stage.notDisplayable')}</StageMessage>
     case 'tooLarge':
       return <StageMessage actions={showInFolder}>{errorMessage({ kind: 'TooLarge', limit: content.limit })}</StageMessage>
+    case 'sheetTooLarge':
+      return <StageMessage actions={showInFolder}>{errorMessage({ kind: 'SheetTooLarge', maxCells: content.maxCells })}</StageMessage>
+    case 'unsupportedProtection':
+      return <StageMessage actions={showInFolder}>{errorMessage({ kind: 'UnsupportedProtection', id: '' })}</StageMessage>
     case 'imageTooLarge':
       return <StageMessage actions={showInFolder}>{errorMessage({ kind: 'ImageTooLarge', maxMegapixels: content.maxMegapixels })}</StageMessage>
     case 'image':

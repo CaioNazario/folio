@@ -7,8 +7,8 @@ export const POLL_MS = 1000
 
 // The rows store of an open table, re-rendering on every answer. While the
 // counting runs it asks for the count every second.
-export function useTableRows(id: string, initial: TableRows, onChanged: () => void): RowStore {
-  const [store] = useState(() => new RowStore(id, initial))
+export function useTableRows(id: string, initial: TableRows, onChanged: () => void, sheet?: number): RowStore {
+  const [store] = useState(() => new RowStore(id, initial, sheet))
   useEffect(() => {
     store.setOnChanged(onChanged)
   }, [store, onChanged])

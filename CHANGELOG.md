@@ -14,6 +14,7 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 - Pinned CSV and TSV files show a spreadsheet icon in Favorites, and pinned images an image icon.
 - Recognize XLSX, ODS, EPUB and RTF files: they appear in the sidebar, search and inbox, flagged invalid when the content does not match and protected when encrypted or DRM-locked; opening them comes next.
 - Open RTF documents in the reader, and preview them from the Inbox: headings, paragraphs, bold and italic, lists, tables, PNG and JPEG images and links show like a Markdown document, text in any codepage reads correctly, and reading resumes where you stopped. Properties show the title, author, subject, keywords and dates saved in the file.
+- Open XLSX and ODS spreadsheets: one sheet at a time with tabs under the grid (click, Ctrl + Page Down/Up, arrow keys), row numbers as in the spreadsheet, numbers, dates, times and booleans shown in your language, errors dimmed, the header choice per sheet, and reading resumes at the sheet and row where you stopped. Password-protected XLSX asks for the password; sheets above 5 million cells and password-protected ODS say so instead of opening. Properties list the sheets.
 
 ### Changed
 

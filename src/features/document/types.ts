@@ -40,7 +40,11 @@ export type StageContent =
   | { status: 'image'; bytes: ArrayBuffer; width: number | null; height: number | null }
   /** Above the pixel limit the core opens, in megapixels. */
   | { status: 'imageTooLarge'; maxMegapixels: number }
-  /** A protected DOCX: the core needs the password; `wrong` after one was rejected. */
+  /** A spreadsheet above the cell limit as a whole (an ODS): no sheet opens. */
+  | { status: 'sheetTooLarge'; maxCells: number }
+  /** A password-protected ODS, which the core cannot decrypt. */
+  | { status: 'unsupportedProtection' }
+  /** A protected DOCX or XLSX: the core needs the password; `wrong` after one was rejected. */
   | { status: 'password'; wrong: boolean }
   | { status: 'invalid' }
   /** A CSV or TSV, opened in the core (specs/12-tabelas.md). */

@@ -17,12 +17,15 @@ export class RowStore {
   /** Runs when the file changed on disk. */
   private onChanged: () => void = () => {}
   private readonly id: string
+  /** The sheet of a spreadsheet; every request names it, so a late answer of another sheet cannot swap the loaded one. */
+  private readonly sheet: number | undefined
   private readonly chunks: Chunks
   private readonly asked = new Set<number>()
   private readonly listeners = new Set<() => void>()
 
-  constructor(id: string, initial: TableRows) {
+  constructor(id: string, initial: TableRows, sheet?: number) {
     this.id = id
+    this.sheet = sheet
     this.chunks = seedChunks(initial)
     this.progress = progressOf(initial)
     this.columnsSeen = widest(initial.rows)
@@ -53,7 +56,7 @@ export class RowStore {
 
   // One row is enough: every answer carries the count so far.
   poll() {
-    tableRows(this.id, 0, 1).then((answer) => this.merge(answer), (error: unknown) => this.fail(error))
+    tableRows(this.id, 0, 1, this.sheet).then((answer) => this.merge(answer), (error: unknown) => this.fail(error))
   }
 
   // Asks for the rows of the chunk `index` it does not hold yet; a partial
@@ -61,7 +64,7 @@ export class RowStore {
   private fetch(index: number) {
     this.asked.add(index)
     const held = this.chunks.get(index)?.rows ?? []
-    tableRows(this.id, index * CHUNK + held.length, CHUNK - held.length)
+    tableRows(this.id, index * CHUNK + held.length, CHUNK - held.length, this.sheet)
       .then((answer) => this.accept(index, held, answer), (error: unknown) => this.fail(error))
       .finally(() => this.continue(index))
   }

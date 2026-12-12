@@ -7,6 +7,7 @@ import { usePinchZoom } from '../usePinchZoom'
 import type { ReaderState } from '../useReaderState'
 import type { FullscreenBars } from '../useFullscreenBars'
 import { imageSize } from '../documentData'
+import { showInFolderAction } from './showInFolderAction'
 import { TableDisplay } from '@/features/table/TableDisplay'
 import { StageBody } from './StageBody'
 import { StageToolbar } from './StageToolbar'
@@ -47,7 +48,7 @@ export function Stage({ content, format, reading, reader, actions, bars }: Stage
         )}
       >
         {content.status === 'table' ? (
-          <TableDisplay id={content.id} info={content.info} reader={reader} reading={reading} onReload={actions.onRetry} />
+          <TableDisplay id={content.id} info={content.info} reader={reader} reading={reading} onReload={actions.onRetry} showInFolder={showInFolderAction(actions.onShowInFolder)} />
         ) : (
           <ReadingArea {...{ content, format, reading, reader, actions, bars, pages, area, onPages }} />
         )}

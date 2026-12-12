@@ -12,7 +12,7 @@ export type PropertyRow = { label: string; value: string; mono: boolean }
 
 type Formatter = ReturnType<typeof useFormat>
 
-const KNOWN_EXTRA = ['creator', 'producer', 'version', 'comments', 'revision', 'camera', 'columns', 'separator', 'encoding', 'header', 'rows'] as const
+const KNOWN_EXTRA = ['creator', 'producer', 'version', 'comments', 'revision', 'camera', 'columns', 'separator', 'encoding', 'header', 'rows', 'sheets'] as const
 type KnownExtra = (typeof KNOWN_EXTRA)[number]
 
 function row(label: string, value: string | null, mono = false): PropertyRow | null {
@@ -73,7 +73,7 @@ function extraLabel(key: string, t: TFunction): string {
   return known ? t(`document.propertiesDialog.extra.${key as KnownExtra}`) : key
 }
 
-const TABLE_KEYS = ['columns', 'separator', 'encoding', 'header', 'rows']
+const TABLE_KEYS = ['columns', 'separator', 'encoding', 'header', 'rows', 'sheets']
 
 // The table fields of a CSV (specs/12-tabelas.md, "Metadados"): the counts are
 // formatted and the enums and the flag are translated.

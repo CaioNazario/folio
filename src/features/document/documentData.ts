@@ -8,7 +8,7 @@ import { getDocumentBytes, getMarkdownContent, getTextContent } from './api'
 import type { DocumentFormat, OpenDocument, StageContent } from './types'
 
 // Recognized formats whose display comes in a later step (specs 12 and 14).
-const NOT_DISPLAYABLE: ReadonlySet<DocumentFormat> = new Set(['xlsx', 'ods', 'epub'])
+const NOT_DISPLAYABLE: ReadonlySet<DocumentFormat> = new Set(['epub'])
 
 export function toOpenDocument({ document, folders, derived, conversionTargets, position, width, height }: DocumentView): OpenDocument {
   const { id, name, format, valid } = document
@@ -22,6 +22,8 @@ export function failedContent(error: unknown): StageContent {
   if (error.kind === 'InvalidDocument') return { status: 'invalid' }
   if (error.kind === 'TooLarge') return { status: 'tooLarge', limit: error.limit }
   if (error.kind === 'ImageTooLarge') return { status: 'imageTooLarge', maxMegapixels: error.maxMegapixels }
+  if (error.kind === 'SheetTooLarge') return { status: 'sheetTooLarge', maxCells: error.maxCells }
+  if (error.kind === 'UnsupportedProtection') return { status: 'unsupportedProtection' }
   if (error.kind === 'PasswordRequired') return { status: 'password', wrong: false }
   if (error.kind === 'WrongPassword') return { status: 'password', wrong: true }
   return { status: 'failed' }
@@ -33,7 +35,7 @@ export type ContentSource = {
   markdown: () => Promise<MarkdownContent>
   bytes: (password: string | null) => Promise<ArrayBuffer>
   /** Only the workspace has tables: the inbox shows no CSV. */
-  table?: () => Promise<{ id: string; info: TableInfo }>
+  table?: (password: string | null) => Promise<{ id: string; info: TableInfo }>
 }
 
 // A document of the workspace, by id.
@@ -41,7 +43,7 @@ export const workspaceSource = (id: string): ContentSource => ({
   text: () => getTextContent(id),
   markdown: () => getMarkdownContent(id),
   bytes: (password) => getDocumentBytes(id, password),
-  table: async () => ({ id, info: await openTable(id) }),
+  table: async (password) => ({ id, info: await openTable(id, { password }) }),
 })
 
 // The stage content for an opened document, by format. `password` opens a
@@ -53,7 +55,7 @@ export async function loadContent(
 ): Promise<StageContent> {
   if (!document.valid) return { status: 'invalid' }
   if (NOT_DISPLAYABLE.has(document.format)) return { status: 'notDisplayable' }
-  if (document.format === 'csv') return tableContent(source)
+  if (isTable(document.format)) return tableContent(source, password)
   try {
     if (document.format === 'txt') return { status: 'text', ...(await source.text()) }
     // The core turns an RTF into the same HTML as the MD (specs/15-rtf.md).
@@ -66,11 +68,13 @@ export async function loadContent(
   }
 }
 
-// A CSV opens in the core; a source without tables (the inbox) cannot show one.
-async function tableContent({ table }: ContentSource): Promise<StageContent> {
+const isTable = (format: DocumentFormat) => format === 'csv' || format === 'xlsx' || format === 'ods'
+
+// A table opens in the core, with the password of a protected XLSX; a source without tables (the inbox) cannot show one.
+async function tableContent({ table }: ContentSource, password: string | null): Promise<StageContent> {
   if (!table) return { status: 'notDisplayable' }
   try {
-    return { status: 'table', ...(await table()) }
+    return { status: 'table', ...(await table(password)) }
   } catch (error) {
     return failedContent(error)
   }

@@ -1,3 +1,4 @@
+import type { TableInfo } from '@/lib/bindings/TableInfo'
 import { expect, it, vi } from 'vitest'
 import { failedContent, loadContent, type ContentSource } from './documentData'
 
@@ -58,4 +59,18 @@ it('opens a csv through the table of its source', async () => {
 it('shows a failed stage when the table cannot be opened', async () => {
   const content = { ...source(), table: vi.fn().mockRejectedValue({ kind: 'ReadFailed', id: 'd1' }) }
   expect(await loadContent({ format: 'csv', valid: true }, content)).toEqual({ status: 'failed' })
+})
+
+it('opens xlsx and ods in the table view, with the password of a protected one', async () => {
+  for (const format of ['xlsx', 'ods'] as const) {
+    const info = { sheet: 1 } as TableInfo
+    const content = { ...source(), table: vi.fn().mockResolvedValue({ id: 'd1', info }) }
+    expect(await loadContent({ format, valid: true }, content, 'segredo')).toEqual({ status: 'table', id: 'd1', info })
+    expect(content.table).toHaveBeenCalledWith('segredo')
+  }
+})
+
+it('turns the spreadsheet errors into their stage states', () => {
+  expect(failedContent({ kind: 'SheetTooLarge', maxCells: 5_000_000 })).toEqual({ status: 'sheetTooLarge', maxCells: 5_000_000 })
+  expect(failedContent({ kind: 'UnsupportedProtection', id: 'd1' })).toEqual({ status: 'unsupportedProtection' })
 })
