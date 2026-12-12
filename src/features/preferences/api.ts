@@ -40,3 +40,7 @@ export function saveLanguage(language: Language): Promise<void> {
 export function saveTheme(theme: Theme): Promise<void> {
   return invoke('set_theme', { theme })
 }
+
+export function saveEpubReading(reading: EpubReading): Promise<void> {
+  return invoke('set_epub_reading', { reading })
+}

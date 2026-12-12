@@ -21,6 +21,8 @@ export type ChapterView = {
 
 type ViewOptions = {
   paginated: boolean
+  /** A fixed-layout chapter: one page, drawn by the stage's scale. */
+  fixed: boolean
   mounted: Mounted | null
   geometry: Geometry
   layout: number
@@ -46,6 +48,12 @@ function layoutPaged({ mounted, geometry, want, report }: ViewOptions, set: (vie
   report(page / pages)
 }
 
+// A fixed page is the whole chapter: nothing to paginate; the position is its start.
+function layoutFixed({ report }: ViewOptions, set: (view: { page: number; pages: number }) => void) {
+  set({ page: 0, pages: 1 })
+  report(0)
+}
+
 function layoutScrolled({ mounted, scroller, want }: ViewOptions) {
   const target = want.get()
   if (!mounted || !scroller) return
@@ -58,7 +66,11 @@ function useApply(options: ViewOptions, set: (view: { page: number; pages: numbe
   useLayoutEffect(() => {
     latest.current = options
   })
-  return useCallback(() => (latest.current.paginated ? layoutPaged(latest.current, set) : layoutScrolled(latest.current)), [set])
+  return useCallback(() => {
+    const options = latest.current
+    if (options.fixed) return layoutFixed(options, set)
+    return options.paginated ? layoutPaged(options, set) : layoutScrolled(options)
+  }, [set])
 }
 
 function pagedMove(view: { page: number; pages: number }, move: PageMove, options: ViewOptions): Edge | null {
@@ -67,6 +79,12 @@ function pagedMove(view: { page: number; pages: number }, move: PageMove, option
   if (target < 0) return 'previous'
   options.want.set({ kind: 'fraction', fraction: target / view.pages })
   return null
+}
+
+// One page per chapter: turning goes to the neighbour chapter.
+function fixedMove(move: PageMove): Edge | null {
+  if (move === 'next') return 'next'
+  return move === 'previous' ? 'previous' : null
 }
 
 function scrolledMove(scroller: HTMLElement | null, move: PageMove): Edge | null {
@@ -81,8 +99,9 @@ function scrolledMove(scroller: HTMLElement | null, move: PageMove): Edge | null
 export function useChapterView(options: ViewOptions): ChapterView {
   const [view, setView] = useState({ page: 0, pages: 1 })
   const apply = useApply(options, useCallback((next: typeof view) => setView((now) => (now.page === next.page && now.pages === next.pages ? now : next)), []))
-  useLayoutEffect(apply, [apply, options.mounted, options.geometry, options.layout, options.paginated])
+  useLayoutEffect(apply, [apply, options.mounted, options.geometry, options.layout, options.paginated, options.fixed])
   const move = (value: PageMove): Edge | null => {
+    if (options.fixed) return fixedMove(value)
     if (!options.paginated) return scrolledMove(options.scroller, value)
     const edge = pagedMove(view, value, options)
     if (!edge) apply()

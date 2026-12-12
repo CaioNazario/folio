@@ -6,35 +6,44 @@ import type { EpubBook } from '@/lib/bindings/EpubBook'
 import { cn } from '@/lib/utils'
 import { ChapterButton } from './ChapterButtons'
 import { scrollFraction } from './scrolledView'
+import { stageStyle } from './stageStyle'
 import { useChapterClicks } from './useChapterClicks'
 import type { EpubReader } from './useEpubReader'
+import { useSwipe } from './useSwipe'
 
 const LOADING_DELAY_MS = 300
 
-type EpubPageProps = { epub: EpubReader; book: EpubBook; fullscreen: boolean }
+// The Folio's page frame around a reflowable chapter (Design/specs/17-epub.md, "Página").
+function pageLook(dark: boolean, fullscreen: boolean): string {
+  const frame = fullscreen ? 'size-full' : 'h-[97%] w-[97%] rounded-7 border border-paper-edge shadow-page'
+  return cn('overflow-hidden', dark ? 'bg-surf-2' : 'bg-paper', frame, 'drawer:size-full drawer:rounded-none drawer:border-0')
+}
+
+type EpubPageProps = { epub: EpubReader; book: EpubBook; fullscreen: boolean; zoom: number }
 
 // The page of the book: the Folio's frame, with the chapter's shadow host in a
 // container that clips what the book draws outside it (`contain: layout paint`,
 // specs/14-epub.md, S11).
-export function EpubPage({ epub, book, fullscreen }: EpubPageProps) {
+export function EpubPage({ epub, book, fullscreen, zoom }: EpubPageProps) {
   const { t } = useTranslation()
-  const { settings, session, loaded, geometry, navigation, mount } = epub
+  const { settings, session, loaded, geometry, navigation, mount, frame, page } = epub
   const { page: onPage, stage: onStage, host: onHost } = mount
-  const paginated = settings.reading.flow === 'paginated'
+  const fixed = page !== null
+  const paginated = settings.reading.flow === 'paginated' && !fixed
   const failed = loaded !== null && loaded.data === null
   const waiting = useDelayedFlag(epub.loading, LOADING_DELAY_MS) || loaded === null
   const buttons = { chapter: session.chapter, total: book.chapters.length, toc: book.toc }
-  const onClick = useChapterClicks(navigation, paginated)
+  const onClick = useChapterClicks(navigation, paginated || fixed)
+  const swipe = useSwipe(navigation.turn, paginated || fixed)
   return (
     <div className="flex min-h-0 flex-1 items-center justify-center overflow-hidden">
       <div
         ref={onPage}
         onClick={onClick}
+        {...swipe}
         className={cn(
-          'flex flex-col items-center overflow-hidden',
-          settings.dark ? 'bg-surf-2' : 'bg-paper',
-          fullscreen ? 'size-full' : 'h-[97%] w-[97%] rounded-7 border border-paper-edge shadow-page',
-          'drawer:size-full drawer:rounded-none drawer:border-0',
+          'flex flex-col items-center',
+          fixed ? 'size-full items-start overflow-auto bg-surf-1' : pageLook(settings.dark, fullscreen),
         )}
       >
         {waiting && <StageMessage>{t('document.stage.loading')}</StageMessage>}
@@ -43,13 +52,13 @@ export function EpubPage({ epub, book, fullscreen }: EpubPageProps) {
         )}
         <div
           ref={onStage}
-          onScroll={paginated ? undefined : (event) => epub.view.scrolled(scrollFraction(event.currentTarget))}
-          style={paginated ? { width: geometry.width, height: geometry.height, marginBlock: 'auto' } : undefined}
-          className={cn('epub-stage', paginated ? 'overflow-hidden' : 'size-full overflow-y-auto', (failed || waiting) && 'hidden')}
+          onScroll={paginated || fixed ? undefined : (event) => epub.view.scrolled(scrollFraction(event.currentTarget))}
+          style={stageStyle({ page, frame, zoom, paginated, geometry })}
+          className={cn('epub-stage', paginated || fixed ? 'overflow-hidden' : 'size-full overflow-y-auto', (failed || waiting) && 'hidden')}
         >
-          {!paginated && <ChapterButton direction="previous" {...buttons} onClick={navigation.previous} />}
+          {!paginated && !fixed && <ChapterButton direction="previous" {...buttons} onClick={navigation.previous} />}
           <div ref={onHost} className="epub-host" />
-          {!paginated && <ChapterButton direction="next" {...buttons} onClick={navigation.next} />}
+          {!paginated && !fixed && <ChapterButton direction="next" {...buttons} onClick={navigation.next} />}
         </div>
         {failed && !waiting && (
           <div className="flex gap-3">

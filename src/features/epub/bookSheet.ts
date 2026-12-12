@@ -1,10 +1,10 @@
 import type { EpubReading } from '@/lib/bindings/EpubReading'
-import { fontPx, type Geometry } from './geometry'
+import { fontPx, type Geometry, type Size } from './geometry'
 
 /** The class of the element that holds the chapter inside the shadow root. */
 export const BOOK = '.folio-book'
 
-export type SheetOptions = { geometry: Geometry; reading: EpubReading; zoom: number; dark: boolean }
+export type SheetOptions = { geometry: Geometry; reading: EpubReading; zoom: number; dark: boolean; page: Size | null }
 
 const LINE_HEIGHT = { compact: 1.35, normal: 1.6, relaxed: 1.9 }
 const FONT_FAMILY = { book: null, serif: 'var(--font-serif)', sans: 'var(--font-sans)' }
@@ -42,8 +42,14 @@ function baseRules({ geometry, reading, zoom }: SheetOptions): string {
   return `${BOOK} { box-sizing: border-box; width: ${width}px; margin: 0 auto; font-size: ${fontPx(reading, zoom)}px;${columns} }`
 }
 
+// A fixed-layout page is drawn at the size the book declares; the stage scales it.
+function fixedRules({ width, height }: Size): string {
+  return `${BOOK} { box-sizing: border-box; width: ${width}px; height: ${height}px; overflow: hidden; position: relative; }`
+}
+
 // The Folio's sheet, injected after the book's CSS so it wins ties.
 export function bookSheet(options: SheetOptions): string {
-  const { geometry, reading, dark } = options
+  const { geometry, reading, dark, page } = options
+  if (page) return fixedRules(page)
   return [baseRules(options), mediaRules(geometry), colorRules(dark), customRules(reading)].filter(Boolean).join('\n')
 }

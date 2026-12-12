@@ -16,7 +16,7 @@ O capítulo é montado numa **shadow root** dentro do palco, com o CSS do livro 
 
 ### Fixed-layout
 
-- **Uma página por vez**, também quando o livro pede páginas duplas. A página é montada no tamanho que o livro declara (o viewport) e reduzida ou ampliada por `transform: scale` para caber inteira no palco, na largura e na altura, centralizada, sem moldura, sobre o fundo `--surf-1`, como uma imagem (`16-imagem.md`). O encaixe é recalculado quando o palco muda de tamanho. No fullscreen, ocupa a tela.
+- **Uma página por vez**, também quando o livro pede páginas duplas. A página é montada no tamanho que o livro declara (o viewport) e reduzida ou ampliada por `transform: scale` para caber inteira no palco, na largura e na altura, centralizada, sem moldura, sobre o fundo `--surf-1`, como uma imagem (`16-imagem.md`). O encaixe é recalculado quando o palco muda de tamanho. No fullscreen, ocupa a tela. Com o zoom acima de 100%, a página ampliada passa do palco e rola dentro dele.
 - **Zoom e arrastar:** como na imagem (`16-imagem.md`): zoom a partir do encaixe, `Ctrl` + roda e pinça, arrastar quando passa do palco, duplo clique alterna entre o encaixe e 200%.
 - **O livro manda em tudo:** fonte, layout e cores são os do livro, nos dois temas; as opções de leitura não se aplicam (decisão 7).
 - **Livro misto:** cada capítulo usa o seu layout; o palco troca de modo ao passar de um para outro.
@@ -81,7 +81,7 @@ Os do Reader (`specs/07-reader.md`, "Atalhos de teclado"), com:
 | `←`, `Page Up`, `Shift` espaço | Página anterior | Rola uma tela para cima; no início, abre o fim do anterior |
 | `Home` / `End` | Primeira / última página do capítulo | Início / fim do capítulo |
 
-Na paginação, um clique no terço esquerdo ou direito da página vira para trás ou para a frente (sem interferir na seleção de texto: só um clique sem arrasto); no Android, deslizar o dedo vira, e um toque no terço da borda também.
+Na paginação, um clique no terço esquerdo ou direito da página vira para trás ou para a frente (sem interferir na seleção de texto: só um clique sem arrasto); no Android, deslizar um dedo para o lado (pelo menos 50px, mais na horizontal que na vertical) vira, e um toque no terço da borda também.
 
 ## Ícone
 

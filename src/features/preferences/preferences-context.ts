@@ -1,9 +1,11 @@
 import { createContext, useContext } from 'react'
+import type { EpubReading } from '@/lib/bindings/EpubReading'
 import type { Preferences } from '@/lib/bindings/Preferences'
 
 export type PreferencesContextValue = Preferences & {
   setTheme: (theme: Preferences['theme']) => void
   setLanguage: (language: Preferences['language']) => void
+  setEpubReading: (reading: EpubReading) => void
 }
 
 export const PreferencesContext = createContext<PreferencesContextValue | null>(null)

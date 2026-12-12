@@ -25,14 +25,26 @@ function useCloseOnExit(id: string) {
 export function EpubDisplay({ id, book, reader, reading, onLink }: EpubDisplayProps) {
   const epub = useEpubReader({ id, book, zoom: reader.zoom, reading, onLink })
   useCloseOnExit(id)
-  const paginated = epub.settings.reading.flow === 'paginated'
+  const paginated = epub.settings.reading.flow === 'paginated' && epub.page === null
   const page = paginated && epub.loaded?.data ? { current: epub.view.page + 1, total: epub.view.pages } : null
+  const allFixed = book.chapters.every(({ layout }) => layout === 'Fixed')
   return (
     <>
       {!reader.fullscreen && (
-        <EpubToolbar reader={reader} chapter={epub.session.chapter} total={book.chapters.length} page={page} toc={book.toc} onGo={epub.navigation.go} />
+        <EpubToolbar
+          reader={reader}
+          chapter={epub.session.chapter}
+          total={book.chapters.length}
+          page={page}
+          toc={book.toc}
+          allFixed={allFixed}
+          fixed={epub.page !== null}
+          reading={epub.settings.reading}
+          onReading={epub.settings.setReading}
+          onGo={epub.navigation.go}
+        />
       )}
-      <EpubPage epub={epub} book={book} fullscreen={reader.fullscreen} />
+      <EpubPage epub={epub} book={book} fullscreen={reader.fullscreen} zoom={reader.zoom} />
     </>
   )
 }
