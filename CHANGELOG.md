@@ -6,6 +6,7 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 
 ### Added
 
+- Wide tables and spreadsheets with thousands of columns now scroll smoothly: only the columns on screen are drawn.
 - CSV, TSV, JPEG and PNG files are now recognized as documents: they show up in the workspace, the Inbox and the search (with format filters).
 - CSV and TSV files open as a table of any size: the separator and the text encoding are detected, the header row is guessed and can be switched with "First row is header", rows load as you scroll while the count runs in the background, and reading resumes at the row where you stopped. Properties show the columns, separator, encoding and row count.
 - Tables with millions of rows scroll all the way to the last row: above a safe height the scrollbar becomes proportional to the rows.

@@ -1,4 +1,5 @@
 import type { TableCell } from '@/lib/bindings/TableCell'
+import { columnOffsets } from './visibleColumns'
 
 // Geometry of the virtual grid (Design/specs/15-tabela.md, "Palco").
 
@@ -14,6 +15,8 @@ const MAX_COLUMN = 320
 const DEFAULT_COLUMN = 120
 /** Rows whose text sets the column width. */
 const SAMPLE_ROWS = 200
+/** Cells read to size the columns: a wide sheet samples fewer rows. */
+const SAMPLE_CELLS = 100_000
 const CHAR_WIDTH = 7.2
 const CELL_PADDING = 20
 /** Used while the element has no layout yet (first render, tests). */
@@ -43,7 +46,8 @@ const clamp = (value: number, min: number, max: number) => Math.min(max, Math.ma
 
 // The width of each column at 100%: the longest text of the first rows.
 export function columnWidths(names: string[], rows: TableCell[][]): number[] {
-  const sample = rows.slice(0, SAMPLE_ROWS)
+  const sampled = Math.floor(SAMPLE_CELLS / Math.max(1, names.length))
+  const sample = rows.slice(0, Math.max(1, Math.min(SAMPLE_ROWS, sampled)))
   return names.map((name, column) => {
     const longest = sample.reduce((max, row) => Math.max(max, row[column]?.text.length ?? 0), name.length)
     return clamp(longest * CHAR_WIDTH + CELL_PADDING, MIN_COLUMN, MAX_COLUMN)
@@ -61,18 +65,35 @@ export function rowAfterHeaderChange(topRow: number, hasHeader: boolean): number
 }
 
 /** What the cells need to be drawn at the current zoom, in pixels. */
-export type GridLayout = { rowHeight: number; scale: number; widths: number[]; numberWidth: number }
+export type GridLayout = {
+  rowHeight: number
+  scale: number
+  widths: number[]
+  /** Where each column starts, after the row numbers: one more entry than columns, the last is the total. */
+  offsets: number[]
+  numberWidth: number
+}
+
+/** The part of the layout that grows with the columns, so it can be memoized. */
+export type ColumnGeometry = Pick<GridLayout, 'widths' | 'offsets'>
+
+// `widths` are at 100%; one entry per column, unnamed extra columns included.
+export function columnGeometry(widths: number[], columns: number, zoom: number): ColumnGeometry {
+  const sized = Array.from({ length: columns }, (_, column) => Math.round(widthAt(widths, column) * (zoom / 100)))
+  return { widths: sized, offsets: columnOffsets(sized) }
+}
 
 export const isDrawerLayout = () => document.documentElement.dataset.layout === 'drawer'
 
-// `widths` are at 100%; one entry per column, unnamed extra columns included.
-export function gridLayout(widths: number[], columns: number, zoom: number): GridLayout {
+export function gridLayout(geometry: ColumnGeometry, zoom: number): GridLayout {
   const scale = zoom / 100
-  const sized = Array.from({ length: columns }, (_, column) => Math.round(widthAt(widths, column) * scale))
-  return { rowHeight: rowHeight(zoom, isDrawerLayout()), scale, widths: sized, numberWidth: Math.round(NUMBER_WIDTH * scale) }
+  return { ...geometry, rowHeight: rowHeight(zoom, isDrawerLayout()), scale, numberWidth: Math.round(NUMBER_WIDTH * scale) }
 }
 
-export const totalWidth = ({ widths, numberWidth }: GridLayout) => widths.reduce((sum, width) => sum + width, numberWidth)
+/** Width of all the columns, row numbers not included. */
+export const columnsWidth = ({ offsets }: ColumnGeometry) => offsets[offsets.length - 1]
+
+export const totalWidth = (layout: GridLayout) => layout.numberWidth + columnsWidth(layout)
 
 /** The smallest width a dragged column border can give a column. */
 export const MIN_RESIZE = 32

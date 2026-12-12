@@ -1,7 +1,8 @@
 import type { TableCell } from '@/lib/bindings/TableCell'
 import { useFormat } from '@/lib/i18n/useFormat'
 import { CELL, GridCell } from './GridCell'
-import type { GridLayout } from './tableLayout'
+import { ColumnSpacer } from './ColumnSpacer'
+import { type GridLayout, type Range, columnsWidth } from './tableLayout'
 
 type GridRowProps = {
   /** 0-based data row. */
@@ -11,13 +12,15 @@ type GridRowProps = {
   /** Undefined while the chunk with this row has not arrived. */
   cells: TableCell[] | undefined
   layout: GridLayout
+  /** Columns in the DOM; `last` is exclusive. */
+  columns: Range
   /** Distance from the top of the grid, header included. */
   top: number
 }
 
 // A data row: its number, fixed on the left, and its cells. A row not loaded
 // yet is an empty band, without a spinner.
-export function GridRow({ index, number, cells, layout, top }: GridRowProps) {
+export function GridRow({ index, number, cells, layout, columns, top }: GridRowProps) {
   const format = useFormat()
   const { rowHeight, numberWidth, scale } = layout
   const numberStyle = { width: numberWidth, height: rowHeight, lineHeight: `${rowHeight}px`, fontSize: 11 * scale }
@@ -27,10 +30,27 @@ export function GridRow({ index, number, cells, layout, top }: GridRowProps) {
         {format.number(number)}
       </div>
       {cells ? (
-        layout.widths.map((width, column) => <GridCell key={column} cell={cells[column]} width={width} rowHeight={rowHeight} scale={scale} />)
+        <RowCells cells={cells} layout={layout} columns={columns} />
       ) : (
-        <div role="cell" className="border-b border-line-3 bg-surf-2" style={{ width: layout.widths.reduce((sum, width) => sum + width, 0), height: rowHeight }} />
+        <div role="cell" className="border-b border-line-3 bg-surf-2" style={{ width: columnsWidth(layout), height: rowHeight }} />
       )}
     </div>
+  )
+}
+
+type RowCellsProps = { cells: TableCell[]; layout: GridLayout; columns: Range }
+
+// The cells of the columns in the DOM, between the spacers of the others.
+function RowCells({ cells, layout, columns }: RowCellsProps) {
+  const { offsets, widths, rowHeight, scale } = layout
+  const shown = widths.slice(columns.first, columns.last)
+  return (
+    <>
+      <ColumnSpacer width={offsets[columns.first]} />
+      {shown.map((width, offset) => (
+        <GridCell key={columns.first + offset} cell={cells[columns.first + offset]} width={width} rowHeight={rowHeight} scale={scale} />
+      ))}
+      <ColumnSpacer width={columnsWidth(layout) - offsets[columns.last]} />
+    </>
   )
 }
