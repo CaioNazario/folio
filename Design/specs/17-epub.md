@@ -81,7 +81,7 @@ Os do Reader (`specs/07-reader.md`, "Atalhos de teclado"), com:
 | `←`, `Page Up`, `Shift` espaço | Página anterior | Rola uma tela para cima; no início, abre o fim do anterior |
 | `Home` / `End` | Primeira / última página do capítulo | Início / fim do capítulo |
 
-Na paginação, um clique no terço esquerdo ou direito da página vira para trás ou para a frente (sem interferir na seleção de texto: só um clique sem arrasto); no Android, deslizar um dedo para o lado (pelo menos 50px, mais na horizontal que na vertical) vira, e um toque no terço da borda também.
+Na paginação, um clique no terço esquerdo ou direito da página vira para trás ou para a frente (sem interferir na seleção de texto: só um clique sem arrasto); no Android, deslizar um dedo para o lado (pelo menos 50px, mais na horizontal que na vertical) vira, e um toque no terço da borda também. No touchpad, deslizar dois dedos para o lado vira a página: para a esquerda avança, para a direita volta. Vira uma página por gesto, quando o movimento passa de 60px e é mais horizontal que vertical; uma pausa de 250ms entre os eventos encerra o gesto. Só na paginação: no livro de layout fixo, a roda e os dois dedos rolam a página ampliada
 
 ## Ícone
 

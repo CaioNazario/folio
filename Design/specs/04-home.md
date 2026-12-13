@@ -54,7 +54,7 @@ Os cards não têm ação no protótipo. No produto:
   - Ícone `folder` 16px `--icon`, ou o ícone escolhido para o projeto (`03-sidebar.md`, "Ícone de projeto e pasta")
   - Nome (margin-top 12): 13/500
   - Contagem (margin-top 2): Mono 11px `--tx-10`, "{n} documentos"
-- Clique: abre/fecha o projeto na sidebar (não muda de view)
+- Clique: abre/fecha o projeto na sidebar (não muda de view). No layout de gaveta do Android, onde a sidebar não está à vista, abre o projeto e mostra a gaveta com ele aberto
 - Workspace sem projetos: a seção não aparece
 
 ## Responsividade

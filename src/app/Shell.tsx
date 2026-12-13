@@ -8,7 +8,7 @@ import { useHomeConvert } from './useHomeConvert'
 import { DocumentView } from '@/features/document/components/DocumentView'
 import { PropertiesDialog } from '@/features/document/components/PropertiesDialog'
 import { useProperties } from '@/features/document/properties/useProperties'
-import type { DocumentRef } from '@/features/sidebar/types'
+import type { DocumentRef, FolderRef, TreeView } from '@/features/sidebar/types'
 import { useDocument } from '@/features/document/useDocument'
 import { useLinkHandler } from '@/features/document/useLinkHandler'
 import { useReaderState } from '@/features/document/useReaderState'
@@ -32,7 +32,7 @@ import { useTrashArea } from './useTrashArea'
 import { forDocument, useDocumentFiles } from './useDocumentFiles'
 import { useFolderMenu } from './useFolderMenu'
 import { useCopyShortcut } from './useCopyShortcut'
-import { DrawerContext } from '@/components/ui/drawer-context'
+import { type Drawer, DrawerContext } from '@/components/ui/drawer-context'
 import { SidebarSlot } from './SidebarSlot'
 import { TopBar } from './TopBar'
 import { useDrawerLayout } from './useDrawerLayout'
@@ -49,6 +49,17 @@ const SHELL = 'flex h-screen w-full overflow-hidden bg-bg font-sans text-tx-2 an
 // document then takes the whole height (Design/specs/14-fullscreen.md). Above,
 // 8px more, so the bar under the status bar breathes (12-android.md).
 const SYSTEM_BARS = 'android:pt-[calc(env(safe-area-inset-top)+8px)] android:pb-[env(safe-area-inset-bottom)]'
+
+// A project card of the Home toggles the project in the sidebar; with the
+// sidebar in the drawer, out of sight, it opens the project and shows the
+// drawer (Design/specs/04-home.md, "Projetos").
+function projectOpener(drawer: Drawer, tree: TreeView) {
+  if (!drawer.enabled) return tree.toggle
+  return (project: FolderRef) => {
+    tree.openFolder(project.path)
+    drawer.show()
+  }
+}
 
 // Window shell (Design/specs/02-layout.md): sidebar + main area, which
 // anchors the toast over every view. The main area shows the open document,
@@ -97,7 +108,7 @@ export function Shell() {
   const now = new Date()
   const documentMenu = { onRename: files.onRename, onShowInFolder: files.onShowInFolder, onCopyFile: files.onCopyFile, onProperties: ({ id }: DocumentRef) => properties.open(id), onTrash: files.onTrash }
   const actions = { documentMenu, folderMenu: folders.menu, documentDrag: files.drag, onHome: goHome, onImport: importing.pick, onOpenInbox: openInbox, onOpenTrash: view.openTrash, onOpenDocument: openDocument, onTogglePin: sidebar.togglePin }
-  const homeActions = { onSeeAllRecents: view.openRecents, onConvert: homeConvert.picker.start, onImport: importing.pick, onNewProject: () => newProject.start(), onOpenDocument: openDocument, onToggleProject: sidebar.tree.toggle }
+  const homeActions = { onSeeAllRecents: view.openRecents, onConvert: homeConvert.picker.start, onImport: importing.pick, onNewProject: () => newProject.start(), onOpenDocument: openDocument, onToggleProject: projectOpener(drawer, sidebar.tree) }
   const inboxActions = useInboxArea(view, trash.reloadAll)
   const inboxRow = inbox.hidden ? null : { count: inboxCount(inbox.listing), active: view.inbox !== null }
   const homeData = { recents: sidebar.data.recents, projects: sidebar.tree.root.folders }

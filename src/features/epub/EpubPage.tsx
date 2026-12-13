@@ -10,6 +10,7 @@ import { stageStyle } from './stageStyle'
 import { useChapterClicks } from './useChapterClicks'
 import type { EpubReader } from './useEpubReader'
 import { useSwipe } from './useSwipe'
+import { useWheelTurn } from './useWheelTurn'
 
 const LOADING_DELAY_MS = 300
 
@@ -35,12 +36,14 @@ export function EpubPage({ epub, book, fullscreen, zoom }: EpubPageProps) {
   const buttons = { chapter: session.chapter, total: book.chapters.length, toc: book.toc }
   const onClick = useChapterClicks(navigation, paginated || fixed)
   const swipe = useSwipe(navigation.turn, paginated || fixed)
+  const wheel = useWheelTurn(navigation.turn, paginated)
   return (
     <div className="flex min-h-0 flex-1 items-center justify-center overflow-hidden">
       <div
         ref={onPage}
         onClick={onClick}
         {...swipe}
+        {...wheel}
         className={cn(
           'flex flex-col items-center',
           fixed ? 'size-full items-start overflow-auto bg-surf-1' : pageLook(settings.dark, fullscreen),

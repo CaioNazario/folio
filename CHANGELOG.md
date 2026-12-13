@@ -4,12 +4,18 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 
 ## [Unreleased]
 
+### Added
+
+- One-command install on Linux: `curl -fsSL https://raw.githubusercontent.com/CaioNazario/folio/main/install.sh | bash` installs the latest release for the current user, after checking the download against the release's `SHA256SUMS`.
+
 ### Changed
 
 - The home subtitle now reads "Read and convert locally on this device.", which fits the phone as well as the computer.
 - The home list of recent documents is now called "Where you left off", is narrower and centered, and scrolls inside its card, so the home keeps its size however many documents you have opened.
 - On a narrow desktop window, such as one tiled next to another, the sidebar collapses by itself and comes back when the window widens.
 - The margins of the home, the inbox and the trash grow and shrink with the window instead of jumping between two sizes.
+- In paginated EPUBs, swiping two fingers sideways on a touchpad turns the page.
+- On Android, tapping a project card on the home opens the project in the sidebar drawer.
 - On Android, the sidebar drawer follows your finger: swipe right from near the left edge to open it, and left to close it.
 - On Android, the top bar has a little more room below the status bar.
 - Opening and closing a folder in the sidebar now animates: its contents grow and shrink smoothly instead of appearing at once. Hiding and showing the whole sidebar slides with the same motion.
