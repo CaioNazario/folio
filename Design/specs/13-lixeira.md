@@ -16,7 +16,7 @@ Mesmo molde da Entrada: coluna centrada de 880px (`padding: 72px 40px 60px`; na 
 
 - **Cabeçalho:** "Lixeira" em 26px / 600, letter-spacing -0.01em, e à direita o botão "Esvaziar lixeira" na variante Perigo (`06-components.md`), 12.5px `--danger`. O botão só existe com a lixeira cheia.
 - **Subtítulo** (`margin-top: 6px`, 12px `--tx-8`): "Os itens ficam aqui por 30 dias e depois são apagados de vez."
-- **Lista** (`margin-top: 32px`): card de 2px `--line-8`, raio 18, fundo `--surf-2`, uma linha por item, o mais recente em cima. Cada linha, com `padding: 8px 8px 8px 14px` e uma linha de separação de 1px `--line-3`:
+- **Lista** (`margin-top: 32px`): classe `card` (`06-components.md`), uma linha por item, o mais recente em cima. Cada linha, com `padding: 8px 8px 8px 14px` e uma linha de separação de 1px `--line-3`:
   - à esquerda, o chip de formato (`06-components.md`) de um documento, ou o ícone Lucide `folder` 15px `--icon` de uma pasta ou projeto;
   - o nome, 13px `--tx-2`, truncado;
   - "de {caminho}" em 12px `--tx-8`, o caminho da pasta onde estava ("de Faculdade/TCC"); na raiz, "da raiz do workspace"; um arquivo da Entrada, "da Entrada";

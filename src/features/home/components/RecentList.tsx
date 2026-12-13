@@ -16,7 +16,7 @@ export function RecentList({ recents, now, onOpenDocument, scrolls = false }: Re
   const meta = (item: RecentItem) =>
     item.project ? t('home.recentMeta', { project: item.project, size: format.size(item.size) }) : format.size(item.size)
   return (
-    <ul className={`mt-3 rounded-18 border-2 border-line-8 ${scrolls ? SCROLLS : 'overflow-hidden'}`}>
+    <ul className={`card mt-3 ${scrolls ? SCROLLS : 'overflow-hidden'}`}>
       {recents.map((item) => (
         <li key={item.id} className="border-b border-line-3 last:border-b-0">
           <button

@@ -9,7 +9,7 @@
 ## Ações rápidas
 Grid de 3 colunas iguais, gap 10, margin-top 32.
 
-**Card de ação:** padding 14, borda 2px `--line-8` (o protótipo usa 1px `--line-4`, que some no tema escuro), raio 18, fundo `--surf-2`, cursor pointer. Hover: borda `--line-9`.
+**Card de ação:** o card de `06-components.md` (classe `card`, padding 14), cursor pointer. Hover: a sombra cresce.
 - Linha do título: flex, gap 9, 13/500. Ícone 15px `--icon`
 - Descrição: margin-top 3, 12px, `--tx-8`
 
@@ -38,7 +38,7 @@ Os cards não têm ação no protótipo. No produto:
 - Cabeçalho (margin-top 40): flex, `align-items: baseline`, `space-between`
   - Rótulo "Onde você parou" (em inglês, "Where you left off"): 11/600, uppercase, 0.04em, `--tx-9`
   - "Ver tudo": 12px `--tx-8`, cursor pointer. Abre na área principal a view "Recentes": o mesmo container da Home, o título "Recentes" (26px / 600) e a lista abaixo, com todos os recentes que o core guarda (até 100, `specs/06-busca-favoritos-recentes.md`), do mais recente para o mais antigo. Sem recentes: "Os documentos que você abrir aparecem aqui." O logo volta para a Home.
-- Lista (margin-top 12): borda 2px `--line-8`, raio 18. **Rola por dentro:** altura máxima de 248px (cerca de cinco linhas e meia; a linha cortada mostra que há mais), `overflow-y: auto` e `overscroll-behavior: contain`, para que chegar ao fim da lista não role a Home. A lista da view "Recentes" não tem altura máxima: rola com a página
+- Lista (margin-top 12): classe `card`. **Rola por dentro:** altura máxima de 248px (cerca de cinco linhas e meia; a linha cortada mostra que há mais), `overflow-y: auto` e `overscroll-behavior: contain`, para que chegar ao fim da lista não role a Home. A lista da view "Recentes" não tem altura máxima: rola com a página
 - Linha: flex, gap 12, `padding: 12px 14px`, `border-bottom: 1px solid --line-3`, fundo `--surf-2`. Hover: `--hover-2`
   - Nome 13px
   - Meta 12px `--tx-8` ("Faculdade · 42 KB")

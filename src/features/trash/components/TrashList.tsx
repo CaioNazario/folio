@@ -9,7 +9,7 @@ type TrashListProps = { items: TrashItem[]; now: Date; onRestore: (item: TrashIt
 export function TrashList({ items, now, onRestore }: TrashListProps) {
   const { t } = useTranslation()
   return (
-    <ul aria-label={t('trash.title')} className="mt-8 overflow-hidden rounded-18 border-2 border-line-8">
+    <ul aria-label={t('trash.title')} className="card mt-8 overflow-hidden">
       {items.map((item) => (
         <TrashRow key={item.id} item={item} now={now} onRestore={onRestore} />
       ))}

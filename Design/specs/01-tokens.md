@@ -2,24 +2,27 @@
 
 Todos os tokens são CSS custom properties aplicadas no elemento raiz via `data-theme="dark" | "light"`. Dark é o padrão.
 
+**Tema claro:** inspirado na paleta Catppuccin Latte (MIT): fundo cinza-lavanda (`#eff1f5`), sidebar um tom abaixo (`#e6e9ef`), cards brancos, texto grafite azulado (`#4c4f69`) e o azul `#1e66f5` como acento (links, foco, item selecionado). Só as cores vêm de lá; o nome e a marca não.
+
 ## Cores
 
 ### Superfícies e linhas
 | Token | Dark | Light | Uso |
 |---|---|---|---|
-| --bg | #000000 | #ffffff | Fundo do app, sidebar e área principal |
-| --surf-1 | #0a0a0a | #f3f2ef | Campo de busca, fundo do palco do leitor |
-| --surf-2 | #0d0d0d | #f6f5f2 | Botões, cards, linhas da lista da home, toolbar do palco, grupo do tema |
-| --surf-4 | #1a1a1a | #eae8e3 | Borda direita da sidebar, borda da busca, fundo do arquivo selecionado, badge de versão, chip de formato, segmento de tema ativo |
+| --bg | #000000 | #eff1f5 | Fundo do app, sidebar e área principal |
+| --surf-1 | #0a0a0a | #e6e9ef | Campo de busca, fundo do palco do leitor |
+| --surf-2 | #111113 | #ffffff | Botões, cards, linhas da lista da home, toolbar do palco, grupo do tema |
+| --surf-4 | #1a1a1a | #dce0e8 | Borda direita da sidebar, borda da busca, fundo do arquivo selecionado, badge de versão, chip de formato, segmento de tema ativo |
 | --pop | #141414 | #ffffff | Dropdowns, toast, botão de fullscreen |
-| --hover | #101010 | #ecebe7 | Hover das linhas da sidebar |
-| --hover-2 | #151515 | #eeece8 | Hover das linhas da lista da home |
-| --hover-3 | #1e1e1e | #ecebe7 | Hover de itens de menu e do botão de fullscreen |
-| --line-1 | #121212 | #e6e4df | Borda inferior do header da sidebar, borda superior do rodapé |
-| --line-2 | #161616 | #e8e6e1 | Divisor entre Favoritos e Projetos |
-| --line-3 | #1c1c1c | #e4e2dd | Guia da árvore, bordas do cabeçalho do doc e da toolbar, divisores da lista, hover de botões |
-| --line-4 | #212121 | #dedcd6 | Borda do palco |
-| --line-8 | #303030 | #c9c6bf | Bordas de 2px de cards e listas (Home, Entrada, escolha do workspace): o protótipo usa `--line-4` em 1px, que some no tema escuro |
+| --hover | #101010 | #dce0e8 | Hover das linhas da sidebar |
+| --hover-2 | #18181b | #f2f3f7 | Hover das linhas da lista da home |
+| --hover-3 | #1e1e1e | #e6e9ef | Hover de itens de menu e do botão de fullscreen |
+| --line-1 | #121212 | #dce0e8 | Borda inferior do header da sidebar, borda superior do rodapé |
+| --line-2 | #161616 | #dce0e8 | Divisor entre Favoritos e Projetos |
+| --line-3 | #1c1c1c | #e3e6ec | Guia da árvore, bordas do cabeçalho do doc e da toolbar, divisores da lista, hover de botões |
+| --line-4 | #212121 | #ccd0da | Borda do palco |
+| --line-8 | #303030 | #ccd0da | Bordas fortes que ainda restam (campos, divisores marcados). Cards e listas usam `--card-line` |
+| --card-line | rgba(255,255,255,.07) | rgba(76,79,105,.08) | Borda fina (1px) de cards e listas (Home, Entrada, Lixeira, escolha do workspace) |
 | --inbox-badge | #6fb3a8 | #6fb3a8 | Fundo do badge da contagem da Entrada |
 | --on-tint | #000000 | #000000 | Texto sobre cor: número do badge da Entrada |
 | --fmt-pdf | #ff6b61 | #e0261b | Chip de formato: PDF |
@@ -33,37 +36,37 @@ Todos os tokens são CSS custom properties aplicadas no elemento raiz via `data-
 | --fmt-txt | #a7adb5 | #6b7280 | Chip de formato: TXT |
 | --fmt-jpeg | #ff7ab8 | #d6338a | Chip de formato: JPEG |
 | --fmt-png | #d98af0 | #b03fcf | Chip de formato: PNG |
-| --line-5 | #242424 | #dedcd6 | Fundo do avatar |
-| --line-6 | #282828 | #d6d4ce | Borda de botões, do grupo de tema e do botão fullscreen |
-| --line-9 | #3a3a3a | #b7b4ac | Borda em hover (botões e cards) |
-| --bar | #2e2e2e | #cbc8c1 | Borda de dropdowns e toast, divisor interno de dropdown, thumb da scrollbar |
-| --bar-hover | #454545 | #a9a59d | Hover do thumb da scrollbar |
-| --avatar-tx | #a9b0b8 | #5f636a | Letra do avatar |
+| --line-5 | #242424 | #ccd0da | Fundo do avatar |
+| --line-6 | #282828 | #c5c9d4 | Borda de botões, do grupo de tema e do botão fullscreen |
+| --line-9 | #3a3a3a | #acb0be | Borda em hover (botões e cards) |
+| --bar | #2e2e2e | #bcc0cc | Borda de dropdowns e toast, divisor interno de dropdown, thumb da scrollbar |
+| --bar-hover | #454545 | #9ca0b0 | Hover do thumb da scrollbar |
+| --avatar-tx | #a9b0b8 | #5c5f77 | Letra do avatar |
 
 ### Texto
 | Token | Dark | Light | Uso |
 |---|---|---|---|
-| --tx-1 | #ffffff | #16171a | Texto primário (nomes, títulos, contagens) |
-| --tx-2 | #e6e8ea | #1b1c20 | Cor base do app, texto do botão "Converter" |
-| --tx-3 | #c3c8ce | #3a3d43 | Ícones de botões (⋮, fullscreen) |
-| --tx-4 | #b9bfc6 | #44474d | Item atual do breadcrumb |
-| --tx-5 | #afafaf | #67696e | Rótulos de seção da sidebar, ícones de favoritos, texto da toolbar do palco |
-| --tx-6 | #9aa1a9 | #67696e | Breadcrumb |
-| --tx-7 | #8b9299 | #6d7075 | Subtítulo da home, chevron do "Converter" |
-| --tx-8 | #7d848c | #74777c | Descrições, metadados, "Converter para", pin inativo |
-| --tx-9 | #6b727b | #7f8288 | Rótulos de seção da home, nota de rodapé do dropdown |
-| --tx-10 | #5f666f | #8a8d92 | Texto vazio de favoritos, contagens mono da home, segmento de tema inativo |
+| --tx-1 | #ffffff | #4c4f69 | Texto primário (nomes, títulos, contagens) |
+| --tx-2 | #e6e8ea | #4c4f69 | Cor base do app, texto do botão "Converter" |
+| --tx-3 | #c3c8ce | #5c5f77 | Ícones de botões (⋮, fullscreen) |
+| --tx-4 | #b9bfc6 | #5c5f77 | Item atual do breadcrumb |
+| --tx-5 | #afafaf | #6c6f85 | Rótulos de seção da sidebar, ícones de favoritos, texto da toolbar do palco |
+| --tx-6 | #9aa1a9 | #6c6f85 | Breadcrumb |
+| --tx-7 | #8b9299 | #6c6f85 | Subtítulo da home, chevron do "Converter" |
+| --tx-8 | #7d848c | #6c6f85 | Descrições, metadados, "Converter para", pin inativo |
+| --tx-9 | #6b727b | #6c6f85 | Rótulos de seção da home, nota de rodapé do dropdown |
+| --tx-10 | #5f666f | #7c7f93 | Texto vazio de favoritos, contagens mono da home, segmento de tema inativo |
 
 ### Accent e semânticas
 | Token | Dark | Light | Uso |
 |---|---|---|---|
-| --accent | #ffffff | #16171a | Links, hover do pin |
-| --accent-2 | #e6e6e6 | #000000 | Hover de links |
-| --nav-accent | #ffffff | #16171a | Barra do arquivo selecionado, pasta aberta, pin ativo, ícone do tema ativo |
-| --plus | #ffffff | #16171a | Ícone "+" do botão Importar |
-| --icon | #787f88 | #7a7d83 | Ícones de cards, pasta fechada |
-| --success | #6fbf86 | #2e7d47 | Ponto do toast de sucesso. O protótipo usa `--teal` (#6fb3a8 / #2c7a6e); o verde deixa o sucesso mais claro |
-| --danger | #c98b7f | #a33b2c | "Mover para lixeira", ponto do toast de erro |
+| --accent | #ffffff | #1e66f5 | Links, hover do pin |
+| --accent-2 | #e6e6e6 | #1754d1 | Hover de links |
+| --nav-accent | #ffffff | #1e66f5 | Barra do arquivo selecionado, pasta aberta, pin ativo, ícone do tema ativo |
+| --plus | #ffffff | #4c4f69 | Ícone "+" do botão Importar |
+| --icon | #787f88 | #7c7f93 | Ícones de cards, pasta fechada |
+| --success | #6fbf86 | #40a02b | Ponto do toast de sucesso. O protótipo usa `--teal` (#6fb3a8 / #2c7a6e); o verde deixa o sucesso mais claro |
+| --danger | #c98b7f | #d20f39 | "Mover para lixeira", ponto do toast de erro |
 
 ### Página (papel)
 | Token | Dark | Light | Uso |
@@ -73,7 +76,7 @@ Todos os tokens são CSS custom properties aplicadas no elemento raiz via `data-
 | --paper-mut | #8a857a | #8a857a | Kicker (instituição) |
 | --paper-mut2 | #6c6960 | #6c6960 | Linha de autoria |
 | --paper-rule | #d8d3c8 | #d8d3c8 | Régua sob o cabeçalho |
-| --paper-edge | transparent | #e4e2dc | Borda da página (só no light) |
+| --paper-edge | transparent | #dce0e8 | Borda da página (só no light) |
 
 ### Reservados (definidos, não usados na v5)
 `--bg-rail`, `--surf-3`, `--line-7`, `--sel`, `--tx-0`, `--tx-11`, `--ring`, `--icon-2`, `--teal-line`, `--acc-line`, `--add-bg/--add-tx`, `--del-bg/--del-tx`, `--mod-bg/--mod-tx`. Foram feitos para timeline de versões e diff. Os valores estão no bloco `<style>` do protótipo.
@@ -82,11 +85,16 @@ Todos os tokens são CSS custom properties aplicadas no elemento raiz via `data-
 - Html/body no light: `#ffffff`
 - Hover do thumb da scrollbar e letra do avatar viraram os tokens `--bar-hover` e `--avatar-tx`, com valor no light (`10-known-issues.md`, item 3)
 
-## Sombras
+## Sombras e profundidade
+
+A profundidade vem de três camadas, da mais baixa para a mais alta: o fundo da página (`--bg`), os cards e listas (`--surf-2`, um tom acima, com a borda fina `--card-line` e `--shadow-card`) e o que flutua (dropdown, toast, diálogo, com `--shadow-2`). Sombra é sempre suave e difusa: duas camadas, uma curta e nítida colada no elemento e uma longa e fraca embaixo. No tema claro, a sombra é tingida com o tom do texto (`rgb(76,79,105)`), não preta, para não sujar o fundo.
+
 | Token | Dark | Light |
 |---|---|---|
-| --shadow-1 (página) | 0 10px 30px rgba(0,0,0,.45) | 0 6px 20px rgba(30,28,22,.10) |
-| --shadow-2 (dropdown, toast) | 0 14px 34px rgba(0,0,0,.5) | 0 14px 34px rgba(30,28,22,.14) |
+| --shadow-card (cards e listas) | 0 1px 2px rgba(0,0,0,.6), 0 8px 24px rgba(0,0,0,.35) | 0 1px 2px rgba(76,79,105,.06), 0 8px 24px rgba(76,79,105,.08) |
+| --shadow-card-hover (card de ação em hover; Tailwind `shadow-lift`) | 0 2px 4px rgba(0,0,0,.6), 0 12px 32px rgba(0,0,0,.45) | 0 2px 4px rgba(76,79,105,.08), 0 12px 32px rgba(76,79,105,.14) |
+| --shadow-1 (página) | 0 10px 30px rgba(0,0,0,.45) | 0 6px 20px rgba(76,79,105,.10) |
+| --shadow-2 (dropdown, toast) | 0 14px 34px rgba(0,0,0,.5) | 0 14px 34px rgba(76,79,105,.16) |
 
 ## Tipografia
 - **DM Sans** (variável, eixos de peso e de tamanho óptico, `@fontsource-variable/dm-sans`): UI. Declarada como `'DM Sans Variable', 'DM Sans', system-ui, sans-serif`: o primeiro nome é o da fonte empacotada. O tamanho óptico ajusta o desenho da letra ao tamanho: mais aberta e legível nos textos pequenos

@@ -7,7 +7,7 @@ export function HomeCard({ className, ...props }: React.ComponentProps<'button'>
     <button
       type="button"
       className={cn(
-        'cursor-pointer rounded-18 border-2 border-line-8 bg-surf-2 p-[14px] text-left text-tx-2 transition-colors hover:border-line-9',
+        'card cursor-pointer p-[14px] text-left text-tx-2 transition-shadow duration-200 hover:shadow-lift',
         className,
       )}
       {...props}

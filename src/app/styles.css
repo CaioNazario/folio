@@ -35,6 +35,16 @@
 
 /* No visible scrollbar, but the strip still scrolls. WebKitGTK ignores
    scrollbar-width on some versions, so the ::-webkit-scrollbar goes too. */
+/* Card (Design/specs/06-components.md): every card and list of the app.
+   Depth comes from the surface a step above the page, a hairline border and
+   a soft shadow, not from a thick border. */
+@utility card {
+  border-radius: var(--radius-18);
+  border: 1px solid var(--card-line);
+  background: var(--surf-2);
+  box-shadow: var(--shadow-card);
+}
+
 @utility no-scrollbar {
   scrollbar-width: none;
 
@@ -81,12 +91,12 @@
   --bg: #000000;
   --bg-rail: #050505;
   --surf-1: #0a0a0a;
-  --surf-2: #0d0d0d;
+  --surf-2: #111113;
   --hover: #101010;
   --surf-3: #111111;
   --line-1: #121212;
   --pop: #141414;
-  --hover-2: #151515;
+  --hover-2: #18181b;
   --line-2: #161616;
   --surf-4: #1a1a1a;
   --line-3: #1c1c1c;
@@ -150,32 +160,35 @@
   --fmt-txt: #a7adb5;
   --fmt-jpeg: #ff7ab8;
   --fmt-png: #d98af0;
+  --card-line: rgba(255, 255, 255, 0.07);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.6), 0 8px 24px rgba(0, 0, 0, 0.35);
+  --shadow-card-hover: 0 2px 4px rgba(0, 0, 0, 0.6), 0 12px 32px rgba(0, 0, 0, 0.45);
   --shadow-1: 0 10px 30px rgba(0, 0, 0, 0.45);
   --shadow-2: 0 14px 34px rgba(0, 0, 0, 0.5);
 }
 
 [data-theme='light'] {
-  --bg: #ffffff;
-  --bg-rail: #faf9f7;
-  --surf-1: #f3f2ef;
-  --surf-2: #f6f5f2;
-  --hover: #ecebe7;
-  --surf-3: #f3f2ef;
-  --line-1: #e6e4df;
+  --bg: #eff1f5;
+  --bg-rail: #e6e9ef;
+  --surf-1: #e6e9ef;
+  --surf-2: #ffffff;
+  --hover: #dce0e8;
+  --surf-3: #e6e9ef;
+  --line-1: #dce0e8;
   --pop: #ffffff;
-  --hover-2: #eeece8;
-  --line-2: #e8e6e1;
-  --surf-4: #eae8e3;
-  --line-3: #e4e2dd;
-  --hover-3: #ecebe7;
-  --line-4: #dedcd6;
-  --line-5: #dedcd6;
-  --line-6: #d6d4ce;
-  --line-7: #d2d0c9;
-  --sel: #e3e0d9;
-  --bar: #cbc8c1;
-  --bar-hover: #a9a59d;
-  --avatar-tx: #5f636a;
+  --hover-2: #f2f3f7;
+  --line-2: #dce0e8;
+  --surf-4: #dce0e8;
+  --line-3: #e3e6ec;
+  --hover-3: #e6e9ef;
+  --line-4: #ccd0da;
+  --line-5: #ccd0da;
+  --line-6: #c5c9d4;
+  --line-7: #bcc0cc;
+  --sel: #ccd0da;
+  --bar: #bcc0cc;
+  --bar-hover: #9ca0b0;
+  --avatar-tx: #5c5f77;
   --inbox-badge: #6fb3a8;
   --on-tint: #000000;
   --fmt-pdf: #e0261b;
@@ -189,23 +202,23 @@
   --fmt-txt: #6b7280;
   --fmt-jpeg: #d6338a;
   --fmt-png: #b03fcf;
-  --line-8: #c9c6bf;
-  --line-9: #b7b4ac;
-  --tx-1: #16171a;
-  --tx-0: #0f1013;
-  --tx-2: #1b1c20;
-  --tx-3: #3a3d43;
-  --tx-4: #44474d;
-  --tx-5: #67696e;
-  --tx-6: #67696e;
-  --tx-7: #6d7075;
-  --tx-8: #74777c;
-  --tx-9: #7f8288;
-  --tx-10: #8a8d92;
-  --tx-11: #a6a49e;
-  --accent: #16171a;
-  --accent-2: #000000;
-  --success: #2e7d47;
+  --line-8: #ccd0da;
+  --line-9: #acb0be;
+  --tx-1: #4c4f69;
+  --tx-0: #3c3f58;
+  --tx-2: #4c4f69;
+  --tx-3: #5c5f77;
+  --tx-4: #5c5f77;
+  --tx-5: #6c6f85;
+  --tx-6: #6c6f85;
+  --tx-7: #6c6f85;
+  --tx-8: #6c6f85;
+  --tx-9: #6c6f85;
+  --tx-10: #7c7f93;
+  --tx-11: #9ca0b0;
+  --accent: #1e66f5;
+  --accent-2: #1754d1;
+  --success: #40a02b;
   --teal-line: #c3ded6;
   --acc-line: #cfcdc7;
   --add-bg: #dcefe3;
@@ -214,21 +227,24 @@
   --del-tx: #7a2f28;
   --mod-bg: #f6ecd0;
   --mod-tx: #6a5210;
-  --danger: #a33b2c;
-  --icon: #7a7d83;
-  --icon-2: #7a7d83;
+  --danger: #d20f39;
+  --icon: #7c7f93;
+  --icon-2: #8c8fa1;
   --paper: #ffffff;
   --paper-alt: #f7f6f2;
   --paper-tx: #22242a;
   --paper-mut: #8a857a;
   --paper-mut2: #6c6960;
   --paper-rule: #d8d3c8;
-  --paper-edge: #e4e2dc;
-  --plus: #16171a;
-  --ring: #16171a;
-  --nav-accent: #16171a;
-  --shadow-1: 0 6px 20px rgba(30, 28, 22, 0.1);
-  --shadow-2: 0 14px 34px rgba(30, 28, 22, 0.14);
+  --paper-edge: #dce0e8;
+  --plus: #4c4f69;
+  --ring: #1e66f5;
+  --nav-accent: #1e66f5;
+  --card-line: rgba(76, 79, 105, 0.08);
+  --shadow-card: 0 1px 2px rgba(76, 79, 105, 0.06), 0 8px 24px rgba(76, 79, 105, 0.08);
+  --shadow-card-hover: 0 2px 4px rgba(76, 79, 105, 0.08), 0 12px 32px rgba(76, 79, 105, 0.14);
+  --shadow-1: 0 6px 20px rgba(76, 79, 105, 0.1);
+  --shadow-2: 0 14px 34px rgba(76, 79, 105, 0.16);
 }
 
 /*
@@ -297,6 +313,7 @@
   --color-avatar-tx: var(--avatar-tx);
   --color-inbox-badge: var(--inbox-badge);
   --color-on-tint: var(--on-tint);
+  --color-card-line: var(--card-line);
   --color-fmt-pdf: var(--fmt-pdf);
   --color-fmt-docx: var(--fmt-docx);
   --color-fmt-rtf: var(--fmt-rtf);
@@ -358,6 +375,7 @@
 
   --shadow-page: var(--shadow-1);
   --shadow-pop: var(--shadow-2);
+  --shadow-lift: var(--shadow-card-hover);
 
   --ease-folio: cubic-bezier(0.32, 0.72, 0.34, 1);
 }

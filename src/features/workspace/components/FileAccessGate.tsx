@@ -16,7 +16,7 @@ export function FileAccessGate({ children }: { children: ReactNode }) {
   if (state.status === 'checking') return <div className="h-screen bg-bg" />
   return (
     <div className="flex h-screen items-center justify-center bg-bg p-6 font-sans text-tx-2">
-      <section aria-labelledby="access-title" className="flex w-full max-w-[460px] flex-col gap-[14px] rounded-18 border-2 border-line-8 bg-surf-2 p-[18px]">
+      <section aria-labelledby="access-title" className="flex w-full max-w-[460px] flex-col gap-[14px] card p-[18px]">
         <span className="text-tx-1">
           <Logo />
         </span>
