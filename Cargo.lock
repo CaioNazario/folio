@@ -735,17 +735,6 @@ dependencies = [
 
 [[package]]
 name = "cfb"
-version = "0.16.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "fef29b910ef2b9dbecc60168d1568d643c633b0518af970c17e83bd5f6e2c94f"
-dependencies = [
- "fnv",
- "uuid",
- "web-time",
-]
-
-[[package]]
-name = "cfb"
 version = "0.17.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e248fafff4fe4ec504973c4f6789f29f1b5d5131f2999949abba8e661275d197"
@@ -1871,13 +1860,13 @@ dependencies = [
  "base64 0.23.1",
  "blake3",
  "calamine",
- "cfb 0.16.0",
+ "cfb 0.17.0",
  "comrak",
  "csv",
  "encoding_rs",
  "hayro-font",
  "hayro-interpret 0.9.0",
- "imagesize",
+ "imagesize 0.15.0",
  "jiff 1.1.0",
  "kamadak-exif",
  "krilla",
@@ -3100,6 +3089,12 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "09e54e57b4c48b40f7aec75635392b12b3421fa26fe8b4332e63138ed278459c"
 
 [[package]]
+name = "imagesize"
+version = "0.15.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "65b27460c2c92b037f3f94c538ed9a3342f3fdf923606781629ccb35f82d042a"
+
+[[package]]
 name = "indexmap"
 version = "1.9.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3456,7 +3451,7 @@ dependencies = [
  "gif",
  "hayro-write",
  "image-webp",
- "imagesize",
+ "imagesize 0.14.0",
  "indexmap 2.14.2",
  "pdf-writer",
  "png",
@@ -7313,7 +7308,7 @@ dependencies = [
  "data-url",
  "flate2",
  "fontdb",
- "imagesize",
+ "imagesize 0.14.0",
  "kurbo",
  "log",
  "pico-args",
