@@ -1,6 +1,5 @@
 import '@fontsource/ibm-plex-mono/400.css'
 import '@fontsource/ibm-plex-mono/500.css'
-import '@fontsource-variable/dm-sans/opsz.css'
 import '@fontsource/source-serif-4/600.css'
 import './app/styles.css'
 import { StrictMode } from 'react'

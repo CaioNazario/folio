@@ -12,7 +12,7 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 - The light theme is softer, inspired by Catppuccin Latte: a lavender-grey background, white cards, bluish graphite text and blue links and focus.
 - The Inbox count in the sidebar is a teal badge, easier to spot.
 - Format chips (PDF, DOCX, EPUB…) are tinted with a color per format: red for PDF, blue for DOCX, green for spreadsheets, and so on.
-- The interface font is now DM Sans, softer and more solid than IBM Plex Sans, with regular text a little heavier and tighter spacing in uppercase section labels.
+- The interface uses the system font, like native apps (the phone's own font on Android), with regular text a little heavier and tighter spacing in uppercase section labels.
 - Text across the interface is one step larger, and nothing is smaller than 11 px: dates, counts and labels no longer look blurry on ordinary screens.
 
 ## [0.4.0] - 2026-12-13

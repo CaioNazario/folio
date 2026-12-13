@@ -97,11 +97,11 @@ A profundidade vem de três camadas, da mais baixa para a mais alta: o fundo da 
 | --shadow-2 (dropdown, toast) | 0 14px 34px rgba(0,0,0,.5) | 0 14px 34px rgba(76,79,105,.16) |
 
 ## Tipografia
-- **DM Sans** (variável, eixos de peso e de tamanho óptico, `@fontsource-variable/dm-sans`): UI. Declarada como `'DM Sans Variable', 'DM Sans', system-ui, sans-serif`: o primeiro nome é o da fonte empacotada. O tamanho óptico ajusta o desenho da letra ao tamanho: mais aberta e legível nos textos pequenos
+- **Fonte do sistema** (`system-ui, sans-serif`): UI. O Folio não empacota fonte de interface: usa a que o sistema escolhe, como os apps nativos. No Android é a fonte do aparelho (Roboto, ou a do fabricante, como a MiSans da Xiaomi); no Linux, a fonte padrão sem serifa do fontconfig. O tamanho óptico ajusta o desenho da letra ao tamanho: mais aberta e legível nos textos pequenos
 - **IBM Plex Mono** 400/500: contagens, datas, breadcrumb, badges, toolbar
 - **Georgia**, 'Times New Roman', serif: corpo da página do documento
 - **Source Serif 4** 600: só o wordmark "Folio" (não carregado no protótipo, cai para Georgia; carregar ou converter o logo em path)
-- Base: `--text-body` (15px), peso 450 (o texto comum: a DM Sans em 400 fica fina demais nos tons secundários), `-webkit-font-smoothing: antialiased`
+- Base: `--text-body` (15px), peso 450 (o texto comum; numa fonte do sistema sem esse peso, o motor usa o 400), `-webkit-font-smoothing: antialiased`
 
 ### Escala
 
