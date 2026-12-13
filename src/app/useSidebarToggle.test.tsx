@@ -2,6 +2,8 @@ import { act, renderHook } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 import { useSidebarToggle } from './useSidebarToggle'
 
+const NO_DRAWER = { enabled: false, open: false, show: () => {}, close: () => {} }
+
 // A window whose width can be changed: matchMedia of (max-width: 719px).
 function fakeWindowWidth(width: number) {
   const listeners = new Set<() => void>()
@@ -17,13 +19,13 @@ afterEach(() => vi.unstubAllGlobals())
 
 test('a narrow desktop window starts with the sidebar collapsed', () => {
   fakeWindowWidth(600)
-  const { result } = renderHook(() => useSidebarToggle(false))
+  const { result } = renderHook(() => useSidebarToggle(false, NO_DRAWER))
   expect(result.current.open).toBe(false)
 })
 
 test('narrowing the window collapses the sidebar and widening it shows it again', () => {
   const resize = fakeWindowWidth(1200)
-  const { result } = renderHook(() => useSidebarToggle(false))
+  const { result } = renderHook(() => useSidebarToggle(false, NO_DRAWER))
   expect(result.current.open).toBe(true)
 
   act(() => resize(700))

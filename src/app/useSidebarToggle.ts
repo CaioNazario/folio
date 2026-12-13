@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { useDrawer } from '@/components/ui/drawer-context'
+import type { Drawer } from '@/components/ui/drawer-context'
 
 const inTextField = (target: EventTarget | null) =>
   target instanceof Element && target.closest('input, textarea, [contenteditable="true"]') !== null
@@ -27,9 +27,10 @@ const isToggleKey = (event: KeyboardEvent) =>
 // not remembered, so every start shows it; Ctrl+B toggles it. In fullscreen the
 // sidebar is the drawer, and Ctrl+B opens and closes that instead
 // (Design/specs/14-fullscreen.md, "Atalhos"); the collapse is kept for the way out.
-export function useSidebarToggle(fullscreen: boolean) {
+export type SidebarToggle = { open: boolean; toggle: () => void; show: () => void }
+
+export function useSidebarToggle(fullscreen: boolean, drawer: Drawer): SidebarToggle {
   const [open, setOpen] = useState(true)
-  const drawer = useDrawer()
   const toggle = useCallback(() => setOpen((value) => !value), [])
   useNarrowCollapse(setOpen)
   const toggleDrawer = drawer.open ? drawer.close : drawer.show
@@ -43,5 +44,6 @@ export function useSidebarToggle(fullscreen: boolean) {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [fullscreen, toggle, toggleDrawer])
-  return { open, toggle }
+  const show = useCallback(() => setOpen(true), [])
+  return { open, toggle, show }
 }

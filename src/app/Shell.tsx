@@ -34,6 +34,7 @@ import { useFolderMenu } from './useFolderMenu'
 import { useCopyShortcut } from './useCopyShortcut'
 import { type Drawer, DrawerContext } from '@/components/ui/drawer-context'
 import { SidebarSlot } from './SidebarSlot'
+import { type SidebarToggle, useSidebarToggle } from './useSidebarToggle'
 import { TopBar } from './TopBar'
 import { useDrawerLayout } from './useDrawerLayout'
 import { useDrawerState } from './useDrawerState'
@@ -51,14 +52,13 @@ const SHELL = 'flex h-screen w-full overflow-hidden bg-bg font-sans text-tx-2 an
 const SYSTEM_BARS = 'android:pt-[calc(env(safe-area-inset-top)+8px)] android:pb-[env(safe-area-inset-bottom)]'
 
 // A project card of the Home toggles the project in the sidebar; with the
-// sidebar in the drawer, out of sight, it opens the project and shows the
+// sidebar out of sight (in the drawer), it opens the project and shows the
 // drawer (Design/specs/04-home.md, "Projetos").
-function projectOpener(drawer: Drawer, tree: TreeView) {
-  if (!drawer.enabled) return tree.toggle
-  return (project: FolderRef) => {
-    tree.openFolder(project.path)
-    drawer.show()
-  }
+// A collapsed desktop sidebar comes back the same way.
+function projectOpener(drawer: Drawer, sidebar: SidebarToggle, tree: TreeView) {
+  if (drawer.enabled) return (project: FolderRef) => (tree.openFolder(project.path), drawer.show())
+  if (!sidebar.open) return (project: FolderRef) => (tree.openFolder(project.path), sidebar.show())
+  return tree.toggle
 }
 
 // Window shell (Design/specs/02-layout.md): sidebar + main area, which
@@ -99,6 +99,7 @@ export function Shell() {
   const folders = useFolderMenu(view, trash.reloadAll)
   useCopyShortcut(view.selectedId, files.onCopyFile)
   const drawer = useDrawerState(useDrawerLayout(), view, { on: reader.fullscreen, exit: reader.exitFullscreen })
+  const sidebarToggle = useSidebarToggle(reader.fullscreen, drawer)
   useLeaveFullscreen(openRef ?? view.inbox?.preview ?? null, reader.exitFullscreen)
   useWindowFullscreen(reader.fullscreen, reader.exitFullscreen)
   useOpenedFiles((arrived) => {
@@ -108,7 +109,7 @@ export function Shell() {
   const now = new Date()
   const documentMenu = { onRename: files.onRename, onShowInFolder: files.onShowInFolder, onCopyFile: files.onCopyFile, onProperties: ({ id }: DocumentRef) => properties.open(id), onTrash: files.onTrash }
   const actions = { documentMenu, folderMenu: folders.menu, documentDrag: files.drag, onHome: goHome, onImport: importing.pick, onOpenInbox: openInbox, onOpenTrash: view.openTrash, onOpenDocument: openDocument, onTogglePin: sidebar.togglePin }
-  const homeActions = { onSeeAllRecents: view.openRecents, onConvert: homeConvert.picker.start, onImport: importing.pick, onNewProject: () => newProject.start(), onOpenDocument: openDocument, onToggleProject: projectOpener(drawer, sidebar.tree) }
+  const homeActions = { onSeeAllRecents: view.openRecents, onConvert: homeConvert.picker.start, onImport: importing.pick, onNewProject: () => newProject.start(), onOpenDocument: openDocument, onToggleProject: projectOpener(drawer, sidebarToggle, sidebar.tree) }
   const inboxActions = useInboxArea(view, trash.reloadAll)
   const inboxRow = inbox.hidden ? null : { count: inboxCount(inbox.listing), active: view.inbox !== null }
   const homeData = { recents: sidebar.data.recents, projects: sidebar.tree.root.folders }
@@ -119,7 +120,7 @@ export function Shell() {
   return (
     <DrawerContext value={drawer}>
       <div className={cn(SHELL, !reader.fullscreen && SYSTEM_BARS)}>
-      <SidebarSlot fullscreen={reader.fullscreen} data={sidebar.data} tree={sidebar.tree} inbox={inboxRow} trash={trash.row} actions={actions} selectedId={view.selectedId} now={now} />
+      <SidebarSlot fullscreen={reader.fullscreen} toggle={sidebarToggle} data={sidebar.data} tree={sidebar.tree} inbox={inboxRow} trash={trash.row} actions={actions} selectedId={view.selectedId} now={now} />
       <main className="relative flex min-w-0 flex-1 flex-col">
         {!document && !view.inbox?.preview && <TopBar inbox={view.inbox !== null} recents={view.recents} trash={view.trash} />}
         {document ? (

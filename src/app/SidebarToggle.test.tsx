@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { expect, test } from 'vitest'
 import { DEFAULT_PREFERENCES } from '@/features/preferences/api'
@@ -27,6 +27,18 @@ test('the sidebar collapses to a strip and comes back as it was', async () => {
   await user.click(screen.getByRole('button', { name: pt.shell.expandSidebar }))
   expect(sidebar()).toBeInTheDocument()
   expect(screen.queryByRole('button', { name: pt.shell.expandSidebar })).toBeNull()
+})
+
+test('a project card on the home brings back the collapsed sidebar with the project open', async () => {
+  const user = await renderApp()
+  await user.click(screen.getByRole('button', { name: pt.shell.collapseSidebar }))
+
+  const homeProjects = screen.getByRole('region', { name: pt.home.projects })
+  await user.click(within(homeProjects).getByRole('button', { name: /Faculdade/ }))
+
+  const tree = within(sidebar() as HTMLElement).getByRole('region', { name: pt.sidebar.projects })
+  expect(within(tree).getByRole('button', { name: 'Faculdade' })).toHaveAttribute('aria-expanded', 'true')
+  expect(await within(tree).findByText('Trabalho v3.txt')).toBeInTheDocument()
 })
 
 test('Ctrl+B toggles the sidebar', async () => {

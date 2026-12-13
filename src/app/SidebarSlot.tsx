@@ -7,9 +7,9 @@ import { useCollapse } from '@/features/sidebar/useCollapse'
 import { cn } from '@/lib/utils'
 import { SidebarDrawer } from './SidebarDrawer'
 import { useDrawerSwipe } from './useDrawerSwipe'
-import { useSidebarToggle } from './useSidebarToggle'
+import type { SidebarToggle } from './useSidebarToggle'
 
-type SidebarSlotProps = Omit<ComponentProps<typeof Sidebar>, 'collapsed' | 'onCollapse'> & { fullscreen: boolean }
+type SidebarSlotProps = Omit<ComponentProps<typeof Sidebar>, 'collapsed' | 'onCollapse'> & { fullscreen: boolean; toggle: SidebarToggle }
 
 // A choice that changes the view also closes the drawer (Design/specs/12-android.md, "Gaveta").
 function closing(actions: SidebarActions, close: () => void): SidebarActions {
@@ -31,9 +31,8 @@ function closing(actions: SidebarActions, close: () => void): SidebarActions {
 // Where the sidebar goes: the collapsible column of the desktop
 // (Design/specs/02-layout.md) or the drawer of Android (12-android.md), which
 // fullscreen brings to every layout (14-fullscreen.md).
-export function SidebarSlot({ actions, fullscreen, ...props }: SidebarSlotProps) {
+export function SidebarSlot({ actions, fullscreen, toggle, ...props }: SidebarSlotProps) {
   const drawer = useDrawer()
-  const toggle = useSidebarToggle(fullscreen)
   const collapse = useCollapse(toggle.open)
   const drag = useDrawerSwipe(drawer)
   if (drawer.enabled || fullscreen) {

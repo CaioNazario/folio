@@ -15,7 +15,7 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 - On a narrow desktop window, such as one tiled next to another, the sidebar collapses by itself and comes back when the window widens.
 - The margins of the home, the inbox and the trash grow and shrink with the window instead of jumping between two sizes.
 - In paginated EPUBs, swiping two fingers sideways on a touchpad turns the page.
-- On Android, tapping a project card on the home opens the project in the sidebar drawer.
+- A project card on the home opens the project in the sidebar even when the sidebar is out of sight: it shows the Android drawer or brings back the collapsed desktop sidebar.
 - On Android, the sidebar drawer follows your finger: swipe right from near the left edge to open it, and left to close it.
 - On Android, the top bar has a little more room below the status bar.
 - Opening and closing a folder in the sidebar now animates: its contents grow and shrink smoothly instead of appearing at once. Hiding and showing the whole sidebar slides with the same motion.
