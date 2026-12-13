@@ -4,6 +4,7 @@ import { open } from "@tauri-apps/plugin-dialog";
 import type { Document } from "@/lib/bindings/Document";
 import type { DirEntry } from "@/lib/bindings/DirEntry";
 import type { DisplayText } from "@/lib/bindings/DisplayText";
+import type { Format } from "@/lib/bindings/Format";
 import type { ImportReport } from "@/lib/bindings/ImportReport";
 import type { InboxDocument } from "@/lib/bindings/InboxDocument";
 import type { MarkdownContent } from "@/lib/bindings/MarkdownContent";
@@ -25,10 +26,26 @@ export function setInboxDir(dir: string): Promise<void> {
   return invoke("set_inbox_dir", { dir });
 }
 
-// System file picker of the import: several files, the four formats;
-// empty when cancelled (specs/09-entrada.md, "Importação").
+// The extensions of each format the core recognizes (spec 04). Keyed by
+// Format, so a format added in Rust fails tsc until it is listed here.
+const EXTENSIONS: Record<Format, string[]> = {
+  pdf: ["pdf"],
+  docx: ["docx"],
+  md: ["md", "markdown"],
+  txt: ["txt"],
+  csv: ["csv", "tsv"],
+  jpeg: ["jpg", "jpeg"],
+  png: ["png"],
+  xlsx: ["xlsx"],
+  ods: ["ods"],
+  epub: ["epub"],
+  rtf: ["rtf"],
+};
+
+// System file picker of the import: several files, every format; empty when
+// cancelled (specs/09-entrada.md, "Importação").
 export async function pickImportFiles(filterName: string): Promise<string[]> {
-  const extensions = ["pdf", "docx", "md", "txt"];
+  const extensions = Object.values(EXTENSIONS).flat();
   const chosen = await guardPicker(() => open({ multiple: true, filters: [{ name: filterName, extensions }] }));
   return Array.isArray(chosen) ? chosen : [];
 }

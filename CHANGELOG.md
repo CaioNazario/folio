@@ -29,6 +29,7 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 ### Fixed
 
 - On Android, Folio now shows up in "Open with" for CSV, TSV, JPEG, PNG, XLSX, ODS, EPUB and RTF files, not only PDF, DOCX, Markdown and text.
+- The file picker of "Import document" now lists every format Folio reads, not only PDF, DOCX, Markdown and text.
 - On Linux the window is identified as `app.folio.document` instead of `folio`, so docks and taskbars no longer mix Folio up with other apps named `folio` (such as Omarchy's file manager) and show its own icon.
 - EPUB properties show their publisher, language, description, chapter count and layout with translated labels, instead of the raw field names.
 - Fullscreen on Android: the fullscreen button now shows in the toolbar, and the document covers the whole screen, starting just below the camera.

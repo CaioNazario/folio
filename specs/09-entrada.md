@@ -94,7 +94,7 @@ O Folio aparece em "Abrir com" do Android para todos os formatos que ele reconhe
 
 Para documentos que estão em qualquer lugar do disco: um pendrive, outra pasta, o anexo salvo por outro app.
 
-- **Pelo seletor:** "Importar documento" (sidebar) e o card "Importar arquivos" (Home) abrem o seletor de arquivos do sistema (`tauri-plugin-dialog`), com seleção múltipla e filtro pelos quatro formatos.
+- **Pelo seletor:** "Importar documento" (sidebar) e o card "Importar arquivos" (Home) abrem o seletor de arquivos do sistema (`tauri-plugin-dialog`), com seleção múltipla e filtro por todos os formatos reconhecidos (spec 04), com as extensões de cada um.
 - **Arrastando:** soltar arquivos do gerenciador de arquivos na janela do Folio importa do mesmo jeito (evento de drag-and-drop do Tauri, que entrega os caminhos).
 - **Destino:** depois da seleção, a mesma lista de destinos do "Mover para…", com o último destino usado no topo, num diálogo ("Importar para…"): uma seleção ou um arraste não têm botão onde ancorar um dropdown. Soltar os arquivos sobre um projeto ou pasta da árvore já define o destino, sem o diálogo.
 - **Destino dentro do workspace:** o destino tem que resolver, depois de seguir os links simbólicos, para dentro da raiz do workspace (spec 01, garantia 8). Se não resolve, a importação inteira falha com `OutsideWorkspace` antes de copiar qualquer arquivo.

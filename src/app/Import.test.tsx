@@ -48,6 +48,16 @@ test('importing by the picker copies the files into the chosen folder', async ()
   expect(await screen.findByText('Importado para Faculdade/TCC')).toBeInTheDocument()
 })
 
+test('the picker offers every format the Folio reads', async () => {
+  const { calls, user } = await renderApp({ 'plugin:dialog|open': () => null })
+  await user.click(importButton())
+
+  const picker = calls.find(({ cmd }) => cmd === 'plugin:dialog|open')
+  const [filter] = (picker?.args as { options: { filters: { extensions: string[] }[] } }).options.filters
+  const all = ['pdf', 'docx', 'md', 'markdown', 'txt', 'csv', 'tsv', 'jpg', 'jpeg', 'png', 'xlsx', 'ods', 'epub', 'rtf']
+  expect(filter.extensions).toEqual(all)
+})
+
 test('a single imported document opens in the Reader', async () => {
   const { calls } = await importInto('Faculdade', { import_documents: () => report({ imported: [AULA] }) })
 
