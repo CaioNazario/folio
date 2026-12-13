@@ -28,7 +28,7 @@ Container: `padding: 12px 12px 8px`, coluna, gap 8px.
 `flex:1; min-height:0; overflow-y:auto; padding: 6px 8px 12px`
 
 ### Rótulo de seção
-11px / 600, uppercase, letter-spacing 0.08em, `--tx-5`. Padding `10px 8px 6px`. "Recentes" usa `16px 8px 6px`.
+11px / 600, uppercase, letter-spacing 0.04em, `--tx-5`. Padding `10px 8px 6px`. "Recentes" usa `16px 8px 6px`.
 
 ### Favoritos
 - Rótulo: "Favoritos"
@@ -56,7 +56,7 @@ Comportamento e ordem dos resultados em `specs/06-busca-favoritos-recentes.md`. 
 
 ### Entrada
 Não existe no protótipo (`specs/09-entrada.md`, "Interface"). Logo abaixo do divisor, antes de Projetos:
-- [Linha de navegação](06-components.md) com `margin-top: 4px`: ícone Lucide `inbox` 13px `--tx-5`, rótulo "Entrada" 13px `--tx-1` e, à direita, a contagem de documentos em Mono 11px `--tx-1`, como a de Projetos. Sem contagem até a primeira listagem
+- [Linha de navegação](06-components.md) com `margin-top: 4px`: ícone Lucide `inbox` 13px `--tx-5`, rótulo "Entrada" 13px `--tx-1` e, à direita, a contagem de documentos num badge: Mono 11px / 500, `--on-tint` sobre `--inbox-badge`, raio total (pílula), padding horizontal 6px, altura de linha 18px. Sem contagem até a primeira listagem
 - Com a Entrada aberta na área principal, a linha fica selecionada: fundo `--surf-4` e `aria-current="page"`
 - Clique: abre a Entrada na área principal
 - Some quando a pasta da Entrada está dentro do workspace aberto

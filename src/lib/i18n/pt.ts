@@ -54,7 +54,7 @@ export const pt = {
       convert: { title: 'Converter arquivo', description: 'PDF, Markdown, TXT ou DOCX' },
       newProject: { title: 'Novo projeto', description: 'Agrupe documentos por contexto' },
     },
-    continue: 'Continuar de onde parou',
+    continue: 'Onde você parou',
     allRecents: 'Recentes',
     seeAll: 'Ver tudo',
     projects: 'Projetos',

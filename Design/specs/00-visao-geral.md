@@ -24,7 +24,7 @@ Toda tela, componente e estilo do Folio segue o que está em `Design/`.
 | **Sidebar** | Coluna esquerda: logo, Importar, busca, Favoritos, Projetos, Recentes e rodapé (spec 03) |
 | **Área principal** | Coluna direita; renderiza uma view por vez e ancora o toast (spec 02) |
 | **View** | O que a área principal mostra: `home` ou `doc` (spec 07) |
-| **Home** | Tela "Documentos": ações rápidas, "Continuar de onde parou" e cards de projeto (spec 04) |
+| **Home** | Tela "Documentos": ações rápidas, "Onde você parou" e cards de projeto (spec 04) |
 | **Visualização de documento** | View `doc`: cabeçalho com breadcrumb, título, Converter e Mais, e o palco (spec 05) |
 | **Palco** | Área do leitor, com toolbar (página, zoom, fullscreen) e a página renderizada (spec 05) |
 | **Página** | O documento renderizado dentro do palco, com fundo `--paper` (spec 05) |

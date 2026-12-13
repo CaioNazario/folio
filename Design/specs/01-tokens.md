@@ -20,6 +20,19 @@ Todos os tokens são CSS custom properties aplicadas no elemento raiz via `data-
 | --line-3 | #1c1c1c | #e4e2dd | Guia da árvore, bordas do cabeçalho do doc e da toolbar, divisores da lista, hover de botões |
 | --line-4 | #212121 | #dedcd6 | Borda do palco |
 | --line-8 | #303030 | #c9c6bf | Bordas de 2px de cards e listas (Home, Entrada, escolha do workspace): o protótipo usa `--line-4` em 1px, que some no tema escuro |
+| --inbox-badge | #6fb3a8 | #6fb3a8 | Fundo do badge da contagem da Entrada |
+| --on-tint | #000000 | #000000 | Texto sobre cor: número do badge da Entrada, chip de formato |
+| --fmt-pdf | #e5736b | #e5736b | Chip de formato: PDF |
+| --fmt-docx | #6f9ee8 | #6f9ee8 | Chip de formato: DOCX |
+| --fmt-rtf | #9db0d8 | #9db0d8 | Chip de formato: RTF |
+| --fmt-xlsx | #6cbf84 | #6cbf84 | Chip de formato: XLSX |
+| --fmt-ods | #a3d16f | #a3d16f | Chip de formato: ODS |
+| --fmt-csv | #5fbfb0 | #5fbfb0 | Chip de formato: CSV e TSV |
+| --fmt-epub | #e3a65a | #e3a65a | Chip de formato: EPUB |
+| --fmt-md | #b18fe3 | #b18fe3 | Chip de formato: MD |
+| --fmt-txt | #aab0b8 | #aab0b8 | Chip de formato: TXT |
+| --fmt-jpeg | #e391c2 | #e391c2 | Chip de formato: JPEG |
+| --fmt-png | #d293e3 | #d293e3 | Chip de formato: PNG |
 | --line-5 | #242424 | #dedcd6 | Fundo do avatar |
 | --line-6 | #282828 | #d6d4ce | Borda de botões, do grupo de tema e do botão fullscreen |
 | --line-9 | #3a3a3a | #b7b4ac | Borda em hover (botões e cards) |
@@ -80,7 +93,7 @@ Todos os tokens são CSS custom properties aplicadas no elemento raiz via `data-
 - **IBM Plex Mono** 400/500: contagens, datas, breadcrumb, badges, toolbar
 - **Georgia**, 'Times New Roman', serif: corpo da página do documento
 - **Source Serif 4** 600: só o wordmark "Folio" (não carregado no protótipo, cai para Georgia; carregar ou converter o logo em path)
-- Base: `--text-body` (15px), `-webkit-font-smoothing: antialiased`
+- Base: `--text-body` (15px), peso 450 (o texto comum: a DM Sans em 400 fica fina demais nos tons secundários), `-webkit-font-smoothing: antialiased`
 
 ### Escala
 
@@ -102,11 +115,11 @@ As specs de tela (02 em diante) ainda citam o tamanho de texto em px do protóti
 |---|---|---|---|
 | Título da home | Sans | display / 600 | letter-spacing -0.01em |
 | Título do documento | Sans | heading / 600 | letter-spacing -0.005em |
-| Corpo / subtítulo | Sans | body / 400 | |
-| Linhas de nav, menus, títulos de card | Sans | ui / 400–500 | |
-| Botão Converter, toast | Sans | meta / 400 | |
-| Descrições, meta, caminho do rodapé | Sans | meta / 400 | |
-| Rótulo de seção | Sans | caption / 600 | uppercase, letter-spacing 0.08em |
+| Corpo / subtítulo | Sans | body / 450 | |
+| Linhas de nav, menus, títulos de card | Sans | ui / 450–500 | |
+| Botão Converter, toast | Sans | meta / 450 | |
+| Descrições, meta, caminho do rodapé | Sans | meta / 450 | |
+| Rótulo de seção | Sans | caption / 600 | uppercase, letter-spacing 0.04em |
 | Contagem e data (home) | Mono | caption / 400 | |
 | Breadcrumb | Mono | micro / 400 | |
 | Contagens, datas e badge (sidebar) | Mono | micro / 400 | |

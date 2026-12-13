@@ -31,7 +31,7 @@ Aparece em favoritos, pastas, arquivos da árvore e recentes.
 Padding 14, borda 2px `--line-8` (1px `--line-4` no protótipo), raio 18, fundo `--surf-2`. Hover: borda `--line-9`.
 
 ## Rótulo de seção
-11/600, uppercase, letter-spacing 0.08em. Sidebar `--tx-5`, home `--tx-9`.
+11/600, uppercase, letter-spacing 0.04em. Sidebar `--tx-5`, home `--tx-9`.
 
 ## Dropdown
 Fundo `--pop`, borda 1px `--bar`, raio 18, padding 5, sombra `--shadow-2`, z-index 40. Itens com raio 12, `padding: 7px 9px`, 13px, hover `--hover-3`. Abre 38px abaixo do topo do grupo de botões, sem animação.
@@ -62,5 +62,16 @@ Fundo `--pop`, borda 1px `--bar`, raio 18, padding 5, sombra `--shadow-2`, z-ind
 - Sem animação de entrada ou saída no protótipo
 
 ## Chip de formato / badge
-- Chip: Mono 9/500, `padding: 2px 4px`, raio 7, fundo `--surf-4`, `--tx-1`
-- Badge de versão: Mono 10, `padding: 2px 5px`, raio 8, mesmas cores
+- Chip: Mono 9/500, `padding: 2px 4px`, raio 7, largura 34px, texto preto (`--on-tint`) sobre a cor do formato, igual nos dois temas. A cor ajuda a achar o tipo de arquivo de relance; o texto continua dizendo o formato, então a cor nunca é a única pista:
+  - PDF: vermelho, `--fmt-pdf` (#e5736b)
+  - DOCX: azul, `--fmt-docx` (#6f9ee8)
+  - RTF: azul acinzentado, `--fmt-rtf` (#9db0d8)
+  - XLSX: verde, `--fmt-xlsx` (#6cbf84)
+  - ODS: verde-limão, `--fmt-ods` (#a3d16f)
+  - CSV e TSV: verde-água, `--fmt-csv` (#5fbfb0)
+  - EPUB: laranja, `--fmt-epub` (#e3a65a)
+  - MD: roxo, `--fmt-md` (#b18fe3)
+  - TXT: cinza, `--fmt-txt` (#aab0b8)
+  - JPEG: rosa, `--fmt-jpeg` (#e391c2)
+  - PNG: magenta, `--fmt-png` (#d293e3)
+- Badge de versão: Mono 10, `padding: 2px 5px`, raio 8, fundo `--surf-4`, `--tx-1`

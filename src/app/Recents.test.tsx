@@ -8,7 +8,7 @@ import { App } from './App'
 import { workspaceCommands } from './fixtures'
 
 // "Ver tudo" on the Home opens every recent document
-// (Design/specs/04-home.md, "Continuar de onde parou").
+// (Design/specs/04-home.md, "Onde você parou").
 
 async function openAllRecents() {
   const calls = mockCommands(workspaceCommands())

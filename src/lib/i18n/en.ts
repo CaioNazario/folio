@@ -53,7 +53,7 @@ export const en = {
       convert: { title: 'Convert file', description: 'PDF, Markdown, TXT or DOCX' },
       newProject: { title: 'New project', description: 'Group documents by context' },
     },
-    continue: 'Continue where you left off',
+    continue: 'Where you left off',
     allRecents: 'Recents',
     seeAll: 'See all',
     projects: 'Projects',

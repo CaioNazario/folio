@@ -9,7 +9,7 @@ type RecentListProps = Pick<HomeActions, 'onOpenDocument'> & { recents: RecentIt
 const SCROLLS = 'max-h-[248px] overflow-y-auto overscroll-contain'
 
 // Recent documents with project, size and age (Design/specs/04-home.md,
-// "Continuar de onde parou"). A click opens the document.
+// "Onde você parou"). A click opens the document.
 export function RecentList({ recents, now, onOpenDocument, scrolls = false }: RecentListProps) {
   const { t } = useTranslation()
   const format = useFormat()

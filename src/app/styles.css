@@ -137,6 +137,19 @@
   --ring: #ffffff;
   --nav-accent: #ffffff;
   --avatar-tx: #a9b0b8;
+  --inbox-badge: #6fb3a8;
+  --on-tint: #000000;
+  --fmt-pdf: #e5736b;
+  --fmt-docx: #6f9ee8;
+  --fmt-rtf: #9db0d8;
+  --fmt-xlsx: #6cbf84;
+  --fmt-ods: #a3d16f;
+  --fmt-csv: #5fbfb0;
+  --fmt-epub: #e3a65a;
+  --fmt-md: #b18fe3;
+  --fmt-txt: #aab0b8;
+  --fmt-jpeg: #e391c2;
+  --fmt-png: #d293e3;
   --shadow-1: 0 10px 30px rgba(0, 0, 0, 0.45);
   --shadow-2: 0 14px 34px rgba(0, 0, 0, 0.5);
 }
@@ -163,6 +176,19 @@
   --bar: #cbc8c1;
   --bar-hover: #a9a59d;
   --avatar-tx: #5f636a;
+  --inbox-badge: #6fb3a8;
+  --on-tint: #000000;
+  --fmt-pdf: #e5736b;
+  --fmt-docx: #6f9ee8;
+  --fmt-rtf: #9db0d8;
+  --fmt-xlsx: #6cbf84;
+  --fmt-ods: #a3d16f;
+  --fmt-csv: #5fbfb0;
+  --fmt-epub: #e3a65a;
+  --fmt-md: #b18fe3;
+  --fmt-txt: #aab0b8;
+  --fmt-jpeg: #e391c2;
+  --fmt-png: #d293e3;
   --line-8: #c9c6bf;
   --line-9: #b7b4ac;
   --tx-1: #16171a;
@@ -269,6 +295,19 @@
   --color-paper-rule: var(--paper-rule);
   --color-paper-edge: var(--paper-edge);
   --color-avatar-tx: var(--avatar-tx);
+  --color-inbox-badge: var(--inbox-badge);
+  --color-on-tint: var(--on-tint);
+  --color-fmt-pdf: var(--fmt-pdf);
+  --color-fmt-docx: var(--fmt-docx);
+  --color-fmt-rtf: var(--fmt-rtf);
+  --color-fmt-xlsx: var(--fmt-xlsx);
+  --color-fmt-ods: var(--fmt-ods);
+  --color-fmt-csv: var(--fmt-csv);
+  --color-fmt-epub: var(--fmt-epub);
+  --color-fmt-md: var(--fmt-md);
+  --color-fmt-txt: var(--fmt-txt);
+  --color-fmt-jpeg: var(--fmt-jpeg);
+  --color-fmt-png: var(--fmt-png);
 
   /*
    * Nomes semânticos do shadcn/ui, apontados para os tokens do Folio. O
@@ -338,6 +377,7 @@ html:root {
     color: var(--tx-2);
     font-family: var(--font-sans);
     font-size: var(--text-body);
+    font-weight: 450;
     -webkit-font-smoothing: antialiased;
   }
 

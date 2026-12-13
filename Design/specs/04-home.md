@@ -33,9 +33,10 @@ Os cards não têm ação no protótipo. No produto:
   - Escolhido o formato, o diálogo fecha e a conversão segue o fluxo do Reader: o aviso e a senha de um documento protegido, a fila com o toast, o derivado aberto no fim.
   - Converter um arquivo de fora do workspace fica para depois da 0.1.0.
 
-## Continuar de onde parou
+## Onde você parou
+- A seção inteira (cabeçalho e lista) tem largura máxima de 640px e fica centralizada na Home. Mais larga, a linha espalha nome, meta e tempo e fica difícil de ler de uma vez. A lista da view "Recentes" ocupa a largura do container
 - Cabeçalho (margin-top 40): flex, `align-items: baseline`, `space-between`
-  - Rótulo "Continuar de onde parou": 11/600, uppercase, 0.08em, `--tx-9`
+  - Rótulo "Onde você parou" (em inglês, "Where you left off"): 11/600, uppercase, 0.04em, `--tx-9`
   - "Ver tudo": 12px `--tx-8`, cursor pointer. Abre na área principal a view "Recentes": o mesmo container da Home, o título "Recentes" (26px / 600) e a lista abaixo, com todos os recentes que o core guarda (até 100, `specs/06-busca-favoritos-recentes.md`), do mais recente para o mais antigo. Sem recentes: "Os documentos que você abrir aparecem aqui." O logo volta para a Home.
 - Lista (margin-top 12): borda 2px `--line-8`, raio 18. **Rola por dentro:** altura máxima de 248px (cerca de cinco linhas e meia; a linha cortada mostra que há mais), `overflow-y: auto` e `overscroll-behavior: contain`, para que chegar ao fim da lista não role a Home. A lista da view "Recentes" não tem altura máxima: rola com a página
 - Linha: flex, gap 12, `padding: 12px 14px`, `border-bottom: 1px solid --line-3`, fundo `--surf-2`. Hover: `--hover-2`

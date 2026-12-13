@@ -6,7 +6,7 @@ import { RecentList } from './RecentList'
 type RecentsPageProps = Pick<HomeActions, 'onOpenDocument'> & { now: Date }
 
 // "Recentes" (Design/specs/04-home.md, "Ver tudo"): every recent document,
-// newest first, in the list of "Continuar de onde parou".
+// newest first, in the list of "Onde você parou".
 export function RecentsPage({ now, onOpenDocument }: RecentsPageProps) {
   const { t } = useTranslation()
   const recents = useAllRecents()
