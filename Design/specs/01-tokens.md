@@ -2,7 +2,7 @@
 
 Todos os tokens são CSS custom properties aplicadas no elemento raiz via `data-theme="dark" | "light"`. Dark é o padrão.
 
-**Tema claro:** inspirado na paleta Catppuccin Latte (MIT): fundo cinza-lavanda (`#eff1f5`), sidebar um tom abaixo (`#e6e9ef`), cards brancos, texto grafite azulado (`#4c4f69`) e o azul `#1e66f5` como acento (links, foco, item selecionado). Só as cores vêm de lá; o nome e a marca não.
+**Tema claro:** inspirado na paleta Catppuccin Latte (MIT): fundo cinza-lavanda (`#eff1f5`), sidebar um tom abaixo (`#e6e9ef`), cards brancos, texto grafite azulado (`#4c4f69`). O acento (links, foco, item selecionado, badge da Entrada) é o roxo do Obsidian, nos dois temas: `#7b5cf0` no claro e `#8a6cef` no escuro, com os links um tom mais claro no escuro (`#a28ff5`) para manter o contraste sobre o preto. Só as cores vêm de lá; o nome e a marca não.
 
 ## Cores
 
@@ -23,8 +23,7 @@ Todos os tokens são CSS custom properties aplicadas no elemento raiz via `data-
 | --line-4 | #212121 | #ccd0da | Borda do palco |
 | --line-8 | #303030 | #ccd0da | Bordas fortes que ainda restam (campos, divisores marcados). Cards e listas usam `--card-line` |
 | --card-line | rgba(255,255,255,.07) | rgba(76,79,105,.08) | Borda fina (1px) de cards e listas (Home, Entrada, Lixeira, escolha do workspace) |
-| --inbox-badge | #6fb3a8 | #6fb3a8 | Fundo do badge da contagem da Entrada |
-| --on-tint | #000000 | #000000 | Texto sobre cor: número do badge da Entrada |
+| --inbox-badge | #8a6cef | #7b5cf0 | Badge da contagem da Entrada, em tint: número nesta cor sobre ela a 15% |
 | --fmt-pdf | #ff6b61 | #e0261b | Chip de formato: PDF |
 | --fmt-docx | #5aaeff | #1e88e5 | Chip de formato: DOCX |
 | --fmt-rtf | #8fa9d8 | #4a6fa5 | Chip de formato: RTF |
@@ -60,9 +59,10 @@ Todos os tokens são CSS custom properties aplicadas no elemento raiz via `data-
 ### Accent e semânticas
 | Token | Dark | Light | Uso |
 |---|---|---|---|
-| --accent | #ffffff | #1e66f5 | Links, hover do pin |
-| --accent-2 | #e6e6e6 | #1754d1 | Hover de links |
-| --nav-accent | #ffffff | #1e66f5 | Barra do arquivo selecionado, pasta aberta, pin ativo, ícone do tema ativo |
+| --accent | #a28ff5 | #7b5cf0 | Links |
+| --accent-2 | #b9aaf8 | #6a48e6 | Hover de links |
+| --nav-accent | #8a6cef | #7b5cf0 | Barra do arquivo selecionado, pasta aberta, ícone do tema ativo |
+| --pin | #ffffff | #4c4f69 | Pin: ativo e em hover. Fica fora do roxo do acento, branco no escuro e na cor do texto no claro |
 | --plus | #ffffff | #4c4f69 | Ícone "+" do botão Importar |
 | --icon | #787f88 | #7c7f93 | Ícones de cards, pasta fechada |
 | --success | #6fbf86 | #40a02b | Ponto do toast de sucesso. O protótipo usa `--teal` (#6fb3a8 / #2c7a6e); o verde deixa o sucesso mais claro |

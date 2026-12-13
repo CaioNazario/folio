@@ -56,7 +56,7 @@ Comportamento e ordem dos resultados em `specs/06-busca-favoritos-recentes.md`. 
 
 ### Entrada
 Não existe no protótipo (`specs/09-entrada.md`, "Interface"). Logo abaixo do divisor, antes de Projetos:
-- [Linha de navegação](06-components.md) com `margin-top: 4px`: ícone Lucide `inbox` 13px `--tx-5`, rótulo "Entrada" 13px `--tx-1` e, à direita, a contagem de documentos num badge: Mono 11px / 500, `--on-tint` sobre `--inbox-badge`, raio total (pílula), padding horizontal 6px, altura de linha 18px. Sem contagem até a primeira listagem
+- [Linha de navegação](06-components.md) com `margin-top: 4px`: ícone Lucide `inbox` 13px `--tx-5`, rótulo "Entrada" 13px `--tx-1` e, à direita, a contagem de documentos num badge em tint, como os chips de formato: Mono 11px / 500, o número em `--inbox-badge` sobre a mesma cor a 15%, raio total (pílula), padding horizontal 6px, altura de linha 18px. Sem contagem até a primeira listagem
 - Com a Entrada aberta na área principal, a linha fica selecionada: fundo `--surf-4` e `aria-current="page"`
 - Clique: abre a Entrada na área principal
 - Some quando a pasta da Entrada está dentro do workspace aberto
