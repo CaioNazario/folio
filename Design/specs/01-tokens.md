@@ -76,7 +76,7 @@ Todos os tokens são CSS custom properties aplicadas no elemento raiz via `data-
 | --shadow-2 (dropdown, toast) | 0 14px 34px rgba(0,0,0,.5) | 0 14px 34px rgba(30,28,22,.14) |
 
 ## Tipografia
-- **Inter** (variável, eixos de peso e de tamanho óptico, `@fontsource-variable/inter`): UI. O tamanho óptico ajusta o desenho da letra ao tamanho: mais aberta e legível nos textos pequenos
+- **DM Sans** (variável, eixos de peso e de tamanho óptico, `@fontsource-variable/dm-sans`): UI. Declarada como `'DM Sans Variable', 'DM Sans', system-ui, sans-serif`: o primeiro nome é o da fonte empacotada. O tamanho óptico ajusta o desenho da letra ao tamanho: mais aberta e legível nos textos pequenos
 - **IBM Plex Mono** 400/500: contagens, datas, breadcrumb, badges, toolbar
 - **Georgia**, 'Times New Roman', serif: corpo da página do documento
 - **Source Serif 4** 600: só o wordmark "Folio" (não carregado no protótipo, cai para Georgia; carregar ou converter o logo em path)

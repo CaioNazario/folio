@@ -305,7 +305,7 @@
   --text-heading: 16px;
   --text-display: 28px;
 
-  --font-sans: 'Inter Variable', system-ui, sans-serif;
+  --font-sans: 'DM Sans Variable', 'DM Sans', system-ui, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
   --font-serif: Georgia, 'Times New Roman', serif;
 

@@ -12,7 +12,7 @@ Toda tela, componente e estilo do Folio segue o que está em `Design/`.
 
 1. **Fidelidade alta.** Cores, tipografia, espaçamentos, raios e transições destas specs são finais: recriar pixel a pixel.
 2. **Tudo via tokens.** Cores e superfícies vêm das CSS custom properties de `01-tokens.md`, nunca de hex fixo no componente. O tema é o atributo `data-theme` no elemento raiz; dark é o padrão.
-3. **O que estas specs não cobrem segue a mesma aparência.** Telas, estados e componentes novos (erro de conversão, loading, estados vazios, diálogos, Entrada, Propriedades) reutilizam os tokens, os componentes de `06-components.md`, os ícones Lucide, Inter/Mono e os mesmos raios e espaçamentos. Nenhuma linguagem visual nova.
+3. **O que estas specs não cobrem segue a mesma aparência.** Telas, estados e componentes novos (erro de conversão, loading, estados vazios, diálogos, Entrada, Propriedades) reutilizam os tokens, os componentes de `06-components.md`, os ícones Lucide, DM Sans/Mono e os mesmos raios e espaçamentos. Nenhuma linguagem visual nova.
 4. **O protótipo define a aparência, não o escopo nem o código.** A lógica do HTML e o `support.js` não são portados, e funcionalidades do protótipo fora da 0.1.0 não são implementadas só por aparecerem nele.
 5. **Pendências conhecidas** estão em `10-known-issues.md` e são resolvidas na implementação, seguindo as sugestões de lá.
 6. **Android:** a mesma UI, com a sidebar numa gaveta, menus em folha inferior e margens para as barras do sistema (`12-android.md`). A plataforma é detectada via `@tauri-apps/plugin-os`.

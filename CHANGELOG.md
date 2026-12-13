@@ -8,7 +8,7 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 
 - The home subtitle now reads "Read and convert locally on this device.", which fits the phone as well as the computer.
 - The "Continue where you left off" list on the home scrolls inside its card, so the home keeps its size however many documents you have opened.
-- The interface font is now Inter, which stays clear and solid at small sizes.
+- The interface font is now DM Sans, softer and more solid than IBM Plex Sans.
 - Text across the interface is one step larger, and nothing is smaller than 11 px: dates, counts and labels no longer look blurry on ordinary screens.
 
 ## [0.4.0] - 2026-12-13
