@@ -28,3 +28,8 @@ fmt:
 # Abre o app em modo de desenvolvimento.
 dev:
     npm run tauri dev
+
+# Downloads de cada plataforma, somados em todas as releases do GitHub.
+downloads:
+    gh api --paginate repos/CaioNazario/folio/releases --jq '.[].assets[] | select(.name != "SHA256SUMS") | [.name, .download_count] | @tsv' \
+      | awk -F'\t' '{ p = $1 ~ /\.apk$/ ? "Android (.apk)" : $1 ~ /\.deb$/ ? "Linux .deb" : $1 ~ /\.rpm$/ ? "Linux .rpm" : $1 ~ /\.AppImage$/ ? "Linux AppImage" : $1 ~ /\.(exe|msi)$/ ? "Windows" : "other"; n[p] += $2; t += $2 } END { for (p in n) printf "%6d  %s\n", n[p], p | "sort -rn"; close("sort -rn"); printf "%6d  total\n", t }'
