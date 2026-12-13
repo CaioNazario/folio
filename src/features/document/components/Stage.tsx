@@ -39,6 +39,9 @@ export function Stage({ content, format, reading, reader, actions, bars }: Stage
   }
   return (
     <div className={cn('flex min-w-0 flex-1 flex-col overflow-hidden', MOTION, reader.fullscreen ? 'p-0' : 'p-5', 'drawer:p-0')}>
+      {/* In Android's fullscreen a band as tall as the camera cutout stays at
+          the top, so no text of any format scrolls under it (14-fullscreen.md). */}
+      {reader.fullscreen && <div aria-hidden="true" className="hidden h-[env(safe-area-inset-top)] shrink-0 bg-bg android:block" />}
       <section
         aria-label={t('document.stage.label')}
         className={cn(

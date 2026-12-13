@@ -47,7 +47,7 @@ Substitui o fullscreen do protótipo, que só tirava o padding, a borda e o raio
 - No fullscreen, o 100% do PDF e do DOCX passa a ser a página inteira cabendo no palco, na largura e na altura: num tablet em pé, isso dá a largura da tela; num monitor deitado, a altura. Fora dele, o 100% continua sendo a largura do palco (`specs/07-reader.md`).
 - O zoom multiplica a partir daí, e o ajuste acompanha o tamanho da tela (rotação, janela).
 - No DOCX, a página inteira vem da largura e da altura que o próprio DOCX declara.
-- No Android, a primeira página do PDF e do DOCX começa abaixo da câmera (`safe-area-inset-top` mais 3px). Esse espaço fica no começo do documento e sobe com ele ao rolar; o resto da leitura usa a tela inteira.
+- No Android, o palco guarda no topo uma faixa fixa da altura do recorte da câmera (`safe-area-inset-top`), no fundo `--bg`, em todos os formatos (PDF, DOCX, EPUB, MD, TXT, RTF, tabelas, imagens). A faixa não rola: o texto nunca passa por baixo da câmera. O resto da leitura usa a tela inteira; em paisagem, as margens laterais do shell já tiram o recorte do caminho.
 - MD, TXT e RTF rolam continuamente e continuam ajustados pela largura.
 - EPUB: o reflowable ocupa o palco sem a moldura da página; o fixed-layout, a página inteira cabendo na tela (`17-epub.md`).
 
