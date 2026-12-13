@@ -62,15 +62,16 @@ export function Shell() {
   const trash = useTrashArea(reload, view.trash)
   const events = useMemo(() => ({ onRecorded: reloadRecents, onNotFound: reload }), [reloadRecents, reload])
   const { document, content, retry, submitPassword, password } = useDocument(openRef, events)
-  // A finished conversion opens the derivative, which the sidebar now lists.
-  const openDerivative = useCallback(
+  // A document that just came into the workspace (a finished conversion's
+  // derivative, a file opened from another app) opens, and the sidebar lists it.
+  const openArrived = useCallback(
     ({ id, name }: Document) => {
       openDocument({ id, name })
       reload()
     },
     [openDocument, reload],
   )
-  const convert = useConversions(openDerivative)
+  const convert = useConversions(openArrived)
   const conversion = useConvertAction(document, convert)
   const homeConvert = useHomeConvert(convert)
   const reader = useReaderState()
@@ -88,9 +89,9 @@ export function Shell() {
   const drawer = useDrawerState(useDrawerLayout(), view, { on: reader.fullscreen, exit: reader.exitFullscreen })
   useLeaveFullscreen(openRef ?? view.inbox?.preview ?? null, reader.exitFullscreen)
   useWindowFullscreen(reader.fullscreen, reader.exitFullscreen)
-  useOpenedFiles((item) => {
+  useOpenedFiles((arrived) => {
     drawer.close()
-    view.openPreview(item)
+    openArrived(arrived)
   })
   const now = new Date()
   const documentMenu = { onRename: files.onRename, onShowInFolder: files.onShowInFolder, onCopyFile: files.onCopyFile, onProperties: ({ id }: DocumentRef) => properties.open(id), onTrash: files.onTrash }

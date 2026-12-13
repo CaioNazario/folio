@@ -126,7 +126,7 @@ export function onFileOpened(handler: () => void): () => void {
   return () => window.removeEventListener("folio-open", handler);
 }
 
-// Copies the opened file into the inbox folder.
-export function receiveOpened(uri: string): Promise<InboxDocument> {
-  return invoke<InboxDocument>("receive_opened", { uri });
+// Copies the opened file into the root of the workspace.
+export function receiveOpened(uri: string): Promise<Document> {
+  return invoke<Document>("receive_opened", { uri });
 }

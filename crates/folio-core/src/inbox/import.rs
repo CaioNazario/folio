@@ -93,7 +93,7 @@ impl Workspace {
 
     /// Copies `source` into `dest_dir` as `name`, through a temp file and
     /// without overwriting (spec 01, guarantee 2). Returns the new path.
-    fn copy_in(&self, source: &Path, name: &OsStr, dest_dir: &Path) -> Result<PathBuf> {
+    pub(super) fn copy_in(&self, source: &Path, name: &OsStr, dest_dir: &Path) -> Result<PathBuf> {
         publish_new_file(self.tmp_dir(), dest_dir, name, |file| {
             std::io::copy(&mut File::open(source)?, file).map(drop)
         })

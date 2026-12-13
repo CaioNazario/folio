@@ -1,107 +1,140 @@
-//! A file opened with the Folio from another app, received into the inbox
-//! (spec 09, "Abrir com o Folio (Android)").
+//! A file opened with the Folio from another app, received into the root of
+//! the workspace (spec 09, "Abrir com o Folio (Android)").
 
 use std::path::Path;
 
-use super::InboxDocument;
-use super::list::inbox_document;
+use crate::documents::Document;
 use crate::documents::index::document_format;
-use crate::integrity::publish_copy;
+use crate::paths::RelativePath;
+use crate::workspace::Workspace;
 use crate::{Error, Result};
 
-/// Copies the file at `source` into the inbox folder `inbox`, creating it if
-/// needed, under its own name (` (n)` on collision, guarantee 2), and returns
-/// it as an inbox document. A file of none of the four formats is refused
-/// before anything is copied. The source is never touched.
-pub fn receive_into_inbox(source: &Path, inbox: &Path) -> Result<InboxDocument> {
-    let name = source.file_name().unwrap_or_default();
-    if document_format(name).is_none() {
-        return Err(Error::NotADocument(source.to_path_buf()));
+impl Workspace {
+    /// Copies the file at `source` into the root of the workspace and
+    /// returns it as indexed.
+    pub fn receive_document(&self, source: &Path) -> Result<Document> {
+        let name = source.file_name().unwrap_or_default();
+        if document_format(name).is_none() {
+            return Err(Error::NotADocument(source.to_path_buf()));
+        }
+        // Same test as the import: a file of the workspace stays where it is.
+        if RelativePath::from_absolute(self.root(), source).is_ok() {
+            return self.index_arrived(source);
+        }
+        let copied = self.copy_in(source, name, self.root())?;
+        self.index_arrived(&copied)
     }
-    std::fs::create_dir_all(inbox).map_err(|e| Error::io(inbox, e))?;
-    let copy = publish_copy(source, inbox, name)?;
-    let copy_name = copy.file_name().unwrap_or_default();
-    inbox_document(&copy, copy_name)?.ok_or_else(|| Error::InboxDocumentNotFound(copy.clone()))
 }
 
 #[cfg(test)]
 mod tests {
-    use super::*;
+    use std::fs;
+    use std::path::PathBuf;
+
+    use crate::Error;
+    use crate::documents::Format;
     use crate::integrity::test_support::write_file;
+    use crate::paths::RelativePath;
+    use crate::workspace::Workspace;
+    use crate::workspace::test_env::TestEnv;
 
-    #[test]
-    fn receive_copies_the_file_into_the_inbox_under_its_name() {
-        let origin = tempfile::tempdir().unwrap();
-        let inbox = tempfile::tempdir().unwrap();
-        let source = write_file(origin.path(), "Aula.txt", "conteúdo");
+    /// A workspace, and `Aula.csv` in a folder outside it.
+    struct Setup {
+        env: TestEnv,
+        workspace: Workspace,
+        source: PathBuf,
+    }
 
-        receive_into_inbox(&source, inbox.path()).unwrap();
+    fn setup() -> Setup {
+        let env = TestEnv::new();
+        let workspace = env.open_workspace();
+        let source = write_file(&env.dir("Origin"), "Aula.csv", "a,b");
+        Setup {
+            env,
+            workspace,
+            source,
+        }
+    }
 
-        let copy = std::fs::read_to_string(inbox.path().join("Aula.txt")).unwrap();
-        assert_eq!(copy, "conteúdo");
+    impl Setup {
+        fn root_file(&self, name: &str) -> PathBuf {
+            self.workspace.root().join(name)
+        }
     }
 
     #[test]
-    fn receive_returns_the_inbox_entry_of_the_copy() {
-        let origin = tempfile::tempdir().unwrap();
-        let inbox = tempfile::tempdir().unwrap();
-        let source = write_file(origin.path(), "Aula.txt", "conteúdo");
+    fn receive_copies_the_file_into_the_workspace_root() {
+        let s = setup();
 
-        let received = receive_into_inbox(&source, inbox.path()).unwrap();
+        s.workspace.receive_document(&s.source).unwrap();
 
-        assert_eq!(received.file_name, b"Aula.txt");
-        assert_eq!(received.format, crate::documents::Format::Txt);
-        assert_eq!(received.size, "conteúdo".len() as u64);
+        assert_eq!(fs::read_to_string(s.root_file("Aula.csv")).unwrap(), "a,b");
     }
 
     #[test]
-    fn receive_adds_a_suffix_when_the_inbox_already_has_that_name() {
-        let origin = tempfile::tempdir().unwrap();
-        let inbox = tempfile::tempdir().unwrap();
-        write_file(inbox.path(), "Aula.txt", "antigo");
-        let source = write_file(origin.path(), "Aula.txt", "novo");
+    fn receive_returns_the_indexed_document_of_the_copy() {
+        let s = setup();
 
-        let received = receive_into_inbox(&source, inbox.path()).unwrap();
+        let received = s.workspace.receive_document(&s.source).unwrap();
 
-        assert_eq!(received.name, "Aula (1).txt");
+        assert_eq!(received.path, RelativePath::from_bytes("Aula.csv").unwrap());
+        assert_eq!(received.format, Format::Csv);
         assert_eq!(
-            std::fs::read_to_string(inbox.path().join("Aula.txt")).unwrap(),
-            "antigo"
+            s.workspace.document(received.id).unwrap().path,
+            received.path
         );
     }
 
     #[test]
-    fn receive_creates_the_inbox_folder_when_it_does_not_exist() {
-        let origin = tempfile::tempdir().unwrap();
-        let base = tempfile::tempdir().unwrap();
-        let inbox = base.path().join("Download");
-        let source = write_file(origin.path(), "Aula.txt", "conteúdo");
+    fn receive_leaves_the_source_intact() {
+        let s = setup();
 
-        receive_into_inbox(&source, &inbox).unwrap();
+        s.workspace.receive_document(&s.source).unwrap();
 
-        assert!(inbox.join("Aula.txt").is_file());
+        assert_eq!(fs::read_to_string(&s.source).unwrap(), "a,b");
     }
 
     #[test]
-    fn receive_leaves_the_source_file_untouched() {
-        let origin = tempfile::tempdir().unwrap();
-        let inbox = tempfile::tempdir().unwrap();
-        let source = write_file(origin.path(), "Aula.txt", "conteúdo");
+    fn receive_adds_a_suffix_when_the_root_already_has_that_name() {
+        let s = setup();
+        write_file(s.workspace.root(), "Aula.csv", "old");
 
-        receive_into_inbox(&source, inbox.path()).unwrap();
+        let received = s.workspace.receive_document(&s.source).unwrap();
 
-        assert_eq!(std::fs::read_to_string(&source).unwrap(), "conteúdo");
+        assert_eq!(received.name, "Aula (1).csv");
+        assert_eq!(fs::read_to_string(s.root_file("Aula.csv")).unwrap(), "old");
     }
 
     #[test]
     fn receive_refuses_a_file_that_is_not_a_document() {
-        let origin = tempfile::tempdir().unwrap();
-        let inbox = tempfile::tempdir().unwrap();
-        let source = write_file(origin.path(), "planilha.xls", "dados");
+        let s = setup();
+        let source = write_file(&s.env.dir("Origin"), "Setup.exe", "MZ");
 
-        let result = receive_into_inbox(&source, inbox.path());
+        let result = s.workspace.receive_document(&source);
 
         assert!(matches!(result, Err(Error::NotADocument(path)) if path == source));
-        assert_eq!(std::fs::read_dir(inbox.path()).unwrap().count(), 0);
+        assert!(!s.root_file("Setup.exe").exists());
+    }
+
+    #[test]
+    fn receive_opens_a_file_already_in_the_workspace_without_copying() {
+        let s = setup();
+        let inside = write_file(s.workspace.root(), "Aula.csv", "a,b");
+        let path = RelativePath::from_bytes("Aula.csv").unwrap();
+        let indexed = s.workspace.index_file(&path).unwrap().unwrap();
+
+        let received = s.workspace.receive_document(&inside).unwrap();
+
+        assert_eq!(received.id, indexed.id);
+        assert!(!s.root_file("Aula (1).csv").exists());
+    }
+
+    #[test]
+    fn receive_does_not_change_the_last_destination() {
+        let s = setup();
+
+        s.workspace.receive_document(&s.source).unwrap();
+
+        assert_eq!(s.workspace.last_destination().unwrap(), None);
     }
 }

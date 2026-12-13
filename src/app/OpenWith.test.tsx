@@ -1,28 +1,21 @@
-import { act, render, screen } from '@testing-library/react'
+import { act, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 import { DEFAULT_PREFERENCES } from '@/features/preferences/api'
-import type { InboxDocument } from '@/lib/bindings/InboxDocument'
 import { pt } from '@/lib/i18n/pt'
 import { mockCommands } from '@/test-utils'
 import { App } from './App'
-import { workspaceCommands } from './fixtures'
+import { ROOT, workspaceCommands } from './fixtures'
 
 // "Abrir com o Folio" on Android (specs/09-entrada.md): the activity hands the
-// file over through FolioAndroid, and it lands in the inbox preview.
+// file over through FolioAndroid, it lands in the root of the workspace and
+// opens in the Reader.
 
 type Bridge = { FolioAndroid?: { takeOpened: () => string | null } }
 
-const NOTAS: InboxDocument = {
-  fileName: [78, 116],
-  name: 'Notas.txt',
-  format: 'txt',
-  valid: true,
-  protected: false,
-  size: 1024,
-  modifiedAt: Date.now(),
-}
+// The received copy, as the core indexed it.
+const RECEIVED = ROOT.documents[0]
 
-const URI = 'content://downloads/notas'
+const URI = 'content://downloads/leia-me'
 
 // The activity holds `uri` until the page takes it.
 function holdOpened(uri: string) {
@@ -46,19 +39,18 @@ function renderApp(overrides: Parameters<typeof workspaceCommands>[0]) {
   return calls
 }
 
-const preview = { get_inbox_text_content: () => ({ text: 'Notas da aula', truncated: false }) }
+const opened = (calls: { cmd: string; args: unknown }[]) => calls.filter(({ cmd }) => cmd === 'open_document')
 
-test('a file opened with the Folio is received into the inbox and previewed', async () => {
+test('a file opened with the Folio is received into the workspace and opens in the Reader', async () => {
   holdOpened(URI)
-  const calls = renderApp({ receive_opened: () => NOTAS, ...preview })
-  await screen.findByText('1.284 arquivos · 3,2 GB')
+  const calls = renderApp({ receive_opened: () => RECEIVED })
 
-  expect(await screen.findByText('Notas da aula')).toBeInTheDocument()
+  await waitFor(() => expect(opened(calls)).toEqual([{ cmd: 'open_document', args: { id: RECEIVED.id } }]))
   expect(calls).toContainEqual({ cmd: 'receive_opened', args: { uri: URI } })
 })
 
 test('a file opened while the Folio is open arrives the same way', async () => {
-  const calls = renderApp({ receive_opened: () => NOTAS, ...preview })
+  const calls = renderApp({ receive_opened: () => RECEIVED })
   await screen.findByText('1.284 arquivos · 3,2 GB')
 
   holdOpened(URI)
@@ -66,19 +58,19 @@ test('a file opened while the Folio is open arrives the same way', async () => {
     window.dispatchEvent(new Event('folio-open'))
   })
 
-  expect(await screen.findByText('Notas da aula')).toBeInTheDocument()
+  await waitFor(() => expect(opened(calls)).toEqual([{ cmd: 'open_document', args: { id: RECEIVED.id } }]))
   expect(calls.filter(({ cmd }) => cmd === 'receive_opened')).toHaveLength(1)
 })
 
 test('a file that is not a document shows the error toast', async () => {
-  holdOpened('content://downloads/planilha')
+  holdOpened('content://downloads/instalador')
   renderApp({
     receive_opened: () => {
-      throw { kind: 'NotADocument', name: 'planilha.xlsx' }
+      throw { kind: 'NotADocument', name: 'instalador.exe' }
     },
   })
 
-  expect(await screen.findByText(pt.errors.NotADocument.replace('{{name}}', 'planilha.xlsx'))).toBeInTheDocument()
+  expect(await screen.findByText(pt.errors.NotADocument.replace('{{name}}', 'instalador.exe'))).toBeInTheDocument()
 })
 
 test('a file the Folio cannot read shows the access error', async () => {

@@ -72,13 +72,22 @@ A Entrada fica na pasta `Download` privada do app (o caminho que o Tauri dá com
 
 ### Abrir com o Folio (Android)
 
-O Folio aparece em "Abrir com" do Android para PDF, DOCX, MD e TXT, e pode ser marcado como app padrão ("Sempre"), como qualquer visualizador.
+O Folio aparece em "Abrir com" do Android para todos os formatos que ele reconhece (spec 04: PDF, DOCX, MD, TXT, CSV, TSV, JPEG, PNG, XLSX, ODS, EPUB e RTF), e pode ser marcado como app padrão ("Sempre"), como qualquer visualizador.
 
-- **Manifesto:** um `intent-filter` de `ACTION_VIEW` (categorias `DEFAULT` e `BROWSABLE`) com os tipos `application/pdf`, `application/vnd.openxmlformats-officedocument.wordprocessingml.document`, `text/markdown`, `text/x-markdown` e `text/plain`, nos esquemas `content` e `file`. A `MainActivity` é `singleTask`: com o Folio aberto, o arquivo chega à mesma janela.
+- **Manifesto:** um `intent-filter` de `ACTION_VIEW` (categorias `DEFAULT` e `BROWSABLE`), nos esquemas `content` e `file`, com os tipos:
+  - PDF e DOCX: `application/pdf`, `application/vnd.openxmlformats-officedocument.wordprocessingml.document`;
+  - MD e TXT: `text/markdown`, `text/x-markdown`, `text/plain`;
+  - CSV e TSV: `text/csv`, `text/comma-separated-values`, `application/csv`, `text/tab-separated-values`;
+  - imagens: `image/jpeg`, `image/png`;
+  - planilhas: `application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`, `application/vnd.oasis.opendocument.spreadsheet`;
+  - EPUB e RTF: `application/epub+zip`, `application/rtf`, `text/rtf`.
+
+  `application/octet-stream` fica de fora: com ele o Folio apareceria para qualquer arquivo. Um documento que o app de origem manda com um tipo de outro formato (um CSV como `text/plain`) chega mesmo assim, porque o formato vem da extensão. A `MainActivity` é `singleTask`: com o Folio aberto, o arquivo chega à mesma janela.
 - **Ponte:** a `MainActivity` guarda a URI do intent (na abertura e em `onNewIntent`) e a entrega à interface por uma interface JavaScript própria (`FolioAndroid.takeOpened()`, que devolve a URI e a esquece). Com o app já aberto, ela também dispara o evento `folio-open` na página. A interface só pega a URI com o shell montado, então um arquivo aberto antes de existir workspace espera a escolha dele.
-- **Recebimento:** a URI vai ao command `receive_opened`, que a copia como na importação (`content://` para um temporário, com o nome do arquivo) e o core a publica **na pasta da Entrada**, com a cópia segura da garantia 2 (sufixo em colisão). A Entrada é o lugar dos arquivos que chegaram de fora: o arquivo continua lá depois que o app fecha, a URI do Android não.
-- **Abertura:** o arquivo recebido abre na pré-visualização da Entrada, com "Mover para…" para levá-lo ao workspace. A gaveta fecha, se estiver aberta.
-- **Arquivo que não é documento** (sem extensão dos quatro formatos): não é copiado; o toast de erro diz "O Folio não abre esse formato". Um arquivo que o app de origem não deixa ler (sem permissão, um arquivo só na nuvem) dá o erro de acesso (`Unreadable`), não o de formato.
+- **Recebimento:** a URI vai ao command `receive_opened`, que a copia como na importação (`content://` para um temporário, com o nome do arquivo) e o core a publica **na raiz do workspace** (os documentos sem projeto, spec 03), com a cópia segura da garantia 2 (sufixo em colisão), e a indexa com id novo. O arquivo fica no workspace depois que o app fecha; a URI do Android não. A raiz não vira o último destino da importação: ninguém a escolheu.
+- **Arquivo que já está no workspace** (um `file://` para um caminho dentro dele): não é copiado; o Folio abre o documento que já existe.
+- **Abertura:** o documento abre no Reader, como uma importação de um arquivo só, e a árvore se atualiza. A gaveta fecha, se estiver aberta.
+- **Arquivo que não é documento** (sem extensão de um formato reconhecido): não é copiado; o toast de erro diz "O Folio não abre esse formato". Um arquivo que o app de origem não deixa ler (sem permissão, um arquivo só na nuvem) dá o erro de acesso (`Unreadable`), não o de formato.
 - **Fora daqui:** o desktop ("Abrir pelo sistema" no Linux, com o `.desktop` e o argumento de linha de comando) fica para depois.
 
 ## Importação
@@ -120,3 +129,4 @@ Mais os das specs 01 e 04 (`AlreadyExists`, `CopyMismatch`, `DocumentNotFound`..
 - [x] Importar pelo seletor e arrastando copia para o destino; a origem fica intacta.
 - [x] Importar ignora arquivos que não são documento e avisa quantos.
 - [x] Importar um arquivo da pasta da Entrada move, em vez de copiar.
+- [ ] No Android, "Abrir com" oferece o Folio para todos os formatos reconhecidos, e o arquivo aberto vai para a raiz do workspace e abre no Reader.

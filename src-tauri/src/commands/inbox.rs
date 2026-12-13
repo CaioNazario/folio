@@ -156,16 +156,15 @@ pub fn import_documents(
     Ok(report)
 }
 
-/// Receives into the inbox a file another app asked the Folio to open (spec
-/// 09, "Abrir com o Folio (Android)"): a `content://` URI is copied out first,
-/// as in the import.
+/// Receives into the root of the workspace a file another app asked the
+/// Folio to open (spec 09, "Abrir com o Folio (Android)"): a `content://` URI
+/// is copied out first, as in the import.
 #[tauri::command(async)]
 pub fn receive_opened(
     app: AppHandle,
     state: State<'_, AppState>,
     uri: PathBuf,
-) -> CommandResult<InboxDocument> {
-    let dir = inbox_dir(&app, &state).map_err(bridged)?;
+) -> CommandResult<Document> {
     let staged = crate::staging::stage(&app, vec![uri.clone()])
         .map_err(|error| bridged(Error::io(&uri, error)))?;
     // Not copied out: the provider gave no readable file (no permission, a
@@ -174,7 +173,7 @@ pub fn receive_opened(
         .sources
         .first()
         .ok_or_else(|| bridged(Error::Unreadable))?;
-    inbox::receive_into_inbox(source, &dir).map_err(bridged)
+    with_workspace(&state, |workspace| workspace.receive_document(source))
 }
 
 /// Sends a file of the inbox to the Folio trash (spec 11).
