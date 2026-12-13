@@ -19,9 +19,9 @@ Raio 12, gap 8, cursor pointer, hover `--hover`. Padding vertical 5px (arquivos 
 ## Botão de pin
 Aparece em favoritos, pastas, arquivos da árvore e recentes.
 - Margin-left auto, `padding: 2px`, raio 8, ícone Lucide `pin` 12px
-- Cor: fixado `--pin`, não fixado `--tx-8`
+- Cor: fixado `--nav-accent`, não fixado `--tx-8`
 - Opacidade: fixado 1; não fixado e linha em hover 0.85; caso contrário 0
-- Hover no próprio botão: opacidade 1, cor `--pin`
+- Hover no próprio botão: opacidade 1, cor `--accent`
 - Transição: opacidade e cor 150ms ease
 - title: "Adicionar aos favoritos" ou "Remover dos favoritos"
 - Clique: `stopPropagation` (não abre a linha) e alterna o favorito

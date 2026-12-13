@@ -2,7 +2,7 @@
 
 Todos os tokens são CSS custom properties aplicadas no elemento raiz via `data-theme="dark" | "light"`. Dark é o padrão.
 
-**Tema claro:** inspirado na paleta Catppuccin Latte (MIT): fundo cinza-lavanda (`#eff1f5`), sidebar um tom abaixo (`#e6e9ef`), cards brancos, texto grafite azulado (`#4c4f69`). O acento (links, foco, item selecionado, badge da Entrada) é o roxo do Obsidian, nos dois temas: `#7b5cf0` no claro e `#8a6cef` no escuro, com os links um tom mais claro no escuro (`#a28ff5`) para manter o contraste sobre o preto. Só as cores vêm de lá; o nome e a marca não.
+**Tema claro:** inspirado na paleta Catppuccin Latte (MIT): fundo cinza-lavanda (`#eff1f5`), sidebar um tom abaixo (`#e6e9ef`), cards brancos, texto grafite azulado (`#4c4f69`). O acento (links, foco, item selecionado, pasta aberta, pin) é neutro: branco no escuro e a cor do texto no claro. A única cor de destaque da interface é o roxo do Obsidian no badge da Entrada (`--inbox-badge`), além das cores dos chips de formato. Só as cores vêm de lá; o nome e a marca não.
 
 ## Cores
 
@@ -59,10 +59,9 @@ Todos os tokens são CSS custom properties aplicadas no elemento raiz via `data-
 ### Accent e semânticas
 | Token | Dark | Light | Uso |
 |---|---|---|---|
-| --accent | #a28ff5 | #7b5cf0 | Links |
-| --accent-2 | #b9aaf8 | #6a48e6 | Hover de links |
-| --nav-accent | #8a6cef | #7b5cf0 | Barra do arquivo selecionado, pasta aberta, ícone do tema ativo |
-| --pin | #ffffff | #4c4f69 | Pin: ativo e em hover. Fica fora do roxo do acento, branco no escuro e na cor do texto no claro |
+| --accent | #ffffff | #4c4f69 | Links, hover do pin |
+| --accent-2 | #e6e6e6 | #3c3f58 | Hover de links |
+| --nav-accent | #ffffff | #4c4f69 | Barra do arquivo selecionado, pasta aberta, pin ativo, ícone do tema ativo |
 | --plus | #ffffff | #4c4f69 | Ícone "+" do botão Importar |
 | --icon | #787f88 | #7c7f93 | Ícones de cards, pasta fechada |
 | --success | #6fbf86 | #40a02b | Ponto do toast de sucesso. O protótipo usa `--teal` (#6fb3a8 / #2c7a6e); o verde deixa o sucesso mais claro |
@@ -156,7 +155,7 @@ Sem escala formal. Valores recorrentes: 2, 5, 6, 7, 8, 9, 10, 12, 14, 18, 20, 32
 | 180ms | ease | Cor do ícone da pasta |
 | 200ms | ease | Opacidade dos ícones de pasta, raio do palco, padding da área de leitura |
 | 260ms | cubic-bezier(.32,.72,.34,1) | Escala dos ícones de pasta (0.9 ↔ 1) |
-| 320ms | cubic-bezier(.32,.72,.34,1) | Altura e opacidade do conteúdo da pasta ao abrir e fechar (`03-sidebar.md`) |
+| 320ms | cubic-bezier(.32,.72,.34,1) | Altura e opacidade do conteúdo da pasta ao abrir e fechar (`03-sidebar.md`); largura da coluna da sidebar ao recolher e mostrar (`02-layout.md`) |
 | 0ms | — | Rotação do chevron (sem transição) |
 | 2600ms | — | Auto-dismiss do toast |
 

@@ -23,7 +23,8 @@ Não está no protótipo: deixa o documento, ou a view aberta, com a largura da 
 - **Recolher:** botão no header da sidebar, à direita do logo, no estilo "Ícone pequeno" do botão secundário, com o ícone Lucide `panel-left-close` e title "Recolher barra lateral".
 - **Recolhida:** a sidebar dá lugar a uma faixa de 44px (fundo `--bg`, `border-right: 1px solid --surf-4`) com, no topo, numa área de 46px como o header, o botão "Mostrar barra lateral" (ícone `panel-left-open`, mesmo estilo).
 - **Atalho:** `Ctrl+B` alterna as duas, fora de campos de texto.
-- Sem animação. A sidebar recolhida guarda o que tinha (pastas abertas, rolagem) e volta igual.
+- **Movimento:** a coluna estreita até a faixa de 44px e alarga de volta em 320ms, com a curva das pastas (`01-tokens.md`, "Motion"). O conteúdo da sidebar não se espreme: ela mantém a largura dela e é cortada pela coluna, que desliza sobre ela. Ao recolher, a faixa aparece por cima, e a sidebar some quando a animação termina; ao mostrar, a faixa sai e a sidebar já entra visível. A área principal acompanha a largura a cada quadro. Com "reduzir movimento", troca na hora.
+- A sidebar recolhida guarda o que tinha (pastas abertas, rolagem) e volta igual.
 - **Não é lembrada:** toda abertura do app mostra a sidebar.
 - **Fullscreen:** a sidebar recolhe sozinha, sem a faixa, e fica na gaveta; ao sair, volta como estava (`14-fullscreen.md`).
 

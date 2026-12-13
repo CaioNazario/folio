@@ -3,6 +3,8 @@ import { useDrawer } from '@/components/ui/drawer-context'
 import { Sidebar } from '@/features/sidebar/components/Sidebar'
 import { SidebarRail } from '@/features/sidebar/components/SidebarRail'
 import type { SidebarActions } from '@/features/sidebar/types'
+import { useCollapse } from '@/features/sidebar/useCollapse'
+import { cn } from '@/lib/utils'
 import { SidebarDrawer } from './SidebarDrawer'
 import { useSidebarToggle } from './useSidebarToggle'
 
@@ -31,6 +33,7 @@ function closing(actions: SidebarActions, close: () => void): SidebarActions {
 export function SidebarSlot({ actions, fullscreen, ...props }: SidebarSlotProps) {
   const drawer = useDrawer()
   const toggle = useSidebarToggle(fullscreen)
+  const collapse = useCollapse(toggle.open)
   if (drawer.enabled || fullscreen) {
     return (
       <SidebarDrawer open={drawer.open} onClose={drawer.close}>
@@ -38,10 +41,20 @@ export function SidebarSlot({ actions, fullscreen, ...props }: SidebarSlotProps)
       </SidebarDrawer>
     )
   }
+  // The column narrows to the rail and widens back with the folder motion;
+  // the sidebar stays shown while it narrows (Design/specs/02-layout.md).
   return (
-    <>
-      <Sidebar {...props} actions={actions} collapsed={!toggle.open} onCollapse={toggle.toggle} />
+    <div
+      className={cn(
+        'relative flex shrink-0 overflow-hidden transition-[width] duration-320 ease-folio motion-reduce:transition-none',
+        toggle.open ? 'w-[max(196px,min(272px,24vw))]' : 'w-[44px]',
+      )}
+    >
+      {/* Out of the accessibility tree as soon as it starts to collapse. */}
+      <div className="contents" inert={!toggle.open} aria-hidden={!toggle.open || undefined}>
+        <Sidebar {...props} actions={actions} collapsed={!collapse.mounted} onCollapse={toggle.toggle} />
+      </div>
       {!toggle.open && <SidebarRail onExpand={toggle.toggle} />}
-    </>
+    </div>
   )
 }

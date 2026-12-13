@@ -122,8 +122,8 @@
   --tx-9: #6b727b;
   --tx-10: #5f666f;
   --tx-11: #4a4a4a;
-  --accent: #a28ff5;
-  --accent-2: #b9aaf8;
+  --accent: #ffffff;
+  --accent-2: #e6e6e6;
   --success: #6fbf86;
   --teal-line: #25352f;
   --acc-line: #3a3a3a;
@@ -144,9 +144,8 @@
   --paper-rule: #d8d3c8;
   --paper-edge: transparent;
   --plus: #ffffff;
-  --ring: #8a6cef;
-  --nav-accent: #8a6cef;
-  --pin: #ffffff;
+  --ring: #ffffff;
+  --nav-accent: #ffffff;
   --avatar-tx: #a9b0b8;
   --inbox-badge: #8a6cef;
   --fmt-pdf: #ff6b61;
@@ -215,8 +214,8 @@
   --tx-9: #6c6f85;
   --tx-10: #7c7f93;
   --tx-11: #9ca0b0;
-  --accent: #7b5cf0;
-  --accent-2: #6a48e6;
+  --accent: #4c4f69;
+  --accent-2: #3c3f58;
   --success: #40a02b;
   --teal-line: #c3ded6;
   --acc-line: #cfcdc7;
@@ -237,9 +236,8 @@
   --paper-rule: #d8d3c8;
   --paper-edge: #dce0e8;
   --plus: #4c4f69;
-  --ring: #7b5cf0;
-  --nav-accent: #7b5cf0;
-  --pin: #4c4f69;
+  --ring: #4c4f69;
+  --nav-accent: #4c4f69;
   --card-line: rgba(76, 79, 105, 0.08);
   --shadow-card: 0 1px 2px rgba(76, 79, 105, 0.06), 0 8px 24px rgba(76, 79, 105, 0.08);
   --shadow-card-hover: 0 2px 4px rgba(76, 79, 105, 0.08), 0 12px 32px rgba(76, 79, 105, 0.14);
@@ -290,7 +288,6 @@
   --color-link: var(--accent);
   --color-link-hover: var(--accent-2);
   --color-nav-accent: var(--nav-accent);
-  --color-pin: var(--pin);
   --color-plus: var(--plus);
   --color-icon: var(--icon);
   --color-icon-2: var(--icon-2);
