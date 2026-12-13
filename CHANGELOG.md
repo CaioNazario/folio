@@ -4,6 +4,8 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-13
+
 ### Added
 
 - Read EPUB books: reflowable books open in the reader, paginated (arrow keys, Page Up/Down, Space, or a click on the page edges) or scrolled one chapter at a time, with a table of contents, internal and external links, zoom, the reading position restored where you stopped, and a dark page that replaces the book's colors. DRM-protected books say so instead of failing.
