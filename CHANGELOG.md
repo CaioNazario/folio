@@ -6,7 +6,7 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 
 ### Added
 
-- One-command install on Linux: `curl -fsSL https://raw.githubusercontent.com/CaioNazario/folio/main/install.sh | bash` installs the latest release for the current user, after checking the download against the release's `SHA256SUMS`.
+- One-command install on Linux: `curl -fsSL https://raw.githubusercontent.com/CaioNazario/folio/main/install.sh | bash` downloads the source of the latest release, builds it and installs Folio for the current user, the same as `./install.sh` from a clone.
 
 ### Changed
 

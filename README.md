@@ -48,7 +48,15 @@ You need:
 - [Node.js](https://nodejs.org/) 22 or newer, with npm
 - WebKitGTK 4.1 and the other [Tauri prerequisites for Linux](https://v2.tauri.app/start/prerequisites/#linux) (Arch: `webkit2gtk-4.1`; Debian and Ubuntu: `libwebkit2gtk-4.1-dev`)
 
-Then, from a clone of the `main` branch, which holds the source of the latest release (the `dev` branch has the work in progress):
+Then one command downloads the source of the `main` branch, which holds the latest release (the `dev` branch has the work in progress), builds Folio and installs it:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/CaioNazario/folio/main/install.sh | bash
+```
+
+The source goes to a temporary folder under `~/.cache`, deleted once Folio is installed. Run the command again to update. To remove Folio, end it with `bash -s -- --uninstall` instead of `bash`.
+
+Or, from a clone of `main`:
 
 ```sh
 git clone --depth 1 --branch main https://github.com/CaioNazario/folio.git
