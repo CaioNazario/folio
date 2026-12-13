@@ -21,18 +21,18 @@ Todos os tokens são CSS custom properties aplicadas no elemento raiz via `data-
 | --line-4 | #212121 | #dedcd6 | Borda do palco |
 | --line-8 | #303030 | #c9c6bf | Bordas de 2px de cards e listas (Home, Entrada, escolha do workspace): o protótipo usa `--line-4` em 1px, que some no tema escuro |
 | --inbox-badge | #6fb3a8 | #6fb3a8 | Fundo do badge da contagem da Entrada |
-| --on-tint | #000000 | #000000 | Texto sobre cor: número do badge da Entrada, chip de formato |
-| --fmt-pdf | #e5736b | #e5736b | Chip de formato: PDF |
-| --fmt-docx | #6f9ee8 | #6f9ee8 | Chip de formato: DOCX |
-| --fmt-rtf | #9db0d8 | #9db0d8 | Chip de formato: RTF |
-| --fmt-xlsx | #6cbf84 | #6cbf84 | Chip de formato: XLSX |
-| --fmt-ods | #a3d16f | #a3d16f | Chip de formato: ODS |
-| --fmt-csv | #5fbfb0 | #5fbfb0 | Chip de formato: CSV e TSV |
-| --fmt-epub | #e3a65a | #e3a65a | Chip de formato: EPUB |
-| --fmt-md | #b18fe3 | #b18fe3 | Chip de formato: MD |
-| --fmt-txt | #aab0b8 | #aab0b8 | Chip de formato: TXT |
-| --fmt-jpeg | #e391c2 | #e391c2 | Chip de formato: JPEG |
-| --fmt-png | #d293e3 | #d293e3 | Chip de formato: PNG |
+| --on-tint | #000000 | #000000 | Texto sobre cor: número do badge da Entrada |
+| --fmt-pdf | #ff6b61 | #e0261b | Chip de formato: PDF |
+| --fmt-docx | #5aaeff | #1e88e5 | Chip de formato: DOCX |
+| --fmt-rtf | #8fa9d8 | #4a6fa5 | Chip de formato: RTF |
+| --fmt-xlsx | #4cc77f | #1f9d55 | Chip de formato: XLSX |
+| --fmt-ods | #9ad35a | #5c9e1f | Chip de formato: ODS |
+| --fmt-csv | #3cc7b8 | #0f9488 | Chip de formato: CSV e TSV |
+| --fmt-epub | #ffad4a | #e07b00 | Chip de formato: EPUB |
+| --fmt-md | #a48bff | #6c4ce6 | Chip de formato: MD |
+| --fmt-txt | #a7adb5 | #6b7280 | Chip de formato: TXT |
+| --fmt-jpeg | #ff7ab8 | #d6338a | Chip de formato: JPEG |
+| --fmt-png | #d98af0 | #b03fcf | Chip de formato: PNG |
 | --line-5 | #242424 | #dedcd6 | Fundo do avatar |
 | --line-6 | #282828 | #d6d4ce | Borda de botões, do grupo de tema e do botão fullscreen |
 | --line-9 | #3a3a3a | #b7b4ac | Borda em hover (botões e cards) |

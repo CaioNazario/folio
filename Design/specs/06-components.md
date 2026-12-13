@@ -62,16 +62,16 @@ Fundo `--pop`, borda 1px `--bar`, raio 18, padding 5, sombra `--shadow-2`, z-ind
 - Sem animação de entrada ou saída no protótipo
 
 ## Chip de formato / badge
-- Chip: Mono 9/500, `padding: 2px 4px`, raio 7, largura 34px, texto preto (`--on-tint`) sobre a cor do formato, igual nos dois temas. A cor ajuda a achar o tipo de arquivo de relance; o texto continua dizendo o formato, então a cor nunca é a única pista:
-  - PDF: vermelho, `--fmt-pdf` (#e5736b)
-  - DOCX: azul, `--fmt-docx` (#6f9ee8)
-  - RTF: azul acinzentado, `--fmt-rtf` (#9db0d8)
-  - XLSX: verde, `--fmt-xlsx` (#6cbf84)
-  - ODS: verde-limão, `--fmt-ods` (#a3d16f)
-  - CSV e TSV: verde-água, `--fmt-csv` (#5fbfb0)
-  - EPUB: laranja, `--fmt-epub` (#e3a65a)
-  - MD: roxo, `--fmt-md` (#b18fe3)
-  - TXT: cinza, `--fmt-txt` (#aab0b8)
-  - JPEG: rosa, `--fmt-jpeg` (#e391c2)
-  - PNG: magenta, `--fmt-png` (#d293e3)
+- Chip: Mono 9/500, `padding: 2px 4px`, raio 7, largura 34px, em **tint**: o texto na cor do formato e o fundo na mesma cor a 15% de opacidade. A cor tem um tom por tema, mais escuro no claro e mais claro no escuro, para o texto manter o contraste. A cor ajuda a achar o tipo de arquivo de relance; o texto continua dizendo o formato, então a cor nunca é a única pista:
+  - PDF: vermelho, `--fmt-pdf`
+  - DOCX: azul, `--fmt-docx`
+  - RTF: azul acinzentado, `--fmt-rtf`
+  - XLSX: verde, `--fmt-xlsx`
+  - ODS: verde-limão, `--fmt-ods`
+  - CSV e TSV: verde-água, `--fmt-csv`
+  - EPUB: laranja, `--fmt-epub`
+  - MD: roxo, `--fmt-md`
+  - TXT: cinza, `--fmt-txt`
+  - JPEG: rosa, `--fmt-jpeg`
+  - PNG: magenta, `--fmt-png`
 - Badge de versão: Mono 10, `padding: 2px 5px`, raio 8, fundo `--surf-4`, `--tx-1`

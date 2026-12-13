@@ -9,7 +9,7 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 - The home subtitle now reads "Read and convert locally on this device.", which fits the phone as well as the computer.
 - The home list of recent documents is now called "Where you left off", is narrower and centered, and scrolls inside its card, so the home keeps its size however many documents you have opened.
 - The Inbox count in the sidebar is a teal badge, easier to spot.
-- Format chips (PDF, DOCX, EPUB…) have a color per format: red for PDF, blue for DOCX, green for spreadsheets, and so on.
+- Format chips (PDF, DOCX, EPUB…) are tinted with a color per format: red for PDF, blue for DOCX, green for spreadsheets, and so on.
 - The interface font is now DM Sans, softer and more solid than IBM Plex Sans, with regular text a little heavier and tighter spacing in uppercase section labels.
 - Text across the interface is one step larger, and nothing is smaller than 11 px: dates, counts and labels no longer look blurry on ordinary screens.
 
