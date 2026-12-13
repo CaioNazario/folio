@@ -48,7 +48,7 @@ export const pt = {
   },
   home: {
     title: 'Documentos',
-    subtitle: 'Somente leitura e conversão. Tudo armazenado neste computador.',
+    subtitle: 'Leia e converta localmente neste dispositivo.',
     actions: {
       import: { title: 'Importar arquivos', description: 'Arraste ou selecione do disco' },
       convert: { title: 'Converter arquivo', description: 'PDF, Markdown, TXT ou DOCX' },

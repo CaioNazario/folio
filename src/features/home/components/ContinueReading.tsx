@@ -21,7 +21,7 @@ export function ContinueReading({ recents, now, onOpenDocument, onSeeAllRecents 
           {t('home.seeAll')}
         </button>
       </div>
-      {recents.length > 0 && <RecentList recents={recents} now={now} onOpenDocument={onOpenDocument} />}
+      {recents.length > 0 && <RecentList recents={recents} now={now} onOpenDocument={onOpenDocument} scrolls />}
     </section>
   )
 }

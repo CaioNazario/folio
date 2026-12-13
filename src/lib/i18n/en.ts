@@ -47,7 +47,7 @@ export const en = {
   },
   home: {
     title: 'Documents',
-    subtitle: 'Read and convert only. Everything stays on this computer.',
+    subtitle: 'Read and convert locally on this device.',
     actions: {
       import: { title: 'Import files', description: 'Drag or select from disk' },
       convert: { title: 'Convert file', description: 'PDF, Markdown, TXT or DOCX' },
