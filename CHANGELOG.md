@@ -8,6 +8,7 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 
 - The home subtitle now reads "Read and convert locally on this device.", which fits the phone as well as the computer.
 - The home list of recent documents is now called "Where you left off", is narrower and centered, and scrolls inside its card, so the home keeps its size however many documents you have opened.
+- Opening and closing a folder in the sidebar now animates: its contents grow and shrink smoothly instead of appearing at once.
 - Cards and lists have depth: a hairline border and a soft shadow replace the thick outline, and the action cards lift on hover.
 - The light theme is softer, inspired by Catppuccin Latte: a lavender-grey background, white cards, bluish graphite text, with an Obsidian purple accent for links, focus and the selected item, in both themes.
 - The Inbox count in the sidebar is a purple tinted badge, easier to spot.

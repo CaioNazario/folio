@@ -156,6 +156,7 @@ Sem escala formal. Valores recorrentes: 2, 5, 6, 7, 8, 9, 10, 12, 14, 18, 20, 32
 | 180ms | ease | Cor do ícone da pasta |
 | 200ms | ease | Opacidade dos ícones de pasta, raio do palco, padding da área de leitura |
 | 260ms | cubic-bezier(.32,.72,.34,1) | Escala dos ícones de pasta (0.9 ↔ 1) |
+| 320ms | cubic-bezier(.32,.72,.34,1) | Altura e opacidade do conteúdo da pasta ao abrir e fechar (`03-sidebar.md`) |
 | 0ms | — | Rotação do chevron (sem transição) |
 | 2600ms | — | Auto-dismiss do toast |
 

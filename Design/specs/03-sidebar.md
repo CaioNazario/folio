@@ -92,6 +92,8 @@ Cabeçalho: flex `space-between`, `padding: 10px 8px 6px`. Rótulo "Projetos" + 
 
 **Outro workspace dentro deste:** a pasta aparece na árvore e, aberta, mostra "Esta pasta é outro workspace" (12px `--tx-8`) no lugar do conteúdo.
 
+**Abrir e fechar pastas:** o conteúdo da pasta cresce e encolhe em altura, do zero até o tamanho dele e de volta, em 320ms com a curva do Folio (`cubic-bezier(.32,.72,.34,1)`: começa rápida e desacelera no fim), com um fade de opacidade no mesmo tempo. Ao abrir, o conteúdo entra montado e fechado e se expande no quadro seguinte; ao fechar, encolhe e só sai da árvore quando a animação termina. Enquanto encolhe, não recebe foco nem clique (`inert`). Com "reduzir movimento" ligado no sistema, abre e fecha na hora. A altura anima por `grid-template-rows` (`0fr` ↔ `1fr`), não por `height` fixa: a pasta pode ter qualquer número de linhas.
+
 Estado inicial: todas as pastas fechadas. A contagem ao lado de "Projetos" é o número de projetos na raiz.
 
 Vazio (não está no protótipo): workspace sem projetos e sem documentos na raiz mostra "Este workspace ainda não tem documentos.", no estilo do vazio de Favoritos. O texto só aparece depois que a raiz foi listada, para não piscar durante o carregamento.
