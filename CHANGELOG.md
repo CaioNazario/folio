@@ -8,6 +8,8 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 
 - The home subtitle now reads "Read and convert locally on this device.", which fits the phone as well as the computer.
 - The home list of recent documents is now called "Where you left off", is narrower and centered, and scrolls inside its card, so the home keeps its size however many documents you have opened.
+- On Android, the sidebar drawer follows your finger: swipe right from near the left edge to open it, and left to close it.
+- On Android, the top bar has a little more room below the status bar.
 - Opening and closing a folder in the sidebar now animates: its contents grow and shrink smoothly instead of appearing at once. Hiding and showing the whole sidebar slides with the same motion.
 - Cards and lists have depth: a hairline border and a soft shadow replace the thick outline, and the action cards lift on hover.
 - The light theme is softer, inspired by Catppuccin Latte: a lavender-grey background, white cards, bluish graphite text.

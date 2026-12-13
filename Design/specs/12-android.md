@@ -41,10 +41,12 @@ Referência: Redmi 12 (HyperOS 2, Android 15), 1080×2460 com densidade 2.75, ou
 - **Conteúdo:** a sidebar inteira de `03-sidebar.md`, na mesma ordem: logo, Importar, busca, Favoritos, Entrada, Projetos, Recentes e rodapé. O botão "Recolher barra lateral" não aparece, porque a gaveta já faz esse papel.
 - **Painel:** largura `min(320px, 85vw)`, altura inteira, fundo `--bg`, `border-right: 1px solid --surf-4`, sombra `--shadow-2` só aberta (fechada, ela vazaria na borda da tela), z-index 35: abaixo do dropdown (40), para o menu de toque longo de uma linha aparecer por cima dela, e do diálogo (50). As margens seguras de cima e de baixo ficam dentro dele.
 - **Fundo escurecido:** `--bg` com 60% de opacidade, igual ao do diálogo. Tocar nele fecha a gaveta.
-- **Abre** pelo botão "Abrir menu". Não abre com gesto a partir da borda, porque no Android a borda é o gesto de voltar.
+- **Abre** pelo botão "Abrir menu" ou arrastando um dedo para a direita a partir de perto da borda esquerda: o toque começa nos primeiros 48px da tela. A borda em si é o gesto de voltar do Android, e o sistema fica com o toque que começa nela; o Folio só recebe o que começa um pouco para dentro.
+- **Arrastar com o dedo:** o painel acompanha o dedo, sem transição, e o fundo escurecido acompanha a posição. O arraste vira da gaveta quando anda 10px na direção dela (para a direita fechada, para a esquerda aberta) e mais na horizontal que na vertical; um arraste que começa vertical é rolagem e nunca vira gaveta. Ao soltar, um movimento rápido (mais de 0,5px/ms) segue para o lado dele; senão, a gaveta vai para o lado mais perto (abre se passou da metade). Aberta, ela fecha arrastando para a esquerda sobre o painel ou sobre o fundo escurecido.
+- **O arraste da gaveta não chega à view:** reconhecido como da gaveta, ele não vira página no EPUB nem rola a tabela.
 - **No fullscreen**, a gaveta também vale no desktop (`14-fullscreen.md`).
 - **Fecha** com o fundo escurecido, com o voltar do sistema e com uma escolha que troca a view: abrir documento, Home pelo logo, Entrada, resultado de busca. Abrir ou fechar pasta na árvore, fixar ou buscar não fecham a gaveta.
-- **Movimento:** o painel desliza da esquerda (`translateX(-100%)` ↔ `0`) em 260ms `cubic-bezier(.32,.72,.34,1)`, a curva das pastas (`01-tokens.md`, "Motion"). O fundo faz fade em 200ms ease.
+- **Movimento** (botão, fundo, voltar e o fim do arraste): o painel desliza da esquerda (`translateX(-100%)` ↔ `0`) em 260ms `cubic-bezier(.32,.72,.34,1)`, a curva das pastas (`01-tokens.md`, "Motion"). O fundo faz fade em 200ms ease.
 - **Estado:** a gaveta fechada continua montada e guarda pastas abertas, rolagem e busca, como a sidebar recolhida (`02-layout.md`).
 - Abrir a gaveta fecha os menus abertos. Com a gaveta aberta, o foco fica dentro dela, e ao fechar volta para o botão "Abrir menu".
 
@@ -52,7 +54,7 @@ Referência: Redmi 12 (HyperOS 2, Android 15), 1080×2460 com densidade 2.75, ou
 
 O Android 15 desenha o app atrás da barra de status e da barra de navegação (edge-to-edge). O conteúdo nunca fica embaixo delas:
 
-- O `index.html` declara `viewport-fit=cover`. O shell aplica as margens como padding, no Android em qualquer largura (`android:`), também no layout do desktop: `env(safe-area-inset-top)` em cima da barra superior, `env(safe-area-inset-bottom)` embaixo da área principal e dentro da gaveta, e os laterais em paisagem.
+- O `index.html` declara `viewport-fit=cover`. O shell aplica as margens como padding, no Android em qualquer largura (`android:`), também no layout do desktop: `env(safe-area-inset-top)` mais 8px em cima da barra superior (a barra respira abaixo da barra de status, e a faixa, com o fundo `--bg` da barra, parece uma peça só com ela; no fullscreen, que esconde a barra de status, os 8px saem com ela e a leitura fica com a tela toda), o mesmo dentro da gaveta, `env(safe-area-inset-bottom)` embaixo da área principal e dentro da gaveta, e os laterais em paisagem.
 - As faixas atrás das barras do sistema têm fundo `--bg`, então trocam com o tema.
 - Os ícones da barra de status seguem o tema: claros no escuro, escuros no claro.
 - **Spike S-A1, resolvido (29/11/2026):** o WebView do Android 15 dentro do Tauri preenche o `env(safe-area-inset-*)` com `viewport-fit=cover`, e os ícones da barra de status ficaram legíveis nos dois temas (claros no escuro, escuros no claro). Conferido no Redmi 12. Se outro aparelho não preencher, a `MainActivity` lê os `WindowInsets` e os passa para o CSS como `--inset-top`, `--inset-bottom`, `--inset-left` e `--inset-right`.

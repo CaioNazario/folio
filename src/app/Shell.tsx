@@ -46,8 +46,9 @@ import { cn } from '@/lib/utils'
 
 const SHELL = 'flex h-screen w-full overflow-hidden bg-bg font-sans text-tx-2 android:pr-[env(safe-area-inset-right)] android:pl-[env(safe-area-inset-left)]'
 // Room for Android's status and navigation bars, which fullscreen hides: the
-// document then takes the whole height (Design/specs/14-fullscreen.md).
-const SYSTEM_BARS = 'android:pt-[env(safe-area-inset-top)] android:pb-[env(safe-area-inset-bottom)]'
+// document then takes the whole height (Design/specs/14-fullscreen.md). Above,
+// 8px more, so the bar under the status bar breathes (12-android.md).
+const SYSTEM_BARS = 'android:pt-[calc(env(safe-area-inset-top)+8px)] android:pb-[env(safe-area-inset-bottom)]'
 
 // Window shell (Design/specs/02-layout.md): sidebar + main area, which
 // anchors the toast over every view. The main area shows the open document,

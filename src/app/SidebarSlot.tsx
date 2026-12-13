@@ -6,6 +6,7 @@ import type { SidebarActions } from '@/features/sidebar/types'
 import { useCollapse } from '@/features/sidebar/useCollapse'
 import { cn } from '@/lib/utils'
 import { SidebarDrawer } from './SidebarDrawer'
+import { useDrawerSwipe } from './useDrawerSwipe'
 import { useSidebarToggle } from './useSidebarToggle'
 
 type SidebarSlotProps = Omit<ComponentProps<typeof Sidebar>, 'collapsed' | 'onCollapse'> & { fullscreen: boolean }
@@ -34,9 +35,10 @@ export function SidebarSlot({ actions, fullscreen, ...props }: SidebarSlotProps)
   const drawer = useDrawer()
   const toggle = useSidebarToggle(fullscreen)
   const collapse = useCollapse(toggle.open)
+  const drag = useDrawerSwipe(drawer)
   if (drawer.enabled || fullscreen) {
     return (
-      <SidebarDrawer open={drawer.open} onClose={drawer.close}>
+      <SidebarDrawer open={drawer.open} drag={drag} onClose={drawer.close}>
         <Sidebar {...props} actions={closing(actions, drawer.close)} collapsed={false} onCollapse={drawer.close} />
       </SidebarDrawer>
     )
