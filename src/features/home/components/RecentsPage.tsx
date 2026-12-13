@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { Page } from '@/components/ui/page'
 import type { HomeActions } from '../types'
 import { useAllRecents } from '../useAllRecents'
 import { RecentList } from './RecentList'
@@ -12,11 +13,11 @@ export function RecentsPage({ now, onOpenDocument }: RecentsPageProps) {
   const recents = useAllRecents()
   return (
     <div className="min-h-0 flex-1 overflow-y-auto">
-      <div className="mx-auto max-w-[880px] px-10 pt-[72px] pb-[60px] drawer:px-4 drawer:pt-6 drawer:pb-10">
+      <Page>
         <h1 className="m-0 text-display font-semibold tracking-[-0.01em] text-tx-1">{t('home.allRecents')}</h1>
         {recents?.length === 0 && <p className="mt-3 mb-0 text-ui text-tx-8">{t('sidebar.recentsEmpty')}</p>}
         {recents && recents.length > 0 && <RecentList recents={recents} now={now} onOpenDocument={onOpenDocument} />}
-      </div>
+      </Page>
     </div>
   )
 }
