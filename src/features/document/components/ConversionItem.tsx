@@ -21,12 +21,12 @@ export function ConversionItem({ link, onOpen }: ConversionItemProps) {
   }
   return (
     <li className="flex flex-col gap-0.5">
-      <button type="button" className="cursor-pointer self-start text-left text-[13px] break-words text-link hover:text-link-hover" onClick={() => onOpen(link)}>
+      <button type="button" className="cursor-pointer self-start text-left text-ui break-words text-link hover:text-link-hover" onClick={() => onOpen(link)}>
         {link.document.name}
       </button>
-      <span className="text-[12px] text-tx-8">{t('document.propertiesDialog.conversionDetail', detail)}</span>
+      <span className="text-meta text-tx-8">{t('document.propertiesDialog.conversionDetail', detail)}</span>
       {warnings.map((warning) => (
-        <span key={warning} className="flex items-center gap-1.5 text-[12px] text-tx-7">
+        <span key={warning} className="flex items-center gap-1.5 text-meta text-tx-7">
           <TriangleAlert aria-hidden="true" className="size-3 shrink-0" />
           {warning}
         </span>

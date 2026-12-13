@@ -142,7 +142,7 @@ Globais (valem para todos os livros e todos os workspaces), guardadas no banco g
 | `flow` | `paginated` (uma página por vez, ← →) ou `scrolled` (rolagem vertical) | `paginated` |
 | `style` | `book` ("Usar estilo do livro": fonte, margens e espaçamento do livro) ou `custom` ("Personalizar leitura") | `book` |
 | `font_size` | 80 a 200 (%), em passos de 10 | 100 |
-| `font_family` | `book` (a do livro), `serif` (a serifada da página do Folio, token `--font-serif`) ou `sans` (IBM Plex Sans, token `--font-sans`) | `book` |
+| `font_family` | `book` (a do livro), `serif` (a serifada da página do Folio, token `--font-serif`) ou `sans` (Inter, token `--font-sans`) | `book` |
 | `line_height` | `compact`, `normal` ou `relaxed` | `normal` |
 | `text_width` | `narrow`, `medium` ou `wide` | `medium` |
 

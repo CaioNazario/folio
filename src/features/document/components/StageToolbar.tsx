@@ -33,7 +33,7 @@ export function StageToolbar({ reader, pages, image }: StageToolbarProps) {
   const status = statusText(t, format, { mode, zoom, pages, image })
   return (
     <div className="flex items-center gap-[10px] border-b border-line-3 bg-surf-2 px-3 py-2">
-      <span className="font-mono text-[10px] text-tx-5">
+      <span className="font-mono text-micro text-tx-5">
         {status}
       </span>
       <ToolbarControls reader={reader} />

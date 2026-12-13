@@ -18,24 +18,24 @@ export function WorkspaceSetup({ onOpened }: { onOpened: () => void }) {
         <span className="text-tx-1">
           <Logo />
         </span>
-        <h1 id="setup-title" className="m-0 text-[15px] font-semibold text-tx-1">
+        <h1 id="setup-title" className="m-0 text-heading font-semibold text-tx-1">
           {t('workspace.setup.title')}
         </h1>
         {canPickFolders() ? (
           <>
-            <p className="m-0 text-[12px] leading-[1.45] text-tx-8">{t('workspace.setup.description')}</p>
-            <div className="truncate rounded-14 border border-surf-4 bg-surf-1 px-[10px] py-[7px] font-mono text-[12px] text-tx-1">
+            <p className="m-0 text-meta leading-[1.45] text-tx-8">{t('workspace.setup.description')}</p>
+            <div className="truncate rounded-14 border border-surf-4 bg-surf-1 px-[10px] py-[7px] font-mono text-meta text-tx-1">
               {setup.path ?? '…'}
             </div>
           </>
         ) : (
           <>
-            <p className="m-0 text-[12px] leading-[1.45] text-tx-8">{t('workspace.setup.descriptionApp')}</p>
-            <p className="m-0 text-[12px] leading-[1.45] text-tx-8">{t('workspace.setup.appFolder')}</p>
+            <p className="m-0 text-meta leading-[1.45] text-tx-8">{t('workspace.setup.descriptionApp')}</p>
+            <p className="m-0 text-meta leading-[1.45] text-tx-8">{t('workspace.setup.appFolder')}</p>
           </>
         )}
         {(setup.error || setup.pickerFailed) && (
-          <p role="alert" className="m-0 text-[12px] leading-[1.45] text-danger">
+          <p role="alert" className="m-0 text-meta leading-[1.45] text-danger">
             {setup.error ? errorMessage(setup.error) : t('common.pickerFailed')}
           </p>
         )}

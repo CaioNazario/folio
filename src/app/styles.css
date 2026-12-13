@@ -294,7 +294,18 @@
   --color-input: var(--line-6);
   --color-ring: var(--ring);
 
-  --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
+  /* Type scale (Design/specs/01-tokens.md, "Tipografia"). The default
+     Tailwind sizes are off: every size comes from this scale. */
+  --text-*: initial;
+  --text-micro: 11px;
+  --text-caption: 12px;
+  --text-meta: 13px;
+  --text-ui: 14px;
+  --text-body: 15px;
+  --text-heading: 16px;
+  --text-display: 28px;
+
+  --font-sans: 'Inter Variable', system-ui, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
   --font-serif: Georgia, 'Times New Roman', serif;
 
@@ -326,7 +337,7 @@ html:root {
     background: var(--bg);
     color: var(--tx-2);
     font-family: var(--font-sans);
-    font-size: 14px;
+    font-size: var(--text-body);
     -webkit-font-smoothing: antialiased;
   }
 

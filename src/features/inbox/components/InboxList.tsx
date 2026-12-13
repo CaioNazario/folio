@@ -24,10 +24,10 @@ export function InboxList({ items, actions, now }: InboxListProps) {
             className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 text-left"
           >
             <FormatChip format={item.format} />
-            <span className="min-w-0 truncate text-[13px] text-tx-2">{item.name}</span>
-            {!item.valid && <span className="text-[12px] whitespace-nowrap text-tx-8">{t('inbox.invalid')}</span>}
-            <span className="text-[12px] whitespace-nowrap text-tx-8">{format.size(item.size)}</span>
-            <span className="ml-auto font-mono text-[11px] whitespace-nowrap text-tx-10">
+            <span className="min-w-0 truncate text-ui text-tx-2">{item.name}</span>
+            {!item.valid && <span className="text-meta whitespace-nowrap text-tx-8">{t('inbox.invalid')}</span>}
+            <span className="text-meta whitespace-nowrap text-tx-8">{format.size(item.size)}</span>
+            <span className="ml-auto font-mono text-caption whitespace-nowrap text-tx-10">
               {format.relativeTime(item.modifiedAt, now)}
             </span>
           </button>

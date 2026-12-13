@@ -8,6 +8,6 @@ type SectionLabelProps = React.ComponentProps<'h2'> & { tone: keyof typeof TONES
 
 export function SectionLabel({ tone, className, ...props }: SectionLabelProps) {
   return (
-    <h2 className={cn('m-0 text-[11px] font-semibold tracking-[0.08em] uppercase', TONES[tone], className)} {...props} />
+    <h2 className={cn('m-0 text-caption font-semibold tracking-[0.08em] uppercase', TONES[tone], className)} {...props} />
   )
 }

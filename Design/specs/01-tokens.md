@@ -76,25 +76,41 @@ Todos os tokens são CSS custom properties aplicadas no elemento raiz via `data-
 | --shadow-2 (dropdown, toast) | 0 14px 34px rgba(0,0,0,.5) | 0 14px 34px rgba(30,28,22,.14) |
 
 ## Tipografia
-- **IBM Plex Sans** 400/500/600: UI
+- **Inter** (variável, eixos de peso e de tamanho óptico, `@fontsource-variable/inter`): UI. O tamanho óptico ajusta o desenho da letra ao tamanho: mais aberta e legível nos textos pequenos
 - **IBM Plex Mono** 400/500: contagens, datas, breadcrumb, badges, toolbar
 - **Georgia**, 'Times New Roman', serif: corpo da página do documento
 - **Source Serif 4** 600: só o wordmark "Folio" (não carregado no protótipo, cai para Georgia; carregar ou converter o logo em path)
-- Base: 14px, `-webkit-font-smoothing: antialiased`
+- Base: `--text-body` (15px), `-webkit-font-smoothing: antialiased`
+
+### Escala
+
+Todo tamanho de texto da interface vem desta escala, exposta ao Tailwind como `text-micro` … `text-display`; os tamanhos padrão do Tailwind estão desligados (`--text-*: initial`), e valor arbitrário (`text-[13px]`) não é usado. Nenhum texto da interface fica abaixo de 11px: numa tela comum (1080p, escala 1), letra menor que isso parece borrada, não pequena. O conteúdo dos documentos (página, tabela, livro) tem tamanhos próprios, fora desta escala.
+
+| Token | Tamanho | Uso |
+|---|---|---|
+| `--text-micro` | 11px | Contagens, datas e badge da sidebar, breadcrumb, chip de formato |
+| `--text-caption` | 12px | Rótulo de seção, contagem e data da home |
+| `--text-meta` | 13px | Descrições, meta, caminho do rodapé, botão Converter, toast |
+| `--text-ui` | 14px | Linhas de nav, menus, títulos de card |
+| `--text-body` | 15px | Corpo, subtítulo, base da página |
+| `--text-heading` | 16px | Título do documento |
+| `--text-display` | 28px | Título da home |
+
+As specs de tela (02 em diante) ainda citam o tamanho de texto em px do protótipo. Cada um vale pelo token correspondente: 9, 10 e 10.5 → `micro`; 11 → `caption`; 12 e 12.5 → `meta`; 13 → `ui`; 14 → `body`; 15 → `heading`; 26 → `display`. Isso vale só para tamanho de texto, não para espaçamento, raio ou altura.
 
 | Estilo | Fonte | Tamanho/peso | Extras |
 |---|---|---|---|
-| Título da home | Sans | 26 / 600 | letter-spacing -0.01em |
-| Título do documento | Sans | 15 / 600 | letter-spacing -0.005em |
-| Corpo / subtítulo | Sans | 14 / 400 | |
-| Linhas de nav, menus, títulos de card | Sans | 13 / 400–500 | |
-| Botão Converter, toast | Sans | 12.5 / 400 | |
-| Descrições, meta, caminho do rodapé | Sans | 12 / 400 | |
-| Rótulo de seção | Sans | 11 / 600 | uppercase, letter-spacing 0.08em |
-| Contagem e data (home) | Mono | 11 / 400 | |
-| Breadcrumb | Mono | 10.5 / 400 | |
-| Contagens, datas e badge (sidebar) | Mono | 10 / 400 | |
-| Chip de formato | Mono | 9 / 500 | |
+| Título da home | Sans | display / 600 | letter-spacing -0.01em |
+| Título do documento | Sans | heading / 600 | letter-spacing -0.005em |
+| Corpo / subtítulo | Sans | body / 400 | |
+| Linhas de nav, menus, títulos de card | Sans | ui / 400–500 | |
+| Botão Converter, toast | Sans | meta / 400 | |
+| Descrições, meta, caminho do rodapé | Sans | meta / 400 | |
+| Rótulo de seção | Sans | caption / 600 | uppercase, letter-spacing 0.08em |
+| Contagem e data (home) | Mono | caption / 400 | |
+| Breadcrumb | Mono | micro / 400 | |
+| Contagens, datas e badge (sidebar) | Mono | micro / 400 | |
+| Chip de formato | Mono | micro / 500 | |
 
 ## Raios
 | Valor | Uso |

@@ -37,7 +37,7 @@ type TocRowProps = { entry: TocEntry; depth: number; current: boolean; fallback:
 function TocRow({ entry, depth, current, fallback, onGo }: TocRowProps) {
   const label = entry.label.trim() || fallback
   const style = { paddingLeft: depth * INDENT_PX + 9 }
-  if (entry.chapter === null) return <p style={style} className="m-0 truncate py-1.5 text-[13px] text-tx-8">{label}</p>
+  if (entry.chapter === null) return <p style={style} className="m-0 truncate py-1.5 text-ui text-tx-8">{label}</p>
   const chapter = entry.chapter
   const target: Target = entry.anchor ? { kind: 'anchor', id: entry.anchor } : { kind: 'fraction', fraction: 0 }
   return (
@@ -45,7 +45,7 @@ function TocRow({ entry, depth, current, fallback, onGo }: TocRowProps) {
       title={label}
       style={style}
       onSelect={() => onGo(chapter, target)}
-      className={cn('text-[13px] text-tx-2', current && 'border-l-2 border-nav-accent')}
+      className={cn('text-ui text-tx-2', current && 'border-l-2 border-nav-accent')}
     >
       <span className="truncate">{label}</span>
     </DropdownMenuItem>

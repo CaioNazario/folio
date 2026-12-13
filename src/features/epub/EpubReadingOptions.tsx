@@ -27,7 +27,7 @@ export function EpubReadingOptions({ reading, onChange, fixed }: EpubReadingOpti
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-[280px] pb-2" aria-label={t('epub.reading.title')} onKeyDown={keepPageKeys}>
         {fixed ? (
-          <p className="m-0 px-[9px] py-2 text-[12px] text-tx-8">{t('epub.reading.fixedLayout')}</p>
+          <p className="m-0 px-[9px] py-2 text-meta text-tx-8">{t('epub.reading.fixedLayout')}</p>
         ) : (
           <>
             <ReadingSegmented label={t('epub.reading.mode')} choices={flowChoices(t)} value={reading.flow} onChange={(flow) => onChange({ ...reading, flow })} />

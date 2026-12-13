@@ -11,7 +11,7 @@ export function EmptyTrashDialog({ open, onConfirm, onClose }: EmptyTrashDialogP
   return (
     <Dialog open={open} onOpenChange={(next) => !next && onClose()} title={t('trash.emptyDialog.title')} closeLabel={t('trash.emptyDialog.close')}>
       <div className="flex flex-col gap-3">
-        <p className="m-0 text-[13px] leading-[1.45] text-tx-3">{t('trash.emptyDialog.body')}</p>
+        <p className="m-0 text-ui leading-[1.45] text-tx-3">{t('trash.emptyDialog.body')}</p>
         <Button variant="danger" className="self-end" onClick={onConfirm}>
           {t('trash.emptyDialog.confirm')}
         </Button>

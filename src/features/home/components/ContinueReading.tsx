@@ -17,7 +17,7 @@ export function ContinueReading({ recents, now, onOpenDocument, onSeeAllRecents 
     <section aria-labelledby="home-continue" className="mt-10">
       <div className="flex items-baseline justify-between">
         <SectionLabel id="home-continue" tone="home">{t('home.continue')}</SectionLabel>
-        <button type="button" onClick={onSeeAllRecents} className="cursor-pointer text-[12px] text-tx-8">
+        <button type="button" onClick={onSeeAllRecents} className="cursor-pointer text-meta text-tx-8">
           {t('home.seeAll')}
         </button>
       </div>

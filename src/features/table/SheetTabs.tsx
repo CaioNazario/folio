@@ -32,7 +32,7 @@ export function SheetTabs({ sheets, current, onSelect }: SheetTabsProps) {
           tabIndex={number === current ? 0 : -1}
           onClick={() => onSelect(number)}
           className={cn(
-            'max-w-[200px] shrink-0 truncate border-r border-t-2 border-r-line-3 border-t-transparent px-3 font-sans text-[12px] text-tx-5 hover:bg-hover-3',
+            'max-w-[200px] shrink-0 truncate border-r border-t-2 border-r-line-3 border-t-transparent px-3 font-sans text-meta text-tx-5 hover:bg-hover-3',
             number === current && 'border-t-nav-accent bg-surf-1 text-tx-1',
           )}
         >

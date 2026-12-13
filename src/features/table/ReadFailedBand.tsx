@@ -7,7 +7,7 @@ export function ReadFailedBand({ row }: { row: number }) {
   const { t } = useTranslation()
   const format = useFormat()
   return (
-    <p role="status" className="m-0 border-t border-line-3 px-3 py-1.5 font-sans text-[12px] text-tx-8">
+    <p role="status" className="m-0 border-t border-line-3 px-3 py-1.5 font-sans text-meta text-tx-8">
       {t('table.readFailedAfter', { row: format.number(row) })}
     </p>
   )

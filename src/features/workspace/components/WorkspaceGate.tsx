@@ -15,7 +15,7 @@ export function WorkspaceGate({ children }: { children: ReactNode }) {
   if (state.status === 'opening') return <div className="h-screen bg-bg" />
   return (
     <div role="alert" className="flex h-screen flex-col items-center justify-center gap-3 bg-bg p-6 text-center font-sans">
-      <p className="m-0 text-[13px] text-tx-8">
+      <p className="m-0 text-ui text-tx-8">
         {state.error ? errorMessage(state.error) : t('workspace.openFailed')}
       </p>
       <div className="flex gap-1.5">

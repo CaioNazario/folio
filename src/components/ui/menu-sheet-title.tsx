@@ -4,5 +4,5 @@ import type { ReactNode } from 'react'
 // Android's drawer layout (Design/specs/12-android.md, "Menus em folha
 // inferior"). The desktop dropdown has no title.
 export function MenuSheetTitle({ children }: { children: ReactNode }) {
-  return <div className="hidden truncate px-[14px] pt-2 pb-1.5 text-[12px] text-tx-8 drawer:block">{children}</div>
+  return <div className="hidden truncate px-[14px] pt-2 pb-1.5 text-meta text-tx-8 drawer:block">{children}</div>
 }

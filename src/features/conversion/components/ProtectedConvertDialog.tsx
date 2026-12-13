@@ -36,7 +36,7 @@ export function ProtectedConvertDialog({
       closeLabel={t("conversion.protected.close")}
     >
       <form onSubmit={submit} className="flex flex-col gap-3">
-        <p className="m-0 text-[13px] text-tx-3">
+        <p className="m-0 text-ui text-tx-3">
           {t("conversion.protected.warning")}
         </p>
         {knownPassword === null && (

@@ -22,7 +22,7 @@ export function TopBar(props: TopBarProps) {
   return (
     <header className="flex h-14 shrink-0 items-center gap-1 border-b border-line-3 bg-bg px-2">
       <MenuButton />
-      <span className="min-w-0 flex-1 truncate text-[15px] font-semibold text-tx-1">{title}</span>
+      <span className="min-w-0 flex-1 truncate text-heading font-semibold text-tx-1">{title}</span>
     </header>
   )
 }

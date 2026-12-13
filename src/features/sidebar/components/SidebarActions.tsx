@@ -29,7 +29,7 @@ export function SidebarActions({ onImport, search, onOpenFirst }: SidebarActions
           onKeyDown={onKeyDown}
           placeholder={t('sidebar.search')}
           aria-label={t('sidebar.search')}
-          className="min-w-0 flex-1 border-none bg-transparent text-[13px] text-tx-1 outline-none placeholder:text-tx-8 [&::-webkit-search-cancel-button]:hidden"
+          className="min-w-0 flex-1 border-none bg-transparent text-ui text-tx-1 outline-none placeholder:text-tx-8 [&::-webkit-search-cancel-button]:hidden"
         />
         {search.text !== '' && (
           <button type="button" onClick={search.clear} aria-label={t('sidebar.searchResults.clear')} title={t('sidebar.searchResults.clear')} className="flex cursor-pointer text-tx-5 hover:text-tx-1">

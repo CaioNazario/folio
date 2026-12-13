@@ -22,7 +22,7 @@ export function ChapterButton({ direction, chapter, total, toc, onClick }: Chapt
   return (
     <div className="flex flex-col items-center gap-1 px-4 py-6">
       <Button onClick={onClick}>{t(direction === 'next' ? 'epub.nextChapter' : 'epub.previousChapter')}</Button>
-      {title && <span className="max-w-full truncate text-[12px] text-tx-8">{title}</span>}
+      {title && <span className="max-w-full truncate text-meta text-tx-8">{title}</span>}
     </div>
   )
 }

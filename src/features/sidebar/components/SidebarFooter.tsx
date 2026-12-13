@@ -15,13 +15,13 @@ export function SidebarFooter({ workspace }: { workspace: WorkspaceSummary | nul
         <>
           <span
             aria-hidden="true"
-            className="flex size-[22px] shrink-0 items-center justify-center rounded-10 bg-line-5 text-[11px] font-semibold text-avatar-tx"
+            className="flex size-[22px] shrink-0 items-center justify-center rounded-10 bg-line-5 text-caption font-semibold text-avatar-tx"
           >
             {workspace.userName.charAt(0).toUpperCase()}
           </span>
           <div className="min-w-0 leading-[1.25]">
-            <div className="truncate text-[12px] text-tx-1">{workspace.path}</div>
-            <div className="truncate font-mono text-[10px] text-tx-1">
+            <div className="truncate text-meta text-tx-1">{workspace.path}</div>
+            <div className="truncate font-mono text-micro text-tx-1">
               {t('sidebar.footer.summary', {
                 files: t('common.files', { count: workspace.fileCount }),
                 size: format.size(workspace.totalBytes),

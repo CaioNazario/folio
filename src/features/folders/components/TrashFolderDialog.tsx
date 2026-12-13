@@ -12,7 +12,7 @@ export function TrashFolderDialog({ folder, onConfirm, onClose }: TrashFolderDia
   return (
     <Dialog open={folder !== null} onOpenChange={(open) => !open && onClose()} title={t('folders.trashDialog.title')} closeLabel={t('folders.trashDialog.close')}>
       <div className="flex flex-col gap-3">
-        <p className="m-0 text-[13px] leading-[1.45] text-tx-3">{t('folders.trashDialog.body', { name: folder?.name ?? '' })}</p>
+        <p className="m-0 text-ui leading-[1.45] text-tx-3">{t('folders.trashDialog.body', { name: folder?.name ?? '' })}</p>
         <Button variant="danger" className="self-end" onClick={onConfirm}>
           {t('folders.trashDialog.confirm')}
         </Button>

@@ -79,7 +79,7 @@ function ReadingArea({ content, format, reading, reader, actions, bars, pages, a
         <StageToolbar reader={reader} pages={pages} image={content.status === 'image' ? imageSize(content) : null} />
       )}
       {truncated && (
-        <p role="note" className="m-0 border-b border-line-3 px-3 py-1.5 text-[12px] text-tx-8">
+        <p role="note" className="m-0 border-b border-line-3 px-3 py-1.5 text-meta text-tx-8">
           {t('document.stage.truncated')}
         </p>
       )}

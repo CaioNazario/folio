@@ -15,7 +15,7 @@ export function TableToolbar({ reader, rows, complete, hasHeader, onToggleHeader
   const label = t('table.headerToggle')
   return (
     <div className="flex items-center gap-[10px] border-b border-line-3 bg-surf-2 px-3 py-2">
-      <span className="font-mono text-[11px] text-tx-5">{t(complete ? 'table.rows' : 'table.rowsSoFar', { rows: format.number(rows) })}</span>
+      <span className="font-mono text-caption text-tx-5">{t(complete ? 'table.rows' : 'table.rowsSoFar', { rows: format.number(rows) })}</span>
       <ToolbarControls reader={reader}>
       <Button
         variant="iconSmall"

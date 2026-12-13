@@ -41,5 +41,5 @@ export function NavRow({ label, onClick, children, trailing, className, expanded
 }
 
 export function RowName({ children }: { children: ReactNode }) {
-  return <span className="min-w-0 flex-1 truncate text-[13px] text-tx-1 drawer:text-[15px]">{children}</span>
+  return <span className="min-w-0 flex-1 truncate text-ui text-tx-1 drawer:text-heading">{children}</span>
 }

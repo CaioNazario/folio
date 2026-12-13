@@ -19,8 +19,8 @@ export function PropertyRows({ rows }: { rows: PropertyRow[] }) {
     <dl className="m-0 grid grid-cols-[112px_1fr] gap-x-[10px] gap-y-1.5">
       {rows.map(({ label, value, mono }) => (
         <div key={label} className="contents">
-          <dt className="text-[12px] text-tx-8">{label}</dt>
-          <dd className={cn('m-0 break-words text-tx-1', mono ? 'font-mono text-[11px] leading-[19px]' : 'text-[13px]')}>{value}</dd>
+          <dt className="text-meta text-tx-8">{label}</dt>
+          <dd className={cn('m-0 break-words text-tx-1', mono ? 'font-mono text-caption leading-[19px]' : 'text-ui')}>{value}</dd>
         </div>
       ))}
     </dl>
@@ -28,5 +28,5 @@ export function PropertyRows({ rows }: { rows: PropertyRow[] }) {
 }
 
 export function PropertyNote({ children }: { children: ReactNode }) {
-  return <p className="m-0 text-[12px] text-tx-8">{children}</p>
+  return <p className="m-0 text-meta text-tx-8">{children}</p>
 }

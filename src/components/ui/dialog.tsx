@@ -26,7 +26,7 @@ export function Dialog({ open, onOpenChange, title, closeLabel, children }: Dial
           className="z-50 flex max-h-[80vh] w-[min(440px,calc(100vw-32px))] flex-col gap-[14px] rounded-18 border border-bar bg-pop p-[18px] text-tx-2 shadow-pop outline-none"
         >
           <div className="flex items-center justify-between gap-[10px]">
-            <DialogPrimitive.Title className="m-0 text-[15px] font-semibold tracking-[-0.005em] text-tx-1">{title}</DialogPrimitive.Title>
+            <DialogPrimitive.Title className="m-0 text-heading font-semibold tracking-[-0.005em] text-tx-1">{title}</DialogPrimitive.Title>
             <DialogPrimitive.Close asChild>
               <Button variant="iconSmall" title={closeLabel} aria-label={closeLabel}>
                 <X />

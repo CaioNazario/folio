@@ -24,9 +24,9 @@ export function RecentList({ recents, now, onOpenDocument, scrolls = false }: Re
             onClick={() => onOpenDocument({ id: item.id, name: item.name })}
             className="flex w-full cursor-pointer items-baseline gap-3 bg-surf-2 px-[14px] py-3 text-left hover:bg-hover-2"
           >
-            <span className="min-w-0 truncate text-[13px] text-tx-2">{item.name}</span>
-            <span className="text-[12px] whitespace-nowrap text-tx-8">{meta(item)}</span>
-            <span className="ml-auto font-mono text-[11px] whitespace-nowrap text-tx-10">{format.relativeTime(item.openedAt, now)}</span>
+            <span className="min-w-0 truncate text-ui text-tx-2">{item.name}</span>
+            <span className="text-meta whitespace-nowrap text-tx-8">{meta(item)}</span>
+            <span className="ml-auto font-mono text-caption whitespace-nowrap text-tx-10">{format.relativeTime(item.openedAt, now)}</span>
           </button>
         </li>
       ))}

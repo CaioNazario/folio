@@ -31,7 +31,7 @@ export function TreeLevelView(props: TreeLevelProps) {
             </FolderContextMenu>
             {open && (
               <div className="ml-[7px] border-l border-line-3 pl-px">
-                {folder.otherWorkspace && <p className="m-0 py-[5px] pl-[25px] text-[12px] text-tx-8">{t('sidebar.otherWorkspace')}</p>}
+                {folder.otherWorkspace && <p className="m-0 py-[5px] pl-[25px] text-meta text-tx-8">{t('sidebar.otherWorkspace')}</p>}
                 {children && <TreeLevelView {...props} level={children} />}
               </div>
             )}

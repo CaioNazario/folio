@@ -20,13 +20,13 @@ export function ImportDialog({ open, onChoose, onClose }: ImportDialogProps) {
       <button
         type="button"
         onClick={() => onChoose(destination)}
-        className="w-full cursor-pointer truncate rounded-12 px-[9px] py-[7px] text-left text-[13px] text-tx-1 hover:bg-hover-3"
+        className="w-full cursor-pointer truncate rounded-12 px-[9px] py-[7px] text-left text-ui text-tx-1 hover:bg-hover-3"
       >
         {destination.label}
       </button>
     </li>
   )
-  const label = 'px-[9px] pt-[6px] pb-1 text-[12px] text-tx-8'
+  const label = 'px-[9px] pt-[6px] pb-1 text-meta text-tx-8'
   return (
     <Dialog open={open} onOpenChange={(value) => !value && onClose()} title={t('import.title')} closeLabel={t('import.close')}>
       {last && <p className={`m-0 ${label}`}>{t('inbox.lastDestination')}</p>}

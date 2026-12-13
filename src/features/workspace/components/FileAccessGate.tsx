@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button'
 import { Logo } from '@/components/ui/logo'
 import { useFileAccess } from '../useFileAccess'
 
-const TEXT = 'm-0 text-[12px] leading-[1.45] text-tx-8'
+const TEXT = 'm-0 text-meta leading-[1.45] text-tx-8'
 
 // "Acesso aos arquivos" (Design/specs/12-android.md): asked before the
 // workspace opens, on Android 11+ only. Children render once it is settled.
@@ -20,7 +20,7 @@ export function FileAccessGate({ children }: { children: ReactNode }) {
         <span className="text-tx-1">
           <Logo />
         </span>
-        <h1 id="access-title" className="m-0 text-[15px] font-semibold text-tx-1">
+        <h1 id="access-title" className="m-0 text-heading font-semibold text-tx-1">
           {t('workspace.access.title')}
         </h1>
         <p className={TEXT}>{t('workspace.access.why')}</p>
@@ -28,7 +28,7 @@ export function FileAccessGate({ children }: { children: ReactNode }) {
         <p className={TEXT}>{t('workspace.access.without')}</p>
         {state.status === 'asking' && state.refused && <p className={TEXT}>{t('workspace.access.notGranted')}</p>}
         {state.status === 'moveFailed' && (
-          <p role="alert" className="m-0 text-[12px] leading-[1.45] text-danger">
+          <p role="alert" className="m-0 text-meta leading-[1.45] text-danger">
             {t('workspace.access.moveFailed')}
           </p>
         )}

@@ -15,11 +15,11 @@ export function InboxBody({ listing, actions, now, onChooseDir }: InboxBodyProps
   if (listing.status === 'missing') {
     return (
       <div className="mt-10 flex flex-col items-start gap-3">
-        <p className="m-0 text-[13px] text-tx-7">{errorMessage(listing.error)}</p>
+        <p className="m-0 text-ui text-tx-7">{errorMessage(listing.error)}</p>
         {canPickFolders() && <Button onClick={onChooseDir}>{t('inbox.chooseDir')}</Button>}
       </div>
     )
   }
-  if (listing.items.length === 0) return <p className="mt-10 mb-0 text-[13px] text-tx-8">{t('inbox.empty')}</p>
+  if (listing.items.length === 0) return <p className="mt-10 mb-0 text-ui text-tx-8">{t('inbox.empty')}</p>
   return <InboxList items={listing.items} actions={actions} now={now} />
 }

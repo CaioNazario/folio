@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button'
 import { FormatChip } from '@/components/ui/format-chip'
 import type { ConvertPicker } from '../useConvertPicker'
 
-const ROW = 'flex w-full cursor-pointer items-center gap-2 rounded-12 px-[9px] py-[7px] text-left text-[13px] text-tx-1 hover:bg-hover-3 disabled:cursor-default disabled:text-tx-8 disabled:hover:bg-transparent'
+const ROW = 'flex w-full cursor-pointer items-center gap-2 rounded-12 px-[9px] py-[7px] text-left text-ui text-tx-1 hover:bg-hover-3 disabled:cursor-default disabled:text-tx-8 disabled:hover:bg-transparent'
 
 // Where the documents are (Design/specs/04-home.md, "Converter arquivo"): the
 // path from the workspace root, then the folders and documents of the
@@ -22,7 +22,7 @@ export function FolderBrowser({ picker }: { picker: ConvertPicker }) {
           <ArrowLeft />
         </Button>
       )}
-      <nav aria-label={t('conversion.picker.location')} className="flex flex-wrap items-center gap-1 text-[12px] text-tx-8">
+      <nav aria-label={t('conversion.picker.location')} className="flex flex-wrap items-center gap-1 text-meta text-tx-8">
         {crumbs.map((crumb, depth) => (
           <span key={`${depth}-${crumb}`} className="flex items-center gap-1">
             {depth > 0 && <ChevronRight size={11} aria-hidden="true" />}
@@ -33,7 +33,7 @@ export function FolderBrowser({ picker }: { picker: ConvertPicker }) {
         ))}
       </nav>
       </div>
-      {empty && <p className="m-0 px-[9px] text-[12px] text-tx-8">{t('conversion.picker.empty')}</p>}
+      {empty && <p className="m-0 px-[9px] text-meta text-tx-8">{t('conversion.picker.empty')}</p>}
       <ul aria-label={t('conversion.picker.contents')} className="m-0 list-none p-0">
         {contents?.folders.map((folder) => (
           <li key={folder.path.join(',')}>

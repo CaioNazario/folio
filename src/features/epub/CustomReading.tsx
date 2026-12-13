@@ -9,7 +9,7 @@ import { MAX_SIZE, MIN_SIZE, SIZE_STEP, clampSize, fontChoices, spacingChoices, 
 
 type CustomReadingProps = { reading: EpubReading; onChange: (reading: EpubReading) => void }
 
-const Title = ({ children }: { children: ReactNode }) => <p className="m-0 px-[9px] pt-2 pb-1 text-[12px] text-tx-8">{children}</p>
+const Title = ({ children }: { children: ReactNode }) => <p className="m-0 px-[9px] pt-2 pb-1 text-meta text-tx-8">{children}</p>
 
 // "Tamanho": less and more, in steps of 10 between 80% and 200%.
 function SizeStepper({ reading, onChange }: CustomReadingProps) {
@@ -21,7 +21,7 @@ function SizeStepper({ reading, onChange }: CustomReadingProps) {
       <Button variant="iconSmall" aria-label={t('epub.reading.less')} title={t('epub.reading.less')} disabled={reading.font_size <= MIN_SIZE} onClick={() => step(-SIZE_STEP)} className="drawer:size-11">
         <Minus />
       </Button>
-      <span className="font-mono text-[12px] text-tx-2">{format.percent(reading.font_size / 100)}</span>
+      <span className="font-mono text-meta text-tx-2">{format.percent(reading.font_size / 100)}</span>
       <Button variant="iconSmall" aria-label={t('epub.reading.more')} title={t('epub.reading.more')} disabled={reading.font_size >= MAX_SIZE} onClick={() => step(SIZE_STEP)} className="drawer:size-11">
         <Plus />
       </Button>

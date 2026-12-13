@@ -77,7 +77,7 @@ function ConversionBlock({ properties: { convertedFrom, derivatives }, onOpen }:
       {groups.length === 0 && <PropertyNote>{t('document.propertiesDialog.noConversion')}</PropertyNote>}
       {groups.map((group) => (
         <div key={group.label} className="flex flex-col gap-1.5">
-          <span className="text-[12px] text-tx-8">{group.label}</span>
+          <span className="text-meta text-tx-8">{group.label}</span>
           <ul aria-label={group.label} className="m-0 flex list-none flex-col gap-2.5 p-0">
             {group.links.map((link) => (
               <ConversionItem key={link.document.id} link={link} onOpen={onOpen} />

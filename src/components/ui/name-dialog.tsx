@@ -42,10 +42,10 @@ export function NameDialog({ open, title, label, submitLabel, closeLabel, name, 
               onChange={(event) => onNameChange(event.target.value)}
               onFocus={(event) => event.target.select()}
             />
-            {suffix && <span className="shrink-0 font-mono text-[12px] text-tx-8">{suffix}</span>}
+            {suffix && <span className="shrink-0 font-mono text-meta text-tx-8">{suffix}</span>}
           </div>
           {error && (
-            <p id={errorId} role="alert" className="m-0 text-[12px] text-danger">
+            <p id={errorId} role="alert" className="m-0 text-meta text-danger">
               {error}
             </p>
           )}

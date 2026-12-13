@@ -21,7 +21,7 @@ export function PasswordPrompt({ wrong, onSubmit }: PasswordPromptProps) {
   }
   return (
     <form onSubmit={submit} className="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
-      <p className="m-0 text-[13px] text-tx-8">{t('errors.PasswordRequired')}</p>
+      <p className="m-0 text-ui text-tx-8">{t('errors.PasswordRequired')}</p>
       <div className="flex flex-col gap-1.5">
         <Input
           type="password"
@@ -33,7 +33,7 @@ export function PasswordPrompt({ wrong, onSubmit }: PasswordPromptProps) {
           onChange={(event) => setPassword(event.target.value)}
         />
         {wrong && (
-          <p id={errorId} className="m-0 text-[12px] text-danger">
+          <p id={errorId} className="m-0 text-meta text-danger">
             {t('errors.WrongPassword')}
           </p>
         )}

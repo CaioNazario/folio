@@ -16,7 +16,7 @@ export function ToastViewport() {
   return (
     <div role="status" aria-live="polite" className="contents">
       {toast && (
-        <div data-tone={toast.tone} className="absolute inset-x-0 bottom-[26px] z-60 mx-auto flex w-fit max-w-[calc(100%-32px)] items-center gap-[11px] rounded-18 border border-bar bg-pop px-[14px] py-[10px] text-[12.5px] text-tx-2 shadow-pop">
+        <div data-tone={toast.tone} className="absolute inset-x-0 bottom-[26px] z-60 mx-auto flex w-fit max-w-[calc(100%-32px)] items-center gap-[11px] rounded-18 border border-bar bg-pop px-[14px] py-[10px] text-meta text-tx-2 shadow-pop">
           <span aria-hidden="true" className={`size-[7px] shrink-0 rounded-full ${toast.tone === 'error' ? 'bg-danger' : 'bg-success'}`} />
           {toast.message}
           {toast.action && (
