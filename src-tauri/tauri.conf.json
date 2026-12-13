@@ -1,6 +1,7 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "Folio",
+  "mainBinaryName": "app.folio.document",
   "version": "../package.json",
   "identifier": "app.folio.document",
   "build": {
@@ -62,6 +63,14 @@
     ],
     "android": {
       "debugApplicationIdSuffix": ".debug"
+    },
+    "linux": {
+      "deb": {
+        "desktopTemplate": "linux/folio.desktop"
+      },
+      "rpm": {
+        "desktopTemplate": "linux/folio.desktop"
+      }
     }
   }
 }

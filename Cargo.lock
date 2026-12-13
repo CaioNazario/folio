@@ -1846,6 +1846,7 @@ dependencies = [
  "arboard",
  "drag",
  "folio-core",
+ "glib",
  "libc",
  "log",
  "serde",

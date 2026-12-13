@@ -56,7 +56,7 @@ cd folio
 ./install.sh
 ```
 
-It builds Folio in release mode and installs it for your user under `~/.local`: the `folio` binary, its icon and an entry in the app launcher. `git pull` and `./install.sh` again update it. `PREFIX=/some/path ./install.sh` installs somewhere else, `./install.sh --no-build` installs a build you already made, and `./install.sh --uninstall` removes it, leaving your documents and settings in place.
+It builds Folio in release mode and installs it for your user under `~/.local`: the `app.folio.document` binary, its icon and an entry in the app launcher. `git pull` and `./install.sh` again update it. `PREFIX=/some/path ./install.sh` installs somewhere else, `./install.sh --no-build` installs a build you already made, and `./install.sh --uninstall` removes it, leaving your documents and settings in place.
 
 On the first run, Folio asks where to create the workspace, with `~/Documents/Folio` preselected. Any existing folder of documents works too: Folio only adds the hidden `.folio/` folder to it.
 

@@ -13,6 +13,7 @@ O Folio é um leitor e gerenciador local de documentos. Os documentos são arqui
 | Plataformas, em ordem de prioridade | 1. Linux (alvo de referência: Omarchy/Arch) · 2. Windows · 3. Android |
 | Plataforma da 0.1.0 | Linux. Windows e Android vêm depois, mas a arquitetura já é escrita para as três |
 | Licença | GPL-3.0-or-later |
+| Identidade no desktop Linux | O identificador `app.folio.document` é também o nome do binário, a classe da janela (o app id do Wayland) e o `StartupWMClass` de todo `.desktop` (o do `install.sh`, que também leva esse nome, e o dos pacotes `.deb`, `.rpm` e AppImage, pelo template `src-tauri/linux/folio.desktop`). Nunca `folio`: é o comando e a classe do gerenciador de arquivos do Omarchy; o binário no PATH o esconderia, e o dock confundiria os dois apps |
 
 Estas specs cobrem o comportamento do backend. A aparência está em `Design/specs/` (comece por `Design/specs/00-visao-geral.md`).
 

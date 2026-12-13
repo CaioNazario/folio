@@ -13,15 +13,17 @@ set -euo pipefail
 ID=app.folio.document
 ROOT=$(cd "$(dirname "$0")" && pwd)
 PREFIX=${PREFIX:-$HOME/.local}
-BIN=$PREFIX/bin/folio
+BIN=$PREFIX/bin/$ID
 ICONS=$PREFIX/share/icons/hicolor
 DESKTOP=$PREFIX/share/applications/$ID.desktop
 # The launcher and icons of the old identifier, removed so they do not show up twice.
 OLD_ID=com.caionazario.folio
 OLD_DESKTOP=$PREFIX/share/applications/$OLD_ID.desktop
+# The old binary name, removed because it hid Omarchy's file manager, also `folio`.
+OLD_BIN=$PREFIX/bin/folio
 ICON_SIZES=(32x32:32x32.png 64x64:64x64.png 128x128:128x128.png 256x256:128x128@2x.png 512x512:icon.png scalable:icon.svg)
 
-BUILT=$ROOT/target/release/folio
+BUILT=$ROOT/target/release/$ID
 ICON_DIR=$ROOT/src-tauri/icons
 
 fail() {
@@ -55,7 +57,7 @@ remove_icons() {
 }
 
 remove_old_entry() {
-  rm -f "$OLD_DESKTOP"
+  rm -f "$OLD_DESKTOP" "$OLD_BIN"
   remove_icons "$OLD_ID"
 }
 
@@ -78,7 +80,7 @@ Exec=$BIN
 Icon=$ID
 Terminal=false
 Categories=Office;Viewer;
-StartupWMClass=folio
+StartupWMClass=$ID
 EOF
 }
 

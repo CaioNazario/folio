@@ -22,10 +22,12 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 
 ### Changed
 
+- The Linux binary is now called `app.folio.document` instead of `folio`, which is also the command of Omarchy's file manager: installing Folio no longer makes that command open Folio. `./install.sh` removes the old `~/.local/bin/folio`.
 - The `main` branch now holds the source of the latest release instead of a prebuilt binary, so `./install.sh` from a clone of `main` builds Folio before installing it. The ready-to-install apps (AppImage, `.deb`, `.rpm` and the Android `.apk`) are on the releases page.
 
 ### Fixed
 
+- On Linux the window is identified as `app.folio.document` instead of `folio`, so docks and taskbars no longer mix Folio up with other apps named `folio` (such as Omarchy's file manager) and show its own icon.
 - EPUB properties show their publisher, language, description, chapter count and layout with translated labels, instead of the raw field names.
 - Fullscreen on Android: the fullscreen button now shows in the toolbar, and the document covers the whole screen, starting just below the camera.
 - In fullscreen the toolbar is gone and nothing of Folio stays over the document. The header comes back over it when the pointer reaches the top of the screen (on Android, with a tap there), with the menu button that opens the sidebar and a button to leave fullscreen.

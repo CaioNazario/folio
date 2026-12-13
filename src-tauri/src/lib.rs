@@ -15,6 +15,9 @@ pub fn run() {
     refuse_root();
     // Before any thread allocates (spec 08, "Execução").
     memory::tune_allocator();
+    let context = tauri::generate_context!();
+    #[cfg(target_os = "linux")]
+    set_window_class(&context.config().identifier);
     platform_plugins(tauri::Builder::default())
         .plugin(navigation::guard())
         .plugin(tauri_plugin_os::init())
@@ -22,7 +25,7 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .setup(setup)
         .invoke_handler(commands())
-        .run(tauri::generate_context!())
+        .run(context)
         .expect("error while building tauri application");
 }
 
@@ -52,6 +55,14 @@ fn refuse_root() {
     }
     eprintln!("Folio does not run as root (sudo). Start it as your own user.");
     std::process::exit(1);
+}
+
+/// Names the window class (the Wayland app id) after the identifier, before
+/// GTK starts. GTK would take it from the binary name, `folio`, which is also
+/// the class of Omarchy's file manager: the dock then mixed the two apps up.
+#[cfg(target_os = "linux")]
+fn set_window_class(identifier: &str) {
+    glib::set_prgname(Some(identifier));
 }
 
 /// Brings the window forward, unminimized.
