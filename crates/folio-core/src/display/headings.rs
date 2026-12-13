@@ -6,7 +6,6 @@ use std::sync::Mutex;
 
 use comrak::Anchorizer;
 use comrak::adapters::{HeadingAdapter, HeadingMeta};
-use comrak::nodes::Sourcepos;
 
 /// Prefix of the heading ids, so a heading never takes an id of the app.
 pub const HEADING_ID_PREFIX: &str = "folio-h-";
@@ -19,12 +18,7 @@ pub struct HeadingIds {
 }
 
 impl HeadingAdapter for HeadingIds {
-    fn enter(
-        &self,
-        output: &mut dyn fmt::Write,
-        heading: &HeadingMeta,
-        _: Option<Sourcepos>,
-    ) -> fmt::Result {
+    fn enter(&self, output: &mut dyn fmt::Write, heading: &HeadingMeta) -> fmt::Result {
         // A poisoned lock only means another heading panicked: the ids so far
         // are still right.
         let mut anchorizer = self.anchorizer.lock().unwrap_or_else(|e| e.into_inner());

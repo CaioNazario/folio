@@ -86,8 +86,8 @@ fn image_of<'a>(node: &'a AstNode<'a>, images: &Images) -> Option<Result<Block, 
 fn inline<'a>(node: &'a AstNode<'a>, images: &Images) -> Vec<Inline> {
     let single = match &node.data().value {
         NodeValue::Text(text) => Inline::Text(text.to_string()),
-        NodeValue::Strong => Inline::Bold(inlines_of(node, images)),
-        NodeValue::Emph => Inline::Italic(inlines_of(node, images)),
+        NodeValue::Strong(_) => Inline::Bold(inlines_of(node, images)),
+        NodeValue::Emph(_) => Inline::Italic(inlines_of(node, images)),
         NodeValue::Code(code) => Inline::Code(code.literal.clone()),
         NodeValue::Link(link) => Inline::Link {
             target: link.url.clone(),
@@ -98,7 +98,7 @@ fn inline<'a>(node: &'a AstNode<'a>, images: &Images) -> Vec<Inline> {
         NodeValue::Image(_) => {
             return image_of(node, images).map_or_else(Vec::new, inline_fallback);
         }
-        NodeValue::Strikethrough => return inlines_of(node, images),
+        NodeValue::Strikethrough(_) => return inlines_of(node, images),
         _ => return Vec::new(),
     };
     vec![single]

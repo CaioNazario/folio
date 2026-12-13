@@ -39,6 +39,10 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 
 - The "Fit to content" button of the Android toolbar, which looked like the fullscreen button.
 
+### Security
+
+- The Markdown library was updated to version 1.4, which fixes published security advisories (GHSA-3cq8-vvcj-gq29, GHSA-4ph3-gfgp-5p93).
+
 ## [0.3.0] - 2026-12-08
 
 ### Changed

@@ -4,8 +4,8 @@ use std::cell::RefCell;
 
 use comrak::Arena;
 use comrak::nodes::{
-    AstNode, ListType, NodeCode, NodeCodeBlock, NodeHeading, NodeLink, NodeList, NodeTable,
-    NodeValue, TableAlignment,
+    AstNode, ListType, NodeCode, NodeCodeBlock, NodeEmph, NodeHeading, NodeLink, NodeList,
+    NodeStrong, NodeTable, NodeTableRow, NodeThematicBreak, NodeValue, TableAlignment,
 };
 
 use super::MdImage;
@@ -61,7 +61,7 @@ impl<'a> Tree<'a> {
             Block::Quote(inner) => self.with_blocks(NodeValue::BlockQuote, inner),
             Block::Code { language, text } => self.node(code_block(language.as_deref(), text)),
             Block::Table { rows } => self.table(rows),
-            Block::Separator => self.node(NodeValue::ThematicBreak),
+            Block::Separator => self.node(NodeValue::ThematicBreak(NodeThematicBreak::default())),
             Block::Image { bytes, mime, alt } => self.image(bytes, mime, alt),
             Block::PageBreak => return None,
         };
@@ -77,10 +77,7 @@ impl<'a> Tree<'a> {
             name,
             bytes: bytes.to_vec(),
         });
-        let image = self.node(NodeValue::Image(Box::new(NodeLink {
-            url,
-            title: String::new(),
-        })));
+        let image = self.node(NodeValue::Image(Box::new(NodeLink::new(url, ""))));
         image.append(self.node(NodeValue::Text(alt.to_string().into())));
         let paragraph = self.node(NodeValue::Paragraph);
         paragraph.append(image);
@@ -96,9 +93,9 @@ impl<'a> Tree<'a> {
 
     fn list(&self, ordered: bool, items: &[Vec<Block>]) -> Node<'a> {
         let list = list_node(ordered, is_tight(items));
-        let node = self.node(NodeValue::List(list));
+        let node = self.node(NodeValue::List(list.clone()));
         for blocks in items {
-            node.append(self.with_blocks(NodeValue::Item(list), blocks));
+            node.append(self.with_blocks(NodeValue::Item(list.clone()), blocks));
         }
         node
     }
@@ -115,7 +112,7 @@ impl<'a> Tree<'a> {
     }
 
     fn row(&self, header: bool, cells: &[Vec<Inline>], columns: usize) -> Node<'a> {
-        let row = self.node(NodeValue::TableRow(header));
+        let row = self.node(NodeValue::TableRow(NodeTableRow::new(header)));
         for content in cells {
             row.append(self.with_inlines(NodeValue::TableCell, content));
         }
@@ -137,8 +134,12 @@ impl<'a> Tree<'a> {
     fn inline(&self, inline: &Inline) -> Node<'a> {
         match inline {
             Inline::Text(text) => self.node(NodeValue::Text(text.clone().into())),
-            Inline::Bold(content) => self.with_inlines(NodeValue::Strong, content),
-            Inline::Italic(content) => self.with_inlines(NodeValue::Emph, content),
+            Inline::Bold(content) => {
+                self.with_inlines(NodeValue::Strong(NodeStrong::default()), content)
+            }
+            Inline::Italic(content) => {
+                self.with_inlines(NodeValue::Emph(NodeEmph::default()), content)
+            }
             Inline::Code(text) => self.node(code(text)),
             Inline::Link { target, content } => self.with_inlines(link(target), content),
             Inline::LineBreak => self.node(NodeValue::LineBreak),
@@ -147,25 +148,17 @@ impl<'a> Tree<'a> {
 }
 
 fn heading(level: u8) -> NodeValue {
-    NodeValue::Heading(NodeHeading {
-        level,
-        setext: false,
-        closed: false,
-    })
+    NodeValue::Heading(NodeHeading::new(level))
 }
 
 fn code(text: &str) -> NodeValue {
-    NodeValue::Code(NodeCode {
-        num_backticks: 1,
-        literal: text.to_string(),
-    })
+    let mut code = NodeCode::new(text);
+    code.num_backticks = 1;
+    NodeValue::Code(code)
 }
 
 fn link(target: &str) -> NodeValue {
-    NodeValue::Link(Box::new(NodeLink {
-        url: target.to_string(),
-        title: String::new(),
-    }))
+    NodeValue::Link(Box::new(NodeLink::new(target, "")))
 }
 
 /// A list is printed tight (no blank lines inside) only when no item has
@@ -180,35 +173,24 @@ fn is_tight(items: &[Vec<Block>]) -> bool {
 }
 
 fn list_node(ordered: bool, tight: bool) -> NodeList {
-    NodeList {
-        list_type: if ordered {
-            ListType::Ordered
-        } else {
-            ListType::Bullet
-        },
-        start: 1,
-        tight,
-        ..NodeList::default()
-    }
+    let mut list = NodeList::default();
+    list.list_type = if ordered {
+        ListType::Ordered
+    } else {
+        ListType::Bullet
+    };
+    list.start = 1;
+    list.tight = tight;
+    list
 }
 
 fn code_block(language: Option<&str>, text: &str) -> NodeValue {
-    NodeValue::CodeBlock(Box::new(NodeCodeBlock {
-        fenced: true,
-        fence_char: b'`',
-        fence_length: 3,
-        info: language.unwrap_or_default().to_string(),
-        literal: text.to_string(),
-        closed: true,
-        ..NodeCodeBlock::default()
-    }))
+    let info = language.unwrap_or_default();
+    NodeValue::CodeBlock(Box::new(NodeCodeBlock::fenced(info, text)))
 }
 
 fn table_node(columns: usize, rows: usize) -> NodeValue {
-    NodeValue::Table(Box::new(NodeTable {
-        alignments: vec![TableAlignment::None; columns],
-        num_columns: columns,
-        num_rows: rows,
-        num_nonempty_cells: 0,
-    }))
+    let mut table = NodeTable::new(vec![TableAlignment::None; columns]);
+    table.num_rows = rows;
+    NodeValue::Table(Box::new(table))
 }

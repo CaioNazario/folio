@@ -28,7 +28,7 @@ fn blocks<'a>(node: &'a AstNode<'a>, images: &Images) -> Vec<Block> {
         NodeValue::Table(_) => Block::Table {
             rows: node.children().map(|row| cells(row, images)).collect(),
         },
-        NodeValue::ThematicBreak => Block::Separator,
+        NodeValue::ThematicBreak(_) => Block::Separator,
         _ => return Vec::new(),
     };
     vec![block]
