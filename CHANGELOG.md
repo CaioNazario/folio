@@ -6,7 +6,7 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 
 ### Added
 
-- Recognize ODT text documents: they appear in the sidebar, search, favorites, recents and inbox with a yellow format chip, flagged invalid when the content does not match and protected when password-encrypted; opening them comes next.
+- Open ODT text documents in the reader and in the inbox preview, with headings, emphasis, lists, quotes, code, tables, images with their alternative text and links. They appear in the sidebar, search, favorites, recents and inbox with a yellow format chip, and Android offers Folio to open them. A password-protected ODT is recognized but does not open.
 
 ## [0.5.0] - 2026-12-13
 

@@ -363,3 +363,18 @@ test('an rtf document opens in the reader with the html the core made of it', as
   expect(screen.getByText('mundo').tagName).toBe('STRONG')
   expect(calls).toContainEqual({ cmd: 'get_markdown_content', args: { id: 'd-rtf' } })
 })
+
+test('an odt document opens in the reader with the html the core made of it', async () => {
+  const carta = { ...ROOT.documents[0], id: 'd-odt', name: 'Carta.odt', format: 'odt' as const }
+  const { calls, user } = await renderApp({
+    list_dir: () => ({ ...ROOT, documents: [...ROOT.documents, carta] }),
+    open_document: () => ({ document: carta, folders: [], derived: false, conversionTargets: [], position: null }),
+    get_markdown_content: () => ({ html: '<h1 id="folio-h-carta">Carta</h1><p>Olá, <strong>mundo</strong></p>', truncated: false }),
+  })
+
+  await user.click(within(projects()).getByRole('button', { name: 'Carta.odt' }))
+
+  expect(await screen.findByRole('heading', { name: 'Carta', level: 1 })).toBeInTheDocument()
+  expect(screen.getByText('mundo').tagName).toBe('STRONG')
+  expect(calls).toContainEqual({ cmd: 'get_markdown_content', args: { id: 'd-odt' } })
+})

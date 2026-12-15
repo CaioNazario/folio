@@ -52,7 +52,7 @@ Documentos da Entrada não estão em nenhum índice e não têm id estável. A i
 | Mostrar na pasta | Spec 10 |
 | Mover para lixeira | Vai para a Lixeira do Folio (spec 11), com `origin = inbox`; se a mudança falhar, o arquivo fica onde está. Exige workspace aberto: sem ele, a ação não aparece |
 
-**Pré-visualização:** o core lê o arquivo direto da pasta da Entrada, com as regras de exibição da spec 07 (texto, HTML do Markdown e do RTF, bytes de PDF, DOCX e imagens, senha de DOCX protegido). Tabelas, planilhas e EPUB não são pré-visualizados: o palco mostra "O Folio ainda não exibe este formato", com "Mostrar na pasta" (specs 12 e 14). O arquivo está fora do workspace, então um Markdown da Entrada não embute imagem local: ela vira o espaço reservado de imagem de fora do workspace, e uma imagem remota mantém o link. Os erros do leitor (`InvalidDocument`, `ReadFailed`, `PasswordRequired`, `WrongPassword`) levam o nome do arquivo no lugar do id. O limite de 128 MiB de leitura (`TooLarge`, spec 07) vale aqui também: a pré-visualização de um arquivo maior mostra o erro, sem ler o arquivo.
+**Pré-visualização:** o core lê o arquivo direto da pasta da Entrada, com as regras de exibição da spec 07 (texto, HTML do Markdown, do RTF e do ODT, bytes de PDF, DOCX e imagens, senha de DOCX protegido). Tabelas, planilhas e EPUB não são pré-visualizados: o palco mostra "O Folio ainda não exibe este formato", com "Mostrar na pasta" (specs 12 e 14). O arquivo está fora do workspace, então um Markdown da Entrada não embute imagem local: ela vira o espaço reservado de imagem de fora do workspace, e uma imagem remota mantém o link. Os erros do leitor (`InvalidDocument`, `ReadFailed`, `PasswordRequired`, `WrongPassword`) levam o nome do arquivo no lugar do id. O limite de 128 MiB de leitura (`TooLarge`, spec 07) vale aqui também: a pré-visualização de um arquivo maior mostra o erro, sem ler o arquivo.
 
 Na pré-visualização, o breadcrumb do Reader mostra "Entrada", e "Mover para…" e o menu Mais da Entrada tomam o lugar de Converter e Mais. Os links do documento não fazem nada: o core só os resolve para documentos do workspace. Mover o arquivo pré-visualizado abre o documento já no workspace; mandá-lo para a lixeira volta para a lista.
 
@@ -72,7 +72,7 @@ A Entrada fica na pasta `Download` privada do app (o caminho que o Tauri dá com
 
 ### Abrir com o Folio (Android)
 
-O Folio aparece em "Abrir com" do Android para todos os formatos que ele reconhece (spec 04: PDF, DOCX, MD, TXT, CSV, TSV, JPEG, PNG, XLSX, ODS, EPUB e RTF), e pode ser marcado como app padrão ("Sempre"), como qualquer visualizador.
+O Folio aparece em "Abrir com" do Android para todos os formatos que ele reconhece (spec 04: PDF, DOCX, MD, TXT, CSV, TSV, JPEG, PNG, XLSX, ODS, EPUB, RTF e ODT), e pode ser marcado como app padrão ("Sempre"), como qualquer visualizador.
 
 - **Manifesto:** um `intent-filter` de `ACTION_VIEW` (categorias `DEFAULT` e `BROWSABLE`), nos esquemas `content` e `file`, com os tipos:
   - PDF e DOCX: `application/pdf`, `application/vnd.openxmlformats-officedocument.wordprocessingml.document`;
@@ -81,6 +81,7 @@ O Folio aparece em "Abrir com" do Android para todos os formatos que ele reconhe
   - imagens: `image/jpeg`, `image/png`;
   - planilhas: `application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`, `application/vnd.oasis.opendocument.spreadsheet`;
   - EPUB e RTF: `application/epub+zip`, `application/rtf`, `text/rtf`.
+  - ODT: `application/vnd.oasis.opendocument.text`.
 
   `application/octet-stream` fica de fora: com ele o Folio apareceria para qualquer arquivo. Um documento que o app de origem manda com um tipo de outro formato (um CSV como `text/plain`) chega mesmo assim, porque o formato vem da extensão. A `MainActivity` é `singleTask`: com o Folio aberto, o arquivo chega à mesma janela.
 - **Ponte:** a `MainActivity` guarda a URI do intent (na abertura e em `onNewIntent`) e a entrega à interface por uma interface JavaScript própria (`FolioAndroid.takeOpened()`, que devolve a URI e a esquece). Com o app já aberto, ela também dispara o evento `folio-open` na página. A interface só pega a URI com o shell montado, então um arquivo aberto antes de existir workspace espera a escolha dele.

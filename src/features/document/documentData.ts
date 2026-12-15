@@ -49,22 +49,25 @@ export const workspaceSource = (id: string): ContentSource => ({
   epub: async () => ({ id, book: await openEpub(id) }),
 })
 
+// Formats the core turns into HTML for the stage.
+const HTML_FORMATS: ReadonlySet<DocumentFormat> = new Set(['md', 'rtf', 'odt'])
+
 // The stage content for an opened document, by format. `password` opens a
-// protected DOCX; pdf.js asks for a PDF's itself. The core turns an RTF into
-// the same HTML as the MD (specs/15-rtf.md); an ODT is recognized but not read yet
-// (specs/16-odt.md).
+// protected DOCX; pdf.js asks for a PDF's itself. The core turns an RTF or an
+// ODT into the same HTML as the MD (specs/15-rtf.md, specs/16-odt.md); a
+// protected ODT is not read at all (the core cannot decrypt it).
 export async function loadContent(
-  document: Pick<OpenDocument, 'format' | 'valid' | 'width' | 'height'>,
+  document: Pick<OpenDocument, 'format' | 'valid' | 'width' | 'height'> & Partial<Pick<OpenDocument, 'protected'>>,
   source: ContentSource,
   password: string | null = null,
 ): Promise<StageContent> {
   if (!document.valid) return { status: 'invalid' }
+  if (document.format === 'odt' && document.protected) return { status: 'unsupportedProtection' }
   if (document.format === 'epub') return epubContent(source)
-  if (document.format === 'odt') return { status: 'notDisplayable' }
   if (isTable(document.format)) return tableContent(source, password)
   try {
     if (document.format === 'txt') return { status: 'text', ...(await source.text()) }
-    if (document.format === 'md' || document.format === 'rtf') return { status: 'html', ...(await source.markdown()) }
+    if (HTML_FORMATS.has(document.format)) return { status: 'html', ...(await source.markdown()) }
     if (document.format === 'jpeg' || document.format === 'png') return imageContent(document, await source.bytes(null))
     if (document.format === 'pdf') return { status: 'pdf', bytes: await source.bytes(null) }
     return { status: 'docx', bytes: await source.bytes(password) }

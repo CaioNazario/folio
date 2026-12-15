@@ -2,7 +2,7 @@
 
 O documento de texto do OpenDocument (LibreOffice Writer, Google Docs, OnlyOffice). O Folio o lê pelo modelo de documento (spec 07) e o exibe como exibe o MD e o RTF.
 
-**Situação:** planejada, fora da 0.4.0. Nada desta spec está implementado.
+**Situação:** implementada, exceto a conversão (que fica para depois): reconhecimento, leitor, exibição no Reader e na Entrada e "Abrir com" do Android.
 
 Só leitura: a conversão de ODT fica para depois; o menu Converter não aparece para este formato.
 
@@ -75,6 +75,8 @@ O valor de cada propriedade é herdado pela cadeia: o tamanho é o `fo:font-size
 ## Protegido por senha
 
 Um ODT com senha de abertura tem `manifest:encryption-data` no `META-INF/manifest.xml`. Ele não abre e dá `UnsupportedProtection`, como o ODS: o `office-crypto` não decifra o contêiner do ODF. O reconhecimento lê o `manifest.xml` em sequência e só até 1 MiB, com a mesma regra do ODS (spec 12, "Protegidas por senha"); na tabela de protegidos da spec 04, o ODT entra ao lado do ODS. Os metadados de um ODT protegido não são extraídos, porque o `meta.xml` também está cifrado.
+
+**Na Entrada:** a listagem já informa `protected`, e o frontend, ao ver um ODT protegido, mostra a mesma mensagem de `UnsupportedProtection` do Reader sem chamar o core para ler o conteúdo; nenhum tipo da ponte muda. Se o `inbox_markdown_content` for chamado mesmo assim, ele não lê o `content.xml`: a assinatura do arquivo diz que é protegido, e ele falha com `ReadFailed`, como proteção de fundo.
 
 ## Exibição
 

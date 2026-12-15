@@ -33,7 +33,6 @@ test.each([
   ['Notas.xlsx', 'xlsx'],
   ['Notas.ods', 'ods'],
   ['Livro.epub', 'epub'],
-  ['Carta.odt', 'odt'],
 ] as const)('the inbox does not display %s yet and offers to show it in the folder', async (name, format) => {
   const { calls } = await openInboxWith(inboxItem(name, format))
 
@@ -49,6 +48,22 @@ test('the inbox previews an rtf with the html the core made of it', async () => 
   expect(await screen.findByRole('heading', { name: 'Carta', level: 1 })).toBeInTheDocument()
   expect(screen.getByText('mundo').tagName).toBe('STRONG')
   expect(calls.map(({ cmd }) => cmd)).toContain('get_inbox_markdown_content')
+})
+
+test('the inbox previews an odt with the html the core made of it', async () => {
+  const markdown = { html: '<h1>Carta</h1><p>Olá <strong>mundo</strong></p>', truncated: false }
+  const { calls } = await openInboxWith(inboxItem('Carta.odt', 'odt'), { get_inbox_markdown_content: () => markdown })
+
+  expect(await screen.findByRole('heading', { name: 'Carta', level: 1 })).toBeInTheDocument()
+  expect(screen.getByText('mundo').tagName).toBe('STRONG')
+  expect(calls.map(({ cmd }) => cmd)).toContain('get_inbox_markdown_content')
+})
+
+test('a protected odt in the inbox says it is protected without reading it', async () => {
+  const { calls } = await openInboxWith({ ...inboxItem('Cofre.odt', 'odt'), protected: true })
+
+  expect(await screen.findByText(pt.errors.UnsupportedProtection)).toBeInTheDocument()
+  expect(calls.map(({ cmd }) => cmd)).not.toContain('get_inbox_markdown_content')
 })
 
 const TXT: Document = { id: 'd-readme', path: [1], name: 'Leia-me.txt', format: 'txt', valid: true, protected: false, size: 42, modifiedAt: 0, createdAt: null }

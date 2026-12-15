@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 
 use super::move_in::inbox_file;
 use crate::display::{
-    DISPLAY_TEXT_LIMIT, DisplayText, MarkdownContent, display_text, markdown_display,
+    DISPLAY_TEXT_LIMIT, DisplayText, MarkdownContent, display_text, markdown_display, odt_display,
     outside_workspace_image, reader_bytes, rtf_display,
 };
 use crate::documents::index::document_format;
@@ -28,6 +28,14 @@ pub fn inbox_markdown_content(inbox: &Path, file_name: &[u8]) -> Result<Markdown
     if format == Format::Rtf {
         let doc = DocumentRef::Inbox(path.clone());
         return rtf_display(file, &path, doc, MAX_DOCUMENT_BYTES);
+    }
+    if format == Format::Odt {
+        let doc = DocumentRef::Inbox(path.clone());
+        // The core cannot decrypt it: the signature decides, not the content.
+        if check_signature(format, &path).protected {
+            return Err(Error::ReadFailed(doc));
+        }
+        return odt_display(file, &path, doc, MAX_DOCUMENT_BYTES);
     }
     markdown_display(file, DISPLAY_TEXT_LIMIT, &mut outside_workspace_image)
         .map_err(|e| Error::io(&path, e))
@@ -69,6 +77,7 @@ mod tests {
 
     use super::*;
     use crate::readers::read_docx;
+    use crate::readers::test_odt::{odt_styled, odt_with};
     use crate::workspace::InvalidName;
     use crate::workspace::test_env::TestEnv;
 
@@ -208,5 +217,33 @@ mod tests {
         let content = inbox_markdown_content(&inbox, b"Carta.rtf").unwrap();
 
         assert_eq!(content.html, "<p>Olá, <strong>mundo</strong></p>\n");
+    }
+
+    #[test]
+    fn inbox_preview_shows_odt() {
+        let env = TestEnv::new();
+        let inbox = env.dir("Downloads");
+        let body = r#"<text:p>Ol&#225;, <text:span text:style-name="B">mundo</text:span></text:p>"#;
+        let bold = r#"<style:style style:name="B" style:family="text"><style:text-properties fo:font-weight="bold"/></style:style>"#;
+        fs::write(inbox.join("Carta.odt"), odt_styled(bold, body)).unwrap();
+
+        let content = inbox_markdown_content(&inbox, b"Carta.odt").unwrap();
+
+        assert_eq!(content.html, "<p>Olá, <strong>mundo</strong></p>\n");
+    }
+
+    #[test]
+    fn protected_inbox_odt_content_is_read_failed_without_reading_it() {
+        let env = TestEnv::new();
+        let inbox = env.dir("Downloads");
+        let manifest = br#"<manifest:manifest xmlns:manifest="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0"><manifest:file-entry manifest:full-path="content.xml" manifest:media-type="text/xml"><manifest:encryption-data manifest:checksum-type="SHA1/1K" manifest:checksum="x"/></manifest:file-entry></manifest:manifest>"#;
+        let parts = [("META-INF/manifest.xml", manifest.as_slice())];
+        let readable = odt_with("<text:p>legivel</text:p>", "", &parts);
+        fs::write(inbox.join("Cofre.odt"), readable).unwrap();
+
+        let result = inbox_markdown_content(&inbox, b"Cofre.odt");
+
+        let path = DocumentRef::Inbox(inbox.join("Cofre.odt"));
+        assert!(matches!(result, Err(Error::ReadFailed(doc)) if doc == path));
     }
 }

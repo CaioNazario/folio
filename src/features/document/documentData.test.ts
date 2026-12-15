@@ -21,11 +21,11 @@ it('shows xlsx and ods as not displayable yet without reading them', async () =>
   }
 })
 
-it('shows odt as not displayable yet without reading it', async () => {
+it('loads an odt as the html the core made of it', async () => {
   const content = source()
-  expect(await loadContent({ format: 'odt', valid: true }, content)).toEqual({ status: 'notDisplayable' })
+  vi.mocked(content.markdown).mockResolvedValue({ html: '<p>Olá</p>', truncated: false })
+  expect(await loadContent({ format: 'odt', valid: true }, content)).toEqual({ status: 'html', html: '<p>Olá</p>', truncated: false })
   expect(content.bytes).not.toHaveBeenCalled()
-  expect(content.markdown).not.toHaveBeenCalled()
 })
 
 it('shows an invalid csv as invalid', async () => {

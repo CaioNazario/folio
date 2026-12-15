@@ -8,6 +8,7 @@ use uuid::Uuid;
 
 use super::image_files::ImageResolver;
 use super::markdown::{MarkdownContent, markdown_display};
+use super::odt::odt_display;
 use super::rtf::rtf_display;
 use super::{DISPLAY_TEXT_LIMIT, DisplayText, display_text};
 use crate::documents::{Document, Format};
@@ -23,12 +24,19 @@ impl Workspace {
     }
 
     /// The HTML of the Markdown document `id`, cut past
-    /// [`DISPLAY_TEXT_LIMIT`], with its images resolved; an RTF document is
-    /// read whole, up to [`MAX_DOCUMENT_BYTES`] (spec 15).
+    /// [`DISPLAY_TEXT_LIMIT`], with its images resolved; an RTF or ODT document
+    /// is read whole, up to [`MAX_DOCUMENT_BYTES`] (specs 15 and 16).
     pub fn markdown_content(&self, id: Uuid) -> Result<MarkdownContent> {
         let (doc, file, full) = self.open_valid(id)?;
         if doc.format == Format::Rtf {
             return rtf_display(file, &full, id.into(), MAX_DOCUMENT_BYTES);
+        }
+        if doc.format == Format::Odt {
+            // `office-crypto` decrypts the Office container, not the ODF one.
+            if doc.protected {
+                return Err(Error::UnsupportedProtection(id));
+            }
+            return odt_display(file, &full, id.into(), MAX_DOCUMENT_BYTES);
         }
         let mut images = ImageResolver::new(self, &doc.path);
         let mut resolve = |url: &str| images.resolve(url);
@@ -67,6 +75,7 @@ mod tests {
     use crate::display::image_files::IMAGE_LIMIT;
     use crate::documents::test_docs::write_doc;
     use crate::paths::RelativePath;
+    use crate::readers::test_docx::zip_of;
     use crate::workspace::test_env::TestEnv;
 
     fn indexed(workspace: &Workspace, path: &str, content: &[u8]) -> Uuid {
@@ -153,6 +162,50 @@ mod tests {
         let result = workspace.markdown_content(fake);
 
         assert!(matches!(result, Err(Error::InvalidDocument(id)) if id == fake));
+    }
+
+    #[test]
+    fn odt_content_of_invalid_odt_is_invalid_document() {
+        let env = TestEnv::new();
+        let workspace = env.open_workspace();
+        let fake = indexed(&workspace, "Falso.odt", b"nao e um zip");
+
+        let result = workspace.markdown_content(fake);
+
+        assert!(matches!(result, Err(Error::InvalidDocument(id)) if id == fake));
+    }
+
+    #[test]
+    fn odt_content_of_broken_package_is_read_failed() {
+        let env = TestEnv::new();
+        let workspace = env.open_workspace();
+        let mimetype = (
+            "mimetype",
+            "application/vnd.oasis.opendocument.text".as_bytes(),
+        );
+        let broken = indexed(&workspace, "Quebrado.odt", &zip_of(&[mimetype]));
+
+        let result = workspace.markdown_content(broken);
+
+        assert!(matches!(result, Err(Error::ReadFailed(id)) if id == broken));
+    }
+
+    #[test]
+    fn protected_odt_content_is_unsupported_protection() {
+        let env = TestEnv::new();
+        let workspace = env.open_workspace();
+        let manifest = br#"<manifest:manifest xmlns:manifest="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0"><manifest:file-entry manifest:full-path="content.xml" manifest:media-type="text/xml"><manifest:encryption-data manifest:checksum-type="SHA1/1K" manifest:checksum="x"/></manifest:file-entry></manifest:manifest>"#;
+        let mimetype = "application/vnd.oasis.opendocument.text".as_bytes();
+        let entries = [
+            ("mimetype", mimetype),
+            ("META-INF/manifest.xml", manifest.as_slice()),
+            ("content.xml", b"cifrado"),
+        ];
+        let id = indexed(&workspace, "Protegido.odt", &zip_of(&entries));
+
+        let result = workspace.markdown_content(id);
+
+        assert!(matches!(result, Err(Error::UnsupportedProtection(doc)) if doc == id));
     }
 
     #[test]
@@ -322,6 +375,36 @@ mod tests {
             r#"<a href="https://exemplo.com/" rel="noopener noreferrer">link</a>"#,
             "<li>Primeiro</li>",
             "<td>d</td>",
+            r#"<img src="data:image/png;base64,"#,
+        ];
+        let missing: Vec<_> = parts.iter().filter(|part| !html.contains(*part)).collect();
+        assert!(missing.is_empty(), "missing {missing:?} in {html}");
+    }
+
+    /// An ODT saved by LibreOffice Writer from `relatorio.docx` (converted from
+    /// it): headings, bold and italic, a link, a numbered list with a sublist,
+    /// a 2×2 table and a PNG with alternative text.
+    const LIBREOFFICE_ODT: &[u8] = include_bytes!("../../tests/fixtures/odt/libreoffice.odt");
+
+    #[test]
+    fn libreoffice_odt_fixture_reads_headings_list_table_image_and_link() {
+        let env = TestEnv::new();
+        let workspace = env.open_workspace();
+        let id = indexed(&workspace, "Amostra.odt", LIBREOFFICE_ODT);
+
+        let html = workspace.markdown_content(id).unwrap().html;
+
+        let parts = [
+            r#"<h1 id="folio-h-relatório">Relatório</h1>"#,
+            r#"<h2 id="folio-h-lista">Lista</h2>"#,
+            "<strong>negrito</strong>",
+            "<em>itálico</em>",
+            r#"<a href="https://exemplo.com/" rel="noopener noreferrer">link</a>"#,
+            "<ol>",
+            "<li>Subitem</li>",
+            "<th>Item</th>",
+            "<td>Café</td>",
+            r#"alt="Um ponto vermelho""#,
             r#"<img src="data:image/png;base64,"#,
         ];
         let missing: Vec<_> = parts.iter().filter(|part| !html.contains(*part)).collect();
