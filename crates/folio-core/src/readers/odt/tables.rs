@@ -17,6 +17,9 @@ struct Run<T> {
 /// How many cells all the tables of a document hold, at most.
 const MAX_CELLS: u64 = 1_000_000;
 
+/// The memory a row takes before any of its cells.
+const ROW_BYTES: u64 = std::mem::size_of::<Vec<Vec<Inline>>>() as u64;
+
 type Cells = Vec<Run<Vec<Inline>>>;
 
 /// The table of `table`.
@@ -85,8 +88,8 @@ fn is_empty_repetition(cell: &Run<Vec<Inline>>) -> bool {
 /// Adds the cells of `rows`, and the text they hold, to the document's
 /// totals, failing past a limit before any cell is built.
 fn count_cells(rows: &[Run<Cells>], ctx: Ctx) -> Result<(), ReadError> {
-    let cells = rows.iter().map(|row| row_total(row, |_| 1));
-    let bytes = rows.iter().map(|row| row_total(row, text_bytes));
+    let cells = rows.iter().map(|row| row_total(row, 1, |_| 1));
+    let bytes = rows.iter().map(|row| row_total(row, ROW_BYTES, text_bytes));
     let cells = total(ctx.cells, cells);
     let bytes = total(ctx.bytes, bytes);
     if cells > MAX_CELLS || bytes > MAX_DOCUMENT_BYTES {
@@ -97,12 +100,13 @@ fn count_cells(rows: &[Run<Cells>], ctx: Ctx) -> Result<(), ReadError> {
     Ok(())
 }
 
-/// What `weight` gives for the cells of a row, repetitions counted.
-fn row_total(row: &Run<Cells>, weight: impl Fn(&[Inline]) -> u64) -> u64 {
+/// What `weight` gives for the cells of a row, repetitions counted, plus
+/// at least `floor` for the row, so a row without cells counts as well.
+fn row_total(row: &Run<Cells>, floor: u64, weight: impl Fn(&[Inline]) -> u64) -> u64 {
     let width = row.item.iter().fold(0u64, |sum, cell| {
         sum.saturating_add(weight(&cell.item).saturating_mul(cell.count))
     });
-    width.saturating_mul(row.count)
+    width.max(floor).saturating_mul(row.count)
 }
 
 /// Adds `amounts` to `counter` and returns the new total.

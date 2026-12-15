@@ -181,3 +181,10 @@ fn repeated_line_breaks_past_the_size_limit_are_read_failed() {
     );
     assert!(is_read_failed(read_odt(&odt(&table(&row(&repeated))))));
 }
+
+#[test]
+fn rows_without_cells_repeated_past_the_limit_are_read_failed() {
+    let empty = r#"<table:table-row table:number-rows-repeated="1000000000000"/>"#;
+    let rows = format!("{empty}{}", row(&cell("x")));
+    assert!(is_read_failed(read_odt(&odt(&table(&rows)))));
+}
