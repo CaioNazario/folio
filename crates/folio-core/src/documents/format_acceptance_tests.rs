@@ -238,3 +238,54 @@ fn workbook_book_and_rtf_metadata_reach_the_cache_through_the_workspace() {
         .unwrap();
     assert_eq!(sheets.extra["sheets"], 1);
 }
+
+#[test]
+fn odt_with_broken_content_is_valid_in_the_index() {
+    let env = TestEnv::new();
+    let workspace = env.open_workspace();
+    let mimetype = b"application/vnd.oasis.opendocument.text".as_slice();
+    let broken = zip_of(&[
+        ("mimetype", mimetype),
+        ("content.xml", b"<office:text".as_slice()),
+    ]);
+
+    let document = indexed(&workspace, "Quebrado.odt", &broken);
+
+    assert_eq!((document.format, document.valid), (Format::Odt, true));
+}
+
+#[test]
+fn fodt_ott_and_odm_are_not_recognized() {
+    let env = TestEnv::new();
+    let workspace = env.open_workspace();
+    let mimetype = b"application/vnd.oasis.opendocument.text".as_slice();
+    let odt = zip_of(&[("mimetype", mimetype)]);
+
+    for name in ["Plano.fodt", "Modelo.ott", "Mestre.odm"] {
+        let path = write_doc(&workspace, name, &odt);
+
+        assert_eq!(workspace.index_file(&path).unwrap(), None, "{name}");
+    }
+}
+
+#[test]
+fn odt_shows_in_tree_search_favorites_and_recents() {
+    let env = TestEnv::new();
+    let workspace = env.open_workspace();
+    let bytes = crate::readers::test_odt::odt("<text:p>oi</text:p>");
+    let id = indexed(&workspace, "Carta.odt", &bytes).id;
+    workspace.add_favorite_document(id).unwrap();
+    workspace.record_opened(id).unwrap();
+
+    let tree = workspace.documents_inside(None).unwrap();
+    let favorites = workspace.favorites().unwrap();
+    let recents = workspace.recent_documents(10).unwrap();
+
+    let in_tree = tree.iter().find(|d| d.name == "Carta.odt").unwrap();
+    assert_eq!((in_tree.format, in_tree.valid), (Format::Odt, true));
+    assert_found_by_format(&workspace, "Carta.odt", Format::Odt);
+    let favorite = favorites.iter().find(|f| f.name == "Carta.odt").unwrap();
+    assert_eq!(favorite.format, Some(Format::Odt));
+    let recent = recents.iter().find(|r| r.name == "Carta.odt").unwrap();
+    assert_eq!((recent.format, recent.valid), (Format::Odt, true));
+}

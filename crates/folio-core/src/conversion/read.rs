@@ -23,7 +23,8 @@ pub fn read_model(
         | Format::Xlsx
         | Format::Ods
         | Format::Epub
-        | Format::Rtf => Err(ReadError::Failed(
+        | Format::Rtf
+        | Format::Odt => Err(ReadError::Failed(
             "format is not a conversion source".into(),
         )),
         Format::Txt => Ok(read_txt(bytes)),

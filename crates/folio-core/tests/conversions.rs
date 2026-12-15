@@ -63,7 +63,8 @@ fn source_fixture(format: Format) -> PathBuf {
         | Format::Xlsx
         | Format::Ods
         | Format::Epub
-        | Format::Rtf => unreachable!("not a conversion source"),
+        | Format::Rtf
+        | Format::Odt => unreachable!("not a conversion source"),
     }
 }
 
@@ -79,7 +80,8 @@ fn read(format: Format, bytes: &[u8]) -> DocumentModel {
         | Format::Xlsx
         | Format::Ods
         | Format::Epub
-        | Format::Rtf => unreachable!("not a conversion format"),
+        | Format::Rtf
+        | Format::Odt => unreachable!("not a conversion format"),
     }
 }
 

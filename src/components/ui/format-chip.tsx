@@ -6,6 +6,7 @@ const COLORS: Record<Format, string> = {
   pdf: 'bg-fmt-pdf/15 text-fmt-pdf',
   docx: 'bg-fmt-docx/15 text-fmt-docx',
   rtf: 'bg-fmt-rtf/15 text-fmt-rtf',
+  odt: 'bg-fmt-odt/15 text-fmt-odt',
   xlsx: 'bg-fmt-xlsx/15 text-fmt-xlsx',
   ods: 'bg-fmt-ods/15 text-fmt-ods',
   csv: 'bg-fmt-csv/15 text-fmt-csv',

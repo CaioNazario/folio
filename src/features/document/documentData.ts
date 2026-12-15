@@ -50,7 +50,9 @@ export const workspaceSource = (id: string): ContentSource => ({
 })
 
 // The stage content for an opened document, by format. `password` opens a
-// protected DOCX; pdf.js asks for a PDF's itself.
+// protected DOCX; pdf.js asks for a PDF's itself. The core turns an RTF into
+// the same HTML as the MD (specs/15-rtf.md); an ODT is recognized but not read yet
+// (specs/16-odt.md).
 export async function loadContent(
   document: Pick<OpenDocument, 'format' | 'valid' | 'width' | 'height'>,
   source: ContentSource,
@@ -58,10 +60,10 @@ export async function loadContent(
 ): Promise<StageContent> {
   if (!document.valid) return { status: 'invalid' }
   if (document.format === 'epub') return epubContent(source)
+  if (document.format === 'odt') return { status: 'notDisplayable' }
   if (isTable(document.format)) return tableContent(source, password)
   try {
     if (document.format === 'txt') return { status: 'text', ...(await source.text()) }
-    // The core turns an RTF into the same HTML as the MD (specs/15-rtf.md).
     if (document.format === 'md' || document.format === 'rtf') return { status: 'html', ...(await source.markdown()) }
     if (document.format === 'jpeg' || document.format === 'png') return imageContent(document, await source.bytes(null))
     if (document.format === 'pdf') return { status: 'pdf', bytes: await source.bytes(null) }

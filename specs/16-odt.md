@@ -134,7 +134,7 @@ Na implementação, no mesmo commit da feature (o ODT não aparece nelas antes d
 - **07 (reader):** a linha do ODT nas tabelas de exibição, leitores e metadados.
 - **09 (entrada):**
   - ODT no "Abrir com" do Android, com o MIME `application/vnd.oasis.opendocument.text`;
-  - ODT no seletor de importação e na associação de tipos do desktop.
+  - ODT no seletor de importação.
 - **00 (visão geral):** o ODT sai de "planejada" no mapa.
 - **Design:**
   - `Design/specs/05-document-view.md`: "MD, TXT, RTF e ODT rolam continuamente";

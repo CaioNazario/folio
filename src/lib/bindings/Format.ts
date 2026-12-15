@@ -3,4 +3,4 @@
 /**
  * A format Folio recognizes (spec 04).
  */
-export type Format = "pdf" | "docx" | "md" | "txt" | "csv" | "jpeg" | "png" | "xlsx" | "ods" | "epub" | "rtf";
+export type Format = "pdf" | "docx" | "md" | "txt" | "csv" | "jpeg" | "png" | "xlsx" | "ods" | "epub" | "rtf" | "odt";

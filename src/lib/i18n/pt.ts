@@ -210,6 +210,7 @@ export const pt = {
       ods: 'Planilha ODS',
       epub: 'Livro EPUB',
       rtf: 'Texto RTF',
+      odt: 'Texto ODT',
     },
     more: 'Mais',
     rename: 'Renomear',

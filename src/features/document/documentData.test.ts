@@ -21,6 +21,13 @@ it('shows xlsx and ods as not displayable yet without reading them', async () =>
   }
 })
 
+it('shows odt as not displayable yet without reading it', async () => {
+  const content = source()
+  expect(await loadContent({ format: 'odt', valid: true }, content)).toEqual({ status: 'notDisplayable' })
+  expect(content.bytes).not.toHaveBeenCalled()
+  expect(content.markdown).not.toHaveBeenCalled()
+})
+
 it('shows an invalid csv as invalid', async () => {
   expect(await loadContent({ format: 'csv', valid: false }, source())).toEqual({ status: 'invalid' })
 })

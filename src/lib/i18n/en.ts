@@ -209,6 +209,7 @@ export const en = {
       ods: 'ODS spreadsheet',
       epub: 'EPUB book',
       rtf: 'RTF text',
+      odt: 'ODT text',
     },
     more: 'More',
     rename: 'Rename',

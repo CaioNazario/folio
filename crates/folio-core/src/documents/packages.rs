@@ -1,5 +1,5 @@
 //! Signatures of the formats packaged as ZIP with a `mimetype` entry: ODS
-//! (spec 12) and EPUB (spec 14).
+//! (spec 12), ODT (spec 16) and EPUB (spec 14).
 
 use std::fs::File;
 use std::io::Read;
@@ -14,6 +14,7 @@ use super::Signature;
 type Archive = ZipArchive<File>;
 
 const ODS_MIMETYPE: &[u8] = b"application/vnd.oasis.opendocument.spreadsheet";
+const ODT_MIMETYPE: &[u8] = b"application/vnd.oasis.opendocument.text";
 const EPUB_MIMETYPE: &[u8] = b"application/epub+zip";
 
 const NOT_VALID: Signature = Signature {
@@ -24,10 +25,19 @@ const NOT_VALID: Signature = Signature {
 /// An ODS is a ZIP whose `mimetype` entry names a spreadsheet; it is
 /// password protected when its manifest declares encrypted entries.
 pub(super) fn ods_signature(path: &Path) -> Signature {
+    opendocument_signature(path, ODS_MIMETYPE)
+}
+
+/// An ODT is the same package with a text `mimetype` (spec 16).
+pub(super) fn odt_signature(path: &Path) -> Signature {
+    opendocument_signature(path, ODT_MIMETYPE)
+}
+
+fn opendocument_signature(path: &Path, mimetype: &[u8]) -> Signature {
     let Some(mut zip) = open_zip(path) else {
         return NOT_VALID;
     };
-    if !has_mimetype(&mut zip, ODS_MIMETYPE) {
+    if !has_mimetype(&mut zip, mimetype) {
         return NOT_VALID;
     }
     Signature {
@@ -233,6 +243,66 @@ mod tests {
 
         assert_eq!(
             check(Format::Ods, &zip_of(&entries)),
+            Signature {
+                valid: true,
+                protected: true
+            }
+        );
+    }
+
+    use super::ODT_MIMETYPE as ODT;
+
+    #[test]
+    fn odt_zip_with_text_mimetype_is_valid() {
+        let content = zip_of(&[("mimetype", ODT), ("content.xml", b"<office/>")]);
+
+        assert_eq!(check(Format::Odt, &content), VALID);
+    }
+
+    #[test]
+    fn odt_mimetype_with_surrounding_whitespace_is_valid() {
+        let mimetype = [b"  ", ODT, b"\r\n"].concat();
+        let content = zip_of(&[("mimetype", &mimetype), ("content.xml", b"<office/>")]);
+
+        assert_eq!(check(Format::Odt, &content), VALID);
+    }
+
+    #[test]
+    fn odt_zip_without_mimetype_entry_is_invalid() {
+        let content = zip_of(&[("content.xml", b"<office/>")]);
+
+        assert_eq!(check(Format::Odt, &content), INVALID);
+    }
+
+    #[test]
+    fn odt_zip_with_spreadsheet_mimetype_is_invalid() {
+        let content = zip_of(&[("mimetype", ODS), ("content.xml", b"<office/>")]);
+
+        assert_eq!(check(Format::Odt, &content), INVALID);
+    }
+
+    #[test]
+    fn odt_that_is_not_a_zip_is_invalid() {
+        assert_eq!(check(Format::Odt, b"Ol\xc3\xa1, mundo\n"), INVALID);
+    }
+
+    #[test]
+    fn odt_with_encryption_data_in_manifest_is_valid_protected() {
+        let manifest = br#"<manifest:manifest xmlns:manifest="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0">
+  <manifest:file-entry manifest:full-path="content.xml" manifest:media-type="text/xml">
+    <manifest:encryption-data manifest:checksum-type="SHA1/1K" manifest:checksum="x">
+      <manifest:algorithm manifest:algorithm-name="Blowfish CFB" manifest:initialisation-vector="y"/>
+    </manifest:encryption-data>
+  </manifest:file-entry>
+</manifest:manifest>"#;
+        let entries = [
+            ("mimetype", ODT),
+            ("META-INF/manifest.xml", manifest.as_slice()),
+            ("content.xml", b"cifrado"),
+        ];
+
+        assert_eq!(
+            check(Format::Odt, &zip_of(&entries)),
             Signature {
                 valid: true,
                 protected: true

@@ -4,6 +4,10 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 
 ## [Unreleased]
 
+### Added
+
+- Recognize ODT text documents: they appear in the sidebar, search, favorites, recents and inbox with a yellow format chip, flagged invalid when the content does not match and protected when password-encrypted; opening them comes next.
+
 ## [0.5.0] - 2026-12-13
 
 ### Added

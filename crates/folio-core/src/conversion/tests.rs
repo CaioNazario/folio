@@ -432,3 +432,22 @@ fn convert_to_new_format_fails_with_conversion_unavailable() {
     ));
     assert!(!workspace.root().join("Aula.png").exists());
 }
+
+#[test]
+fn odt_is_not_offered_for_conversion() {
+    let env = TestEnv::new();
+    let workspace = env.open_workspace();
+    let odt = indexed(
+        &workspace,
+        "Carta.odt",
+        &crate::readers::test_odt::odt("<text:p>oi</text:p>"),
+    );
+
+    let result = workspace.convert(odt, Format::Txt, None);
+
+    assert!(matches!(
+        result,
+        Err(Error::ConversionUnavailable(id, Format::Txt)) if id == odt
+    ));
+    assert!(!workspace.root().join("Carta.txt").exists());
+}

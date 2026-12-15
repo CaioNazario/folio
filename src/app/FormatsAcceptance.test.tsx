@@ -33,6 +33,7 @@ test.each([
   ['Notas.xlsx', 'xlsx'],
   ['Notas.ods', 'ods'],
   ['Livro.epub', 'epub'],
+  ['Carta.odt', 'odt'],
 ] as const)('the inbox does not display %s yet and offers to show it in the folder', async (name, format) => {
   const { calls } = await openInboxWith(inboxItem(name, format))
 

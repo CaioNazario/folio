@@ -5,7 +5,7 @@ use std::io::{Read, Seek, SeekFrom};
 use std::path::Path;
 
 use super::Format;
-use super::packages::{epub_signature, ods_signature};
+use super::packages::{epub_signature, ods_signature, odt_signature};
 use crate::readers::pdf_needs_password;
 use crate::size_limit::{MAX_DOCUMENT_BYTES, read_capped};
 
@@ -34,6 +34,7 @@ pub fn check_signature(format: Format, path: &Path) -> Signature {
         Format::Ods => ods_signature(path),
         Format::Epub => epub_signature(path),
         Format::Rtf => unprotected(starts_with(path, RTF_SIGNATURE)),
+        Format::Odt => odt_signature(path),
     }
 }
 

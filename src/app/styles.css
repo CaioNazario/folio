@@ -151,6 +151,7 @@
   --fmt-pdf: #ff6b61;
   --fmt-docx: #5aaeff;
   --fmt-rtf: #8fa9d8;
+  --fmt-odt: #e6c84a;
   --fmt-xlsx: #4cc77f;
   --fmt-ods: #9ad35a;
   --fmt-csv: #3cc7b8;
@@ -192,6 +193,7 @@
   --fmt-pdf: #e0261b;
   --fmt-docx: #1e88e5;
   --fmt-rtf: #4a6fa5;
+  --fmt-odt: #a68a00;
   --fmt-xlsx: #1f9d55;
   --fmt-ods: #5c9e1f;
   --fmt-csv: #0f9488;
@@ -314,6 +316,7 @@
   --color-fmt-pdf: var(--fmt-pdf);
   --color-fmt-docx: var(--fmt-docx);
   --color-fmt-rtf: var(--fmt-rtf);
+  --color-fmt-odt: var(--fmt-odt);
   --color-fmt-xlsx: var(--fmt-xlsx);
   --color-fmt-ods: var(--fmt-ods);
   --color-fmt-csv: var(--fmt-csv);

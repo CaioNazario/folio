@@ -66,6 +66,7 @@ Fundo `--pop`, borda 1px `--bar`, raio 18, padding 5, sombra `--shadow-2`, z-ind
   - PDF: vermelho, `--fmt-pdf`
   - DOCX: azul, `--fmt-docx`
   - RTF: azul acinzentado, `--fmt-rtf`
+  - ODT: amarelo, `--fmt-odt`
   - XLSX: verde, `--fmt-xlsx`
   - ODS: verde-limão, `--fmt-ods`
   - CSV e TSV: verde-água, `--fmt-csv`

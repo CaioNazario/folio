@@ -40,6 +40,7 @@ const EXTENSIONS: Record<Format, string[]> = {
   ods: ["ods"],
   epub: ["epub"],
   rtf: ["rtf"],
+  odt: ["odt"],
 };
 
 // System file picker of the import: several files, every format; empty when

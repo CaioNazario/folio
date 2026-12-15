@@ -32,7 +32,7 @@ impl ReadingPosition {
     fn fits(self, format: Format) -> bool {
         match (self, format) {
             (Self::Page { page }, Format::Pdf | Format::Docx) => page >= 1,
-            (Self::Scroll { fraction }, Format::Md | Format::Txt | Format::Rtf) => {
+            (Self::Scroll { fraction }, Format::Md | Format::Txt | Format::Rtf | Format::Odt) => {
                 (0.0..=1.0).contains(&fraction)
             }
             (Self::Row { row }, Format::Csv) => row >= 1,
@@ -61,7 +61,9 @@ impl ReadingPosition {
     fn from_stored(format: Format, value: f64, part: Option<u32>) -> Option<Self> {
         match format {
             Format::Pdf | Format::Docx => Some(Self::Page { page: value as u32 }),
-            Format::Md | Format::Txt | Format::Rtf => Some(Self::Scroll { fraction: value }),
+            Format::Md | Format::Txt | Format::Rtf | Format::Odt => {
+                Some(Self::Scroll { fraction: value })
+            }
             Format::Csv => Some(Self::Row { row: value as u32 }),
             Format::Xlsx | Format::Ods => part.map(|sheet| Self::Sheet {
                 sheet,
@@ -162,6 +164,23 @@ mod tests {
 
         assert_eq!(
             workspace.position(rtf).unwrap(),
+            Some(ReadingPosition::Scroll { fraction: 0.25 })
+        );
+    }
+
+    #[test]
+    fn odt_position_is_saved_and_restored_as_scroll() {
+        let env = TestEnv::new();
+        let workspace = env.open_workspace();
+        let content = crate::readers::test_odt::odt("<text:p>oi</text:p>");
+        let odt = opened(&workspace, "Carta.odt", &content);
+
+        workspace
+            .save_position(odt, ReadingPosition::Scroll { fraction: 0.25 })
+            .unwrap();
+
+        assert_eq!(
+            workspace.position(odt).unwrap(),
             Some(ReadingPosition::Scroll { fraction: 0.25 })
         );
     }

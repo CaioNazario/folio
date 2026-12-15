@@ -27,6 +27,7 @@ Todos os tokens são CSS custom properties aplicadas no elemento raiz via `data-
 | --fmt-pdf | #ff6b61 | #e0261b | Chip de formato: PDF |
 | --fmt-docx | #5aaeff | #1e88e5 | Chip de formato: DOCX |
 | --fmt-rtf | #8fa9d8 | #4a6fa5 | Chip de formato: RTF |
+| --fmt-odt | #e6c84a | #a68a00 | Chip de formato: ODT |
 | --fmt-xlsx | #4cc77f | #1f9d55 | Chip de formato: XLSX |
 | --fmt-ods | #9ad35a | #5c9e1f | Chip de formato: ODS |
 | --fmt-csv | #3cc7b8 | #0f9488 | Chip de formato: CSV e TSV |

@@ -25,11 +25,12 @@ pub enum Format {
     Ods,
     Epub,
     Rtf,
+    Odt,
 }
 
 impl Format {
     /// Every format, in the order the UI lists them.
-    pub const ALL: [Self; 11] = [
+    pub const ALL: [Self; 12] = [
         Self::Pdf,
         Self::Docx,
         Self::Md,
@@ -41,6 +42,7 @@ impl Format {
         Self::Ods,
         Self::Epub,
         Self::Rtf,
+        Self::Odt,
     ];
 
     /// The formats that convert to one another (spec 08).
@@ -63,6 +65,7 @@ impl Format {
             b"ods" => Some(Self::Ods),
             b"epub" => Some(Self::Epub),
             b"rtf" => Some(Self::Rtf),
+            b"odt" => Some(Self::Odt),
             _ => None,
         }
     }
@@ -81,6 +84,7 @@ impl Format {
             Self::Ods => "application/vnd.oasis.opendocument.spreadsheet",
             Self::Epub => "application/epub+zip",
             Self::Rtf => "application/rtf",
+            Self::Odt => "application/vnd.oasis.opendocument.text",
         }
     }
 }
@@ -108,6 +112,7 @@ impl Format {
             Self::Ods => "ods",
             Self::Epub => "epub",
             Self::Rtf => "rtf",
+            Self::Odt => "odt",
         }
     }
 }
@@ -132,6 +137,7 @@ impl FromSql for Format {
             "ods" => Ok(Self::Ods),
             "epub" => Ok(Self::Epub),
             "rtf" => Ok(Self::Rtf),
+            "odt" => Ok(Self::Odt),
             _ => Err(FromSqlError::InvalidType),
         }
     }
@@ -191,6 +197,29 @@ mod tests {
     #[test]
     fn rtf_extension_is_rtf() {
         assert_eq!(format_of("Arquivo.RTF"), Some(Format::Rtf));
+    }
+
+    #[test]
+    fn odt_extension_is_recognized_case_insensitively() {
+        assert_eq!(format_of("Arquivo.ODT"), Some(Format::Odt));
+        assert_eq!(format_of("arquivo.odt"), Some(Format::Odt));
+    }
+
+    #[test]
+    fn mime_type_of_odt_is_opendocument_text() {
+        let odt = "application/vnd.oasis.opendocument.text";
+        assert_eq!(Format::Odt.mime_type(), odt);
+    }
+
+    #[test]
+    fn odt_format_is_stored_by_lowercase_name() {
+        let conn = rusqlite::Connection::open_in_memory().unwrap();
+
+        assert_eq!(Format::Odt.as_str(), "odt");
+        let back: Format = conn
+            .query_row("SELECT ?1", [Format::Odt], |row| row.get(0))
+            .unwrap();
+        assert_eq!(back, Format::Odt);
     }
 
     #[test]

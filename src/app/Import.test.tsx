@@ -54,7 +54,7 @@ test('the picker offers every format the Folio reads', async () => {
 
   const picker = calls.find(({ cmd }) => cmd === 'plugin:dialog|open')
   const [filter] = (picker?.args as { options: { filters: { extensions: string[] }[] } }).options.filters
-  const all = ['pdf', 'docx', 'md', 'markdown', 'txt', 'csv', 'tsv', 'jpg', 'jpeg', 'png', 'xlsx', 'ods', 'epub', 'rtf']
+  const all = ['pdf', 'docx', 'md', 'markdown', 'txt', 'csv', 'tsv', 'jpg', 'jpeg', 'png', 'xlsx', 'ods', 'epub', 'rtf', 'odt']
   expect(filter.extensions).toEqual(all)
 })
 

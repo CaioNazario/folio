@@ -17,7 +17,8 @@ use crate::epub::read_epub_metadata;
 use crate::images::image_metadata;
 use crate::model::Metadata;
 use crate::readers::{
-    ReadError, check_inflated, read_docx_metadata, read_md, read_pdf_metadata, read_rtf_metadata,
+    ReadError, check_inflated, read_docx_metadata, read_md, read_odt_metadata, read_pdf_metadata,
+    read_rtf_metadata,
 };
 use crate::sheets::read_sheet_metadata;
 use crate::size_limit::{MAX_DOCUMENT_BYTES, read_capped};
@@ -88,7 +89,10 @@ fn read_metadata(path: &Path, format: Format, id: Uuid, limit: u64) -> Result<Me
         Err(Error::TooLarge { .. }) => return Ok(Metadata::default()),
         other => other?,
     };
-    if matches!(format, Format::Docx | Format::Xlsx | Format::Ods) {
+    if matches!(
+        format,
+        Format::Docx | Format::Xlsx | Format::Ods | Format::Odt
+    ) {
         check_inflated(&bytes, limit).map_err(|e| Error::read(id, e))?;
     }
     extract(format, &bytes).map_err(|e| Error::read(id, e))
@@ -118,6 +122,7 @@ fn extract(format: Format, bytes: &[u8]) -> std::result::Result<Metadata, ReadEr
         Format::Xlsx | Format::Ods => read_sheet_metadata(bytes, format),
         Format::Epub => read_epub_metadata(bytes),
         Format::Rtf => read_rtf_metadata(bytes),
+        Format::Odt => read_odt_metadata(bytes),
         Format::Txt | Format::Csv | Format::Jpeg | Format::Png => Ok(Metadata::default()),
     }
 }
@@ -224,6 +229,46 @@ mod tests {
             (Some("Carta"), Some("Ana"))
         );
         assert_eq!(cached_title(&workspace, doc).as_deref(), Some("Carta"));
+    }
+
+    #[test]
+    fn odt_metadata_is_extracted_and_cached() {
+        use crate::readers::test_odt::{meta_xml, odt_with};
+        let env = TestEnv::new();
+        let workspace = env.open_workspace();
+        let meta = meta_xml(
+            r#"<dc:title>Carta</dc:title><meta:initial-creator>Ana</meta:initial-creator>
+            <meta:document-statistic meta:page-count="3"/>"#,
+        );
+        let odt = odt_with("<text:p>oi</text:p>", "", &[("meta.xml", meta.as_bytes())]);
+        let doc = indexed(&workspace, "Carta.odt", &odt);
+
+        let metadata = workspace.document_metadata(doc).unwrap().unwrap();
+
+        assert_eq!(
+            (
+                metadata.title.as_deref(),
+                metadata.author.as_deref(),
+                metadata.pages
+            ),
+            (Some("Carta"), Some("Ana"), Some(3))
+        );
+        assert_eq!(cached_title(&workspace, doc).as_deref(), Some("Carta"));
+    }
+
+    #[test]
+    fn protected_odt_metadata_is_not_extracted() {
+        let env = TestEnv::new();
+        let workspace = env.open_workspace();
+        let manifest = r#"<manifest:manifest xmlns:manifest="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0"><manifest:file-entry manifest:full-path="content.xml"><manifest:encryption-data manifest:checksum="x"/></manifest:file-entry></manifest:manifest>"#;
+        let odt = crate::readers::test_odt::odt_with(
+            "<text:p>oi</text:p>",
+            "",
+            &[("META-INF/manifest.xml", manifest.as_bytes())],
+        );
+        let doc = indexed(&workspace, "Cofre.odt", &odt);
+
+        assert_eq!(workspace.document_metadata(doc).unwrap(), None);
     }
 
     #[test]
@@ -378,6 +423,26 @@ mod tests {
         );
 
         let result = read_metadata(&path, Format::Ods, Uuid::nil(), limit);
+
+        assert!(matches!(result, Err(Error::ReadFailed(_))));
+    }
+
+    #[test]
+    fn odt_metadata_of_inflating_package_is_read_failed() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("Bomba.odt");
+        let mut content = b"<office:document-content>".to_vec();
+        content.resize(1 << 20, b' ');
+        let mimetype = b"application/vnd.oasis.opendocument.text".as_slice();
+        let odt = zip_of(&[("mimetype", mimetype), ("content.xml", &content)]);
+        std::fs::write(&path, &odt).unwrap();
+        let limit = 64 * 1024;
+        assert!(
+            (odt.len() as u64) < limit,
+            "the file itself is under the limit"
+        );
+
+        let result = read_metadata(&path, Format::Odt, Uuid::nil(), limit);
 
         assert!(matches!(result, Err(Error::ReadFailed(_))));
     }
