@@ -45,7 +45,7 @@ Do estilo, o leitor usa:
 | `text:h` | Título do nível `text:outline-level`: sem o atributo, nível 1; acima de 6, nível 6. Um `text:h` com `text:is-list-header` também é título |
 | `text:p` | Parágrafo. Parágrafo vazio (sem texto nem imagem) é descartado |
 | `text:p` com o estilo `Quotations` na cadeia | Citação. Parágrafos seguidos com esse estilo formam uma só citação |
-| `text:p` com o estilo `Preformatted_20_Text` na cadeia | Código, sem linguagem. Parágrafos seguidos formam um só bloco, unidos por quebra de linha, e os espaços e tabulações ficam como estão |
+| `text:p` com o estilo `Preformatted_20_Text` na cadeia | Código, sem linguagem. Parágrafos seguidos formam um só bloco, unidos por quebra de linha, e os espaços e tabulações ficam como estão; um parágrafo vazio no meio do código vira linha vazia. Um parágrafo comum vazio entre dois deles os separa em dois blocos |
 | `text:span` com negrito ou itálico no estilo; parágrafo cujo estilo tem negrito ou itálico | Ênfase. Trechos vizinhos com a mesma ênfase se juntam, como no DOCX |
 | `text:a` | Link para o `xlink:href` (URL, `#âncora` ou caminho relativo) |
 | `text:line-break` | Quebra de linha |

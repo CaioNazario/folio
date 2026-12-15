@@ -8,6 +8,7 @@ mod image;
 mod keywords;
 mod md;
 mod odf_meta;
+mod odt;
 mod office_protection;
 mod pdf;
 mod rtf;
@@ -27,6 +28,7 @@ pub use image::image_mime;
 pub(crate) use md::options as markdown_options;
 pub use md::{ImageLookup, read_md, read_md_with};
 pub(crate) use odf_meta::odf_metadata;
+pub use odt::{read_odt, read_odt_metadata};
 pub use office_protection::package_bytes;
 #[cfg(test)]
 pub(crate) use pdf::{glyphs_of as pdf_glyphs, test_pdf};
