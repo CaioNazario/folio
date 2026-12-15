@@ -6,7 +6,9 @@ pub(crate) mod test_odt;
 
 mod body;
 mod inlines;
+mod lists;
 mod styles;
+mod tables;
 
 use super::{Package, ReadError, check_inflated, odf_metadata};
 use crate::model::{DocumentModel, Metadata};
@@ -27,9 +29,10 @@ fn read_odt_within(bytes: &[u8], limit: u64) -> Result<DocumentModel, ReadError>
     let text = content.child("body").and_then(|body| body.child("text"));
     Ok(DocumentModel {
         metadata: metadata_of(&mut package)?,
-        blocks: text
-            .map(|text| body::blocks_of(text, &styles))
-            .unwrap_or_default(),
+        blocks: match text {
+            Some(text) => body::blocks_of(text, &styles)?,
+            None => Vec::new(),
+        },
         ..DocumentModel::default()
     })
 }

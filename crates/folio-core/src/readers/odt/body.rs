@@ -1,8 +1,12 @@
 //! The `office:text` body of `content.xml`, as model blocks.
 
-use super::super::Element;
+use std::cell::Cell;
+
+use super::super::{Element, ReadError};
 use super::inlines::{inlines_of, is_blank, is_left_out};
+use super::lists;
 use super::styles::{Look, Styles};
+use super::tables;
 use crate::model::{Block, Inline};
 
 /// A block on its way to the model: quotes and code lines still wait for
@@ -17,22 +21,52 @@ enum Flow {
 
 /// The blocks of the children of `parent`; an element the reader does not
 /// know is crossed, its children entering in its place.
-pub fn blocks_of(parent: &Element, styles: &Styles) -> Vec<Block> {
-    merge(flow_of(parent, styles))
+pub fn blocks_of(parent: &Element, styles: &Styles) -> Result<Vec<Block>, ReadError> {
+    let cells = Cell::new(0);
+    let bytes = Cell::new(0);
+    let ctx = Ctx {
+        styles,
+        list_style: None,
+        depth: 0,
+        cells: &cells,
+        bytes: &bytes,
+    };
+    Ok(merge(flow_of(parent, ctx)?))
 }
 
-fn flow_of(parent: &Element, styles: &Styles) -> Vec<Flow> {
+/// What the blocks of an element need to know about where they are.
+#[derive(Clone, Copy)]
+pub struct Ctx<'a> {
+    pub styles: &'a Styles,
+    /// The `text:list-style` of the list being read, with its depth (1 for
+    /// a list outside any other).
+    pub list_style: Option<&'a str>,
+    pub depth: usize,
+    /// The cells of all the tables read so far.
+    pub cells: &'a Cell<u64>,
+    /// The bytes of text those cells hold, repetitions counted.
+    pub bytes: &'a Cell<u64>,
+}
+
+pub fn flow_blocks(parent: &Element, ctx: Ctx) -> Result<Vec<Block>, ReadError> {
+    Ok(merge(flow_of(parent, ctx)?))
+}
+
+fn flow_of(parent: &Element, ctx: Ctx) -> Result<Vec<Flow>, ReadError> {
+    let styles = ctx.styles;
     let mut flow = Vec::new();
     for element in parent.elements() {
         match element.name.as_str() {
             "p" => flow.push(paragraph(element, styles)),
             "h" => flow.push(heading(element, styles).map_or(Flow::Break, Flow::Block)),
             "index-title" => flow.extend(index_title(element, styles)),
+            "list" => flow.extend(lists::list(element, ctx)?.map(Flow::Block)),
+            "table" => flow.extend(tables::table(element, ctx)?.map(Flow::Block)),
             name if is_left_out(name) => {}
-            _ => flow.extend(flow_of(element, styles)),
+            _ => flow.extend(flow_of(element, ctx)?),
         }
     }
-    flow
+    Ok(flow)
 }
 
 /// The flow with each run of quote paragraphs as one quote and each run

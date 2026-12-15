@@ -1,7 +1,7 @@
 //! The text and paragraph styles of `content.xml` and `styles.xml`, looked
 //! up by their internal name (spec 16, "Estilos").
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use super::super::Element;
 
@@ -33,6 +33,8 @@ struct Style {
 pub struct Styles {
     automatic: HashMap<String, Style>,
     named: HashMap<String, Style>,
+    automatic_lists: HashMap<String, HashSet<usize>>,
+    named_lists: HashMap<String, HashSet<usize>>,
 }
 
 impl Styles {
@@ -40,7 +42,20 @@ impl Styles {
         Self {
             automatic: styles_in(content.child("automatic-styles")),
             named: styles_in(styles.and_then(|s| s.child("styles"))),
+            automatic_lists: list_styles_in(content.child("automatic-styles")),
+            named_lists: list_styles_in(styles.and_then(|s| s.child("styles"))),
         }
+    }
+
+    /// Whether the list style `name` numbers its `level` (from 1); a missing
+    /// style, or a bullet or image level, does not.
+    pub fn is_ordered(&self, name: Option<&str>, level: usize) -> bool {
+        let Some(name) = name else { return false };
+        let levels = self
+            .automatic_lists
+            .get(name)
+            .or_else(|| self.named_lists.get(name));
+        levels.is_some_and(|levels| levels.contains(&level))
     }
 
     /// The look of the style `name`; a missing or unknown one has none.
@@ -67,6 +82,30 @@ impl Styles {
         look.italic = italic.unwrap_or(parent_look.italic);
         look
     }
+}
+
+/// The levels each `text:list-style` numbers, by style name.
+fn list_styles_in(container: Option<&Element>) -> HashMap<String, HashSet<usize>> {
+    let styles = container.into_iter().flat_map(|c| c.elements());
+    styles
+        .filter(|element| element.name == "list-style")
+        .filter_map(|element| {
+            Some((
+                element.attribute("name")?.to_string(),
+                numbered_levels(element),
+            ))
+        })
+        .collect()
+}
+
+fn numbered_levels(list_style: &Element) -> HashSet<usize> {
+    let numbers = list_style
+        .elements()
+        .filter(|e| e.name == "list-level-style-number")
+        .filter(|e| e.attribute("num-format").is_some_and(|f| !f.is_empty()));
+    numbers
+        .filter_map(|e| e.attribute("level")?.parse().ok())
+        .collect()
 }
 
 fn styles_in(container: Option<&Element>) -> HashMap<String, Style> {
