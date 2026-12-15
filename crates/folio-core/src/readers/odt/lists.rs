@@ -8,7 +8,10 @@ use crate::model::Block;
 /// The list of `list`, or none when it has no items.
 pub fn list(list: &Element, ctx: Ctx) -> Result<Option<Block>, ReadError> {
     let depth = ctx.depth + 1;
-    let style = list.attribute("style-name").or(ctx.list_style);
+    let style = list
+        .attribute("style-name")
+        .or(ctx.list_style)
+        .or_else(|| paragraph_list_style(list, ctx));
     let inner = Ctx {
         list_style: style,
         depth,
@@ -20,4 +23,12 @@ pub fn list(list: &Element, ctx: Ctx) -> Result<Option<Block>, ReadError> {
     }
     let ordered = ctx.styles.is_ordered(style, depth);
     Ok((!items.is_empty()).then_some(Block::List { ordered, items }))
+}
+
+/// The list style of the paragraph style of the first item of `list`.
+fn paragraph_list_style<'a>(list: &'a Element, ctx: Ctx<'a>) -> Option<&'a str> {
+    let item = list.elements().next()?;
+    let paragraph = item.elements().find(|e| e.name == "p" || e.name == "h")?;
+    ctx.styles
+        .paragraph_list_style(paragraph.attribute("style-name"))
 }

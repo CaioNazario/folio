@@ -95,3 +95,11 @@ fn number_level_without_num_format_is_unordered() {
         );
     }
 }
+
+#[test]
+fn list_numbered_by_its_paragraph_style_is_ordered() {
+    let styles = list_style("L1", NUMBER_LEVEL)
+        + r#"<style:style style:name="P1" style:family="paragraph" style:parent-style-name="Base"/><style:style style:name="Base" style:family="paragraph" style:list-style-name="L1"/>"#;
+    let body = r#"<text:list><text:list-item><text:p text:style-name="P1">Um</text:p></text:list-item></text:list>"#;
+    assert_eq!(blocks_styled(&styles, body), [list(true, &["Um"])]);
+}

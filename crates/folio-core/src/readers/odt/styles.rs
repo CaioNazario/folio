@@ -23,6 +23,7 @@ pub struct Look {
 #[derive(Debug, Default)]
 struct Style {
     parent: Option<String>,
+    list_style: Option<String>,
     bold: Option<bool>,
     italic: Option<bool>,
 }
@@ -58,6 +59,24 @@ impl Styles {
         levels.is_some_and(|levels| levels.contains(&level))
     }
 
+    /// The list style the paragraph style `name`, or its nearest parent that
+    /// has one, numbers its paragraphs with.
+    pub fn paragraph_list_style(&self, name: Option<&str>) -> Option<&str> {
+        let mut next = name;
+        for _ in 0..MAX_CHAIN {
+            let style = self.style(next?)?;
+            if let Some(list_style) = style.list_style.as_deref() {
+                return Some(list_style);
+            }
+            next = style.parent.as_deref();
+        }
+        None
+    }
+
+    fn style(&self, name: &str) -> Option<&Style> {
+        self.automatic.get(name).or_else(|| self.named.get(name))
+    }
+
     /// The look of the style `name`; a missing or unknown one has none.
     /// Each flag comes from the nearest style of the chain that sets it.
     pub fn look(&self, name: Option<&str>, parent_look: Look) -> Look {
@@ -72,8 +91,7 @@ impl Styles {
             let Some(name) = next else { break };
             look.quote |= name == QUOTE_STYLE;
             look.code |= name == CODE_STYLE;
-            let style = self.automatic.get(name).or_else(|| self.named.get(name));
-            let Some(style) = style else { break };
+            let Some(style) = self.style(name) else { break };
             bold = bold.or(style.bold);
             italic = italic.or(style.italic);
             next = style.parent.as_deref();
@@ -120,6 +138,7 @@ fn style_of(element: &Element) -> Style {
     let properties = element.child("text-properties");
     Style {
         parent: element.attribute("parent-style-name").map(str::to_string),
+        list_style: element.attribute("list-style-name").map(str::to_string),
         bold: properties
             .and_then(|p| p.attribute("font-weight"))
             .map(is_bold),
