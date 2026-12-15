@@ -20,12 +20,23 @@ pub struct Look {
     pub code: bool,
 }
 
+/// A `fo:font-size`: absolute, or relative to the size of the parent style.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum FontSize {
+    Points(f32),
+    Percent(f32),
+}
+
 #[derive(Debug, Default)]
-struct Style {
+pub struct Style {
     parent: Option<String>,
     list_style: Option<String>,
-    bold: Option<bool>,
-    italic: Option<bool>,
+    pub bold: Option<bool>,
+    pub italic: Option<bool>,
+    pub font_size: Option<FontSize>,
+    pub font_name: Option<String>,
+    break_before: Option<bool>,
+    break_after: Option<bool>,
 }
 
 /// The styles of a document: the automatic ones of `content.xml` first,
@@ -34,6 +45,10 @@ struct Style {
 pub struct Styles {
     automatic: HashMap<String, Style>,
     named: HashMap<String, Style>,
+    /// The `style:default-style` of the paragraph family.
+    default: Style,
+    /// The `svg:font-family` of each `style:font-face`, by name.
+    fonts: HashMap<String, String>,
     automatic_lists: HashMap<String, HashSet<usize>>,
     named_lists: HashMap<String, HashSet<usize>>,
 }
@@ -43,6 +58,8 @@ impl Styles {
         Self {
             automatic: styles_in(content.child("automatic-styles")),
             named: styles_in(styles.and_then(|s| s.child("styles"))),
+            default: default_style(styles),
+            fonts: fonts_in([Some(content), styles]),
             automatic_lists: list_styles_in(content.child("automatic-styles")),
             named_lists: list_styles_in(styles.and_then(|s| s.child("styles"))),
         }
@@ -71,6 +88,49 @@ impl Styles {
             next = style.parent.as_deref();
         }
         None
+    }
+
+    /// Whether a paragraph of the style `name` starts and ends on a new
+    /// page; the nearest style of the chain that says it decides each.
+    pub fn page_breaks(&self, name: Option<&str>) -> (bool, bool) {
+        let (mut before, mut after) = (None, None);
+        let mut next = name;
+        for _ in 0..MAX_CHAIN {
+            let Some(style) = next.and_then(|name| self.style(name)) else {
+                break;
+            };
+            before = before.or(style.break_before);
+            after = after.or(style.break_after);
+            next = style.parent.as_deref();
+        }
+        (before.unwrap_or(false), after.unwrap_or(false))
+    }
+
+    /// The style `name` and its parents, nearest first, ending with the
+    /// default style of paragraphs.
+    pub fn chain(&self, name: Option<&str>) -> Vec<&Style> {
+        let mut chain = Vec::new();
+        let mut next = name;
+        for _ in 0..MAX_CHAIN {
+            let Some(style) = next.and_then(|name| self.style(name)) else {
+                break;
+            };
+            chain.push(style);
+            next = style.parent.as_deref();
+        }
+        chain.push(&self.default);
+        chain
+    }
+
+    /// Whether a style called `name` exists.
+    pub fn has_style(&self, name: &str) -> bool {
+        self.style(name).is_some()
+    }
+
+    /// The font family the declaration `name` stands for, quotes off.
+    pub fn font_family(&self, name: &str) -> Option<&str> {
+        let family = self.fonts.get(name)?;
+        Some(family.trim_matches(|c| c == '\'' || c == '"'))
     }
 
     fn style(&self, name: &str) -> Option<&Style> {
@@ -134,9 +194,45 @@ fn styles_in(container: Option<&Element>) -> HashMap<String, Style> {
         .collect()
 }
 
+/// The default style of the paragraph family, in `office:styles`.
+fn default_style(styles: Option<&Element>) -> Style {
+    let container = styles.and_then(|s| s.child("styles"));
+    let mut defaults = container.into_iter().flat_map(|c| c.elements());
+    defaults
+        .find(|e| e.name == "default-style" && e.attribute("family") == Some("paragraph"))
+        .map(style_of)
+        .unwrap_or_default()
+}
+
+/// The font declarations of the roots of the parts, by name.
+fn fonts_in<'a>(roots: impl IntoIterator<Item = Option<&'a Element>>) -> HashMap<String, String> {
+    let decls = roots
+        .into_iter()
+        .flatten()
+        .filter_map(|r| r.child("font-face-decls"));
+    decls
+        .flat_map(Element::elements)
+        .filter(|face| face.name == "font-face")
+        .filter_map(|face| Some((face.attribute("name")?, face.attribute("font-family")?)))
+        .map(|(name, family)| (name.to_string(), family.to_string()))
+        .collect()
+}
+
+fn font_size_of(value: &str) -> Option<FontSize> {
+    if let Some(points) = value.strip_suffix("pt") {
+        return points.parse().ok().map(FontSize::Points);
+    }
+    let percent = value.strip_suffix('%')?;
+    percent.parse().ok().map(FontSize::Percent)
+}
+
 fn style_of(element: &Element) -> Style {
     let properties = element.child("text-properties");
+    let paragraph = element.child("paragraph-properties");
+    let page = |name: &str| Some(paragraph?.attribute(name)? == "page");
     Style {
+        break_before: page("break-before"),
+        break_after: page("break-after"),
         parent: element.attribute("parent-style-name").map(str::to_string),
         list_style: element.attribute("list-style-name").map(str::to_string),
         bold: properties
@@ -145,6 +241,10 @@ fn style_of(element: &Element) -> Style {
         italic: properties
             .and_then(|p| p.attribute("font-style"))
             .map(is_italic),
+        font_size: properties.and_then(|p| font_size_of(p.attribute("font-size")?)),
+        font_name: properties
+            .and_then(|p| p.attribute("font-name"))
+            .map(str::to_string),
     }
 }
 

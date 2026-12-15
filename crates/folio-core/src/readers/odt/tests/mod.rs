@@ -7,13 +7,17 @@ mod elements;
 mod emphasis;
 mod errors;
 mod headings;
+mod images;
 mod lists;
 mod metadata;
+mod page_breaks;
+mod pages;
 mod paragraphs;
 mod quotes_and_code;
 mod spaces;
 mod styles;
 mod tables;
+mod typography;
 
 /// The blocks of the ODT whose body is `body`.
 fn blocks(body: &str) -> Vec<Block> {

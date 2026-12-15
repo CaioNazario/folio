@@ -188,3 +188,25 @@ fn rows_without_cells_repeated_past_the_limit_are_read_failed() {
     let rows = format!("{empty}{}", row(&cell("x")));
     assert!(is_read_failed(read_odt(&odt(&table(&rows)))));
 }
+
+#[test]
+fn text_box_in_a_cell_joins_the_cell_lines() {
+    let text_box = "<draw:frame><draw:text-box><text:p>Caixa</text:p></draw:text-box></draw:frame>";
+    let picture = r#"<draw:frame><draw:image xlink:href="Pictures/a.png"/></draw:frame>"#;
+    let cell =
+        format!("<table:table-cell><text:p>Texto{text_box}{picture}</text:p></table:table-cell>");
+
+    let blocks = blocks(&table(&row(&cell)));
+
+    let joined = vec![
+        Inline::Text("Texto".to_string()),
+        Inline::LineBreak,
+        Inline::Text("Caixa".to_string()),
+    ];
+    assert_eq!(
+        blocks,
+        [Block::Table {
+            rows: vec![vec![joined]]
+        }]
+    );
+}

@@ -3,6 +3,7 @@
 
 use super::super::{Element, ReadError};
 use super::body::Ctx;
+use super::frames::frames_in;
 use super::inlines::{inlines_of, is_blank, is_left_out};
 use super::styles::Look;
 use crate::model::{Block, Inline};
@@ -163,7 +164,12 @@ fn cell(cell: &Element, ctx: Ctx) -> Vec<Inline> {
 fn collect_paragraphs(parent: &Element, ctx: Ctx, out: &mut Vec<Vec<Inline>>) {
     for element in parent.elements() {
         match element.name.as_str() {
-            "p" | "h" => out.extend(paragraph(element, ctx)),
+            "p" | "h" => {
+                out.extend(paragraph(element, ctx));
+                frames_in(element)
+                    .into_iter()
+                    .for_each(|frame| collect_paragraphs(frame, ctx, out));
+            }
             name if is_left_out(name) => {}
             _ => collect_paragraphs(element, ctx, out),
         }

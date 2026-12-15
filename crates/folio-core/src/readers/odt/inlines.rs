@@ -83,6 +83,8 @@ fn walk(element: &Element, cursor: &mut Cursor) -> Vec<Inline> {
 fn inlines_in(element: &Element, cursor: &mut Cursor) -> Vec<Inline> {
     match element.name.as_str() {
         name if is_left_out(name) => Vec::new(),
+        // A frame is a block of its own, never text of the paragraph.
+        "frame" => Vec::new(),
         "s" => leaf(spaces(element, cursor), cursor),
         "tab" => leaf(tab(cursor), cursor),
         "line-break" => vec![Inline::LineBreak],

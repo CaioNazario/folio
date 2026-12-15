@@ -5,14 +5,17 @@
 pub(crate) mod test_odt;
 
 mod body;
+mod frames;
 mod inlines;
 mod lists;
 mod styles;
 mod tables;
+mod typography;
 
-use super::{Package, ReadError, check_inflated, odf_metadata};
-use crate::model::{DocumentModel, Metadata};
+use super::{Element, Package, ReadError, check_inflated, odf_metadata};
+use crate::model::{Block, DocumentModel, Metadata};
 use crate::size_limit::MAX_DOCUMENT_BYTES;
+use frames::Media;
 use styles::Styles;
 
 /// The document model of an ODT file.
@@ -26,33 +29,62 @@ fn read_odt_within(bytes: &[u8], limit: u64) -> Result<DocumentModel, ReadError>
     let mut package = Package::open(bytes)?;
     let content = package.xml("content.xml")?;
     let styles = Styles::of(&content, package.optional_xml("styles.xml")?.as_ref());
-    let text = content.child("body").and_then(|body| body.child("text"));
+    let media = frames::media_of(&mut package, &content)?;
+    let blocks = body_of(&content, &styles, &media)?;
+    let mut metadata = metadata_of(&mut package)?;
+    metadata.pages = metadata.pages.or(Some(pages_of(&blocks)));
     Ok(DocumentModel {
-        metadata: metadata_of(&mut package)?,
-        blocks: match text {
-            Some(text) => body::blocks_of(text, &styles)?,
-            None => Vec::new(),
-        },
-        ..DocumentModel::default()
+        metadata,
+        blocks,
+        typography: typography::typography_of(&styles),
     })
+}
+
+fn body_of(content: &Element, styles: &Styles, media: &Media) -> Result<Vec<Block>, ReadError> {
+    let text = content.child("body").and_then(|body| body.child("text"));
+    match text {
+        Some(text) => body::blocks_of(text, styles, media),
+        None => Ok(Vec::new()),
+    }
 }
 
 /// The metadata of an ODT file, without building its document model.
 pub fn read_odt_metadata(bytes: &[u8]) -> Result<Metadata, ReadError> {
-    metadata_of(&mut Package::open(bytes)?)
+    let mut package = Package::open(bytes)?;
+    let mut metadata = metadata_of(&mut package)?;
+    if metadata.pages.is_none() {
+        // A body that cannot be read costs the estimate, not the properties.
+        metadata.pages = Some(estimated_pages(&mut package).unwrap_or(1));
+    }
+    Ok(metadata)
 }
 
-/// The `meta.xml` properties and the pages: the count the editor saved or,
-/// without one, a single page.
+/// The `meta.xml` properties and the page count the editor saved, if any.
 fn metadata_of(package: &mut Package) -> Result<Metadata, ReadError> {
     let mut metadata = odf_metadata(package)?;
     let meta = package.optional_xml("meta.xml")?;
     let statistic = meta
         .as_ref()
         .and_then(|m| m.child("meta")?.child("document-statistic"));
-    let count = statistic.and_then(|s| s.attribute("page-count")?.parse().ok());
-    metadata.pages = Some(count.unwrap_or(1));
+    metadata.pages = statistic.and_then(|s| s.attribute("page-count")?.parse().ok());
     Ok(metadata)
+}
+
+/// The pages counted from the explicit page breaks of the body.
+fn estimated_pages(package: &mut Package) -> Result<u32, ReadError> {
+    let Some(content) = package.optional_xml("content.xml")? else {
+        return Ok(1);
+    };
+    let styles = Styles::of(&content, package.optional_xml("styles.xml")?.as_ref());
+    Ok(pages_of(&body_of(&content, &styles, &Media::default())?))
+}
+
+/// One page, plus one per page break.
+fn pages_of(blocks: &[Block]) -> u32 {
+    let breaks = blocks.iter().filter(|block| **block == Block::PageBreak);
+    u32::try_from(breaks.count())
+        .unwrap_or(u32::MAX)
+        .saturating_add(1)
 }
 
 #[cfg(test)]

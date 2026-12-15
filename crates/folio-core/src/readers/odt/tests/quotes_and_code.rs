@@ -61,3 +61,13 @@ fn runs_split_by_an_empty_paragraph_stay_apart() {
     ];
     assert_eq!(blocks(&body), expected);
 }
+
+#[test]
+fn blank_code_piece_beside_a_frame_makes_no_code_block() {
+    let text_box = "<draw:frame><draw:text-box><text:p>Caixa</text:p></draw:text-box></draw:frame>";
+    let body = pre(&format!("{text_box} ")) + &pre("x");
+
+    let blocks = blocks(&body);
+
+    assert_eq!(blocks, [para("Caixa"), code("x")]);
+}

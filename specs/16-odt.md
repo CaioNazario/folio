@@ -54,9 +54,9 @@ Do estilo, o leitor usa:
 | Espaço em branco do texto | Como o ODF manda: sequências de espaço, tabulação e quebra de linha do XML viram um espaço só. Só `text:s` e `text:tab` guardam espaços seguidos |
 | `text:list` | Lista. É ordenada quando o estilo da lista (`text:list-style`, procurado nos estilos automáticos e nos com nome) define aquele nível com `text:list-level-style-number` e `style:num-format` não vazio (sem formato, o LibreOffice grava uma lista sem numeração); com `text:list-level-style-bullet` ou `-image`, ou sem estilo, não é. Quando a `text:list` e as listas que a contêm não têm `text:style-name`, vale o `style:list-style-name` do estilo do parágrafo do primeiro item, ou de um pai dele (é como o Writer aplica a numeração dos estilos "List Number" e "Numbering 123"). Uma `text:list` dentro de `text:list-item` aninha no item. `text:list-header` vira item |
 | `table:table` | Tabela. Cada `table:table-row` (inclusive as de `table:table-header-rows`) vira linha, e cada `table:table-cell` vira célula, com os parágrafos dela (cada um no estilo que tem, como no corpo; os vazios e os elementos deixados de fora do corpo, como notas e comentários, não entram) unidos por quebra de linha. `table:covered-table-cell` (a parte escondida de uma célula mesclada) vira célula vazia. `table:number-columns-repeated` e `table:number-rows-repeated` repetem a célula ou a linha, e as repetições vazias no fim da linha ou da tabela são descartadas (ver "Limites"). Tabela sem linhas, depois do descarte, não gera bloco |
-| `draw:frame` com `draw:image` | Bloco de imagem no ponto em que aparece, partindo o parágrafo em dois se cair no meio dele, como no DOCX. O texto alternativo é o `svg:desc` do quadro; sem ele, o `svg:title`. A imagem vale pela assinatura (PNG, JPEG, GIF, WebP ou SVG). Imagem vinculada fora do pacote, `draw:object` (fórmulas, gráficos), de outro tipo (EMF, WMF) ou maior que o limite de imagem do Reader é ignorada |
-| `draw:frame` com `draw:text-box` | Os blocos da caixa de texto entram no ponto em que o quadro aparece |
-| Parágrafo ou título com `fo:break-before="page"` no estilo | Quebra de página antes, menos no início do documento e logo depois de outra quebra |
+| `draw:frame` com `draw:image` | Bloco de imagem no ponto em que aparece, partindo o parágrafo em dois se cair no meio dele, como no DOCX. O texto alternativo é o `svg:desc` do quadro; sem ele, o `svg:title`. Com mais de um `draw:image` no quadro (o Writer grava o SVG primeiro e um PNG de reserva depois), vale o primeiro que está no pacote e tem formato reconhecido. Quadros dentro de notas e comentários ficam de fora com eles. A imagem vale pela assinatura (PNG, JPEG, GIF, WebP ou SVG). Imagem vinculada fora do pacote, `draw:object` (fórmulas, gráficos), de outro tipo (EMF, WMF) ou maior que o limite de imagem do Reader é ignorada |
+| `draw:frame` com `draw:text-box` | Os blocos da caixa de texto entram no ponto em que o quadro aparece. Numa célula de tabela, os parágrafos da caixa entram como linhas da célula e a imagem fica de fora (a célula guarda só texto). Num título (`text:h`, `text:index-title`), os blocos do quadro (imagem ou caixa de texto) entram logo depois do título, sem colar texto nele |
+| Parágrafo ou título com `fo:break-before="page"` no estilo | Quebra de página antes, menos no início do documento e logo depois de outra quebra. Vale também para o parágrafo do `text:index-title`. Quebras de página só existem no nível de cima do documento: dentro de item de lista, célula e caixa de texto, são descartadas |
 | Parágrafo ou título com `fo:break-after="page"` no estilo | Quebra de página depois, menos no fim do documento |
 | `text:section`, `text:soft-page-break`, `text:bookmark*`, `text:reference-mark*` | Transparentes: o conteúdo entra, a marca não |
 | Campos (`text:page-number`, `text:date`, `text:title`, `text:sequence`...) | O texto que o campo mostra, já gravado pelo editor dentro do elemento |
@@ -67,8 +67,8 @@ Do estilo, o leitor usa:
 ### Tipografia
 
 A tipografia do documento inteiro (spec 07) sai dos estilos com nome:
-- **Corpo:** o `Text_20_body`. Sem ele, o `Standard`. Sem nenhum dos dois, o estilo padrão de parágrafo (`style:default-style` da família `paragraph`).
-- **Títulos:** o `Heading_20_N` de cada nível.
+- **Corpo:** o `Text_20_body`. Sem ele, o `Standard`. Sem nenhum dos dois, nenhum estilo com nome. Cada propriedade (tamanho, família, negrito, itálico) vem do estilo mais próximo da cadeia que a define, com o estilo padrão de parágrafo (`style:default-style` da família `paragraph`) como último elo, mesmo quando o `Text_20_body` ou o `Standard` existe sem aquela propriedade.
+- **Títulos:** o `Heading_20_N` de cada nível, até o nível mais alto que tem estilo. Um nível que falta no meio usa o estilo `Heading` (pai dos `Heading_20_N` no LibreOffice) e, sem ele, a face do corpo.
 
 O valor de cada propriedade é herdado pela cadeia: o tamanho é o `fo:font-size` em pontos, a família é o `style:font-name` resolvido pelo `svg:font-family` da declaração `style:font-face`, e o negrito e o itálico seguem a regra de "Estilos". Um tamanho em porcentagem é aplicado ao tamanho do pai.
 
@@ -91,6 +91,7 @@ Não há spec de design própria: o ODT usa a exibição do MD (`Design/specs/05
 
 - **Tamanho do arquivo:** até 128 MiB (`MAX_DOCUMENT_BYTES`), lido inteiro, como o DOCX: acima disso, `TooLarge`, conferido antes de ler.
 - **Descompactado (ZIP-bomba):** a soma das entradas do pacote depois de descompactadas não passa de 128 MiB, conferida antes de ler o `content.xml`. Acima disso, `ReadFailed`.
+- **Imagens:** cada entrada de imagem do pacote é lida uma vez só, e a soma dos bytes das imagens emitidas no documento não passa de 128 MiB (`MAX_DOCUMENT_BYTES`): passado o teto, as imagens seguintes são ignoradas, como a imagem acima do limite, sem falhar o documento.
 - **XML:** 256 níveis de aninhamento em cada parte lida, como no DOCX (spec 07): passou, `ReadFailed`.
 - **Repetição de células:** as repetições (`number-columns-repeated`, `number-rows-repeated`) contam célula por célula. A soma das células de todas as tabelas do documento não passa de 1 milhão: acima disso, `ReadFailed`. As repetições vazias do fim, descartadas antes, não contam: é o que o LibreOffice grava numa tabela com linhas ou colunas em branco. Uma linha sem células (ou cujas células vazias repetidas foram descartadas) conta como uma célula por repetição, e o tamanho em memória da linha vazia entra no total de bytes abaixo, para que `number-rows-repeated` enorme numa linha vazia no meio da tabela falhe em vez de travar. Também soma, em todas as tabelas, o tamanho do conteúdo das células já repetido (o tamanho em memória de cada trecho de texto, ênfase, link e quebra de linha, com o texto e o destino que guarda, vezes as repetições de coluna e de linha), contados antes de montar qualquer célula: acima de 128 MiB (`MAX_DOCUMENT_BYTES`), `ReadFailed`.
 - **Listas e tabelas aninhadas** contam no aninhamento do XML; não há limite próprio.
@@ -106,7 +107,7 @@ Do `meta.xml`, com a mesma regra do ODS (spec 12, "Metadados das planilhas"), gu
 - revisão (`meta:editing-cycles`, em `extra.revision`);
 - criação (`meta:creation-date`) e modificação (`dc:date`). Uma data sem fuso, como o LibreOffice grava, é tomada como UTC.
 
-**Páginas:** o `meta:page-count` de `meta:document-statistic`, que o editor grava ao salvar. Sem ele, ou se não for um número, a conta é aproximada: uma página, mais uma por quebra de página explícita, como no DOCX.
+**Páginas:** o `meta:page-count` de `meta:document-statistic`, que o editor grava ao salvar. Sem ele, ou se não for um número, a conta é aproximada: uma página, mais uma por quebra de página explícita, como no DOCX. Se o corpo não puder ser lido para a conta (limites, XML), as páginas são 1 e o resto dos metadados vem do `meta.xml` do mesmo jeito.
 
 Propriedade vazia é ignorada. Um ODT sem `meta.xml` só tem as páginas.
 

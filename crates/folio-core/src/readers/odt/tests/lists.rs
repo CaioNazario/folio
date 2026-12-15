@@ -103,3 +103,23 @@ fn list_numbered_by_its_paragraph_style_is_ordered() {
     let body = r#"<text:list><text:list-item><text:p text:style-name="P1">Um</text:p></text:list-item></text:list>"#;
     assert_eq!(blocks_styled(&styles, body), [list(true, &["Um"])]);
 }
+
+#[test]
+fn list_in_a_text_box_does_not_inherit_the_anchor_list() {
+    let levels = NUMBER_LEVEL.to_string() + &NUMBER_LEVEL.replace("\"1\" style", "\"2\" style");
+    let styles = list_style("L1", &levels);
+    let inner =
+        r#"<text:list><text:list-item><text:p>Dentro</text:p></text:list-item></text:list>"#;
+    let frame = format!("<draw:frame><draw:text-box>{inner}</draw:text-box></draw:frame>");
+    let item = format!("<text:list-item><text:p>Fora</text:p>{frame}</text:list-item>");
+    let body = format!(r#"<text:list text:style-name="L1">{item}</text:list>"#);
+
+    let blocks = blocks_styled(&styles, &body);
+
+    let nested = list(false, &["Dentro"]);
+    let outer = Block::List {
+        ordered: true,
+        items: vec![vec![para("Fora"), nested]],
+    };
+    assert_eq!(blocks, [outer]);
+}
