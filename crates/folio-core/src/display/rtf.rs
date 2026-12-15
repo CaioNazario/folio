@@ -1,17 +1,24 @@
-//! RTF as safe HTML for the stage (spec 15, "Exibição"): the document model
-//! printed by comrak, as the MD, and sanitized the same way.
+//! RTF as safe HTML for the stage (spec 15, "Exibição"): the RTF model shown
+//! as any other document model.
 
 use std::fs::File;
 use std::path::Path;
 
-use comrak::Arena;
+use super::markdown::MarkdownContent;
+use super::model::model_display;
+use crate::readers::read_rtf;
+use crate::{DocumentRef, Result};
 
-use super::image_files::{DOCUMENT_IMAGES_LIMIT, IMAGE_LIMIT};
-use super::markdown::{ImageOutcome, MarkdownContent, Unshown, render_tree};
-use crate::readers::{ReadError, image_mime, read_rtf};
-use crate::size_limit::read_capped;
-use crate::writers::{MdImage, model_tree};
-use crate::{DocumentRef, Error, Result};
+#[cfg(test)]
+use super::image_files::IMAGE_LIMIT;
+#[cfg(test)]
+use super::markdown::{ImageOutcome, Unshown};
+#[cfg(test)]
+use super::model::model_html;
+#[cfg(test)]
+use crate::Error;
+#[cfg(test)]
+use crate::readers::ReadError;
 
 /// The RTF in `file`, at `path`, as the content of the stage; a file over
 /// `limit` bytes is not read.
@@ -21,62 +28,14 @@ pub fn rtf_display(
     doc: DocumentRef,
     limit: u64,
 ) -> Result<MarkdownContent> {
-    let bytes = read_capped(file, path, limit)?;
-    let html = rtf_html(&bytes).map_err(|e| Error::read_document(doc, e))?;
-    Ok(MarkdownContent {
-        html,
-        truncated: false,
-    })
+    model_display(file, path, doc, limit, read_rtf)
 }
 
-/// The folder the tree points its images to; only a name to find them by.
-const ASSETS: &str = "rtf";
-
-/// The HTML of the RTF `rtf`.
+/// The HTML of the RTF `rtf`; the tests' way in, the stage goes by
+/// `rtf_display`.
+#[cfg(test)]
 pub fn rtf_html(rtf: &[u8]) -> std::result::Result<String, ReadError> {
-    let model = read_rtf(rtf)?;
-    let arena = Arena::new();
-    let (root, images) = model_tree(&arena, &model.blocks, ASSETS);
-    let mut images = Pictures::new(images);
-    Ok(render_tree(root, &mut |url| images.outcome(url)))
-}
-
-/// The pictures of the document, embedded within the limits of the
-/// Markdown images (spec 07).
-struct Pictures {
-    images: Vec<MdImage>,
-    embedded: u64,
-}
-
-impl Pictures {
-    fn new(images: Vec<MdImage>) -> Self {
-        Self {
-            images,
-            embedded: 0,
-        }
-    }
-
-    /// What the picture at `url` becomes.
-    fn outcome(&mut self, url: &str) -> ImageOutcome {
-        self.embed(url)
-            .unwrap_or_else(|reason| ImageOutcome::Placeholder { reason, link: None })
-    }
-
-    fn embed(&mut self, url: &str) -> std::result::Result<ImageOutcome, Unshown> {
-        let name = url.strip_prefix(ASSETS).and_then(|n| n.strip_prefix('/'));
-        let image = self
-            .images
-            .iter()
-            .find(|image| Some(image.name.as_str()) == name);
-        let bytes = image.ok_or(Unshown::Missing)?.bytes.clone();
-        let size = bytes.len() as u64;
-        if size > IMAGE_LIMIT || self.embedded + size > DOCUMENT_IMAGES_LIMIT {
-            return Err(Unshown::TooLarge);
-        }
-        let mime = image_mime(&bytes).ok_or(Unshown::Unsupported)?;
-        self.embedded += size;
-        Ok(ImageOutcome::Embedded { mime, bytes })
-    }
+    Ok(model_html(&read_rtf(rtf)?))
 }
 
 #[cfg(test)]

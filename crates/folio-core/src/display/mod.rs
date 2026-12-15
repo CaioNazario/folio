@@ -7,6 +7,7 @@ mod image_files;
 mod images;
 mod links;
 mod markdown;
+mod model;
 mod properties;
 mod rtf;
 mod text;
