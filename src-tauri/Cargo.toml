@@ -36,7 +36,7 @@ arboard = { version = "3.7", default-features = false, features = ["wayland-data
 
 # Names the window class after the identifier (lib.rs, set_window_class).
 [target.'cfg(target_os = "linux")'.dependencies]
-glib = "0.18"
+glib = "0.21"
 
 # Reads the content:// URIs of the Android file picker (specs/09-entrada.md).
 [target.'cfg(target_os = "android")'.dependencies]
