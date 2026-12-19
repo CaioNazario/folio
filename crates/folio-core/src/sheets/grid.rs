@@ -6,6 +6,7 @@ use calamine::Data;
 
 use super::SheetLook;
 use super::cells::cell_of;
+use super::xlsx_layout::ColumnRun;
 use super::xlsx_look::SheetStyles;
 use crate::tables::{CellKind, TableCell, TableLimits, looks_like_header};
 
@@ -17,6 +18,27 @@ pub struct Grid {
     cells: u32,
     too_large: bool,
     look: Option<SheetLook>,
+    has_tables: bool,
+}
+
+/// The width of each of `count` columns, from the `runs` of the file. A
+/// column takes the width of the first run that reaches it: the one that
+/// starts first, and the first in the file among those that start together.
+/// Each column is written once, however many runs overlap.
+fn widths_of(runs: &[ColumnRun], count: u32) -> Vec<Option<f32>> {
+    let mut sorted = runs.to_vec();
+    sorted.sort_by_key(|&(min, _, _)| min);
+    let mut widths = vec![None; count as usize];
+    let mut filled = 0;
+    for (min, max, width) in sorted {
+        let from = (min.saturating_sub(1).min(count) as usize).max(filled);
+        let to = max.min(count) as usize;
+        if let Some(columns) = widths.get_mut(from..to) {
+            columns.fill(Some(width));
+            filled = to;
+        }
+    }
+    widths
 }
 
 impl Grid {
@@ -44,7 +66,8 @@ impl Grid {
         }
     }
 
-    /// The look of the cells; none when they have no style.
+    /// The look of the sheet: cell styles, column widths and the header rows
+    /// of its Excel tables; none when it has none of them.
     pub fn look(&self) -> Option<SheetLook> {
         self.look.clone()
     }
@@ -56,8 +79,17 @@ impl Grid {
                 cell.style = styles.cells.get(&(*row, *column)).copied();
             }
         }
-        self.look = (!styles.palette.is_empty()).then_some(SheetLook {
+        self.has_tables = styles.tables > 0;
+        let widths = widths_of(&styles.layout.runs, self.width);
+        let colored = !styles.palette.is_empty();
+        let default_width = styles.layout.default_width;
+        let sized = default_width.is_some() || widths.iter().any(Option::is_some);
+        let headed = !styles.header_rows.is_empty();
+        self.look = (colored || sized || headed).then_some(SheetLook {
             styles: styles.palette,
+            widths,
+            default_width,
+            header_rows: styles.header_rows,
         });
     }
 
@@ -88,6 +120,17 @@ impl Grid {
         }
         let texts: Vec<String> = first.into_iter().map(|cell| cell.text).collect();
         looks_like_header(&texts)
+    }
+
+    /// Whether the first row is the header when the user has not said:
+    /// a sheet with Excel tables says it by its tables, any other by what
+    /// its first row holds (spec 12, "Cabeçalho").
+    pub fn guess_header(&self) -> bool {
+        if !self.has_tables {
+            return self.looks_like_header();
+        }
+        let look = self.look.as_ref();
+        look.is_some_and(|look| look.header_rows.contains(&1))
     }
 
     /// `count` rows from row `start`, each as wide as the grid; none past

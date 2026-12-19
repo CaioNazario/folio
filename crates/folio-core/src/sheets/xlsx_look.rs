@@ -1,7 +1,7 @@
 //! The look of the cells of an XLSX sheet, read from the package apart from
 //! `calamine`, which gives only the values (spec 12, "Aparência (XLSX)").
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::io::{BufReader, Cursor, Read, Seek};
 
 use zip::ZipArchive;
@@ -9,25 +9,41 @@ use zip::read::ZipFile;
 
 use super::CellStyle;
 use super::xlsx_bags::FeatureBags;
-use super::xlsx_sheet::{cell_formats, sheet_id, target_of};
+use super::xlsx_layout::Layout;
+use super::xlsx_sheet::{read_sheet, sheet_id, target_of, targets_of};
 use super::xlsx_styles::StyleSheet;
+use super::xlsx_tables::{header_rows, path_of, rels_of};
 
 /// The styles of a sheet and which cell has which, by row and column from 0.
 #[derive(Debug, Default)]
 pub struct SheetStyles {
     pub palette: Vec<CellStyle>,
     pub cells: BTreeMap<(u32, u32), u32>,
+    pub layout: Layout,
+    /// How many Excel tables the sheet has.
+    pub tables: usize,
+    pub header_rows: Vec<u32>,
 }
 
 /// The look of the sheet `number` (from 1) of the XLSX in `bytes`; none when
 /// the package does not give it.
 pub fn read(bytes: &[u8], number: u32) -> Option<SheetStyles> {
     let mut archive = ZipArchive::new(Cursor::new(bytes)).ok()?;
-    let styles = StyleSheet::read(part(&mut archive, "xl/styles.xml")?).ok()?;
+    let styles = part(&mut archive, "xl/styles.xml").and_then(|p| StyleSheet::read(p).ok());
     let bags = feature_bags(&mut archive);
     let path = sheet_path(&mut archive, number)?;
-    let formats = cell_formats(part(&mut archive, &path)?).ok()?;
-    Some(resolve(&styles, &bags, formats))
+    let (formats, layout) = read_sheet(part(&mut archive, &path)?).ok()?;
+    let mut look = styles.map_or_else(SheetStyles::default, |s| resolve(&s, &bags, formats));
+    let tables = read_tables(&mut archive, &path, &layout.table_ids);
+    look.tables = tables.len();
+    look.header_rows = tables
+        .into_iter()
+        .flatten()
+        .collect::<BTreeSet<_>>()
+        .into_iter()
+        .collect();
+    look.layout = layout;
+    Some(look)
 }
 
 /// The part `name` of `archive`, read forward.
@@ -44,6 +60,24 @@ fn feature_bags<R: Read + Seek>(archive: &mut ZipArchive<R>) -> FeatureBags {
     let part = part(archive, "xl/featurePropertyBag/featurePropertyBag.xml");
     part.and_then(|part| FeatureBags::read(part).ok())
         .unwrap_or_default()
+}
+
+/// The header rows of each table of the sheet at `path`; a table that is
+/// missing or broken is left out.
+fn read_tables<R: Read + Seek>(
+    archive: &mut ZipArchive<R>,
+    path: &str,
+    ids: &[String],
+) -> Vec<Vec<u32>> {
+    let rels = part(archive, &rels_of(path)).and_then(targets_of);
+    let targets = rels.unwrap_or_default();
+    let mut tables = Vec::new();
+    let distinct: BTreeSet<&String> = ids.iter().filter_map(|id| targets.get(id)).collect();
+    for target in distinct {
+        let table = part(archive, &path_of(path, target));
+        tables.extend(table.and_then(|part| header_rows(part).ok()));
+    }
+    tables
 }
 
 /// The path in the package of the sheet `number`.
@@ -75,6 +109,9 @@ fn resolve(
     SheetStyles {
         palette,
         cells: formats,
+        layout: Layout::default(),
+        tables: 0,
+        header_rows: Vec::new(),
     }
 }
 

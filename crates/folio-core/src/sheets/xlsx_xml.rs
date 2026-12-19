@@ -24,6 +24,24 @@ pub trait Visitor {
     fn text(&mut self, _text: &str) {}
 }
 
+/// Two visitors that read the same part in one pass.
+impl<A: Visitor, B: Visitor> Visitor for (A, B) {
+    fn open(&mut self, element: &BytesStart) -> Result<(), Broken> {
+        self.0.open(element)?;
+        self.1.open(element)
+    }
+
+    fn close(&mut self, name: &str) {
+        self.0.close(name);
+        self.1.close(name);
+    }
+
+    fn text(&mut self, text: &str) {
+        self.0.text(text);
+        self.1.text(text);
+    }
+}
+
 /// Gives `visitor` every element of `source`, in order.
 pub fn walk(source: impl BufRead, visitor: &mut impl Visitor) -> Result<(), Broken> {
     let mut reader = Reader::from_reader(source);

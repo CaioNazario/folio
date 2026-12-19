@@ -32,4 +32,12 @@ pub enum CellAlign {
 pub struct SheetLook {
     /// The distinct styles of the sheet.
     pub styles: Vec<CellStyle>,
+    /// The width of each column, in characters of the default font; none
+    /// for a column the file gives no width.
+    pub widths: Vec<Option<f32>>,
+    /// The width of the columns that have none, in characters.
+    pub default_width: Option<f32>,
+    /// The rows of the sheet, from 1, that are the header of an Excel
+    /// table, once each and in order.
+    pub header_rows: Vec<u32>,
 }

@@ -182,7 +182,7 @@ impl Workspace {
         let choice = self.sheet_header_choice(id, sheet)?;
         Ok(SheetView {
             sheet,
-            has_header: choice.unwrap_or_else(|| grid.looks_like_header()),
+            has_header: choice.unwrap_or_else(|| grid.guess_header()),
             header_guessed: choice.is_none(),
             grid,
         })

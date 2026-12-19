@@ -105,6 +105,61 @@ fn zip_parts(parts: &[(String, String)]) -> Vec<u8> {
     zip_of(&entries)
 }
 
+/// An XLSX with the sheet `name`, whose `<sheetData>` is `data`, with `head`
+/// before the data and `tail` after it (in the `<worksheet>`), and the
+/// `extra` parts, named and written as they are.
+pub fn xlsx_with_layout(name: &str, layout: (&str, &str, &str), extra: &[(&str, &str)]) -> Vec<u8> {
+    xlsx_with_layout_dropping("", name, layout, extra)
+}
+
+/// `xlsx_with_layout` without the part `dropped`.
+pub fn xlsx_with_layout_dropping(
+    dropped: &str,
+    name: &str,
+    (head, data, tail): (&str, &str, &str),
+    extra: &[(&str, &str)],
+) -> Vec<u8> {
+    let mut parts = xlsx_parts(&[sheet(name, data)], &[], false);
+    let xml = &mut parts[4].1;
+    *xml = xml
+        .replace("<sheetData>", &format!("{head}<sheetData>"))
+        .replace("</worksheet>", &format!("{tail}</worksheet>"));
+    parts.extend(extra.iter().map(|(n, c)| (n.to_string(), c.to_string())));
+    parts.retain(|(name, _)| name != dropped);
+    zip_parts(&parts)
+}
+
+pub const REL_NS: &str = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+
+/// A book whose sheet holds `data` and points to a table part for each of `tables`: its XML,
+/// or none when the part is missing.
+pub fn book_with_tables(data: &str, tables: &[Option<&str>]) -> Vec<u8> {
+    book_with_tables_dropping("", data, tables)
+}
+
+/// `book_with_tables` without the part `dropped`.
+pub fn book_with_tables_dropping(dropped: &str, data: &str, tables: &[Option<&str>]) -> Vec<u8> {
+    let ids = 1..=tables.len();
+    let parts: String = ids
+        .clone()
+        .map(|n| format!(r#"<tablePart xmlns:r="{REL_NS}" r:id="rId{n}"/>"#))
+        .collect();
+    let rels: String = ids
+        .map(|n| format!(r#"<Relationship Id="rId{n}" Target="../tables/table{n}.xml"/>"#))
+        .collect();
+    let rels = format!(
+        r#"<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">{rels}</Relationships>"#
+    );
+    let names: Vec<String> = (1..=tables.len())
+        .map(|n| format!("xl/tables/table{n}.xml"))
+        .collect();
+    let mut extra = vec![("xl/worksheets/_rels/sheet1.xml.rels", rels.as_str())];
+    for (name, xml) in names.iter().zip(tables) {
+        extra.extend(xml.map(|xml| (name.as_str(), xml)));
+    }
+    xlsx_with_layout_dropping(dropped, "Dados", ("", data, &parts), &extra)
+}
+
 /// An XLSX with `sheets`, in order, without styles.
 pub fn xlsx(sheets: &[XlsxSheet]) -> Vec<u8> {
     xlsx_styled(sheets, &[], false)

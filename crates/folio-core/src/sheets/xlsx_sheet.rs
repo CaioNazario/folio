@@ -6,6 +6,7 @@ use std::io::BufRead;
 
 use quick_xml::events::BytesStart;
 
+use super::xlsx_layout::Layout;
 use super::xlsx_xml::{Broken, Visitor, attribute, walk};
 
 /// The relationship of the `number`th sheet of `workbook`, from 1.
@@ -18,9 +19,14 @@ pub fn sheet_id(workbook: impl BufRead, number: u32) -> Option<String> {
 
 /// The target of the relationship `id` among those of `rels`.
 pub fn target_of(rels: impl BufRead, id: &str) -> Option<String> {
+    targets_of(rels)?.remove(id)
+}
+
+/// The target of each relationship of `rels`, by its id.
+pub fn targets_of(rels: impl BufRead) -> Option<HashMap<String, String>> {
     let mut targets = Targets::default();
     walk(rels, &mut targets).ok()?;
-    targets.by_id.remove(id)
+    Some(targets.by_id)
 }
 
 #[derive(Default)]
@@ -58,10 +64,14 @@ impl Visitor for Targets {
 }
 
 /// The cell format of the cells with a value, by row and column from 0.
-pub fn cell_formats(sheet: impl BufRead) -> Result<BTreeMap<(u32, u32), u32>, Broken> {
-    let mut cells = Cells::default();
-    walk(sheet, &mut cells)?;
-    Ok(cells.formats)
+pub type CellFormats = BTreeMap<(u32, u32), u32>;
+
+/// The cell formats and
+/// the layout of the columns.
+pub fn read_sheet(sheet: impl BufRead) -> Result<(CellFormats, Layout), Broken> {
+    let mut parts = (Cells::default(), Layout::default());
+    walk(sheet, &mut parts)?;
+    Ok((parts.0.formats, parts.1))
 }
 
 #[derive(Default)]
@@ -102,7 +112,7 @@ impl Cells {
 }
 
 /// The row and column, from 0, of the reference `B3`.
-fn position_of(reference: &str) -> Option<(u32, u32)> {
+pub fn position_of(reference: &str) -> Option<(u32, u32)> {
     let split = reference.find(|c: char| c.is_ascii_digit())?;
     let (letters, digits) = reference.split_at(split);
     let column = letters.bytes().try_fold(0u32, |n, c| {
