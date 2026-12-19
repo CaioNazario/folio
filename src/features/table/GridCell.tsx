@@ -1,33 +1,35 @@
-import { useTranslation } from 'react-i18next'
-import type { CellKind } from '@/lib/bindings/CellKind'
+import type { CellStyle } from '@/lib/bindings/CellStyle'
 import type { TableCell } from '@/lib/bindings/TableCell'
-import type { ActiveLanguage } from '@/lib/i18n/language'
-import { formatCell } from './cellFormat'
+import { CellContent } from './CellContent'
+import { cellLook, resolveStyle } from './cellLook'
+import { useCellDisplay } from './useCellDisplay'
 
 export const CELL = 'shrink-0 truncate border-b border-r border-line-3 px-[10px]'
 
-// Where a typed cell sits (Design/specs/15-tabela.md, "Valores das células").
-const LOOK: Record<CellKind, string> = {
-  Text: 'text-left text-tx-2',
-  Number: 'text-right text-tx-2',
-  Date: 'text-right text-tx-2',
-  Boolean: 'text-center text-tx-2',
-  Error: 'text-center text-tx-8',
+type GridCellProps = {
+  cell: TableCell | undefined
+  width: number
+  rowHeight: number
+  scale: number
+  /** The styles of the sheet, which `cell.style` points into. */
+  styles?: CellStyle[]
 }
-
-type GridCellProps = { cell: TableCell | undefined; width: number; rowHeight: number; scale: number }
 
 // One field: a single line with an ellipsis, the whole text in the title. A
 // field the core cut says so, in the text and in the title.
-export function GridCell({ cell, width, rowHeight, scale }: GridCellProps) {
-  const { t, i18n } = useTranslation()
-  const style = { width, height: rowHeight, lineHeight: `${rowHeight}px`, fontSize: 12 * scale }
-  if (!cell) return <div role="cell" style={style} className={`${CELL} font-mono ${LOOK.Text}`} />
-  const language: ActiveLanguage = i18n.language === 'en' ? 'en' : 'pt-BR'
-  const text = formatCell(cell, language, { true: t('table.true'), false: t('table.false') })
+export function GridCell({ cell, width, rowHeight, scale, styles }: GridCellProps) {
+  if (!cell) return <div role="cell" style={{ width, height: rowHeight, lineHeight: `${rowHeight}px`, fontSize: 12 * scale }} className={`${CELL} font-mono text-left text-tx-2`} />
+  return <FilledCell cell={cell} width={width} rowHeight={rowHeight} scale={scale} styles={styles} />
+}
+
+function FilledCell({ cell, width, rowHeight, scale, styles }: GridCellProps & { cell: TableCell }) {
+  const style = resolveStyle(styles, cell.style)
+  const display = useCellDisplay(cell, style)
+  const look = cellLook(style, cell.kind, rowHeight, scale)
+  const box = { width, height: rowHeight, lineHeight: `${rowHeight}px`, fontSize: look.fontSize }
   return (
-    <div role="cell" title={cell.truncated ? t('table.fieldCut') : text} style={style} className={`${CELL} font-mono ${LOOK[cell.kind]}`}>
-      {cell.truncated ? `${text}…` : text}
+    <div role="cell" title={display.title} style={box} className={`${CELL} font-mono ${look.className}`}>
+      <CellContent display={display} truncated={cell.truncated} />
     </div>
   )
 }

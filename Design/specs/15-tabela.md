@@ -27,6 +27,16 @@ O core entrega o valor com o tipo; a célula o formata no idioma ativo:
 | Booleano | "VERDADEIRO" e "FALSO" (`table.true`, `table.false`), centralizado |
 | Erro | O código (`#DIV/0!`) em `--tx-8`, centralizado |
 
+### Aparência das células (XLSX)
+
+Numa planilha com estilo (`sheetLook` não nulo), cada célula aponta por `style` para um item de `sheetLook.styles`; a resolução, a formatação por tipo e a caixa de seleção ficam num módulo compartilhado com o cabeçalho fixo (`cellLook.ts`, `CellContent.tsx`).
+
+- **Estilo por índice:** o índice 0 é válido. Sem `style`, com paleta ausente ou com índice fora da paleta, a célula tem o visual padrão do corpo, igual ao de uma planilha sem estilo.
+- **Negrito e itálico:** `font-bold` e `italic`. A cor do tipo (o erro em `--tx-8`) não muda.
+- **Alinhamento:** o explícito (`Left`, `Center`, `Right`) substitui o do tipo da tabela acima; sem ele vale o do tipo.
+- **Tamanho:** `size` é relativo à fonte padrão do arquivo (ausente = igual). A fonte é `min(12px × zoom × (size ?? 1), floor(altura da linha × 0,75))`, para o texto nunca passar da linha.
+- **Caixa de seleção:** um booleano com `checkbox` mostra um indicador somente leitura no lugar de VERDADEIRO/FALSO: ícone Lucide `square-check` (marcado) ou `square` (desmarcado), `role="img"` com `aria-label` `table.checked` ou `table.unchecked`, e o mesmo texto no `title` da célula. Não é um `input` nem recebe foco. `checkbox` num valor que não é booleano é ignorado: vale a formatação do tipo.
+
 ## Abas
 
 Só nas planilhas, e só com mais de uma aba visível: com uma aba só, a barra não aparece e a planilha fica igual a um CSV.
@@ -62,7 +72,7 @@ Nos Favoritos, o ícone do documento CSV, XLSX e ODS é Lucide `sheet` em vez de
 
 ## Textos (i18n)
 
-`table.label` (nome acessível da grade), `table.rowNumber` (nome acessível da coluna de números), `table.rows`, `table.rowsSoFar`, `table.headerToggle`, `table.fieldCut`, `table.readFailedAfter`, `table.empty`, e os valores de Propriedades `table.yes`, `table.no`, `table.separators.*`, `table.encodings.*`. Das planilhas: `table.sheets` (nome acessível da barra de abas), `table.sheetEmpty`, `table.sheetTooLarge`, `table.true`, `table.false`, e em Propriedades o rótulo de `extra.sheets` ("Abas"). Tudo em pt-BR e en (`11-i18n.md`).
+`table.label` (nome acessível da grade), `table.rowNumber` (nome acessível da coluna de números), `table.rows`, `table.rowsSoFar`, `table.headerToggle`, `table.fieldCut`, `table.readFailedAfter`, `table.empty`, e os valores de Propriedades `table.yes`, `table.no`, `table.separators.*`, `table.encodings.*`. Das planilhas: `table.sheets` (nome acessível da barra de abas), `table.sheetEmpty`, `table.sheetTooLarge`, `table.true`, `table.false`, `table.checked`, `table.unchecked` (rótulos da caixa de seleção), e em Propriedades o rótulo de `extra.sheets` ("Abas"). Tudo em pt-BR e en (`11-i18n.md`).
 
 ## Critérios de aceite
 

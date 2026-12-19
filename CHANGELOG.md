@@ -7,6 +7,7 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 ### Added
 
 - Open ODT text documents in the reader and in the inbox preview as pages that keep the document's layout: page size, margins, headers and footers, paragraph spacing, lists, tables and images. They have the same page navigation, zoom and fullscreen as PDF, and reopen on the page where the reading stopped. They appear in the sidebar, search, favorites, recents and inbox with a yellow format chip, and Android offers Folio to open them. A password-protected ODT is recognized but does not open.
+- Show the look of XLSX cells in the reader: bold, italic, alignment, relative font size and read-only check boxes.
 
 ### Changed
 

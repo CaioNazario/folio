@@ -331,6 +331,8 @@ export const pt = {
     sheetTooLarge: 'Esta aba é grande demais para o Folio abrir (máximo de {{maxCells, number}} células)',
     true: 'VERDADEIRO',
     false: 'FALSO',
+    checked: 'Marcada',
+    unchecked: 'Desmarcada',
     yes: 'Sim',
     no: 'Não',
     separators: { Comma: 'Vírgula', Semicolon: 'Ponto e vírgula', Tab: 'Tabulação', Pipe: 'Barra vertical' },

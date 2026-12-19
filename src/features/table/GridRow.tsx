@@ -1,3 +1,4 @@
+import type { CellStyle } from '@/lib/bindings/CellStyle'
 import type { TableCell } from '@/lib/bindings/TableCell'
 import { useFormat } from '@/lib/i18n/useFormat'
 import { CELL, GridCell } from './GridCell'
@@ -16,11 +17,13 @@ type GridRowProps = {
   columns: Range
   /** Distance from the top of the grid, header included. */
   top: number
+  /** The styles of the sheet, which the cells point into. */
+  styles?: CellStyle[]
 }
 
 // A data row: its number, fixed on the left, and its cells. A row not loaded
 // yet is an empty band, without a spinner.
-export function GridRow({ index, number, cells, layout, columns, top }: GridRowProps) {
+export function GridRow({ index, number, cells, layout, columns, top, styles }: GridRowProps) {
   const format = useFormat()
   const { rowHeight, numberWidth, scale } = layout
   const numberStyle = { width: numberWidth, height: rowHeight, lineHeight: `${rowHeight}px`, fontSize: 11 * scale }
@@ -30,7 +33,7 @@ export function GridRow({ index, number, cells, layout, columns, top }: GridRowP
         {format.number(number)}
       </div>
       {cells ? (
-        <RowCells cells={cells} layout={layout} columns={columns} />
+        <RowCells cells={cells} layout={layout} columns={columns} styles={styles} />
       ) : (
         <div role="cell" className="border-b border-line-3 bg-surf-2" style={{ width: columnsWidth(layout), height: rowHeight }} />
       )}
@@ -38,17 +41,17 @@ export function GridRow({ index, number, cells, layout, columns, top }: GridRowP
   )
 }
 
-type RowCellsProps = { cells: TableCell[]; layout: GridLayout; columns: Range }
+type RowCellsProps = { cells: TableCell[]; layout: GridLayout; columns: Range; styles?: CellStyle[] }
 
 // The cells of the columns in the DOM, between the spacers of the others.
-function RowCells({ cells, layout, columns }: RowCellsProps) {
+function RowCells({ cells, layout, columns, styles }: RowCellsProps) {
   const { offsets, widths, rowHeight, scale } = layout
   const shown = widths.slice(columns.first, columns.last)
   return (
     <>
       <ColumnSpacer width={offsets[columns.first]} />
       {shown.map((width, offset) => (
-        <GridCell key={columns.first + offset} cell={cells[columns.first + offset]} width={width} rowHeight={rowHeight} scale={scale} />
+        <GridCell key={columns.first + offset} cell={cells[columns.first + offset]} width={width} rowHeight={rowHeight} scale={scale} styles={styles} />
       ))}
       <ColumnSpacer width={columnsWidth(layout) - offsets[columns.last]} />
     </>

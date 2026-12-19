@@ -330,6 +330,8 @@ export const en = {
     sheetTooLarge: 'This sheet is too large for Folio to open (maximum {{maxCells, number}} cells)',
     true: 'TRUE',
     false: 'FALSE',
+    checked: 'Checked',
+    unchecked: 'Unchecked',
     yes: 'Yes',
     no: 'No',
     separators: { Comma: 'Comma', Semicolon: 'Semicolon', Tab: 'Tab', Pipe: 'Pipe' },

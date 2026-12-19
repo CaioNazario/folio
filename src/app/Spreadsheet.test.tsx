@@ -342,3 +342,37 @@ test('a sheet that fails to open shows the failed state and keeps the tab bar', 
   await user.click(tab('Notas'))
   expect(await screen.findByText('s3-1')).toBeInTheDocument()
 })
+
+// The look of the cells: each sheet has its own palette, and the first column points to style 0.
+const look = (bold: boolean, italic: boolean) => ({ styles: [{ bold, italic, size: null, align: null, checkbox: false }], widths: [], defaultWidth: null, headerRows: [] })
+const withStyle = (rows: TableRows): TableRows => ({ ...rows, rows: rows.rows.map(([first, ...rest]) => [{ ...first, style: 0 }, ...rest]) })
+
+function styledBook() {
+  const book = workbook({ extra: (sheet) => ({ sheetLook: sheet === 2 ? look(false, true) : look(true, false) }) })
+  return {
+    ...book.commands,
+    open_table: (args: unknown) => {
+      const info = book.infoOf((args as { sheet?: number }).sheet ?? 1)
+      return { ...info, rows: withStyle(info.rows) }
+    },
+    table_rows: (args: unknown) => withStyle((book.commands.table_rows as (args: unknown) => TableRows)(args)),
+  }
+}
+
+test('the same style index gives each sheet its own look', async () => {
+  const { user } = await openBook(styledBook())
+  expect(await screen.findByText('s1-1')).toHaveClass('font-bold')
+
+  await user.click(tab('Estoque'))
+
+  const second = await screen.findByText('s2-1')
+  expect(second).toHaveClass('italic')
+  expect(second).not.toHaveClass('font-bold')
+})
+
+test('rows loaded by scrolling arrive with their style', async () => {
+  await openBook(styledBook())
+  fireEvent.scroll(await screen.findByRole('table', { name: pt.table.label }), { target: { scrollTop: 28 * 500 } })
+
+  expect(await screen.findByText('s1-501')).toHaveClass('font-bold')
+})
