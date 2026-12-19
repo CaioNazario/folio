@@ -51,7 +51,7 @@ export function TableGrid({ store, info, startRow, zoom, onZoom, onTop, scroller
       className="min-h-0 flex-1 touch-pan-x touch-pan-y overflow-auto bg-surf-1 select-text"
     >
       <div className="relative" style={{ width: totalWidth(layout), height: scroll.spacer }}>
-        <GridHeader names={info.columns} named={info.hasHeader} layout={layout} columns={columns.range} onResize={setWidth} />
+        <GridHeader names={info.columns} named={info.hasHeader} layout={layout} columns={columns.range} onResize={setWidth} metadata={info.headerCellMetadata} styles={info.sheetLook?.styles} />
         <GridRows store={store} layout={layout} columns={columns.range} range={range} scaled={scroll.scaled} topRow={scroll.topRow} width={totalWidth(layout)} styles={info.sheetLook?.styles} numbering={info.sheet !== null && info.hasHeader ? 1 : 0} />
       </div>
     </div>

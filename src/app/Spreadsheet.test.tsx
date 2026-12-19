@@ -376,3 +376,36 @@ test('rows loaded by scrolling arrive with their style', async () => {
 
   expect(await screen.findByText('s1-501')).toHaveClass('font-bold')
 })
+
+// The first row, styled, moves with the header toggle.
+const headerLook = { ...look(true, false) }
+
+function headerBook() {
+  const header = { value: true }
+  const book = workbook({ extra: () => ({ sheetLook: headerLook }) })
+  const withHeader = (): TableInfo => {
+    const info = book.infoOf(1)
+    return header.value
+      ? { ...info, headerCellMetadata: [{ kind: 'Text', truncated: false, style: 0 }, null] }
+      : { ...info, hasHeader: false, columns: ['A', 'B'], rows: withStyle(info.rows) }
+  }
+  return {
+    ...book.commands,
+    open_table: () => withHeader(),
+    set_table_header: (args: unknown) => {
+      header.value = (args as { hasHeader: boolean }).hasHeader
+      return withHeader()
+    },
+  }
+}
+
+test('the look of the first row follows it between the header and the body', async () => {
+  const { user } = await openBook(headerBook())
+  expect(await screen.findByRole('columnheader', { name: 'Aba 1' })).toHaveClass('font-bold')
+
+  await user.click(screen.getByRole('button', { name: pt.table.headerToggle }))
+  expect(await screen.findByRole('cell', { name: 's1-1' })).toHaveClass('font-bold')
+
+  await user.click(screen.getByRole('button', { name: pt.table.headerToggle }))
+  expect(await screen.findByRole('columnheader', { name: 'Aba 1' })).toHaveClass('font-bold')
+})
