@@ -18,3 +18,6 @@ unsafe_code = "deny"
 [workspace.lints.clippy]
 # Limite em clippy.toml (too-many-lines-threshold). Com -D warnings, quebra o just check.
 too_many_lines = "warn"
+# Stubs of the TDD Red: a todo!() left behind compiles and panics in production.
+todo = "warn"
+unimplemented = "warn"
