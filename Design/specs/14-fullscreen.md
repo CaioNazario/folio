@@ -44,10 +44,10 @@ Substitui o fullscreen do protótipo, que só tirava o padding, a borda e o raio
 
 ## Página inteira
 
-- No fullscreen, o 100% do PDF e do DOCX passa a ser a página inteira cabendo no palco, na largura e na altura: num tablet em pé, isso dá a largura da tela; num monitor deitado, a altura. Fora dele, o 100% continua sendo a largura do palco (`specs/07-reader.md`).
+- No fullscreen, o 100% do PDF, do DOCX e do ODT passa a ser a página inteira cabendo no palco, na largura e na altura: num tablet em pé, isso dá a largura da tela; num monitor deitado, a altura. Fora dele, o 100% continua sendo a largura do palco (`specs/07-reader.md`).
 - O zoom multiplica a partir daí, e o ajuste acompanha o tamanho da tela (rotação, janela).
 - No DOCX, a página inteira vem da largura e da altura que o próprio DOCX declara.
-- No Android, o palco guarda no topo uma faixa fixa da altura do recorte da câmera (`safe-area-inset-top`), no fundo `--bg`, em todos os formatos (PDF, DOCX, EPUB, MD, TXT, RTF, tabelas, imagens). A faixa não rola: o texto nunca passa por baixo da câmera. O resto da leitura usa a tela inteira; em paisagem, as margens laterais do shell já tiram o recorte do caminho.
+- No Android, o palco guarda no topo uma faixa fixa da altura do recorte da câmera (`safe-area-inset-top`), no fundo `--bg`, em todos os formatos (PDF, DOCX, ODT, EPUB, MD, TXT, RTF, tabelas, imagens). A faixa não rola: o texto nunca passa por baixo da câmera. O resto da leitura usa a tela inteira; em paisagem, as margens laterais do shell já tiram o recorte do caminho.
 - MD, TXT e RTF rolam continuamente e continuam ajustados pela largura.
 - EPUB: o reflowable ocupa o palco sem a moldura da página; o fixed-layout, a página inteira cabendo na tela (`17-epub.md`).
 
@@ -63,7 +63,7 @@ Com a view de documento aberta e o foco fora de campos de texto (`specs/07-reade
 
 ## Critérios de aceite
 
-- [ ] Desktop: a janela entra em fullscreen, a sidebar, o cabeçalho e a toolbar somem, nada do Folio fica sobre o documento, e o PDF e o DOCX mostram a página inteira na tela.
+- [ ] Desktop: a janela entra em fullscreen, a sidebar, o cabeçalho e a toolbar somem, nada do Folio fica sobre o documento, e PDF, DOCX e ODT mostram a página inteira na tela.
 - [ ] Ao sair (botão, `F11`, `Esc` ou o atalho de fullscreen do gerenciador de janelas), tudo volta como estava, inclusive a sidebar aberta ou recolhida.
 - [ ] O ponteiro (desktop) ou um toque (Android) no topo mostra só o cabeçalho por cima do documento, com o botão da gaveta e o "Sair do fullscreen"; a toolbar nunca aparece. Some com um clique no documento ou 4s depois, nunca com um menu aberto ou com o ponteiro sobre ele.
 - [ ] O botão da gaveta do cabeçalho abre a sidebar como gaveta por cima do documento (no desktop, também `Ctrl+B`); abrir um documento por ela continua no fullscreen; ir para a Home, a Entrada ou a Lixeira sai.

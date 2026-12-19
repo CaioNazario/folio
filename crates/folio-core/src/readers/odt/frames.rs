@@ -32,6 +32,11 @@ impl Media {
         Some((mime, bytes.clone()))
     }
 
+    /// Counts the picture bytes shown anew, for a second walk of the body.
+    pub fn restart(&self) {
+        self.shown.set(0);
+    }
+
     fn has_known_format(&self, href: &str) -> bool {
         let known = |bytes: &Vec<u8>| image_mime(bytes).is_some();
         self.pictures.get(href).is_some_and(known)
@@ -47,13 +52,21 @@ pub enum Part<'a> {
 
 /// The pictures `content` points to that the package holds.
 pub fn media_of(package: &mut Package, content: &Element) -> Result<Media, ReadError> {
+    media_in(package, [content])
+}
+
+/// Package resources shared by the body and the page masters.
+pub(super) fn media_in<'a>(
+    package: &mut Package,
+    parts: impl IntoIterator<Item = &'a Element>,
+) -> Result<Media, ReadError> {
     let mut media = Media::default();
     let mut read = HashSet::new();
-    for image in content.descendants("image") {
+    for image in parts.into_iter().flat_map(|part| part.descendants("image")) {
         let Some(href) = image.attribute("href") else {
             continue;
         };
-        if !read.insert(href) {
+        if !is_package_href(href) || !read.insert(href) {
             continue;
         }
         let bytes = package.bytes(href)?;
@@ -62,6 +75,11 @@ pub fn media_of(package: &mut Package, content: &Element) -> Result<Media, ReadE
         }
     }
     Ok(media)
+}
+
+fn is_package_href(href: &str) -> bool {
+    let first = href.split('/').next().unwrap_or_default();
+    !first.is_empty() && !first.contains(':') && !href.contains('\\')
 }
 
 /// Whether a `draw:frame` is anywhere inside `element`, notes and the
@@ -156,7 +174,15 @@ fn outside_lists(ctx: Ctx) -> Ctx {
     }
 }
 
-fn image_of(frame: &Element, media: &Media) -> Option<Block> {
+/// The picture a frame shows: the first `draw:image` the package holds in
+/// a known format, with the frame's alternative text.
+pub struct Picture {
+    pub mime: &'static str,
+    pub bytes: Vec<u8>,
+    pub alt: String,
+}
+
+pub fn picture_of(frame: &Element, media: &Media) -> Option<Picture> {
     let hrefs = frame
         .elements()
         .filter(|child| child.name == "image")
@@ -165,10 +191,19 @@ fn image_of(frame: &Element, media: &Media) -> Option<Block> {
         .into_iter()
         .find(|href| media.has_known_format(href))?;
     let (mime, bytes) = media.take(href)?;
-    Some(Block::Image {
-        mime: mime.to_string(),
+    Some(Picture {
+        mime,
         bytes,
         alt: alt_of(frame),
+    })
+}
+
+fn image_of(frame: &Element, media: &Media) -> Option<Block> {
+    let picture = picture_of(frame, media)?;
+    Some(Block::Image {
+        mime: picture.mime.to_string(),
+        bytes: picture.bytes,
+        alt: picture.alt,
     })
 }
 

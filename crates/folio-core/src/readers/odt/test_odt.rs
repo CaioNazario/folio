@@ -47,6 +47,19 @@ pub fn odt_with(body: &str, automatic: &str, parts: &[(&str, &[u8])]) -> Vec<u8>
     zip_of(&all)
 }
 
+/// An ODT with a readable body whose manifest declares encryption, as a
+/// protected one: only the protection rule can refuse it.
+pub fn protected_odt() -> Vec<u8> {
+    let manifest = concat!(
+        r#"<manifest:manifest xmlns:manifest="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0">"#,
+        r#"<manifest:file-entry manifest:full-path="content.xml" manifest:media-type="text/xml">"#,
+        r#"<manifest:encryption-data manifest:checksum-type="SHA1/1K" manifest:checksum="x"/>"#,
+        "</manifest:file-entry></manifest:manifest>",
+    );
+    let parts = [("META-INF/manifest.xml", manifest.as_bytes())];
+    odt_with("<text:p>Texto</text:p>", "", &parts)
+}
+
 /// A `styles.xml` part holding the named `styles`.
 pub fn styles_xml(styles: &str) -> String {
     format!(

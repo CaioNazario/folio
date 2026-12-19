@@ -57,6 +57,15 @@ pub(crate) fn glyphs_of(bytes: &[u8]) -> Vec<glyphs::Glyph> {
     pages.into_iter().flat_map(|page| page.glyphs).collect()
 }
 
+/// The images of every page of `bytes`, for tests that look at their size
+/// and where in the text they were drawn.
+#[cfg(test)]
+pub(crate) fn images_of(bytes: &[u8]) -> Vec<images::PageImage> {
+    let pdf = open::open(bytes, None).unwrap();
+    let pages = glyphs::pages(&pdf, &mut |_, _| true).unwrap();
+    pages.into_iter().flat_map(|page| page.images).collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::test_pdf::{

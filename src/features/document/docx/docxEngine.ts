@@ -1,6 +1,7 @@
 import { renderAsync } from 'docx-preview'
 import type { PageMove } from '../pageScroll'
 import { fillsStage } from '../paged/fill'
+import { type PageStart, resolvePageStart } from '../paged/pageStart'
 import type { OpenPaged, PagedEvents } from '../paged/types'
 import { watchSize } from '../paged/watchSize'
 import { revokeBlobUrls } from './blobUrls'
@@ -87,9 +88,9 @@ function interceptLinks(view: View, onLink: (href: string) => void) {
 }
 
 // Shows the rendered pages: zoom, saved page, then the watchers.
-function show(view: View, page: number | null, events: PagedEvents) {
+function show(view: View, page: PageStart, events: PagedEvents) {
   applyZoom(view)
-  goTo(view, (page ?? 1) - 1)
+  goTo(view, (resolvePageStart(page, view.pages.length) ?? 1) - 1)
   reportPages(view, events)
   return [watchScroll(view, events), interceptLinks(view, events.onLink), watchSize(view.container, () => applyZoom(view))]
 }

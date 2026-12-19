@@ -7,15 +7,37 @@ pub(crate) mod test_odt;
 mod body;
 mod frames;
 mod inlines;
+mod layout_budget;
 mod lists;
+mod master_content;
+mod page_geometry;
+mod page_styles;
+mod paragraph_style;
 mod styles;
 mod tables;
 mod typography;
+mod visual;
+mod visual_blocks;
+mod visual_frames;
+mod visual_tables;
 
 use super::{Element, Package, ReadError, check_inflated, odf_metadata};
 use crate::model::{Block, DocumentModel, Metadata};
 use crate::size_limit::MAX_DOCUMENT_BYTES;
 use frames::Media;
+pub(crate) use master_content::{OdtFramePlacement, OdtLine, OdtPageArea, OdtPageText};
+pub(crate) use page_styles::OdtPageMaster;
+pub(crate) use paragraph_style::{ParagraphAlignment, ParagraphLength, ParagraphStyle};
+pub(crate) use visual::{VisualContent, VisualFace, VisualParagraph, VisualRun};
+pub(crate) use visual_blocks::{VisualBlock, VisualCell, VisualList, VisualTable};
+pub(crate) use visual_frames::VisualImage;
+
+#[derive(Debug)]
+pub(crate) struct OdtPagedSource {
+    pub(crate) model: DocumentModel,
+    pub(crate) master: Option<OdtPageMaster>,
+    pub(crate) blocks: Vec<VisualBlock>,
+}
 use styles::Styles;
 
 /// The document model of an ODT file.
@@ -31,21 +53,84 @@ fn read_odt_within(bytes: &[u8], limit: u64) -> Result<DocumentModel, ReadError>
     let styles = Styles::of(&content, package.optional_xml("styles.xml")?.as_ref());
     let media = frames::media_of(&mut package, &content)?;
     let blocks = body_of(&content, &styles, &media)?;
-    let mut metadata = metadata_of(&mut package)?;
+    model(&mut package, &styles, blocks)
+}
+
+fn model(
+    package: &mut Package,
+    styles: &Styles,
+    blocks: Vec<Block>,
+) -> Result<DocumentModel, ReadError> {
+    let mut metadata = metadata_of(package)?;
     metadata.pages = metadata.pages.or(Some(pages_of(&blocks)));
     Ok(DocumentModel {
         metadata,
         blocks,
-        typography: typography::typography_of(&styles),
+        typography: typography::typography_of(styles),
     })
 }
 
 fn body_of(content: &Element, styles: &Styles, media: &Media) -> Result<Vec<Block>, ReadError> {
-    let text = content.child("body").and_then(|body| body.child("text"));
+    let text = body_text(content);
     match text {
         Some(text) => body::blocks_of(text, styles, media),
         None => Ok(Vec::new()),
     }
+}
+
+fn body_text(content: &Element) -> Option<&Element> {
+    content.child("body")?.child("text")
+}
+
+/// Reads the body, visual text and page master used by the ODT composition.
+pub(crate) fn read_odt_paged_source(bytes: &[u8]) -> Result<OdtPagedSource, ReadError> {
+    check_inflated(bytes, MAX_DOCUMENT_BYTES)?;
+    let mut package = Package::open(bytes)?;
+    let content = package.xml("content.xml")?;
+    let document_styles = package.optional_xml("styles.xml")?;
+    layout_budget::check(std::iter::once(&content).chain(document_styles.iter()))?;
+    let styles = Styles::of(&content, document_styles.as_ref());
+    let media = frames::media_in(
+        &mut package,
+        std::iter::once(&content).chain(document_styles.iter()),
+    )?;
+    let blocks = body_of(&content, &styles, &media)?;
+    let master = page_with_resources(&content, document_styles.as_ref(), &styles, &media)?;
+    let visual = visual_body(&content, &styles, &media)?;
+    Ok(OdtPagedSource {
+        model: model(&mut package, &styles, blocks)?,
+        master,
+        blocks: visual,
+    })
+}
+
+/// The visual blocks of the body, a second walk over the same pictures.
+fn visual_body(
+    content: &Element,
+    styles: &Styles,
+    media: &Media,
+) -> Result<Vec<VisualBlock>, ReadError> {
+    media.restart();
+    match body_text(content) {
+        Some(body) => visual_blocks::blocks_with(body, styles, media),
+        None => Ok(Vec::new()),
+    }
+}
+
+fn page_with_resources(
+    content: &Element,
+    document_styles: Option<&Element>,
+    styles: &Styles,
+    media: &Media,
+) -> Result<Option<OdtPageMaster>, ReadError> {
+    let Some(document_styles) = document_styles else {
+        return Ok(None);
+    };
+    let mut page = page_styles::initial_page(content, document_styles, styles);
+    if let Some(page) = &mut page {
+        master_content::populate(document_styles, styles, media, page)?;
+    }
+    Ok(page)
 }
 
 /// The metadata of an ODT file, without building its document model.

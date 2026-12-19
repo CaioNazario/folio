@@ -5,12 +5,14 @@
 #[cfg(test)]
 pub(crate) mod drawn;
 mod inputs;
+mod odt;
+pub(crate) use odt::compose_odt_pdf;
 #[cfg(test)]
 mod test_png;
 #[cfg(test)]
 mod testing;
 
-use typst::foundations::Datetime;
+use typst::foundations::{Datetime, Dict};
 use typst_as_lib::TypstEngine;
 use typst_layout::PagedDocument;
 use typst_pdf::{PdfOptions, Timestamp};
@@ -21,19 +23,23 @@ const TEMPLATE: &str = include_str!("template.typ");
 
 /// The PDF bytes of `model`; the error is Typst's diagnostic, for the log.
 pub fn write_pdf(model: &DocumentModel) -> Result<Vec<u8>, String> {
-    let engine = TypstEngine::builder()
-        .main_file(TEMPLATE)
-        .fonts(typst_assets::fonts())
-        .build();
-    let document: PagedDocument = engine
-        .compile_with_input(inputs::inputs(model))
-        .output
-        .map_err(|error| format!("{error:?}"))?;
+    let document = layout(TEMPLATE, inputs::inputs(model))?;
     let options = PdfOptions {
         timestamp: model.metadata.created_at.and_then(timestamp),
         ..PdfOptions::default()
     };
     typst_pdf::pdf(&document, &options).map_err(|error| format!("{error:?}"))
+}
+
+fn layout(template: &'static str, inputs: Dict) -> Result<PagedDocument, String> {
+    let engine = TypstEngine::builder()
+        .main_file(template)
+        .fonts(typst_assets::fonts())
+        .build();
+    engine
+        .compile_with_input(inputs)
+        .output
+        .map_err(|error| format!("{error:?}"))
 }
 
 /// The creation date in UTC. Without one, the PDF has no date: Typst would

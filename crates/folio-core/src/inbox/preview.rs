@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 
 use super::move_in::inbox_file;
 use crate::display::{
-    DISPLAY_TEXT_LIMIT, DisplayText, MarkdownContent, display_text, markdown_display, odt_display,
+    DISPLAY_TEXT_LIMIT, DisplayText, MarkdownContent, display_text, markdown_display,
     outside_workspace_image, reader_bytes, rtf_display,
 };
 use crate::documents::index::document_format;
@@ -21,34 +21,30 @@ pub fn inbox_text_content(inbox: &Path, file_name: &[u8]) -> Result<DisplayText>
     display_text(file, DISPLAY_TEXT_LIMIT).map_err(|e| Error::io(&path, e))
 }
 
-/// The HTML of the Markdown file `file_name` of the inbox folder `inbox`,
-/// cut past [`DISPLAY_TEXT_LIMIT`].
+/// The HTML of the Markdown or RTF file `file_name` of the inbox folder
+/// `inbox`; a Markdown file is cut past [`DISPLAY_TEXT_LIMIT`].
 pub fn inbox_markdown_content(inbox: &Path, file_name: &[u8]) -> Result<MarkdownContent> {
     let (format, file, path) = open_valid(inbox, file_name)?;
     if format == Format::Rtf {
         let doc = DocumentRef::Inbox(path.clone());
         return rtf_display(file, &path, doc, MAX_DOCUMENT_BYTES);
     }
-    if format == Format::Odt {
-        let doc = DocumentRef::Inbox(path.clone());
-        // The core cannot decrypt it: the signature decides, not the content.
-        if check_signature(format, &path).protected {
-            return Err(Error::ReadFailed(doc));
-        }
-        return odt_display(file, &path, doc, MAX_DOCUMENT_BYTES);
-    }
     markdown_display(file, DISPLAY_TEXT_LIMIT, &mut outside_workspace_image)
         .map_err(|e| Error::io(&path, e))
 }
 
 /// The bytes of the PDF or DOCX file `file_name` of the inbox folder
-/// `inbox`; `password` opens a protected DOCX.
+/// `inbox`, or the PDF composed from an ODT; `password` opens a protected
+/// DOCX.
 pub fn inbox_document_bytes(
     inbox: &Path,
     file_name: &[u8],
     password: Option<&str>,
 ) -> Result<Vec<u8>> {
     let (format, file, path) = open_valid(inbox, file_name)?;
+    if format == Format::Odt {
+        refuse_protected_odt(format, &path)?;
+    }
     reader_bytes(
         file,
         &path,
@@ -57,6 +53,15 @@ pub fn inbox_document_bytes(
         DocumentRef::Inbox(path.clone()),
         MAX_DOCUMENT_BYTES,
     )
+}
+
+/// A protected ODT is not read: the core cannot decrypt it, and the signature
+/// decides, not the content.
+fn refuse_protected_odt(format: Format, path: &Path) -> Result<()> {
+    if check_signature(format, path).protected {
+        return Err(Error::ReadFailed(DocumentRef::Inbox(path.to_path_buf())));
+    }
+    Ok(())
 }
 
 /// The file `file_name` of the inbox and its format, open for reading, as
@@ -76,8 +81,9 @@ mod tests {
     use std::fs;
 
     use super::*;
+    use crate::documents::test_docs::write_doc;
     use crate::readers::read_docx;
-    use crate::readers::test_odt::{odt_styled, odt_with};
+    use crate::readers::test_odt::{odt, protected_odt};
     use crate::workspace::InvalidName;
     use crate::workspace::test_env::TestEnv;
 
@@ -209,6 +215,34 @@ mod tests {
     }
 
     #[test]
+    fn inbox_document_bytes_of_odt_are_the_workspace_bytes() {
+        let env = TestEnv::new();
+        let inbox = env.dir("Downloads");
+        let content = odt("<text:p>Texto composto</text:p>");
+        fs::write(inbox.join("Carta.odt"), &content).unwrap();
+        let workspace = env.open_workspace();
+        let path = write_doc(&workspace, "Carta.odt", &content);
+        let doc = workspace.index_file(&path).unwrap().unwrap().id;
+
+        let inbox_bytes = inbox_document_bytes(&inbox, b"Carta.odt", None).unwrap();
+
+        assert!(inbox_bytes.starts_with(b"%PDF-"));
+        assert_eq!(inbox_bytes, workspace.document_bytes(doc, None).unwrap());
+    }
+
+    #[test]
+    fn inbox_document_bytes_of_protected_odt_fail_with_read_failed() {
+        let env = TestEnv::new();
+        let inbox = env.dir("Downloads");
+        fs::write(inbox.join("Protegido.odt"), protected_odt()).unwrap();
+
+        let result = inbox_document_bytes(&inbox, b"Protegido.odt", None);
+
+        let protegido = DocumentRef::Inbox(inbox.join("Protegido.odt"));
+        assert!(matches!(result, Err(Error::ReadFailed(doc)) if doc == protegido));
+    }
+
+    #[test]
     fn inbox_preview_shows_rtf() {
         let env = TestEnv::new();
         let inbox = env.dir("Downloads");
@@ -217,33 +251,5 @@ mod tests {
         let content = inbox_markdown_content(&inbox, b"Carta.rtf").unwrap();
 
         assert_eq!(content.html, "<p>Olá, <strong>mundo</strong></p>\n");
-    }
-
-    #[test]
-    fn inbox_preview_shows_odt() {
-        let env = TestEnv::new();
-        let inbox = env.dir("Downloads");
-        let body = r#"<text:p>Ol&#225;, <text:span text:style-name="B">mundo</text:span></text:p>"#;
-        let bold = r#"<style:style style:name="B" style:family="text"><style:text-properties fo:font-weight="bold"/></style:style>"#;
-        fs::write(inbox.join("Carta.odt"), odt_styled(bold, body)).unwrap();
-
-        let content = inbox_markdown_content(&inbox, b"Carta.odt").unwrap();
-
-        assert_eq!(content.html, "<p>Olá, <strong>mundo</strong></p>\n");
-    }
-
-    #[test]
-    fn protected_inbox_odt_content_is_read_failed_without_reading_it() {
-        let env = TestEnv::new();
-        let inbox = env.dir("Downloads");
-        let manifest = br#"<manifest:manifest xmlns:manifest="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0"><manifest:file-entry manifest:full-path="content.xml" manifest:media-type="text/xml"><manifest:encryption-data manifest:checksum-type="SHA1/1K" manifest:checksum="x"/></manifest:file-entry></manifest:manifest>"#;
-        let parts = [("META-INF/manifest.xml", manifest.as_slice())];
-        let readable = odt_with("<text:p>legivel</text:p>", "", &parts);
-        fs::write(inbox.join("Cofre.odt"), readable).unwrap();
-
-        let result = inbox_markdown_content(&inbox, b"Cofre.odt");
-
-        let path = DocumentRef::Inbox(inbox.join("Cofre.odt"));
-        assert!(matches!(result, Err(Error::ReadFailed(doc)) if doc == path));
     }
 }

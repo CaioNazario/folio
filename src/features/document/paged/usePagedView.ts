@@ -1,4 +1,5 @@
 import { type Dispatch, type RefObject, type SetStateAction, useEffect, useRef, useState } from 'react'
+import type { PageStart } from './pageStart'
 import type { OpenPaged, Pager, Pages, PagedEvents, PagedSession } from './types'
 
 export type PagedPhase =
@@ -12,7 +13,7 @@ export type PagedViewOptions = {
   /** Whether 100% is the whole page in the stage (fullscreen). */
   wholePage: boolean
   /** Page to open on, where the reader stopped. */
-  initialPage: number | null
+  initialPage: PageStart
   onPages: (pages: Pages) => void
   onLink: (href: string) => void
   pagerRef: RefObject<Pager | null>

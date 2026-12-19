@@ -10,6 +10,7 @@ mod txt;
 pub use docx::write_docx;
 pub(crate) use md::model_tree;
 pub use md::{MdDocument, MdImage, write_md};
+pub(crate) use pdf::compose_odt_pdf;
 #[cfg(test)]
 pub(crate) use pdf::drawn::drawn as pdf_drawn;
 pub use pdf::write_pdf;

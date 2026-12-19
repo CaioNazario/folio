@@ -3,6 +3,7 @@ import 'pdfjs-dist/web/pdf_viewer.css'
 import { EventBus, PDFLinkService, PDFViewer } from 'pdfjs-dist/web/pdf_viewer.mjs'
 import type { PageMove } from '../pageScroll'
 import { fillsStage } from '../paged/fill'
+import { resolvePageStart } from '../paged/pageStart'
 import type { OpenPaged, PagedEvents, PagedStart } from '../paged/types'
 import { watchSize } from '../paged/watchSize'
 import { baseScaleValue } from './scaleValue'
@@ -42,7 +43,8 @@ function watchPages({ eventBus, viewer }: Viewer, start: PagedStart, applyNow: (
   const report = () => events.onPages({ current: viewer.currentPageNumber, total: viewer.pagesCount })
   eventBus.on('pagesinit', () => {
     applyNow()
-    if (start.page) viewer.currentPageNumber = Math.min(start.page, viewer.pagesCount)
+    const page = resolvePageStart(start.page, viewer.pagesCount)
+    if (page) viewer.currentPageNumber = page
     report()
   })
   eventBus.on('pagechanging', report)

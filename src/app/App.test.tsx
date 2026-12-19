@@ -6,6 +6,7 @@ import { DEFAULT_PREFERENCES } from '@/features/preferences/api'
 import { pt } from '@/lib/i18n/pt'
 import { mockCommands } from '@/test-utils'
 import { openDocx as openDocxEngine } from '@/features/document/docx/docxEngine'
+import { resolvePageStart } from '@/features/document/paged/pageStart'
 import { openPdf } from '@/features/document/pdf/pdfEngine'
 import { App } from './App'
 import { ROOT, workspaceCommands } from './fixtures'
@@ -364,17 +365,51 @@ test('an rtf document opens in the reader with the html the core made of it', as
   expect(calls).toContainEqual({ cmd: 'get_markdown_content', args: { id: 'd-rtf' } })
 })
 
-test('an odt document opens in the reader with the html the core made of it', async () => {
-  const carta = { ...ROOT.documents[0], id: 'd-odt', name: 'Carta.odt', format: 'odt' as const }
-  const { calls, user } = await renderApp({
-    list_dir: () => ({ ...ROOT, documents: [...ROOT.documents, carta] }),
-    open_document: () => ({ document: carta, folders: [], derived: false, conversionTargets: [], position: null }),
-    get_markdown_content: () => ({ html: '<h1 id="folio-h-carta">Carta</h1><p>Olá, <strong>mundo</strong></p>', truncated: false }),
-  })
+const CARTA_ODT = { ...ROOT.documents[0], id: 'd-odt', name: 'Carta.odt', format: 'odt' as const }
+const odtCommands = (position: unknown = null, bytes = () => new ArrayBuffer(8)) => ({
+  list_dir: () => ({ ...ROOT, documents: [...ROOT.documents, CARTA_ODT] }),
+  open_document: (args: unknown) => {
+    const odt = (args as { id: string }).id === CARTA_ODT.id
+    return { document: odt ? CARTA_ODT : ROOT.documents[0], folders: [], derived: false, conversionTargets: [], position: odt ? position : null }
+  },
+  get_document_bytes: bytes,
+})
+
+test('an odt document opens in the reader with the pdf the core composed of it', async () => {
+  vi.mocked(openPdf).mockClear()
+  const { calls, user } = await renderApp(odtCommands())
 
   await user.click(within(projects()).getByRole('button', { name: 'Carta.odt' }))
 
-  expect(await screen.findByRole('heading', { name: 'Carta', level: 1 })).toBeInTheDocument()
-  expect(screen.getByText('mundo').tagName).toBe('STRONG')
-  expect(calls).toContainEqual({ cmd: 'get_markdown_content', args: { id: 'd-odt' } })
+  await waitFor(() => expect(openPdf).toHaveBeenCalled())
+  expect(calls).toContainEqual({ cmd: 'get_document_bytes', args: { id: 'd-odt', password: null } })
+  expect(calls.map(({ cmd }) => cmd)).not.toContain('get_markdown_content')
+})
+
+test('an empty odt opens in the reader as an empty document, without the pdf viewer', async () => {
+  vi.mocked(openPdf).mockClear()
+  const { user } = await renderApp(odtCommands(null, () => new ArrayBuffer(0)))
+
+  await user.click(within(projects()).getByRole('button', { name: 'Carta.odt' }))
+
+  expect(await screen.findByText(pt.document.stage.empty)).toBeInTheDocument()
+  expect(openPdf).not.toHaveBeenCalled()
+})
+
+test('an odt saved with a scroll position first saves the page that fraction falls on', async () => {
+  // The engine reports four pages, opening on the page the start resolves to.
+  vi.mocked(openPdf).mockImplementationOnce((_container, _bytes, start, events) => {
+    const current = resolvePageStart(start.page, 4) ?? 1
+    setTimeout(() => events.onPages({ current, total: 4 }))
+    return { turn: vi.fn(), setZoom: vi.fn(), setWholePage: vi.fn(), close: vi.fn() }
+  })
+  const { calls, user } = await renderApp(odtCommands({ kind: 'Scroll', fraction: 0.5 }))
+  await user.click(within(projects()).getByRole('button', { name: 'Carta.odt' }))
+  await waitFor(() => expect(openPdf).toHaveBeenCalled())
+  await user.click(within(projects()).getByRole('button', { name: 'Leia-me.txt' }))
+  await screen.findByRole('article')
+
+  const saved = calls.filter(({ cmd }) => cmd === 'save_position').map(({ args }) => (args as { position: unknown }).position)
+  expect(saved[0]).toEqual({ kind: 'Page', page: 3 })
+  expect(saved).not.toContainEqual(expect.objectContaining({ kind: 'Scroll' }))
 })

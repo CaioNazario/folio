@@ -13,9 +13,10 @@ use crate::{Error, Result};
 #[serde(tag = "kind")]
 #[ts(export)]
 pub enum ReadingPosition {
-    /// Page number, from 1 (PDF, DOCX).
+    /// Page number, from 1 (PDF, DOCX, ODT).
     Page { page: u32 },
-    /// Fraction of the scroll, from 0 to 1 (MD, TXT).
+    /// Fraction of the scroll, from 0 to 1 (MD, TXT, RTF). An ODT saved before
+    /// the paged reading also returns it, until a page replaces it.
     Scroll { fraction: f64 },
     /// First visible data row, from 1 (CSV, TSV).
     Row { row: u32 },
@@ -26,13 +27,22 @@ pub enum ReadingPosition {
     Chapter { chapter: u32, fraction: f64 },
 }
 
+/// A position as the database keeps it.
+struct Stored {
+    value: f64,
+    part: Option<u32>,
+    /// The value is a scroll fraction saved before the paged reading of ODT.
+    legacy_scroll: bool,
+}
+
 impl ReadingPosition {
-    /// Paged formats take a page from 1; the others, a scroll fraction from
-    /// 0 to 1.
+    /// Paged formats (PDF, DOCX, ODT) take a page from 1; the others, a
+    /// scroll fraction from 0 to 1. A new ODT scroll is refused: only the
+    /// old ones remain, read back by `from_stored`.
     fn fits(self, format: Format) -> bool {
         match (self, format) {
-            (Self::Page { page }, Format::Pdf | Format::Docx) => page >= 1,
-            (Self::Scroll { fraction }, Format::Md | Format::Txt | Format::Rtf | Format::Odt) => {
+            (Self::Page { page }, Format::Pdf | Format::Docx | Format::Odt) => page >= 1,
+            (Self::Scroll { fraction }, Format::Md | Format::Txt | Format::Rtf) => {
                 (0.0..=1.0).contains(&fraction)
             }
             (Self::Row { row }, Format::Csv) => row >= 1,
@@ -57,13 +67,17 @@ impl ReadingPosition {
         }
     }
 
-    /// The stored `value` and `part` read back in the unit of `format`.
-    fn from_stored(format: Format, value: f64, part: Option<u32>) -> Option<Self> {
+    /// The `stored` position read back in the unit of `format`.
+    fn from_stored(format: Format, stored: Stored) -> Option<Self> {
+        let Stored {
+            value,
+            part,
+            legacy_scroll,
+        } = stored;
         match format {
-            Format::Pdf | Format::Docx => Some(Self::Page { page: value as u32 }),
-            Format::Md | Format::Txt | Format::Rtf | Format::Odt => {
-                Some(Self::Scroll { fraction: value })
-            }
+            Format::Odt if legacy_scroll => Some(Self::Scroll { fraction: value }),
+            Format::Pdf | Format::Docx | Format::Odt => Some(Self::Page { page: value as u32 }),
+            Format::Md | Format::Txt | Format::Rtf => Some(Self::Scroll { fraction: value }),
             Format::Csv => Some(Self::Row { row: value as u32 }),
             Format::Xlsx | Format::Ods => part.map(|sheet| Self::Sheet {
                 sheet,
@@ -97,18 +111,24 @@ impl Workspace {
         let row = self
             .conn()
             .query_row(LOAD, [id.to_string()], |row| {
-                Ok((row.get(0)?, row.get(1)?, row.get(2)?))
+                let stored = Stored {
+                    value: row.get(1)?,
+                    part: row.get(2)?,
+                    legacy_scroll: row.get(3)?,
+                };
+                Ok((row.get(0)?, stored))
             })
             .optional()
             .map_err(|e| self.db_error(e))?;
-        Ok(row.and_then(|(format, value, part)| ReadingPosition::from_stored(format, value, part)))
+        Ok(row.and_then(|(format, stored)| ReadingPosition::from_stored(format, stored)))
     }
 }
 
 const SAVE: &str =
-    "UPDATE recent_documents SET position = ?2, position_part = ?3 WHERE document_id = ?1";
+    "UPDATE recent_documents SET position = ?2, position_part = ?3, position_is_scroll = 0
+     WHERE document_id = ?1";
 
-const LOAD: &str = "SELECT d.format, r.position, r.position_part
+const LOAD: &str = "SELECT d.format, r.position, r.position_part, r.position_is_scroll
      FROM recent_documents r JOIN documents d ON d.id = r.document_id
      WHERE r.document_id = ?1 AND r.position IS NOT NULL";
 
@@ -169,19 +189,82 @@ mod tests {
     }
 
     #[test]
-    fn odt_position_is_saved_and_restored_as_scroll() {
+    fn odt_page_position_is_saved_and_restored_as_page() {
         let env = TestEnv::new();
         let workspace = env.open_workspace();
         let content = crate::readers::test_odt::odt("<text:p>oi</text:p>");
         let odt = opened(&workspace, "Carta.odt", &content);
 
         workspace
-            .save_position(odt, ReadingPosition::Scroll { fraction: 0.25 })
+            .save_position(odt, ReadingPosition::Page { page: 3 })
             .unwrap();
 
         assert_eq!(
             workspace.position(odt).unwrap(),
-            Some(ReadingPosition::Scroll { fraction: 0.25 })
+            Some(ReadingPosition::Page { page: 3 })
+        );
+    }
+
+    #[test]
+    fn scroll_position_on_odt_fails() {
+        let env = TestEnv::new();
+        let workspace = env.open_workspace();
+        let content = crate::readers::test_odt::odt("<text:p>oi</text:p>");
+        let odt = opened(&workspace, "Carta.odt", &content);
+
+        let result = workspace.save_position(odt, ReadingPosition::Scroll { fraction: 0.25 });
+
+        assert!(matches!(result, Err(Error::InvalidPosition)));
+    }
+
+    #[test]
+    fn page_zero_on_odt_fails() {
+        let env = TestEnv::new();
+        let workspace = env.open_workspace();
+        let content = crate::readers::test_odt::odt("<text:p>oi</text:p>");
+        let odt = opened(&workspace, "Carta.odt", &content);
+
+        let result = workspace.save_position(odt, ReadingPosition::Page { page: 0 });
+
+        assert!(matches!(result, Err(Error::InvalidPosition)));
+    }
+
+    /// An ODT whose position was saved as a scroll fraction, before the paged
+    /// reading (spec 16).
+    fn odt_with_legacy_scroll(workspace: &Workspace) -> Uuid {
+        let content = crate::readers::test_odt::odt("<text:p>oi</text:p>");
+        let odt = opened(workspace, "Carta.odt", &content);
+        let legacy = "UPDATE recent_documents SET position = 0.5, position_is_scroll = 1
+                      WHERE document_id = ?1";
+        workspace.conn().execute(legacy, [odt.to_string()]).unwrap();
+        odt
+    }
+
+    #[test]
+    fn legacy_odt_scroll_position_is_returned_as_scroll() {
+        let env = TestEnv::new();
+        let workspace = env.open_workspace();
+        let odt = odt_with_legacy_scroll(&workspace);
+
+        assert_eq!(
+            workspace.position(odt).unwrap(),
+            Some(ReadingPosition::Scroll { fraction: 0.5 })
+        );
+    }
+
+    #[test]
+    fn saving_odt_page_replaces_legacy_scroll() {
+        let env = TestEnv::new();
+        let workspace = env.open_workspace();
+        let odt = odt_with_legacy_scroll(&workspace);
+
+        workspace
+            .save_position(odt, ReadingPosition::Page { page: 2 })
+            .unwrap();
+
+        assert_eq!(
+            workspace.position(odt).unwrap(),
+            Some(ReadingPosition::Page { page: 2 })
         );
     }
 

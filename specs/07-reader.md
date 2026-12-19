@@ -119,14 +119,14 @@ arquivo ─▶ core ──┤
 | MD | `comrak` → HTML, sanitizado com `ammonia` | HTML pronto e o front matter separado | Rolagem contínua |
 | TXT | Própria (texto com `white-space: pre-wrap`) | Texto decodificado (ver o leitor de TXT) | Rolagem contínua |
 | RTF | Leitor próprio → modelo de documento → HTML, sanitizado com `ammonia` (spec 15) | HTML pronto, como o MD | Rolagem contínua |
-| ODT | Leitor próprio → modelo de documento → HTML, sanitizado com `ammonia` (spec 16) | HTML pronto, como o MD | Rolagem contínua |
+| ODT | Leitor próprio → Typst → pdf.js (spec 16) | PDF de exibição em memória | Páginas compostas pelo Typst |
 
-- **Bytes pela ponte:** PDF e DOCX chegam como binário puro (`tauri::ipc::Response`), sem JSON nem base64.
+- **Bytes pela ponte:** PDF, DOCX e a representação paginada do ODT chegam como binário puro (`tauri::ipc::Response`), sem JSON nem base64.
 - **Markdown seguro:** o `comrak` roda sem HTML embutido (`render.unsafe = false`) e a saída passa pelo `ammonia`. Um `.md` nunca executa script no app.
 - **Documento protegido por senha** (spec 04): o PDF pede a senha pelo `onPassword` do pdf.js; o DOCX pede a senha no frontend, e o core decifra com `office-crypto` antes de entregar os bytes. A senha vai junto no command e nunca é guardada; o conteúdo decifrado nunca vai para o disco.
 - **Front matter:** só em YAML, entre linhas `---` no início do arquivo. É separado do corpo e não aparece como texto: os campos vão para os metadados (spec 04) e aparecem em Propriedades. Um bloco entre `+++` (TOML) não é reconhecido e aparece como texto comum.
-- **Controles** (aparência em `Design/specs/05-document-view.md`): zoom, página atual e total, navegação entre páginas e tela cheia. Em MD, TXT, RTF e ODT, que rolam continuamente, a toolbar mostra só o zoom. Zoom de 50% a 300%, em passos de 10%, igual para todos os documentos durante a sessão.
-- **Posição:** o documento abre onde o usuário parou (página no PDF e no DOCX, fração da rolagem no MD e no TXT), e a exibição informa a posição ao sair (spec 06).
+- **Controles** (aparência em `Design/specs/05-document-view.md`): zoom, página atual e total, navegação entre páginas e tela cheia. Em MD, TXT e RTF, que rolam continuamente, a toolbar mostra só o zoom. Zoom de 50% a 300%, em passos de 10%, igual para todos os documentos durante a sessão.
+- **Posição:** o documento abre onde o usuário parou (página no PDF, no DOCX e no ODT, fração da rolagem no MD, no TXT e no RTF), e a exibição informa a posição ao sair (spec 06).
 
 ### PDF
 
@@ -224,7 +224,7 @@ Valem com a visualização de documento aberta e o foco fora de campos de texto:
 
 | Tecla | Ação |
 |---|---|
-| `Page Down`, `→` / `Page Up`, `←` | Próxima / página anterior (PDF, DOCX); rola uma tela (MD, TXT) |
+| `Page Down`, `→` / `Page Up`, `←` | Próxima / página anterior (PDF, DOCX e ODT) ou rolagem de uma tela (MD, TXT) |
 | `Home` / `End` | Primeira / última página, ou início / fim |
 | `Ctrl` `+` / `Ctrl` `-` / `Ctrl` `0` | Mais zoom / menos zoom / 100% |
 | `F11` | Liga e desliga o fullscreen (`Design/specs/14-fullscreen.md`) |

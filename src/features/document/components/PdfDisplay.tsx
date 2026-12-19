@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
+import { startOfPosition } from '../paged/pageStart'
 import type { Pages } from '../paged/types'
 import { usePagedView } from '../paged/usePagedView'
 import { openPdf } from '../pdf/pdfEngine'
@@ -32,7 +33,7 @@ const PAGES = '[--page-border:1px_solid_var(--paper-edge)] [--page-margin:12px_a
 // scroll, with the password, loading and failure states over them.
 export function PdfDisplay({ bytes, zoom, wholePage, reading, onPages, actions, showInFolder }: PdfDisplayProps) {
   const { t } = useTranslation()
-  const initialPage = reading.start?.kind === 'Page' ? reading.start.page : null
+  const initialPage = startOfPosition(reading.start)
   const options = { zoom, wholePage, initialPage, onPages, onLink: actions.onLink, pagerRef: reading.pagerRef }
   const { container, phase, submitPassword } = usePagedView(openPdf, bytes, options)
   const showLoading = useDelayedFlag(phase.kind === 'loading', LOADING_DELAY_MS)

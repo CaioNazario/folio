@@ -124,6 +124,14 @@ pub const MIGRATIONS: &[&str] = &[
          PRIMARY KEY (document_id, sheet)
      );
      ALTER TABLE recent_documents ADD COLUMN position_part INTEGER;",
+    // Specs 06 and 16: an ODT position saved before the paged reading is a
+    // scroll fraction, not a page. `position_is_scroll` marks the old unit
+    // until the Reader saves a page; no new position is saved with it.
+    "ALTER TABLE recent_documents
+         ADD COLUMN position_is_scroll INTEGER NOT NULL DEFAULT 0;
+     UPDATE recent_documents SET position_is_scroll = 1
+         WHERE position IS NOT NULL
+           AND document_id IN (SELECT id FROM documents WHERE format = 'odt');",
 ];
 
 #[cfg(test)]
@@ -136,6 +144,11 @@ mod tests {
 
     /// Migrations up to and including spec 05.
     const UNTIL_SPEC_05: usize = 4;
+
+    /// Migrations before the one of the sheets and chapters (spec 12).
+    const BEFORE_SHEETS: usize = 8;
+    /// Migrations before the one that marks scroll positions (spec 16).
+    const BEFORE_ODT_PAGES: usize = 9;
 
     #[test]
     fn migration_fills_name_norm_of_existing_documents() {
@@ -161,8 +174,7 @@ mod tests {
     fn migration_keeps_the_position_of_recent_documents() {
         let mut conn = Connection::open_in_memory().unwrap();
         register_functions(&conn).unwrap();
-        let before_sheets = MIGRATIONS.len() - 1;
-        migrate(&mut conn, &MIGRATIONS[..before_sheets]).unwrap();
+        migrate(&mut conn, &MIGRATIONS[..BEFORE_SHEETS]).unwrap();
         conn.execute_batch(
             "INSERT INTO documents (id, path, format, valid, protected, size, modified_at)
                  VALUES ('a', CAST('Livro.pdf' AS BLOB), 'pdf', 1, 0, 0, 0);
@@ -178,5 +190,31 @@ mod tests {
             .query_row(sql, [], |row| Ok((row.get(0)?, row.get(1)?)))
             .unwrap();
         assert_eq!(stored, (12.0, None));
+    }
+
+    #[test]
+    fn migration_marks_existing_odt_positions_as_scroll() {
+        let mut conn = Connection::open_in_memory().unwrap();
+        register_functions(&conn).unwrap();
+        migrate(&mut conn, &MIGRATIONS[..BEFORE_ODT_PAGES]).unwrap();
+        conn.execute_batch(
+            "INSERT INTO documents (id, path, format, valid, protected, size, modified_at)
+                 VALUES ('o', CAST('Carta.odt' AS BLOB), 'odt', 1, 0, 0, 0),
+                        ('p', CAST('Livro.pdf' AS BLOB), 'pdf', 1, 0, 0, 0);
+             INSERT INTO recent_documents (document_id, opened_at, position)
+                 VALUES ('o', 1, 0.5), ('p', 1, 12);",
+        )
+        .unwrap();
+
+        migrate(&mut conn, MIGRATIONS).unwrap();
+
+        let sql = "SELECT document_id, position_is_scroll FROM recent_documents ORDER BY 1";
+        let mut stmt = conn.prepare(sql).unwrap();
+        let marks: Vec<(String, i64)> = stmt
+            .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))
+            .unwrap()
+            .collect::<Result<_, _>>()
+            .unwrap();
+        assert_eq!(marks, [("o".to_string(), 1), ("p".to_string(), 0)]);
     }
 }

@@ -65,6 +65,8 @@ export function StageBody({ content, format, zoom, onZoom, wholePage, reading, o
       return <StageMessage>{t('errors.DocumentNotFound')}</StageMessage>
     case 'failed':
       return <StageFailed onRetry={actions.onRetry} showInFolder={showInFolder} />
+    case 'empty':
+      return <StageMessage>{t('document.stage.empty')}</StageMessage>
     case 'pdf':
     case 'docx': {
       const Display = content.status === 'pdf' ? PdfDisplay : DocxDisplay

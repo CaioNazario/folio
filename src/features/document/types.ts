@@ -37,6 +37,8 @@ export type StageContent =
   /** pdf.js takes these bytes; the display keeps its own copy only in development. */
   | { status: 'pdf'; bytes: ArrayBuffer }
   | { status: 'docx'; bytes: ArrayBuffer }
+  /** A document with no content to show (an ODT whose composed PDF has no bytes). */
+  | { status: 'empty' }
   /** A JPEG or PNG; the pixels are null when the header could not be read. */
   | { status: 'image'; bytes: ArrayBuffer; width: number | null; height: number | null }
   /** Above the pixel limit the core opens, in megapixels. */

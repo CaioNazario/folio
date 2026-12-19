@@ -1,4 +1,5 @@
 import type { PageMove } from '../pageScroll'
+import type { PageStart } from './pageStart'
 
 // What a paged display (PDF, DOCX) and its engine say to each other
 // (specs/07-reader.md, "Exibição"). The display only talks to the engine
@@ -15,7 +16,7 @@ export type PagedEvents = {
   onLink: (href: string) => void
 }
 
-export type PagedStart = { page: number | null; zoom: number }
+export type PagedStart = { page: PageStart; zoom: number }
 
 export type PagedSession = {
   turn: (move: PageMove) => void

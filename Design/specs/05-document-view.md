@@ -57,7 +57,7 @@ Palco: `flex:1`, coluna, borda 1px `--line-4` (nenhuma no fullscreen), raio 16 (
 
 ### Toolbar
 `padding: 8px 12px; gap: 10px; border-bottom: 1px solid --line-3`, fundo `--surf-2`.
-- Texto em Mono 10px `--tx-5`: "Preview · página 1 de 4 · 100%". MD, TXT, RTF e ODT rolam continuamente e não têm páginas: "Preview · 100%". Tabelas, planilhas, imagens e EPUB têm o texto e os botões da spec de cada um (`15-tabela.md`, `16-imagem.md`, `17-epub.md`). A toolbar não existe no fullscreen (`14-fullscreen.md`)
+- Texto em Mono 10px `--tx-5`: "Preview · página 1 de 4 · 100%". PDF, DOCX e ODT mostram página atual e total. MD, TXT e RTF rolam continuamente e não têm páginas: "Preview · 100%". Tabelas, planilhas, imagens e EPUB têm o texto e os botões da spec de cada um (`15-tabela.md`, `16-imagem.md`, `17-epub.md`). A toolbar não existe no fullscreen (`14-fullscreen.md`)
 - Botões de zoom (não estão no protótipo): "Menos zoom" e "Mais zoom", à esquerda do fullscreen, com o mesmo estilo dele e ícones Lucide `minus` e `plus` 13px. Desabilitados nos limites (50% e 300%)
 - Botão fullscreen: 26×24, borda 1px `--line-6`, raio 10, fundo `--pop`, `--tx-3`, hover `--hover-3`
   - Ícones `maximize` e `minimize` (13px) sobrepostos em crossfade de 160ms
@@ -70,6 +70,9 @@ Palco: `flex:1`, coluna, borda 1px `--line-4` (nenhuma no fullscreen), raio 16 (
 O documento ocupa a tela inteira: janela, sidebar, cabeçalho e toolbar saem da frente. Especificado em [14-fullscreen](14-fullscreen.md).
 
 ## 5.5 Página do documento
+
+O ODT usa as mesmas páginas e controles do visualizador PDF. As margens e a tipografia vêm do documento composto (spec 16). O palco não acrescenta o padding e a fonte do texto corrido às páginas. O nome, o chip de formato e as ações continuam sendo os do ODT.
+
 A página se ajusta ao palco e toda a tipografia escala com a largura (container queries).
 
 - `container-type: inline-size`, largura 97%, altura 97%, coluna flex

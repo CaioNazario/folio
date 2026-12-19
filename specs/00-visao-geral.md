@@ -75,7 +75,7 @@ Cada camada tem uma única responsabilidade e uma única fonte de verdade.
 | 13 | [imagens](13-imagens.md) | JPG e PNG: assinatura, exibição, orientação EXIF, limite de pixels, metadados | — |
 | 14 | [epub](14-epub.md) | EPUB 2 e 3, reflowable e fixed-layout: DRM e fontes ofuscadas, pacote, sanitização dos capítulos, CSS do livro, sumário, posição, preferências de leitura, limites, metadados | S11 |
 | 15 | [rtf](15-rtf.md) | RTF: leitor próprio (tokens, codificações, destinos), RTF → modelo de documento, exibição como o MD, limites, metadados | — |
-| 16 | [odt](16-odt.md) | ODT: reconhecimento, estilos, ODT → modelo de documento, exibição como o MD, senha, limites, metadados | — |
+| 16 | [odt](16-odt.md) | ODT: reconhecimento, modelo semântico, exibição paginada com Typst e pdf.js, senha, limites, metadados | S12 |
 
 ## Ordem de implementação
 
@@ -86,7 +86,7 @@ A ordem é a dos números. Cada spec é escrita antes da feature dela, e os spik
 - **07 (reader):** modelo de documento, depois leitores e exibição na ordem TXT → MD → DOCX → PDF.
 - **08 (conversão):** escritores na ordem TXT → MD → DOCX → PDF.
 - **Etapa B (12, 14 e 15, só leitura):** reconhecimento dos quatro formatos (XLSX, ODS, EPUB, RTF) → planilhas (12) → EPUB (14) → RTF (15) no core; depois as abas, o EPUB e a integração no frontend. O S11 se resolve antes da exibição do EPUB, não antes do core dele.
-- **16 (ODT, só leitura):** reconhecimento e leitor no core, e a integração (exibição do MD, Entrada, "Abrir com"), com as specs afetadas atualizadas no mesmo commit (spec 16, "O que muda nas outras specs").
+- **16 (ODT, só leitura):** reconhecimento e leitor no core, Entrada e "Abrir com". O S12 precede a integração da leitura paginada (spec 16, "Ordem de implementação").
 
 ## Spikes
 
@@ -105,6 +105,7 @@ Cada spike fica no topo da spec que ele bloqueia e se resolve antes da parte que
 | S9 | Arrastar para fora no WebKitGTK/Wayland | 10 |
 | S10 | Armazenamento compartilhado do Android: rename sem substituir e permissões em `Documents/`, plugin Kotlin do app | 03 |
 | S11 | EPUB no WebKitGTK: capítulo numa shadow root com o CSS e as fontes do livro, paginação por colunas CSS, fixed-layout escalado | 14 |
+| S12 | Fidelidade, tempo de abertura e memória do ODT paginado com Typst e pdf.js no Linux e no Android | 16 |
 
 ## Fora do escopo da 0.1.0
 

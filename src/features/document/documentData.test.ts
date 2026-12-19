@@ -21,11 +21,25 @@ it('shows xlsx and ods as not displayable yet without reading them', async () =>
   }
 })
 
-it('loads an odt as the html the core made of it', async () => {
+it('loads an odt as the pdf the core composed of it', async () => {
+  const bytes = new ArrayBuffer(8)
   const content = source()
-  vi.mocked(content.markdown).mockResolvedValue({ html: '<p>Olá</p>', truncated: false })
-  expect(await loadContent({ format: 'odt', valid: true }, content)).toEqual({ status: 'html', html: '<p>Olá</p>', truncated: false })
-  expect(content.bytes).not.toHaveBeenCalled()
+  vi.mocked(content.bytes).mockResolvedValue(bytes)
+  expect(await loadContent({ format: 'odt', valid: true }, content)).toEqual({ status: 'pdf', bytes })
+  expect(content.bytes).toHaveBeenCalledWith(null)
+  expect(content.markdown).not.toHaveBeenCalled()
+})
+
+it('an empty odt shows the empty state without the pdf viewer', async () => {
+  const content = source()
+  vi.mocked(content.bytes).mockResolvedValue(new ArrayBuffer(0))
+  expect(await loadContent({ format: 'odt', valid: true }, content)).toEqual({ status: 'empty' })
+})
+
+it('a failed odt load is the failed state', async () => {
+  const content = source()
+  vi.mocked(content.bytes).mockRejectedValue(new Error('boom'))
+  expect(await loadContent({ format: 'odt', valid: true }, content)).toEqual(failedContent(new Error('boom')))
 })
 
 it('shows an invalid csv as invalid', async () => {

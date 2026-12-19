@@ -49,13 +49,14 @@ export const workspaceSource = (id: string): ContentSource => ({
   epub: async () => ({ id, book: await openEpub(id) }),
 })
 
-// Formats the core turns into HTML for the stage.
-const HTML_FORMATS: ReadonlySet<DocumentFormat> = new Set(['md', 'rtf', 'odt'])
+// Formats the core turns into HTML for the stage (an ODT is paged: see odtContent).
+const HTML_FORMATS: ReadonlySet<DocumentFormat> = new Set(['md', 'rtf'])
 
 // The stage content for an opened document, by format. `password` opens a
-// protected DOCX; pdf.js asks for a PDF's itself. The core turns an RTF or an
-// ODT into the same HTML as the MD (specs/15-rtf.md, specs/16-odt.md); a
-// protected ODT is not read at all (the core cannot decrypt it).
+// protected DOCX; pdf.js asks for a PDF's itself. The core turns an RTF into
+// the same HTML as the MD (specs/15-rtf.md) and an ODT into a PDF composed in
+// memory, shown by the PDF viewer (specs/16-odt.md); a protected ODT is not
+// read at all (the core cannot decrypt it).
 export async function loadContent(
   document: Pick<OpenDocument, 'format' | 'valid' | 'width' | 'height'> & Partial<Pick<OpenDocument, 'protected'>>,
   source: ContentSource,
@@ -69,12 +70,16 @@ export async function loadContent(
     if (document.format === 'txt') return { status: 'text', ...(await source.text()) }
     if (HTML_FORMATS.has(document.format)) return { status: 'html', ...(await source.markdown()) }
     if (document.format === 'jpeg' || document.format === 'png') return imageContent(document, await source.bytes(null))
+    if (document.format === 'odt') return odtContent(await source.bytes(null))
     if (document.format === 'pdf') return { status: 'pdf', bytes: await source.bytes(null) }
     return { status: 'docx', bytes: await source.bytes(password) }
   } catch (error) {
     return failedContent(error)
   }
 }
+
+// An ODT with no content composes an empty PDF, which pdf.js cannot open.
+const odtContent = (bytes: ArrayBuffer): StageContent => (bytes.byteLength === 0 ? { status: 'empty' } : { status: 'pdf', bytes })
 
 const isTable = (format: DocumentFormat) => format === 'csv' || format === 'xlsx' || format === 'ods'
 

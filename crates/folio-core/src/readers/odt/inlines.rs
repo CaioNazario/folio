@@ -55,7 +55,7 @@ fn is_shape(name: &str) -> bool {
 }
 
 /// The characters XML whitespace collapses: ODF leaves the others alone.
-fn is_xml_space(ch: char) -> bool {
+pub(super) fn is_xml_space(ch: char) -> bool {
     matches!(ch, ' ' | '\t' | '\n' | '\r')
 }
 
@@ -73,7 +73,7 @@ fn walk(element: &Element, cursor: &mut Cursor) -> Vec<Inline> {
     let mut inlines = Vec::new();
     for node in &element.children {
         match node {
-            Node::Text(text) => inlines.extend(leaf(collapse(text, cursor), cursor)),
+            Node::Text(text) => inlines.extend(leaf(collapse(text, &mut cursor.spaced), cursor)),
             Node::Element(child) => inlines.extend(inlines_in(child, cursor)),
         }
     }
@@ -132,22 +132,26 @@ fn leaf(text: String, cursor: &Cursor) -> Vec<Inline> {
 }
 
 /// `text` with each run of whitespace as one space, and none at the start.
-fn collapse(text: &str, cursor: &mut Cursor) -> String {
+pub(super) fn collapse(text: &str, spaced: &mut bool) -> String {
     let mut out = String::with_capacity(text.len());
     for ch in text.chars() {
-        if is_xml_space(ch) && cursor.spaced {
+        if is_xml_space(ch) && *spaced {
             continue;
         }
-        cursor.spaced = is_xml_space(ch);
-        out.push(if cursor.spaced { ' ' } else { ch });
+        *spaced = is_xml_space(ch);
+        out.push(if *spaced { ' ' } else { ch });
     }
     out
 }
 
 fn spaces(element: &Element, cursor: &mut Cursor) -> String {
     cursor.spaced = false;
+    " ".repeat(space_count(element))
+}
+
+pub(super) fn space_count(element: &Element) -> usize {
     let count = element.attribute("c").and_then(|c| c.parse().ok());
-    " ".repeat(count.unwrap_or(1).min(MAX_SPACES))
+    count.unwrap_or(1).min(MAX_SPACES)
 }
 
 fn tab(cursor: &mut Cursor) -> String {

@@ -4,6 +4,9 @@
 use std::collections::{HashMap, HashSet};
 
 use super::super::Element;
+use super::page_geometry::signed_length;
+use super::paragraph_style::ParagraphProperties;
+use super::visual::FaceProperties;
 
 /// How many styles of a chain are read, the style itself included.
 const MAX_CHAIN: usize = 16;
@@ -31,10 +34,19 @@ pub enum FontSize {
 pub struct Style {
     parent: Option<String>,
     list_style: Option<String>,
+    pub master_page: Option<String>,
+    pub graphic_reference: [Option<String>; 2],
+    pub run_through: Option<bool>,
     pub bold: Option<bool>,
     pub italic: Option<bool>,
     pub font_size: Option<FontSize>,
     pub font_name: Option<String>,
+    pub(super) visual_face: FaceProperties,
+    pub(super) paragraph: ParagraphProperties,
+    /// The `style:column-width` of a table column, in points.
+    column_width: Option<f32>,
+    /// Whether a table cell draws a border.
+    bordered: Option<bool>,
     break_before: Option<bool>,
     break_after: Option<bool>,
 }
@@ -109,6 +121,12 @@ impl Styles {
     /// The style `name` and its parents, nearest first, ending with the
     /// default style of paragraphs.
     pub fn chain(&self, name: Option<&str>) -> Vec<&Style> {
+        let mut chain = self.named_chain(name);
+        chain.push(&self.default);
+        chain
+    }
+
+    pub(super) fn named_chain(&self, name: Option<&str>) -> Vec<&Style> {
         let mut chain = Vec::new();
         let mut next = name;
         for _ in 0..MAX_CHAIN {
@@ -118,8 +136,23 @@ impl Styles {
             chain.push(style);
             next = style.parent.as_deref();
         }
-        chain.push(&self.default);
         chain
+    }
+
+    /// The width of the table column style `name`, in points.
+    pub fn column_width(&self, name: Option<&str>) -> Option<f32> {
+        self.named_chain(name)
+            .iter()
+            .find_map(|style| style.column_width)
+    }
+
+    /// Whether the table cell style `name` draws a border.
+    pub fn is_bordered(&self, name: Option<&str>) -> bool {
+        let chain = self.named_chain(name);
+        chain
+            .iter()
+            .find_map(|style| style.bordered)
+            .unwrap_or(false)
     }
 
     /// Whether a style called `name` exists.
@@ -228,13 +261,52 @@ fn font_size_of(value: &str) -> Option<FontSize> {
 
 fn style_of(element: &Element) -> Style {
     let properties = element.child("text-properties");
+    let graphic = |name| element.child("graphic-properties")?.attribute(name);
     let paragraph = element.child("paragraph-properties");
     let page = |name: &str| Some(paragraph?.attribute(name)? == "page");
     Style {
+        paragraph: ParagraphProperties::of(paragraph),
         break_before: page("break-before"),
         break_after: page("break-after"),
         parent: element.attribute("parent-style-name").map(str::to_string),
         list_style: element.attribute("list-style-name").map(str::to_string),
+        master_page: element.attribute("master-page-name").map(str::to_string),
+        graphic_reference: ["horizontal-rel", "vertical-rel"]
+            .map(|name| graphic(name).map(str::to_owned)),
+        column_width: column_width(element),
+        bordered: bordered(element),
+        run_through: graphic("wrap").map(|value| value == "run-through"),
+        ..text_face(properties)
+    }
+}
+
+fn column_width(element: &Element) -> Option<f32> {
+    let width = element
+        .child("table-column-properties")?
+        .attribute("column-width")?;
+    signed_length(width).map(|points| points as f32)
+}
+
+/// Whether the cell properties set a border other than `none`; none when
+/// they say nothing about borders.
+fn bordered(element: &Element) -> Option<bool> {
+    let properties = element.child("table-cell-properties")?;
+    let sides = [
+        "border",
+        "border-top",
+        "border-bottom",
+        "border-left",
+        "border-right",
+    ];
+    let values: Vec<_> = sides
+        .iter()
+        .filter_map(|side| properties.attribute(side))
+        .collect();
+    (!values.is_empty()).then(|| values.iter().any(|v| v.trim() != "none"))
+}
+
+fn text_face(properties: Option<&Element>) -> Style {
+    Style {
         bold: properties
             .and_then(|p| p.attribute("font-weight"))
             .map(is_bold),
@@ -245,6 +317,8 @@ fn style_of(element: &Element) -> Style {
         font_name: properties
             .and_then(|p| p.attribute("font-name"))
             .map(str::to_string),
+        visual_face: FaceProperties::of(properties),
+        ..Style::default()
     }
 }
 

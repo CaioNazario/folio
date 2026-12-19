@@ -2,6 +2,7 @@ import { type ReactNode, useLayoutEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
 import { openDocx } from '../docx/docxEngine'
+import { startOfPosition } from '../paged/pageStart'
 import type { Pages } from '../paged/types'
 import { usePagedView } from '../paged/usePagedView'
 import type { DocumentActions, Reading } from '../types'
@@ -32,7 +33,7 @@ const PAGES =
 // continuous scroll, with the loading and failure states over them.
 export function DocxDisplay({ bytes, zoom, wholePage, reading, onPages, actions, showInFolder }: DocxDisplayProps) {
   const { t, i18n } = useTranslation()
-  const initialPage = reading.start?.kind === 'Page' ? reading.start.page : null
+  const initialPage = startOfPosition(reading.start)
   const options = { zoom, wholePage, initialPage, onPages, onLink: actions.onLink, pagerRef: reading.pagerRef }
   const { container, phase } = usePagedView(openDocx, bytes, options)
   const showLoading = useDelayedFlag(phase.kind === 'loading', LOADING_DELAY_MS)

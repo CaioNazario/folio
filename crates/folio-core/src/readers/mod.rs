@@ -30,10 +30,16 @@ pub use md::{ImageLookup, read_md, read_md_with};
 pub(crate) use odf_meta::odf_metadata;
 #[cfg(test)]
 pub(crate) use odt::test_odt;
+pub(crate) use odt::{
+    OdtFramePlacement, OdtLine, OdtPageArea, OdtPageMaster, OdtPageText, OdtPagedSource,
+    ParagraphAlignment, ParagraphLength, ParagraphStyle, VisualBlock, VisualCell, VisualContent,
+    VisualFace, VisualImage, VisualList, VisualParagraph, VisualRun, VisualTable,
+    read_odt_paged_source,
+};
 pub use odt::{read_odt, read_odt_metadata};
 pub use office_protection::package_bytes;
 #[cfg(test)]
-pub(crate) use pdf::{glyphs_of as pdf_glyphs, test_pdf};
+pub(crate) use pdf::{glyphs_of as pdf_glyphs, images_of as pdf_images, test_pdf};
 pub use pdf::{needs_password as pdf_needs_password, read_pdf, read_pdf_metadata, read_pdf_with};
 pub use rtf::{read_rtf, read_rtf_metadata};
 pub use txt::read_txt;

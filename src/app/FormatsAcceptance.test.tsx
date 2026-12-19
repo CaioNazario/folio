@@ -1,14 +1,20 @@
-import { render, screen, within } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { expect, test } from 'vitest'
+import { expect, test, vi } from 'vitest'
 import { DEFAULT_PREFERENCES } from '@/features/preferences/api'
 import type { Document } from '@/lib/bindings/Document'
 import type { InboxDocument } from '@/lib/bindings/InboxDocument'
 import type { Metadata } from '@/lib/bindings/Metadata'
+import { openPdf } from '@/features/document/pdf/pdfEngine'
 import { pt } from '@/lib/i18n/pt'
 import { mockCommands } from '@/test-utils'
 import { App } from './App'
 import { workspaceCommands } from './fixtures'
+
+// pdf.js does not run in jsdom.
+vi.mock('@/features/document/pdf/pdfEngine', () => ({
+  openPdf: vi.fn(() => ({ turn: vi.fn(), setZoom: vi.fn(), setWholePage: vi.fn(), close: vi.fn() })),
+}))
 
 // Acceptance of the formats of stage B in the shell (specs 04, 09, 12, 14 and
 // 15; Design 05, 09, 15 and 17): the inbox preview and the Properties dialog.
@@ -50,13 +56,12 @@ test('the inbox previews an rtf with the html the core made of it', async () => 
   expect(calls.map(({ cmd }) => cmd)).toContain('get_inbox_markdown_content')
 })
 
-test('the inbox previews an odt with the html the core made of it', async () => {
-  const markdown = { html: '<h1>Carta</h1><p>Olá <strong>mundo</strong></p>', truncated: false }
-  const { calls } = await openInboxWith(inboxItem('Carta.odt', 'odt'), { get_inbox_markdown_content: () => markdown })
+test('the inbox previews an odt with the pdf the core composed of it', async () => {
+  const { calls } = await openInboxWith(inboxItem('Carta.odt', 'odt'), { get_inbox_document_bytes: () => new ArrayBuffer(8) })
 
-  expect(await screen.findByRole('heading', { name: 'Carta', level: 1 })).toBeInTheDocument()
-  expect(screen.getByText('mundo').tagName).toBe('STRONG')
-  expect(calls.map(({ cmd }) => cmd)).toContain('get_inbox_markdown_content')
+  await waitFor(() => expect(openPdf).toHaveBeenCalled())
+  expect(calls.map(({ cmd }) => cmd)).toContain('get_inbox_document_bytes')
+  expect(calls.map(({ cmd }) => cmd)).not.toContain('get_inbox_markdown_content')
 })
 
 test('a protected odt in the inbox says it is protected without reading it', async () => {
