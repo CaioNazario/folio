@@ -26,4 +26,4 @@ pub use rows::{CellKind, TableCell};
 pub use separator::TableSeparator;
 pub use session::TableSessions;
 pub(crate) use summary::table_metadata;
-pub use types::{TableInfo, TableRows};
+pub use types::{HeaderCellMetadata, TableInfo, TableRows};

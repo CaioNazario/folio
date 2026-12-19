@@ -14,7 +14,9 @@ use crate::documents::file_facts::FileFacts;
 use crate::readers::{ReadError, check_inflated, package_bytes};
 use crate::recents::ReadingPosition;
 use crate::size_limit::read_capped;
-use crate::tables::{TableInfo, TableLimits, TableRows, column_names};
+use crate::tables::{
+    HeaderCellMetadata, TableCell, TableInfo, TableLimits, TableRows, column_names,
+};
 use crate::workspace::Workspace;
 use crate::{Error, Result};
 
@@ -192,18 +194,20 @@ impl Workspace {
         let state = session.lock();
         let view = &state.view;
         let limits = self.tables.limits();
+        let (columns, header_cell_metadata) = header_of(view);
         Ok(TableInfo {
             encoding: None,
             separator: None,
             has_header: view.has_header,
             header_guessed: view.header_guessed,
-            columns: columns_of(view),
+            columns,
             rows: first_rows(view, limits),
             position: self.position_in(id, view.sheet)?,
             sheets: Some(state.workbook.sheets()),
             sheet: Some(view.sheet),
             sheet_too_large: view.grid.is_too_large().then_some(limits.max_sheet_cells),
             sheet_look: view.grid.look(),
+            header_cell_metadata,
         })
     }
 }
@@ -213,11 +217,29 @@ fn first_rows(view: &SheetView, limits: TableLimits) -> TableRows {
     sheet_rows(view, 0, limits.chunk_rows(u32::MAX, view.grid.width()))
 }
 
-/// The names of the columns of `view`: its first row, or A, B, C...
-fn columns_of(view: &SheetView) -> Vec<String> {
+/// The names of the columns of `view`: its first row, or A, B, C...; and the
+/// metadata of the styled cells of that row, when it is the header.
+fn header_of(view: &SheetView) -> (Vec<String>, Option<Vec<Option<HeaderCellMetadata>>>) {
     let first = view.grid.rows(0, 1).concat();
+    let metadata = view.has_header.then(|| header_metadata(&first)).flatten();
     let texts: Vec<String> = first.into_iter().map(|cell| cell.text).collect();
-    column_names(&texts, view.has_header, view.grid.width() as usize)
+    let names = column_names(&texts, view.has_header, view.grid.width() as usize);
+    (names, metadata)
+}
+
+/// The metadata of each cell of the header `first`; none when no cell has a
+/// style.
+fn header_metadata(first: &[TableCell]) -> Option<Vec<Option<HeaderCellMetadata>>> {
+    let metadata: Vec<_> = first.iter().map(cell_metadata).collect();
+    metadata.iter().any(Option::is_some).then_some(metadata)
+}
+
+fn cell_metadata(cell: &TableCell) -> Option<HeaderCellMetadata> {
+    Some(HeaderCellMetadata {
+        kind: cell.kind,
+        truncated: cell.truncated,
+        style: cell.style?,
+    })
 }
 
 /// `count` data rows of `view` from data row `start`; a sheet above the cell

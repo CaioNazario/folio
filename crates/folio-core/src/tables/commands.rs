@@ -125,6 +125,7 @@ impl Workspace {
             sheet: None,
             sheet_too_large: None,
             sheet_look: None,
+            header_cell_metadata: None,
         })
     }
 }

@@ -1,6 +1,6 @@
 //! What crosses the bridge about a table (spec 12, "Commands").
 
-use super::{TableCell, TableEncoding, TableSeparator};
+use super::{CellKind, TableCell, TableEncoding, TableSeparator};
 use crate::recents::ReadingPosition;
 use crate::sheets::{SheetInfo, SheetLook};
 
@@ -43,4 +43,22 @@ pub struct TableInfo {
     /// The look of the cells of an XLSX sheet; a CSV, an ODS and an XLSX
     /// without styles have none.
     pub sheet_look: Option<SheetLook>,
+    /// One entry per column of the grid when the fixed header of an XLSX
+    /// sheet has a styled cell: the metadata of that cell, none for a cell
+    /// without style. The text stays in `columns`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub header_cell_metadata: Option<Vec<Option<HeaderCellMetadata>>>,
+}
+
+/// What a styled cell of the fixed header of an XLSX sheet carries besides
+/// its text, which is in `columns`.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, ts_rs::TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct HeaderCellMetadata {
+    pub kind: CellKind,
+    pub truncated: bool,
+    /// The look of the cell, as an index into the styles of the sheet.
+    pub style: u32,
 }
