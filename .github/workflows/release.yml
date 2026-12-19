@@ -47,7 +47,7 @@ jobs:
           test "$(jq -r .version package.json)" = "$version"
           test "$cargo_version" = "$version"
           grep -q "^## \[$version\]" CHANGELOG.md
-      # Builda o app: binário, AppImage, .deb e .rpm.
+      # Builda o app: binário, AppImage, .deb e .rpm (o pacote do Arch sai do .deb).
       - run: npx tauri build
       # Tudo o que o job publish usa sai daqui, numa pasta só: os pacotes e as
       # notas (a seção da versão no CHANGELOG.md, sem o título).
@@ -61,6 +61,20 @@ jobs:
             on && /^\[/ { exit }
             on { print }
           ' CHANGELOG.md > out/notes.md
+      # Pacote do Arch Linux (packaging/arch/PKGBUILD): o mesmo .deb,
+      # reempacotado pelo makepkg num container do Arch, que não roda como root.
+      # --nodeps: o container não tem o WebKitGTK, só o pacote declara a
+      # dependência. Imagem fixada pelo digest. O nome do asset não leva a
+      # versão, para o curl do README baixar sempre o da última release
+      # (releases/latest/download/<nome>).
+      - name: Build the Arch Linux package
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          cp target/release/bundle/deb/*.deb packaging/arch/
+          docker run --rm -v "$PWD/packaging/arch:/pkg" -w /pkg -e FOLIO_VERSION="$version" \
+            archlinux:base-devel@sha256:77c25013573c376b92eb96021aa0e2920d7430c0cb81c44dcfe98838d4b05b4a \
+            bash -c 'useradd -m builder && chown -R builder /pkg && runuser -u builder -- makepkg --nodeps'
+          cp packaging/arch/*.pkg.tar.zst out/packages/folio-document-x86_64.pkg.tar.zst
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: release

@@ -79,7 +79,7 @@ Duas branches permanentes, as mesmas para todas as plataformas. Plataformas se s
    1. `build`, só com `contents: read` (é onde roda o código de terceiros):
       1. roda o `just check`;
       2. confere que a tag, o `package.json`, o `Cargo.toml` e o `CHANGELOG.md` dizem a mesma versão;
-      3. builda com `tauri build` (binário, AppImage, `.deb`, `.rpm`) e sobe os pacotes, as notas da seção da versão no `CHANGELOG.md` e o conteúdo da `main` como um artefato;
+      3. builda com `tauri build` (binário, AppImage, `.deb`, `.rpm`), reempacota o `.deb` como pacote do Arch (`folio-document-x86_64.pkg.tar.zst`, sem a versão no nome para o curl do README, pelo `packaging/arch/PKGBUILD`, num container do Arch) e sobe os pacotes, as notas da seção da versão no `CHANGELOG.md` e o conteúdo da `main` como um artefato;
    2. `publish`, o único com `contents: write`, sem `npm ci` nem código do projeto:
       1. gera o `SHA256SUMS` dos pacotes de Linux;
       2. cria a GitHub Release com os pacotes, o `SHA256SUMS` e as notas;

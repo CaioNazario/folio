@@ -1,0 +1,22 @@
+# Arch Linux package of Folio, built by the release workflow from the .deb
+# that `tauri build` makes: the same binary, launcher entry and icons,
+# repackaged for pacman. Not named `folio`: that is Omarchy's file manager.
+#
+# The release workflow puts Folio_<version>_amd64.deb next to this file and
+# runs `makepkg` with FOLIO_VERSION set to the version of the tag.
+pkgname=folio-document
+pkgver=${FOLIO_VERSION:?set FOLIO_VERSION to the version being packaged}
+pkgrel=1
+pkgdesc='Local document reader and manager'
+arch=('x86_64')
+url='https://github.com/CaioNazario/folio'
+license=('GPL-3.0-or-later')
+depends=('webkit2gtk-4.1' 'gtk3')
+options=('!strip' '!debug')
+source=("Folio_${pkgver}_amd64.deb")
+noextract=("Folio_${pkgver}_amd64.deb")
+sha256sums=('SKIP')
+
+package() {
+  bsdtar -xOf "Folio_${pkgver}_amd64.deb" 'data.tar.*' | bsdtar -xf - -C "$pkgdir"
+}

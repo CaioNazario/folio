@@ -20,7 +20,14 @@ Folio runs on **Linux**, **Windows** and **Android**: one app with the same inte
 
 ### Linux
 
-Download the AppImage, `.deb` or `.rpm` from the [releases page](https://github.com/CaioNazario/folio/releases). To check that the download is intact, also download `SHA256SUMS` from the same release, put it in the same folder as the package and run:
+On Arch Linux, download and install the package of the latest release:
+
+```sh
+curl -fLo /tmp/folio-document.pkg.tar.zst https://github.com/CaioNazario/folio/releases/latest/download/folio-document-x86_64.pkg.tar.zst
+sudo pacman -U /tmp/folio-document.pkg.tar.zst
+```
+
+On other distributions, download the AppImage, `.deb` or `.rpm` from the [releases page](https://github.com/CaioNazario/folio/releases). To check that the download is intact, also download `SHA256SUMS` from the same release, put it in the same folder as the package and run:
 
 ```sh
 sha256sum --ignore-missing -c SHA256SUMS
