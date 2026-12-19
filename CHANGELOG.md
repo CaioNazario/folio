@@ -4,6 +4,8 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-19
+
 ### Added
 
 - Open ODT text documents in the reader and in the inbox preview as pages that keep the document's layout: page size, margins, headers and footers, paragraph spacing, lists, tables and images. They have the same page navigation, zoom and fullscreen as PDF, and reopen on the page where the reading stopped. They appear in the sidebar, search, favorites, recents and inbox with a yellow format chip, and Android offers Folio to open them. A password-protected ODT is recognized but does not open.
