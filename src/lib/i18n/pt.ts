@@ -320,6 +320,7 @@ export const pt = {
   table: {
     label: 'Tabela',
     rowNumber: 'Linha',
+    tableHeaderRow: 'Linha {{row}}: cabeçalho de tabela',
     rows: '{{rows}} linhas',
     rowsSoFar: '{{rows}} linhas até agora',
     headerToggle: 'Primeira linha é cabeçalho',

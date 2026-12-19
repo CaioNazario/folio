@@ -1,5 +1,6 @@
 import { fireEvent, screen, within } from '@testing-library/react'
 import { createRef } from 'react'
+import i18n from 'i18next'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import type { TableCell } from '@/lib/bindings/TableCell'
 import type { TableInfo } from '@/lib/bindings/TableInfo'
@@ -63,7 +64,10 @@ beforeEach(() => {
   mockCommands({})
   vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(VIEWPORT)
 })
-afterEach(() => vi.restoreAllMocks())
+afterEach(() => {
+  vi.restoreAllMocks()
+  return i18n.changeLanguage('pt-BR')
+})
 
 test('only_visible_columns_exist_in_the_dom_for_header_and_rows', () => {
   setup()
@@ -145,4 +149,35 @@ test('file_widths_keep_header_and_body_aligned_while_scrolling_horizontally', ()
   expect(leftSpacer(headerRow())).toBe(leftSpacer(firstRow()))
   expect(leftSpacer(firstRow())).toBe(first * 72)
   expect(within(headerRow()).getAllByRole('columnheader').slice(1).map(widthOf)).toEqual(within(firstRow()).getAllByRole('cell').map(widthOf))
+})
+
+const tableLook = (headerRows: number[]): NonNullable<TableInfo['sheetLook']> => ({ ...fileLook([]), headerRows })
+const numberOf = (row: number) => screen.getAllByRole('row')[row].querySelector('[role="rowheader"]') as HTMLElement
+
+test('a_row_in_header_rows_has_a_marked_number_with_an_accessible_name', () => {
+  setup(tableLook([2]))
+
+  expect(screen.getByRole('rowheader', { name: 'Linha 2: cabeçalho de tabela' })).toHaveClass('font-semibold', 'text-tx-1')
+  expect(screen.getAllByRole('rowheader', { name: /cabeçalho de tabela/ })).toHaveLength(1)
+})
+
+test('a_row_outside_header_rows_keeps_the_default_number', () => {
+  setup(tableLook([2]))
+
+  expect(numberOf(1)).toHaveAccessibleName('1')
+  expect(numberOf(1)).toHaveClass('text-tx-8')
+  expect(numberOf(1)).not.toHaveClass('font-semibold')
+})
+
+test('no_row_is_marked_without_a_sheet_look', () => {
+  setup()
+
+  expect(screen.queryByRole('rowheader', { name: /cabeçalho de tabela/ })).not.toBeInTheDocument()
+})
+
+test('the_mark_of_a_table_header_is_named_in_english', async () => {
+  await i18n.changeLanguage('en')
+  setup(tableLook([2]))
+
+  expect(screen.getByRole('rowheader', { name: 'Row 2: table header' })).toBeInTheDocument()
 })

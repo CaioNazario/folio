@@ -319,6 +319,7 @@ export const en = {
   table: {
     label: 'Table',
     rowNumber: 'Row',
+    tableHeaderRow: 'Row {{row}}: table header',
     rows: '{{rows}} rows',
     rowsSoFar: '{{rows}} rows so far',
     headerToggle: 'First row is a header',

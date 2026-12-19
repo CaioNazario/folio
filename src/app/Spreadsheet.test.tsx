@@ -425,3 +425,34 @@ test('column widths of a sheet are not carried to another sheet', async () => {
   await user.click(tab('Vendas'))
   expect(widthOf('Aba 1')).toBe(72)
 })
+
+// A table of Excel at A4: the sheet row numbers stay, the header toggle moves no mark.
+function tableBook() {
+  const header = { value: false }
+  const info = () => workbook({ headers: { 1: header.value }, extra: () => ({ sheetLook: { ...look(false, false), headerRows: [4] } }) }).infoOf(1)
+  return {
+    ...workbook().commands,
+    open_table: () => info(),
+    set_table_header: (args: unknown) => {
+      header.value = (args as { hasHeader: boolean }).hasHeader
+      return info()
+    },
+  }
+}
+
+const marked = () => screen.getAllByRole('rowheader', { name: pt.table.tableHeaderRow.replace('{{row}}', '4') })
+
+test('the header row of an Excel table keeps its mark on row 4 with the fixed header off and on', async () => {
+  const { user } = await openBook(tableBook())
+  expect(await screen.findByRole('cell', { name: 's1-1' })).toBeInTheDocument()
+  expect(screen.getAllByRole('rowheader')[0]).toHaveTextContent('1')
+  expect(marked()).toHaveLength(1)
+
+  await user.click(screen.getByRole('button', { name: pt.table.headerToggle }))
+  expect(await screen.findByRole('columnheader', { name: 'Aba 1' })).toBeInTheDocument()
+  expect(marked()).toHaveLength(1)
+
+  await user.click(screen.getByRole('button', { name: pt.table.headerToggle }))
+  expect(await screen.findByRole('columnheader', { name: 'A' })).toBeInTheDocument()
+  expect(marked()).toHaveLength(1)
+})
