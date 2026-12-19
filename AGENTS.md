@@ -11,13 +11,13 @@ O Folio é um leitor e gerenciador local de documentos (Rust + Tauri 2 + React).
 
 ## PRD
 
-- **Não leia os PRDs (`prd/`, ex.: `prd/PRD — Folio V1 (2).md`) por conta própria**, nem para tirar dúvida: as specs já trazem o que vale. Ele só é lido quando o mantenedor pedir.
+- **Não leia os PRDs (`prd/`, o atual é `prd/PRD — Folio V2.md`; a V1 fica como histórico) por conta própria**, nem para tirar dúvida: as specs já trazem o que vale. Ele só é lido quando o mantenedor pedir.
 - **A cada release minor ou major** (`X.Y.0` ou `X.0.0`), antes do commit `chore(release)`, lembre o mantenedor de comparar o direcionamento atual do projeto com o PRD e pergunte se deve lê-lo. O objetivo é acompanhar a evolução e ver onde o projeto se afastou do PRD.
 
 ## Ideias e hurdles
 
 - **`ideias.md`:** comportamentos futuros que surgiram durante o desenvolvimento e ficaram fora da 0.1.0. Não é spec: nada dali é implementado sem antes virar spec. Quando o mantenedor adiar uma ideia ("fica para depois", "a não ser que apareça numa spec"), registre-a lá com a origem e o que falta decidir.
-  - Ao fechar a 0.1.0, antes do commit `chore(release)`, lembre o mantenedor de analisar o `ideias.md` com ele, junto com o lembrete do PRD.
+  - A cada release minor ou major, antes do commit `chore(release)`, lembre o mantenedor de analisar o `ideias.md` com ele, junto com o lembrete do PRD.
 - **`hurdle.md`:** o que já nos mordeu (build, testes, Tauri, WebKitGTK, ambiente) e como foi resolvido. Leia a seção da área antes de começar.
   - Quando algo morder e a solução aparecer, registre no `hurdle.md`, no formato sintoma, causa, solução.
   - Sem solução ainda, o lugar é o `notes/`.
@@ -114,7 +114,7 @@ A máquina de desenvolvimento tem pouca RAM, e builds paralelos já derrubaram o
 
 - **Um build por vez, nunca em paralelo:** nada de dois comandos que compilam (`cargo build`, `cargo test`, `cargo clippy`, `just check`, `npx tauri build`, `npx tauri android build`) ao mesmo tempo, nem entre agentes e subagentes diferentes. Subagentes podem trabalhar em paralelo; as compilações deles, não.
 - **Jobs e prioridade limitados:** `CARGO_BUILD_JOBS=4 nice -n 10 <comando>`.
-- **Buildou, `cargo clean`:** todo build de app ou pacote (`cargo build`, `npx tauri build`, `npx tauri android build`) termina com `cargo clean` assim que acaba, no `target/` que ele usou (inclusive o de `CARGO_TARGET_DIR`). Os ciclos de `cargo test` e `just check` de uma tarefa reaproveitam o `target/` entre si, e a tarefa termina com `cargo clean` quando é concluída.
+- **`cargo clean` ao fim da task:** todos os builds de uma task (`cargo test`, `just check`, `cargo build`, `npx tauri build`, `npx tauri android build`) reaproveitam o mesmo `target/`, e a task termina com `cargo clean` quando é concluída, no `target/` que ela usou (inclusive o de `CARGO_TARGET_DIR`). Não limpe no meio da task: o build seguinte recompilaria todas as dependências do zero.
 
 ## Regras de código
 
@@ -143,24 +143,43 @@ O limite de 500 linhas por arquivo Rust e o de indentação no Rust não têm li
 
 ## TDD
 
-**Escopo:** todo código do crate de domínio (`folio-core`) segue TDD estrito. Commands Tauri são finos (desserializam, chamam o domínio, devolvem) e não exigem TDD; se tiverem lógica, ela vai para o domínio. Correção de bug começa com um teste que reproduz o bug.
+**Escopo:** todo código do crate de domínio (`folio-core`) segue TDD estrito. Commands Tauri são finos (desserializam, chamam o domínio, devolvem) e não exigem TDD. Qualquer `if`/`match` além de conversão de erro é lógica e vai para o domínio.
 
-**Antes de começar uma funcionalidade nova:** liste os comportamentos que pretende testar (nomes dos testes) e aguarde minha aprovação.
+Correção de bug começa com um teste que reproduz o bug e falha pelo motivo do bug (regras do Red valem). Bug não precisa de aprovação de lista.
 
-### Ciclo — um comportamento por vez
+### Antes de começar uma funcionalidade nova
+
+- Liste os comportamentos que pretende testar (nomes dos testes), já na ordem de implementação, e aguarde minha aprovação.
+- Ordem sugerida: caso degenerado mais simples → caminho feliz → erros → limites.
+- Defina a assinatura final no primeiro stub. Se a função pode falhar, ela retorna `Result` desde o início.
+
+### Ciclo — um item da lista por vez, na ordem aprovada
 
 1. **Red**
-   - Escreva UM teste para o próximo comportamento.
-   - Se a função/tipo não existe, crie só a assinatura com `todo!()` para compilar.
-   - Rode `cargo test <nome_do_teste>` e confirme que falhou **pelo motivo esperado** (assert falhou ou `todo!()` panicou). Erro de compilação, typo ou import faltando NÃO é Red: corrija e rode de novo.
+   - Escreva UM teste para o próximo item da lista.
+   - Se a função/tipo não existe, crie só a assinatura para compilar. O corpo do stub devolve um **valor neutro** do tipo de retorno (`0`, `String::new()`, `Ok(vec![])`, `Default::default()`), para que o teste chegue até o assert. `todo!()` só quando não existe valor neutro razoável (ex.: tipo sem `Default` que precisa de dados para ser construído).
+   - Rode só esse teste e confirme que a saída mostra `running 1 test`. `running 0 tests` = caminho errado, não é Red nem Green.
+     - Unitário: `cargo test -p folio-core --lib <modulo>::tests::<nome_do_teste> -- --exact`, com o caminho do módulo a partir da raiz do crate (ex.: `readers::odt::tests::<nome_do_teste>`).
+     - Integração: `cargo test -p folio-core --test <arquivo_sem_rs> <nome_do_teste> -- --exact`.
+   - Confirme que falhou **pelo motivo esperado**: o assert falhou, com a saída mostrando o valor obtido diferente do esperado (`left`/`right`). O pânico do `todo!()` só vale como Red quando o stub não tinha valor neutro. Erro de compilação, typo ou import faltando NÃO é Red: corrija e rode de novo.
+   - Teste de pânico usa sempre `#[should_panic(expected = "mensagem")]`, nunca `#[should_panic]` puro: o pânico do `todo!()` satisfaz o atributo puro e dá um Green falso já no Red. A mensagem é específica do comportamento: vazia ou trecho de `not yet implemented` também casa com o `todo!()`.
+   - Se o teste passou no Red:
+     - Stub novo e o valor neutro já é a resposta certa (caso degenerado, ex.: texto vazio → 0 palavras) → o teste é válido, mas ainda não provou que falha. Troque o corpo do stub temporariamente por outro valor errado, veja o assert falhar, volte ao valor neutro e siga: esse ciclo já está no Green.
+     - Stub novo em qualquer outro caso → o teste está quebrado (sem assert, ou com assert que não confere o resultado). Corrija e repita o Red.
+     - Senão, o comportamento já existe. Não escreva código de produção. Pergunte se o teste deve ficar; se sim, quebre o código temporariamente, veja o teste falhar, desfaça e siga.
+     - Nunca altere o valor esperado só para forçar a falha.
 2. **Green**
    - Escreva o mínimo de código de produção para esse teste passar.
-   - Não altere o teste nesta fase.
-   - Rode `cargo test` (suíte inteira) e confirme que tudo passa.
+   - Não altere o teste. Se ele estiver errado, volte ao Red, corrija e confirme a falha de novo.
+   - Rode `cargo test -p folio-core` e confirme que tudo passa.
 3. **Refactor**
-   - Melhore nomes, duplicação e design, no código e nos testes, sem mudar comportamento.
-   - Rode `just check`.
-4. **Repita.** Depois do caminho feliz, cubra erros, entradas vazias e limites — cada um no seu próprio ciclo.
+   - Avaliar é obrigatório; mudar, não. "Nada a refatorar" é um resultado válido. Checklist:
+     - **Duplicação entre teste e código:** o Green mínimo costuma devolver o valor do teste hardcoded. Generalize aqui, ou marque na lista qual próximo teste vai forçar a generalização. Valor hardcoded não sobrevive ao fim da funcionalidade.
+     - **Nomes:** funções, tipos e testes dizem o que fazem.
+     - **Duplicação** no código de produção e nos testes. Duplicação é dica, não ordem: não crie abstração sem uso concreto.
+     - **Regras de código** (seção "Regras de código"): tamanho de arquivo e função, indentação, guard clauses.
+   - Qualquer mudança preserva o comportamento. Rode `just check` (inclui `cargo test --workspace`).
+4. **Marque o item na lista e siga para o próximo.** Comportamento novo descoberto no meio do ciclo: termine o ciclo atual, adicione o item ao fim da lista, avise e aguarde aprovação antes de implementá-lo.
 
 ### Proibido
 
@@ -179,57 +198,72 @@ O limite de 500 linhas por arquivo Rust e o de indentação no Rust não têm li
 
 ### Ao terminar
 
-Para cada ciclo, informe: nome do teste, trecho da saída do Red (o motivo da falha) e confirmação do Green.
+Para cada ciclo, informe: nome do teste, trecho da saída do Red (o motivo da falha), confirmação do Green e o resultado do Refactor: o que mudou, ou "nada a refatorar". Se ficou valor hardcoded, diga qual teste da lista vai eliminá-lo.
 
 ## Frontend (React + TypeScript + Vite)
 
-
 ### Estrutura
 
-```text
+```
 src/
+├── app/                    # Shell, TopBar, hooks de layout, styles.css e os testes de integração
 ├── components/
-│   └── ui/                 # primitivos: Button, Input, Dialog, Toast...
+│   └── ui/                 # primitivos shadcn/ui ajustados ao Folio e peças visuais compartilhadas
 ├── features/
 │   └── <feature>/
 │       ├── components/     # componentes da feature
-│       ├── api.ts          # wrappers de invoke() da feature
-│       └── ...             # stores/hooks da feature
+│       ├── use*.ts         # hooks: estado, efeitos, handlers
+│       ├── api.ts          # único lugar com invoke()/listen()/emit() da feature
+│       └── types.ts        # tipos só do frontend, quando a feature precisa
 ├── lib/
-│   └── bindings/           # tipos gerados pelo ts-rs a partir do Rust (não editar à mão)
-└── app/                    # rotas, layout, providers
+│   ├── bindings/           # gerado pelo ts-rs, não editar
+│   └── i18n/               # dicionários e errors.ts (BridgeError → mensagem)
+└── test-utils.tsx          # mockCommands, renderWithProviders, stubStage
 ```
 
-- Organização por feature. Todo código de uma funcionalidade fica dentro da pasta dela.
+- Organização por feature: todo código de uma funcionalidade fica dentro da pasta dela. Hooks ficam na raiz da feature, ao lado do `api.ts`; não há pasta `hooks/`.
+- Features podem importar arquivos de outras features pelo caminho (`@/features/preferences/api`). Não há `index.ts` por feature.
+- `components/ui/` guarda os primitivos do shadcn/ui (é onde a CLI instala) e as peças visuais pequenas usadas por várias features (`logo`, `format-chip`, `section-label`, `name-dialog`). Não reimplemente botão, dialog, input etc. do zero.
+- Componente próprio nasce dentro da feature e só sobe para `components/ui/` quando outra feature precisa dele.
 - Aparência: siga as regras de `Design/specs/00-visao-geral.md`.
-- Um componente só vai para `components/ui/` quando duas features diferentes o usam.
-- Primitivos de UI via shadcn/ui. Não reimplemente botão, dialog, input etc. do zero.
 
-### Estilo (Tailwind)
+### Estilo (Tailwind v4)
 
-- Todo estilo é Tailwind CSS v4: nada de CSS modules, CSS-in-JS ou CSS solto por componente.
-- **Tokens do design:** as CSS custom properties de `Design/specs/01-tokens.md` são declaradas uma única vez em `src/app/styles.css`, em `:root, [data-theme="dark"]` e `[data-theme="light"]`, e expostas ao Tailwind via `@theme inline` (ex.: `--color-surf-2: var(--surf-2)` → `bg-surf-2`). Raios, sombras, fontes (IBM Plex Sans/Mono) e durações de motion seguem o mesmo caminho.
-- **Proibido valor arbitrário de cor** (`bg-[#0d0d0d]`) ou cor da paleta padrão do Tailwind (`bg-zinc-900`): toda cor vem de um token. A paleta padrão está desligada (`--color-*: initial`), então `bg-zinc-900` simplesmente não gera CSS.
-- **Tema:** a troca dark/light acontece nos tokens, pelo atributo `data-theme` no elemento raiz. Componentes não usam a variante `dark:`.
-- **shadcn/ui:** as variáveis do shadcn (`--background`, `--primary`, `--border`...) são mapeadas para os tokens do Folio, e cada primitivo em `components/ui/` é ajustado para bater com `Design/specs/06-components.md`. O visual padrão do shadcn nunca chega à tela.
+- Todo estilo é Tailwind CSS v4. Nada de CSS modules, CSS-in-JS, CSS solto por componente ou `style={{...}}` com cor/espaçamento. Exceção: valor calculado em runtime (ex.: largura de painel redimensionável, tamanho da grade virtual da tabela).
+- Tokens: as CSS custom properties de `Design/specs/01-tokens.md` são declaradas uma única vez em `src/app/styles.css`, em `:root`, `[data-theme="dark"]` e `[data-theme="light"]`, e expostas ao Tailwind via `@theme inline` (ex.: `--color-surf-2: var(--surf-2)` → `bg-surf-2`). Raios, sombras, fontes (IBM Plex Sans/Mono) e durações de motion seguem o mesmo caminho.
+- Toda cor vem de um token. Proibido:
+  - valor arbitrário de cor: `bg-[#0d0d0d]`, `text-[rgb(...)]`;
+  - variável crua: `bg-[var(--surf-2)]`. Use `bg-surf-2`; se a utility não existe, falta expor o token no `@theme`;
+  - paleta padrão do Tailwind: `bg-zinc-900`. Ela está desligada (`--color-*: initial`), então nem gera CSS. Isso inclui `white` e `black`: use tokens. `transparent`, `current` e `inherit` continuam valendo.
+- Tema: a troca dark/light acontece nos tokens, pelo atributo `data-theme` no elemento raiz. Componentes nunca usam a variante `dark:`.
+- shadcn/ui: as variáveis do shadcn (`--background`, `--primary`, `--border`...) são mapeadas para os tokens do Folio, e cada primitivo em `components/ui/` é ajustado para bater com `Design/specs/06-components.md`. Ao adicionar um primitivo, remova as variantes `dark:` que vêm no código gerado. O visual padrão do shadcn nunca chega à tela.
 
 ### Tamanho de funções e componentes
 
-- Funções e hooks (`.ts`): máximo 20 linhas. Componentes (`.tsx`): máximo 80 linhas. Limites verificados pelo ESLint; não altere a config.
+- Funções e hooks (`.ts`): máximo 20 linhas. Componentes (`.tsx`): máximo 80 linhas. O ESLint verifica. Não altere a config e não use `eslint-disable`, nem apague comentários ou linhas em branco, para caber nos limites.
 - Estado, efeitos e handlers não triviais vão para custom hooks (`use*.ts`) da feature. O componente deve ser majoritariamente layout.
-- Ao extrair um componente, ele precisa ter significado próprio no domínio da UI (`DocumentItem`, `FavoritesList`). Nunca divida um componente só para caber no limite (`SidebarPart1`, `HeaderTopLeft`). Se não há divisão com significado, pare e me avise.
+- Toda extração precisa ter significado próprio no domínio:
+  - componente: `DocumentItem`, `FavoritesList`. Nunca `SidebarPart1`, `HeaderTopLeft`;
+  - hook: `useDocumentSelection`, `useEntradaWatcher`. Nunca `useSidebarLogic2`;
+  - função: nome que descreve o que ela faz, não onde estava.
+- Se não há divisão com significado, pare e me avise.
 
 ### Integração com o Tauri
 
-- Nunca chame `invoke()` dentro de componente. Toda chamada fica no `api.ts` da feature; o componente chama funções como `openDocument()` e não sabe que o Tauri existe.
-- Tipos compartilhados com o Rust vêm de `src/lib/bindings/` (ver "Tipos compartilhados (ts-rs)").
+- `invoke()`, `listen()` e `emit()` só existem no `api.ts` da feature. Componentes e hooks chamam funções como `openDocument()` ou `onEntradaChanged()` e não sabem que o Tauri existe.
+- Nomes de commands, nomes de eventos e chaves de argumentos existem só no `api.ts`.
+- O `api.ts` tipa entrada e saída com os bindings. A rejeição do `invoke()` chega como `unknown` e segue assim: quem trata o erro o identifica com `isBridgeError` (`src/lib/i18n/errors.ts`).
+- Estado:
+  - TODO(Caio): definir a lib para dados vindos do Rust (sugestão: TanStack Query).
+  - Estado de tela: `useState`/`useReducer` dentro de hooks da feature.
+  - Não instale outra lib de estado sem me perguntar.
+- O frontend exibe dados, captura input e cuida de estado de tela (seleção, diálogo aberto, painel expandido, ordenação visual do que já está carregado). Regra de domínio (validação, caminhos, conversão, versionamento, busca, o que pode ser movido) fica no Rust. Na dúvida, é do Rust.
+- Erros: o backend nunca devolve texto para o usuário. Todo erro cruza a ponte como uma variante do `BridgeError` (ts-rs). O mapeamento variante → mensagem existe num lugar só, `src/lib/i18n/errors.ts`, e cada dicionário declara `satisfies ErrorMessages`: uma variante nova no Rust quebra o `tsc` até ganhar mensagem em todos os idiomas. Para mostrar um erro ao usuário, use `useReportError()`. Uma feature só olha a variante quando reage a ela de forma diferente (ex.: `DocumentChanged` reabre o documento).
 - Sem SSR. O app é um SPA estático servido pelo Vite.
-- O frontend só exibe dados e captura input. Nenhuma regra de negócio em componente: lógica fica no Rust.
-- **O backend nunca devolve texto para o usuário:** erros cruzam a ponte como variantes tipadas (ts-rs), e o frontend escolhe a mensagem no idioma ativo.
 
 ### Textos e idiomas
 
-- **Nenhum texto fixo em componente:** todo texto visível vem do `t()` do `react-i18next`, com chaves tipadas (`Design/specs/11-i18n.md`).
+- Nenhum texto visível fixo, incluindo `aria-label`, `title`, `placeholder`, `alt` e mensagens de toast. Tudo vem do `t()` do react-i18next, com chaves tipadas (`Design/specs/11-i18n.md`).
 - Números, tamanhos e datas são formatados pelo `Intl` com o idioma ativo, nunca à mão.
 
 ### Tipos compartilhados (ts-rs)
@@ -238,27 +272,27 @@ src/
 - Os bindings são gerados em `src/lib/bindings/` ao rodar `cargo test`. Não edite à mão. O destino é fixado por `TS_RS_EXPORT_DIR` na seção `[env]` do `.cargo/config.toml`.
 - Ao alterar um tipo exportado, rode `cargo test --workspace` e commite os bindings atualizados junto com a mudança no Rust.
 - Nunca declare no TypeScript um tipo que já existe no Rust; importe de `src/lib/bindings/`.
-- Nomes de commands e chaves de argumentos do `invoke()` existem só no `api.ts` da feature.
+- Inteiros de 64 bits (`u64`/`i64`: tamanho de arquivo, timestamp) já saem como `number` em todos os bindings, por `TS_RS_LARGE_INT = "number"` no `.cargo/config.toml`. Não use `#[ts(type = "number")]` campo a campo. Os valores ficam abaixo de 2^53.
 
 ### Vite
 
 - Não altere `server.port`, `strictPort`, `watch.ignored` nem `clearScreen` do `vite.config.ts` sem me perguntar. A porta precisa bater com o `devUrl` do `tauri.conf.json`.
-- O Vite não checa tipos: a checagem de tipos (`tsc -b`) roda no `just check`.
+- O Vite não checa tipos: a checagem (`tsc -b`) roda no `just check`.
 
 ### Compatibilidade
 
-- No Linux o webview é WebKitGTK (engine do Safari), não Chromium. Evite APIs e CSS muito recentes sem checar suporte no WebKit.
-- Valide no app (`npm run tauri dev`), não só abrindo `localhost` no navegador.
-- **TypeScript fixado em `~6.0`:** o `typescript-eslint` e o `eslint-plugin-sonarjs` exigem TypeScript abaixo de 6.1. Não atualize para o 7 até os dois suportarem.
+- Webviews: Linux usa WebKitGTK (engine do Safari); Windows usa WebView2 e Android a WebView do sistema (ambos Chromium). Funcionar no Chrome não prova nada no Linux. Evite APIs e CSS muito recentes sem checar suporte no WebKit.
+- Você não consegue validar visualmente no app. Rode `just check` e, ao terminar, liste quais telas e interações eu preciso conferir em `npm run tauri dev`.
+- TypeScript fixado em `~6.0`: o typescript-eslint e o eslint-plugin-sonarjs exigem TypeScript abaixo de 6.1. Não atualize para o 7 até os dois suportarem.
 
 ### Testes
 
-- Vitest + Testing Library.
-- Use `mockIPC` de `@tauri-apps/api/mocks` para simular os commands do Rust.
-- Cubra os fluxos principais. TDD estrito não é exigido no frontend.
-- Os testes do frontend rodam no `just check`.
+- Vitest + Testing Library. Os testes rodam no `just check`. TDD estrito não é exigido no frontend.
+- O IPC é simulado com `mockCommands()` do `src/test-utils.tsx` (por cima do `mockIPC`, com eventos): cada teste declara as respostas dos commands e pode conferir as chamadas registradas (command e argumentos). Não mocke o `api.ts` com `vi.mock`. O `clearMocks()` já roda no `afterEach` do `src/test-setup.ts`.
+- Fluxos que atravessam features são testados no app inteiro, em `src/app/*.test.tsx`. Testes de componente e de lógica pura ficam ao lado do arquivo na feature. Componentes que precisam de toast ou preferências renderizam com `renderWithProviders()`.
+- Componentes: busque elementos por papel e nome acessível (`getByRole`), não por classe CSS.
+- Mínimo por fluxo que chama o backend: caminho feliz, estado de erro e, quando existir, estado vazio/carregando.
 
-<!-- ai-memory:start -->
 ## Long-term memory (ai-memory)
 
 This project uses [ai-memory](https://github.com/akitaonrails/ai-memory) for cross-session and cross-harness continuity. The installed `ai-memory-*` Agent Skills own the detailed routing for retrieval, handoffs, durable pages, learning maintenance and refreshing this block: load the one a task matches before calling memory tools.
