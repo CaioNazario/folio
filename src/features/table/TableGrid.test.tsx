@@ -38,6 +38,7 @@ function setup() {
     sheets: null,
     sheet: null,
     sheetTooLarge: null,
+    sheetLook: null,
   }
   const scroller = createRef<HTMLElement>()
   const store = new RowStore('d', rows)

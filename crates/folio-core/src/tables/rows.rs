@@ -16,6 +16,11 @@ pub struct TableCell {
     pub text: String,
     pub truncated: bool,
     pub kind: CellKind,
+    /// The look of the cell, as an index into the styles of the sheet; a
+    /// cell with the default look has none.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub style: Option<u32>,
 }
 
 impl TableCell {
@@ -34,6 +39,7 @@ impl TableCell {
             text,
             truncated,
             kind,
+            style: None,
         }
     }
 }
@@ -45,6 +51,7 @@ impl Default for TableCell {
             text: String::new(),
             truncated: false,
             kind: CellKind::Text,
+            style: None,
         }
     }
 }

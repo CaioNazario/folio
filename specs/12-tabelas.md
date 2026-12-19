@@ -103,7 +103,16 @@ O core entrega cada célula de planilha com o tipo, e o frontend escolhe como mo
 
 O formato de exibição da célula (casas decimais, moeda, porcentagem, máscara) **não é aplicado**: o `calamine` só diz se o número é uma data. `0,25` com formato de porcentagem aparece como `0,25`. Fica para depois, se fizer falta.
 
-**Fica de fora:** células mescladas (o valor aparece na célula de cima à esquerda; as outras ficam vazias), linhas e colunas ocultas (aparecem normalmente), estilos, cores, comentários, imagens, gráficos e hiperlinks das células (só o texto).
+**Fica de fora:** células mescladas (o valor aparece na célula de cima à esquerda; as outras ficam vazias), linhas e colunas ocultas (aparecem normalmente), cores de fundo e de texto, comentários, imagens, gráficos e hiperlinks das células (só o texto). No ODS e no CSV, também os estilos. No XLSX, a aparência da seção seguinte é lida; painel congelado e altura de linha continuam de fora.
+
+### Aparência (XLSX)
+
+Só o XLSX traz aparência; o ODS e o CSV não têm. O `calamine` entrega só os valores, então o core lê o pacote ZIP do mesmo arquivo, em sequência (`quick-xml`, sem montar a aba em árvore): o `xl/styles.xml`, o `xl/featurePropertyBag/featurePropertyBag.xml`, se existir, e o atributo `s` de cada célula com valor da aba carregada.
+
+- **O que é lido:** negrito e itálico (da fonte do formato da célula), tamanho da fonte, alinhamento horizontal (`left`, `center` ou `right`) e a caixa de seleção. O tamanho é relativo à fonte padrão do arquivo (a fonte 0): 14 numa padrão de 10 vira `1,4`; igual ao padrão, não há tamanho. Cores continuam de fora.
+- **Ponte:** a aba entrega a paleta de estilos (`CellStyle`: `bold`, `italic`, `size`, `align`, `checkbox`) em `TableInfo.sheetLook.styles`, sem repetidos: formatos iguais na aparência viram um estilo só. Cada célula com aparência leva `style`, o índice na paleta; a célula de aparência padrão não leva nada. Sem nenhum estilo, `sheetLook` é nulo.
+- **Caixa de seleção:** o Excel a grava como uma extensão do formato da célula (`xfpb:xfComplement i="N"`). O `i` indexa a lista `MappedFeaturePropertyBags` da bag `XFComplements`; dali vai a uma bag `XFComplement`, ao seu `XFControls`, ao `CellControl` e, por fim, a uma bag `Checkbox` (os ids são as posições das `bag`, de 0). Qualquer elo que falte, ou que não termine em `Checkbox`, significa que não é caixa. O valor da célula continua sendo o booleano.
+- **Falha:** nunca derruba a aba. Sem `styles.xml`, com ele quebrado, com mais de 256 níveis de XML ou com mais de 65.536 fontes ou formatos, a aba abre só com os valores, sem estilos. Se o `calamine` não consegue ler o `styles.xml`, o pacote é aberto sem ele (as datas passam a aparecer como números). Os limites de tamanho e de ZIP-bomba continuam valendo, e o limite de 5 milhões de células protege a releitura da aba.
 
 ### Limites
 
@@ -201,4 +210,7 @@ Os tipos derivam `ts_rs::TS`. Os erros são os da spec 04 e 07 (`DocumentNotFoun
 - [x] Um XLSX protegido por senha abre com a senha certa, recusa a errada, troca de aba sem pedir de novo e nunca grava o conteúdo decifrado; um ODS protegido aparece como protegido e mostra que não abre.
 - [x] Uma planilha que descompacta além de 128 MiB é recusada antes de chegar ao `calamine`; uma aba acima de 5 milhões de células mostra o aviso, sem estourar a memória; um ODS com repetição gigante de uma célula com valor também.
 - [x] Os metadados do XLSX e do ODS chegam ao cache conforme a tabela acima.
+- [ ] Um XLSX entrega negrito, itálico, alinhamento e tamanho de fonte relativo das células; um `styles.xml` quebrado ou grande demais abre a planilha só com os valores.
+- [ ] Uma célula com o controle de caixa de seleção do Excel é marcada como caixa; um booleano sem o controle não.
+- [ ] CSV e ODS não têm aparência.
 - [x] Os testes do core cobrem assinatura, abas (ordem, ocultas, gráfico), tipos de célula, fórmula com e sem valor guardado, limites, senha e metadados, com arquivos gerados no próprio teste. A única planilha versionada é o XLSX protegido por senha (`crates/folio-core/tests/fixtures/xlsx/protegido.xlsx`, duas abas, gerado uma vez pelo LibreOffice), porque o `office-crypto` só decifra: não há como cifrar no teste. Segue o precedente do `protegido.docx`.

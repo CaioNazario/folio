@@ -124,6 +124,7 @@ impl Workspace {
             sheets: None,
             sheet: None,
             sheet_too_large: None,
+            sheet_look: None,
         })
     }
 }

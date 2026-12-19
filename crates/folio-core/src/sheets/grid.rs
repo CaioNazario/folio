@@ -4,7 +4,9 @@ use std::collections::BTreeMap;
 
 use calamine::Data;
 
+use super::SheetLook;
 use super::cells::cell_of;
+use super::xlsx_look::SheetStyles;
 use crate::tables::{CellKind, TableCell, TableLimits, looks_like_header};
 
 /// A sheet's cells, by row and column from 0, with the grid starting at A1.
@@ -14,6 +16,7 @@ pub struct Grid {
     width: u32,
     cells: u32,
     too_large: bool,
+    look: Option<SheetLook>,
 }
 
 impl Grid {
@@ -39,6 +42,23 @@ impl Grid {
             too_large: true,
             ..Self::default()
         }
+    }
+
+    /// The look of the cells; none when they have no style.
+    pub fn look(&self) -> Option<SheetLook> {
+        self.look.clone()
+    }
+
+    /// Gives the cells their style, as `styles` tells.
+    pub fn apply(&mut self, styles: SheetStyles) {
+        for (row, cells) in &mut self.rows {
+            for (column, cell) in cells {
+                cell.style = styles.cells.get(&(*row, *column)).copied();
+            }
+        }
+        self.look = (!styles.palette.is_empty()).then_some(SheetLook {
+            styles: styles.palette,
+        });
     }
 
     /// The sheet was above the cell limit: it has no cells.

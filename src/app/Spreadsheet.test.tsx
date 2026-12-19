@@ -47,6 +47,7 @@ function workbook({ counted = {}, headers = {}, extra = () => ({}) }: Setup = {}
     sheets: SHEETS,
     sheet,
     sheetTooLarge: null,
+    sheetLook: null,
     ...extra(sheet),
   })
   return {

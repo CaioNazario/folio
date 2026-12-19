@@ -3,21 +3,32 @@
 mod cells;
 mod commands;
 mod grid;
+mod look;
 mod metadata;
 mod ods_count;
 mod session;
 mod settings;
 mod workbook;
+mod xlsx_bags;
+mod xlsx_look;
+mod xlsx_plain;
+mod xlsx_sheet;
+mod xlsx_styles;
+mod xlsx_xml;
 
 #[cfg(test)]
 #[path = "commands_tests.rs"]
 mod commands_tests;
 
 #[cfg(test)]
+mod styles_tests;
+
+#[cfg(test)]
 pub(crate) mod test_books;
 
 pub(crate) use commands::is_spreadsheet;
 pub use grid::Grid;
+pub use look::{CellAlign, CellStyle, SheetLook};
 pub(crate) use metadata::read_sheet_metadata;
 pub(crate) use session::SheetSession;
 pub use workbook::Workbook;

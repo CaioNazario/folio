@@ -1,16 +1,29 @@
 //! A workbook open in memory: its sheets and their cells.
 
 use std::io::Cursor;
+use std::sync::Arc;
 
 use calamine::{Data, Ods, Reader, Sheet, SheetType, SheetVisible, Xlsx};
 
 use crate::documents::Format;
 use crate::readers::ReadError;
 
+use super::xlsx_look;
+use super::xlsx_plain::without_styles;
 use super::{Grid, SheetInfo};
 use crate::tables::TableLimits;
 
-type Bytes = Cursor<Vec<u8>>;
+/// The bytes of the file, which `calamine` and the look of an XLSX both read.
+#[derive(Clone)]
+struct Shared(Arc<Vec<u8>>);
+
+impl AsRef<[u8]> for Shared {
+    fn as_ref(&self) -> &[u8] {
+        &self.0
+    }
+}
+
+type Bytes = Cursor<Shared>;
 
 enum Book {
     Xlsx(Box<Xlsx<Bytes>>),
@@ -20,17 +33,43 @@ enum Book {
 /// An XLSX or ODS read from its bytes.
 pub struct Workbook {
     book: Book,
+    bytes: Shared,
 }
 
 impl Workbook {
     /// Opens the workbook in `bytes`, of `format` (XLSX or ODS).
     pub fn open(bytes: Vec<u8>, format: Format) -> Result<Self, ReadError> {
-        let bytes = Cursor::new(bytes);
+        let bytes = Shared(Arc::new(bytes));
         let book = match format {
-            Format::Ods => Book::Ods(Box::new(Ods::new(bytes).map_err(failed)?)),
-            _ => Book::Xlsx(Box::new(Xlsx::new(bytes).map_err(failed)?)),
+            Format::Ods => Book::Ods(Box::new(
+                Ods::new(Cursor::new(bytes.clone())).map_err(failed)?,
+            )),
+            _ => return Self::open_xlsx(bytes),
         };
-        Ok(Self { book })
+        Ok(Self { book, bytes })
+    }
+
+    /// Opens the XLSX in `bytes`; one whose `styles.xml` `calamine` cannot
+    /// read opens without it.
+    fn open_xlsx(bytes: Shared) -> Result<Self, ReadError> {
+        let book = match Xlsx::new(Cursor::new(bytes.clone())) {
+            Ok(book) => {
+                return Ok(Self {
+                    book: Book::Xlsx(Box::new(book)),
+                    bytes,
+                });
+            }
+            Err(error) => error,
+        };
+        let plain = without_styles(bytes.as_ref()).map(|plain| Shared(Arc::new(plain)));
+        let retried = plain.and_then(|plain| {
+            let book = Xlsx::new(Cursor::new(plain.clone())).ok()?;
+            Some(Self {
+                book: Book::Xlsx(Box::new(book)),
+                bytes: plain,
+            })
+        });
+        retried.ok_or_else(|| failed(book))
     }
 
     /// The sheets shown as tabs, in the order of the workbook.
@@ -52,7 +91,17 @@ impl Workbook {
             Book::Xlsx(book) => load_xlsx(book, &name, &mut grid, limits)?,
             Book::Ods(book) => load_ods(book, &name, &mut grid, limits)?,
         }
+        self.style_xlsx(number, &mut grid);
         Ok(grid)
+    }
+
+    /// Gives the cells of `grid`, the sheet `number` of an XLSX, their look;
+    /// a package that does not give it leaves them with only their values.
+    fn style_xlsx(&self, number: u32, grid: &mut Grid) {
+        if matches!(self.book, Book::Xlsx(_)) && !grid.is_too_large() {
+            let styles = xlsx_look::read(self.bytes.as_ref(), number);
+            styles.into_iter().for_each(|styles| grid.apply(styles));
+        }
     }
 
     /// The name of the sheet `number`, which must hold cells.

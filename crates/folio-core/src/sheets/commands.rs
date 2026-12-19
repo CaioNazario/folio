@@ -203,6 +203,7 @@ impl Workspace {
             sheets: Some(state.workbook.sheets()),
             sheet: Some(view.sheet),
             sheet_too_large: view.grid.is_too_large().then_some(limits.max_sheet_cells),
+            sheet_look: view.grid.look(),
         })
     }
 }

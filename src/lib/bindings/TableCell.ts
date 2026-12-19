@@ -4,4 +4,9 @@ import type { CellKind } from "./CellKind";
 /**
  * One field: its text, and whether it was cut at the size limit.
  */
-export type TableCell = { text: string, truncated: boolean, kind: CellKind, };
+export type TableCell = { text: string, truncated: boolean, kind: CellKind, 
+/**
+ * The look of the cell, as an index into the styles of the sheet; a
+ * cell with the default look has none.
+ */
+style?: number, };

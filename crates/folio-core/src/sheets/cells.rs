@@ -68,6 +68,7 @@ mod tests {
             text: text.to_string(),
             truncated: false,
             kind,
+            style: None,
         }
     }
 

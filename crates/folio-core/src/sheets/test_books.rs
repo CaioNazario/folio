@@ -24,10 +24,80 @@ pub fn sheet<'a>(name: &'a str, data: &'a str) -> XlsxSheet<'a> {
     }
 }
 
+/// What `styles.xml` and the feature property bag of a test XLSX hold.
+#[derive(Default)]
+pub struct Styles {
+    /// The `<font>` elements; the first one is the default font.
+    pub fonts: Vec<String>,
+    /// The `<xf>` elements of `<cellXfs>`, so `s="N"` picks the Nth.
+    pub xfs: Vec<String>,
+    /// `featurePropertyBag.xml`, when the workbook has one.
+    pub bag: Option<String>,
+    /// A `styles.xml` written as is, instead of the one made of the rest.
+    pub raw: Option<String>,
+}
+
+/// A `<font>` of `size` points, bold and italic as told.
+pub fn font(bold: bool, italic: bool, size: f32) -> String {
+    let flag = |on, tag| {
+        if on {
+            format!("<{tag}/>")
+        } else {
+            String::new()
+        }
+    };
+    let (b, i) = (flag(bold, "b"), flag(italic, "i"));
+    format!(r#"<font>{b}{i}<sz val="{size}"/><name val="Calibri"/></font>"#)
+}
+
+/// An `<xf>` of the font `font_id`, aligned as `align` (`left`...) and
+/// carrying the cell control `control` (`<xfComplement i=...>`), if any.
+pub fn xf(font_id: usize, align: Option<&str>, control: Option<u32>) -> String {
+    let align = align
+        .map(|a| format!(r#"<alignment horizontal="{a}"/>"#))
+        .unwrap_or_default();
+    let control = control.map(|i| format!(r#"<extLst><ext uri="{{C7286773-470A-42A8-94C5-96B5CB345126}}" xmlns:xfpb="http://schemas.microsoft.com/office/spreadsheetml/2022/featurepropertybag"><xfpb:xfComplement i="{i}"/></ext></extLst>"#));
+    let control = control.unwrap_or_default();
+    format!(r#"<xf numFmtId="0" fontId="{font_id}">{align}{control}</xf>"#)
+}
+
+/// The `featurePropertyBag.xml` Excel writes for a workbook with a check box:
+/// the control of `<xfComplement i="0"/>` is the bag `Checkbox`.
+pub const CHECKBOX_BAG: &str = r#"<?xml version="1.0" encoding="UTF-8"?><FeaturePropertyBags xmlns="http://schemas.microsoft.com/office/spreadsheetml/2022/featurepropertybag"><bag type="Checkbox"/><bag type="XFControls"><bagId k="CellControl">0</bagId></bag><bag type="XFComplement"><bagId k="XFControls">1</bagId></bag><bag type="XFComplements" extRef="XFComplementsMapperExtRef"><a k="MappedFeaturePropertyBags"><bagId>2</bagId></a></bag></FeaturePropertyBags>"#;
+
+/// An XLSX with `sheets`, in order, and the `styles`.
+pub fn xlsx_with_styles(sheets: &[XlsxSheet], styles: &Styles) -> Vec<u8> {
+    let mut parts = xlsx_parts(sheets, &[], false);
+    parts[3].1 = styles
+        .raw
+        .clone()
+        .unwrap_or_else(|| look_styles_xml(styles));
+    if let Some(bag) = &styles.bag {
+        parts.push((
+            "xl/featurePropertyBag/featurePropertyBag.xml".into(),
+            bag.clone(),
+        ));
+    }
+    zip_parts(&parts)
+}
+
+fn look_styles_xml(styles: &Styles) -> String {
+    format!(
+        r#"<?xml version="1.0" encoding="UTF-8"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="{}">{}</fonts><cellXfs count="{}">{}</cellXfs></styleSheet>"#,
+        styles.fonts.len(),
+        styles.fonts.concat(),
+        styles.xfs.len(),
+        styles.xfs.concat()
+    )
+}
+
 /// An XLSX with `sheets`, in order, and the styles `cell_formats` (the
 /// `numFmtId` of each `<xf>`, so `s="N"` picks the Nth).
 pub fn xlsx_styled(sheets: &[XlsxSheet], cell_formats: &[u32], date1904: bool) -> Vec<u8> {
-    let parts = xlsx_parts(sheets, cell_formats, date1904);
+    zip_parts(&xlsx_parts(sheets, cell_formats, date1904))
+}
+
+fn zip_parts(parts: &[(String, String)]) -> Vec<u8> {
     let entries: Vec<(&str, &[u8])> = parts
         .iter()
         .map(|(name, xml)| (name.as_str(), xml.as_bytes()))

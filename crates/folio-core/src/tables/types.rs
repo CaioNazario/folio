@@ -2,7 +2,7 @@
 
 use super::{TableCell, TableEncoding, TableSeparator};
 use crate::recents::ReadingPosition;
-use crate::sheets::SheetInfo;
+use crate::sheets::{SheetInfo, SheetLook};
 
 /// A run of data rows, and how far the counting got.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, ts_rs::TS)]
@@ -40,4 +40,7 @@ pub struct TableInfo {
     /// The cell limit, when the sheet is above it: it has no columns nor
     /// rows, and the other sheets still open (spec 12, "Limites").
     pub sheet_too_large: Option<u32>,
+    /// The look of the cells of an XLSX sheet; a CSV, an ODS and an XLSX
+    /// without styles have none.
+    pub sheet_look: Option<SheetLook>,
 }
