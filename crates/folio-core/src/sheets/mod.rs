@@ -12,6 +12,7 @@ mod workbook;
 mod xlsx_bags;
 mod xlsx_layout;
 mod xlsx_look;
+mod xlsx_package;
 mod xlsx_plain;
 mod xlsx_sheet;
 mod xlsx_styles;
@@ -24,6 +25,9 @@ mod commands_tests;
 
 #[cfg(test)]
 mod layout_tests;
+
+#[cfg(test)]
+mod package_tests;
 
 #[cfg(test)]
 mod styles_tests;

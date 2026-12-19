@@ -309,6 +309,40 @@ pub fn with_part(package: &[u8], name: &str, content: &[u8]) -> Vec<u8> {
     zip.finish().unwrap().into_inner()
 }
 
+/// The ZIP `package` with each part passed through `change`, which gives its
+/// new name and content; a part that is not UTF-8 goes as it is.
+pub fn map_parts(package: &[u8], change: impl Fn(&str, String) -> (String, String)) -> Vec<u8> {
+    use std::io::{Cursor, Read};
+    let mut archive = zip::ZipArchive::new(Cursor::new(package)).unwrap();
+    let mut parts = Vec::new();
+    for index in 0..archive.len() {
+        let mut part = archive.by_index(index).unwrap();
+        let name = part.name().unwrap().into_owned();
+        let mut bytes = Vec::new();
+        part.read_to_end(&mut bytes).unwrap();
+        parts.push(changed(&change, name, bytes));
+    }
+    let entries: Vec<(&str, &[u8])> = parts
+        .iter()
+        .map(|(n, b)| (n.as_str(), b.as_slice()))
+        .collect();
+    zip_of(&entries)
+}
+
+fn changed(
+    change: &impl Fn(&str, String) -> (String, String),
+    name: String,
+    bytes: Vec<u8>,
+) -> (String, Vec<u8>) {
+    match String::from_utf8(bytes) {
+        Ok(content) => {
+            let (name, content) = change(&name, content);
+            (name, content.into_bytes())
+        }
+        Err(raw) => (name, raw.into_bytes()),
+    }
+}
+
 /// An ODS row repeated `repeats` times: `empty` empty cells, then a text
 /// cell `value` repeated `count` times.
 pub fn ods_row(repeats: u32, empty: u32, value: &str, count: u32) -> String {

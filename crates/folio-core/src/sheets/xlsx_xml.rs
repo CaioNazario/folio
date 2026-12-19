@@ -13,8 +13,7 @@ const MAX_DEPTH: usize = 256;
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Broken;
 
-/// What reads the elements of a part, an empty one as an element that opens
-/// and closes.
+/// What reads the elements of a part.
 pub trait Visitor {
     fn open(&mut self, element: &BytesStart) -> Result<(), Broken>;
 
@@ -24,28 +23,9 @@ pub trait Visitor {
     fn text(&mut self, _text: &str) {}
 }
 
-/// Two visitors that read the same part in one pass.
-impl<A: Visitor, B: Visitor> Visitor for (A, B) {
-    fn open(&mut self, element: &BytesStart) -> Result<(), Broken> {
-        self.0.open(element)?;
-        self.1.open(element)
-    }
-
-    fn close(&mut self, name: &str) {
-        self.0.close(name);
-        self.1.close(name);
-    }
-
-    fn text(&mut self, text: &str) {
-        self.0.text(text);
-        self.1.text(text);
-    }
-}
-
 /// Gives `visitor` every element of `source`, in order.
 pub fn walk(source: impl BufRead, visitor: &mut impl Visitor) -> Result<(), Broken> {
     let mut reader = Reader::from_reader(source);
-    reader.config_mut().expand_empty_elements = true;
     let (mut buf, mut depth) = (Vec::new(), 0);
     loop {
         let event = reader.read_event_into(&mut buf).map_err(|_| Broken)?;
@@ -61,6 +41,12 @@ pub fn walk(source: impl BufRead, visitor: &mut impl Visitor) -> Result<(), Brok
 fn step(visitor: &mut impl Visitor, event: &Event, depth: usize) -> Result<usize, Broken> {
     match event {
         Event::Start(_) if depth >= MAX_DEPTH => Err(Broken),
+        Event::Empty(_) if depth >= MAX_DEPTH => Err(Broken),
+        Event::Empty(element) => {
+            visitor.open(element)?;
+            visitor.close(element.local_name().as_ref());
+            Ok(depth)
+        }
         Event::Start(element) => visitor.open(element).map(|()| depth + 1),
         Event::End(element) => {
             visitor.close(element.local_name().as_ref());

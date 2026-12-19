@@ -8,7 +8,7 @@ use crate::sheets::{CellAlign, CellStyle, Grid, Workbook};
 use crate::tables::TableLimits;
 
 /// The grid of the first sheet of `bytes`.
-fn grid_of(bytes: Vec<u8>) -> Grid {
+pub(super) fn grid_of(bytes: Vec<u8>) -> Grid {
     let mut workbook = Workbook::open(bytes, Format::Xlsx).unwrap();
     workbook.load(1, TableLimits::default()).unwrap()
 }
@@ -49,7 +49,7 @@ fn style_of(styles: &Styles, cell: &str) -> CellStyle {
 }
 
 /// Styles whose second `<xf>` uses the second font, `font`.
-fn with_font(font: String) -> Styles {
+pub(super) fn with_font(font: String) -> Styles {
     Styles {
         fonts: vec![crate::sheets::test_books::font(false, false, 10.0), font],
         xfs: vec![xf(0, None, None), xf(1, None, None)],
@@ -228,4 +228,80 @@ fn ods_cells_have_no_style() {
 
     assert_eq!(grid.rows(0, 1).remove(0).remove(0).style, None);
     assert_eq!(grid.look(), None);
+}
+
+#[test]
+fn cell_without_reference_keeps_its_style() {
+    let data = r#"<row r="1"><c s="1" t="str"><v>a</v></c><c s="1"><v>2</v></c></row>"#;
+    let book = xlsx_with_styles(&[sheet("Dados", data)], &with_font(font(true, false, 10.0)));
+
+    let grid = grid_of(book);
+
+    let row = grid.rows(0, 1).remove(0);
+    let styled: Vec<_> = row.iter().map(|cell| cell.style.is_some()).collect();
+    assert_eq!(styled, [true, true]);
+}
+
+#[test]
+fn cell_without_s_takes_the_first_cell_format() {
+    let styles = Styles {
+        fonts: vec![font(false, false, 10.0)],
+        xfs: vec![xf(0, Some("center"), None)],
+        ..Styles::default()
+    };
+    let data = row(1, &[r#"<c r="A1"><v>1</v></c>"#.to_string()]);
+
+    let grid = grid_of(xlsx_with_styles(&[sheet("Dados", &data)], &styles));
+
+    let a1 = grid.rows(0, 1).remove(0).remove(0);
+    let look = grid.look().expect("the sheet has a look");
+    let style = a1.style.map(|index| look.styles[index as usize].clone());
+    assert_eq!(style.and_then(|style| style.align), Some(CellAlign::Center));
+}
+
+#[test]
+fn invalid_font_sizes_are_ignored() {
+    for size in [0.0, -3.0, f32::NAN, f32::INFINITY, 1e30, 410.0] {
+        let style = style_of_a1(&with_font(font(true, false, size)));
+
+        assert_eq!(style.size, None, "size {size}");
+    }
+}
+
+#[test]
+fn styles_follow_values_after_self_closing_rows_and_cells() {
+    let data = r#"<row/><row><c s="1"/><c s="1"><v>1</v></c></row>"#;
+    let book = xlsx_with_styles(&[sheet("Dados", data)], &with_font(font(true, false, 10.0)));
+
+    let grid = grid_of(book);
+
+    let b2 = &grid.rows(0, 2)[1][1];
+    assert_eq!((b2.text.as_str(), b2.style), ("1", Some(0)));
+    assert!(grid.look().unwrap().styles[0].bold);
+}
+
+#[test]
+fn styles_are_on_the_cells_where_calamine_puts_the_values() {
+    let first = r#"<row><c r="A10" s="1"><v>1</v></c><c s="1"><v>2</v></c></row>"#;
+    let second = r#"<row><c s="1"><v>3</v></c></row><row r="4"><c s="1"><v>4</v></c></row>"#;
+    let book = xlsx_with_styles(
+        &[sheet("Dados", &format!("{first}{second}"))],
+        &with_font(font(true, false, 10.0)),
+    );
+
+    let grid = grid_of(book);
+
+    let rows = grid.rows(0, 10);
+    assert_eq!(rows[0][1].text, "2");
+    assert_eq!(rows[1][0].text, "3");
+    assert_eq!(rows[9][0].text, "1");
+    let valued: Vec<_> = rows
+        .iter()
+        .flatten()
+        .filter(|cell| !cell.text.is_empty())
+        .collect();
+    assert_eq!(valued.len(), 4);
+    assert!(valued.iter().all(|cell| cell.style.is_some()), "{valued:?}");
+    let styled = rows.iter().flatten().filter(|cell| cell.style.is_some());
+    assert_eq!(styled.count(), 4);
 }

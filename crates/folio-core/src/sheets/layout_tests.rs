@@ -2,7 +2,9 @@
 //! (XLSX)").
 
 use crate::documents::Format;
-use crate::sheets::test_books::{REL_NS, book_with_tables, number, row, xlsx_with_layout};
+use crate::sheets::test_books::{
+    REL_NS, book_with_tables, map_parts, number, row, xlsx_with_layout,
+};
 use crate::sheets::xlsx_look;
 use crate::sheets::{Grid, SheetLook, Workbook};
 use crate::tables::TableLimits;
@@ -95,6 +97,29 @@ fn missing_table_part_is_ignored() {
 }
 
 #[test]
+fn table_targets_can_start_at_the_package_root_without_a_slash() {
+    let book = book_with_tables(&four_cells(), &[Some(r#"<table ref="A4:B6"/>"#)]);
+    for target in [
+        "xl/tables/table1.xml",
+        "/xl/tables/table1.xml",
+        "../tables/table1.xml",
+    ] {
+        let addressed = map_parts(&book, |name, content| {
+            let content = if name == "xl/worksheets/_rels/sheet1.xml.rels" {
+                content.replace("../tables/table1.xml", target)
+            } else {
+                content
+            };
+            (name.to_string(), content)
+        });
+
+        let headers = grid_of(addressed).look().map(|look| look.header_rows);
+
+        assert_eq!(headers, Some(vec![4]), "{target}");
+    }
+}
+
+#[test]
 fn huge_header_row_count_is_capped() {
     let table = r#"<table ref="A1:A1048576" headerRowCount="4000000000"/>"#;
 
@@ -149,4 +174,24 @@ fn overlapping_column_runs_keep_one_width() {
     let look = look_with_head(head);
 
     assert_eq!(look.widths, [Some(10.0); 4]);
+}
+
+/// `book` with every part of `xl/` moved to the root of the package.
+fn at_the_root(book: &[u8]) -> Vec<u8> {
+    map_parts(book, |name, content| {
+        let name = name.replace("xl/", "").replace("worksheets/", "");
+        let content = content.replace("Target=\"xl/", "Target=\"");
+        (name, content.replace("Target=\"worksheets/", "Target=\""))
+    })
+}
+
+#[test]
+fn table_of_a_sheet_at_the_package_root_is_read() {
+    let book = book_with_tables(&four_cells(), &[Some(r#"<table ref="D4:E10"/>"#)]);
+
+    let look = grid_of(at_the_root(&book))
+        .look()
+        .expect("the sheet has a look");
+
+    assert_eq!(look.header_rows, [4]);
 }

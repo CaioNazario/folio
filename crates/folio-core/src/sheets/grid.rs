@@ -7,7 +7,7 @@ use calamine::Data;
 use super::SheetLook;
 use super::cells::cell_of;
 use super::xlsx_layout::ColumnRun;
-use super::xlsx_look::SheetStyles;
+use super::xlsx_look::SheetAppearance;
 use crate::tables::{CellKind, TableCell, TableLimits, looks_like_header};
 
 /// A sheet's cells, by row and column from 0, with the grid starting at A1.
@@ -45,9 +45,21 @@ impl Grid {
     /// Keeps the value at `row` and `column`, from 0; an empty value is not
     /// a cell.
     pub fn put(&mut self, row: u32, column: u32, value: &Data, limits: TableLimits) {
-        let Some(cell) = cell_of(value, limits.max_field_bytes) else {
+        self.put_styled(row, column, value, limits, None);
+    }
+
+    pub(super) fn put_styled(
+        &mut self,
+        row: u32,
+        column: u32,
+        value: &Data,
+        limits: TableLimits,
+        style: Option<u32>,
+    ) {
+        let Some(mut cell) = cell_of(value, limits.max_field_bytes) else {
             return;
         };
+        cell.style = style;
         self.width = self.width.max(column + 1);
         self.cells += 1;
         self.rows.entry(row).or_default().push((column, cell));
@@ -72,24 +84,24 @@ impl Grid {
         self.look.clone()
     }
 
-    /// Gives the cells their style, as `styles` tells.
-    pub fn apply(&mut self, styles: SheetStyles) {
-        for (row, cells) in &mut self.rows {
-            for (column, cell) in cells {
-                cell.style = styles.cells.get(&(*row, *column)).copied();
+    /// Adds sheet metadata and discards cell styles if the style limit was reached.
+    pub(super) fn apply_appearance(&mut self, appearance: SheetAppearance) {
+        if appearance.style_limit_exceeded {
+            for (_, cell) in self.rows.values_mut().flatten() {
+                cell.style = None;
             }
         }
-        self.has_tables = styles.tables > 0;
-        let widths = widths_of(&styles.layout.runs, self.width);
-        let colored = !styles.palette.is_empty();
-        let default_width = styles.layout.default_width;
+        self.has_tables = appearance.tables > 0;
+        let widths = widths_of(&appearance.layout.runs, self.width);
+        let colored = !appearance.palette.is_empty();
+        let default_width = appearance.layout.default_width;
         let sized = default_width.is_some() || widths.iter().any(Option::is_some);
-        let headed = !styles.header_rows.is_empty();
+        let headed = !appearance.header_rows.is_empty();
         self.look = (colored || sized || headed).then_some(SheetLook {
-            styles: styles.palette,
+            styles: appearance.palette,
             widths,
             default_width,
-            header_rows: styles.header_rows,
+            header_rows: appearance.header_rows,
         });
     }
 

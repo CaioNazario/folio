@@ -8,7 +8,7 @@ use calamine::{Data, Ods, Reader, Sheet, SheetType, SheetVisible, Xlsx};
 use crate::documents::Format;
 use crate::readers::ReadError;
 
-use super::xlsx_look;
+use super::xlsx_look::{self, SheetAppearance};
 use super::xlsx_plain::without_styles;
 use super::{Grid, SheetInfo};
 use crate::tables::TableLimits;
@@ -88,20 +88,16 @@ impl Workbook {
         let name = self.name_of(number)?;
         let mut grid = Grid::default();
         match &mut self.book {
-            Book::Xlsx(book) => load_xlsx(book, &name, &mut grid, limits)?,
+            Book::Xlsx(book) => {
+                let mut look = xlsx_look::read(self.bytes.as_ref(), number).unwrap_or_default();
+                load_xlsx(book, &name, &mut grid, &mut look, limits)?;
+                if !grid.is_too_large() {
+                    grid.apply_appearance(look);
+                }
+            }
             Book::Ods(book) => load_ods(book, &name, &mut grid, limits)?,
         }
-        self.style_xlsx(number, &mut grid);
         Ok(grid)
-    }
-
-    /// Gives the cells of `grid`, the sheet `number` of an XLSX, their look;
-    /// a package that does not give it leaves them with only their values.
-    fn style_xlsx(&self, number: u32, grid: &mut Grid) {
-        if matches!(self.book, Book::Xlsx(_)) && !grid.is_too_large() {
-            let styles = xlsx_look::read(self.bytes.as_ref(), number);
-            styles.into_iter().for_each(|styles| grid.apply(styles));
-        }
     }
 
     /// The name of the sheet `number`, which must hold cells.
@@ -136,12 +132,15 @@ fn load_xlsx(
     book: &mut Xlsx<Bytes>,
     name: &str,
     grid: &mut Grid,
+    look: &mut SheetAppearance,
     limits: TableLimits,
 ) -> Result<(), ReadError> {
     let mut cells = book.worksheet_cells_reader(name).map_err(failed)?;
-    while let Some(cell) = cells.next_cell().map_err(failed)? {
+    while let Some((cell, format)) = cells.next_cell_with_style_id().map_err(failed)? {
         let (row, column) = cell.get_position();
-        grid.put(row, column, &Data::from(cell.get_value().clone()), limits);
+        let value = Data::from(cell.get_value().clone());
+        let style = look.style_index(format, value != Data::Empty, limits.max_sheet_cells);
+        grid.put_styled(row, column, &value, limits, style);
         if grid.cells() > limits.max_sheet_cells {
             *grid = Grid::too_large();
             return Ok(());

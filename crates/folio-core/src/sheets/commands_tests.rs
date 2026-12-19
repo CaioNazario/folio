@@ -12,7 +12,7 @@ use crate::tables::TableRows;
 use crate::workspace::Workspace;
 use crate::workspace::test_env::TestEnv;
 
-fn spreadsheet(workspace: &Workspace, name: &str, bytes: &[u8]) -> Uuid {
+pub(super) fn spreadsheet(workspace: &Workspace, name: &str, bytes: &[u8]) -> Uuid {
     let path = write_doc(workspace, name, bytes);
     workspace.index_file(&path).unwrap().unwrap().id
 }

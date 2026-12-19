@@ -11,6 +11,9 @@ use super::{CellAlign, CellStyle};
 
 /// The most fonts, and the most cell formats, a `styles.xml` may have.
 const MAX_ENTRIES: usize = 65_536;
+/// The sizes of a font that Excel takes, in points; others are ignored.
+const MIN_SIZE: f32 = 1.0;
+const MAX_SIZE: f32 = 409.0;
 
 /// The fonts and the cell formats of a workbook.
 #[derive(Debug, Default)]
@@ -123,7 +126,8 @@ impl StyleSheet {
     }
 
     fn set_size(&mut self, element: &BytesStart) {
-        let size = attribute(element, "val").and_then(|v| v.parse().ok());
+        let size = attribute(element, "val").and_then(|v| v.parse::<f32>().ok());
+        let size = size.filter(|size| (MIN_SIZE..=MAX_SIZE).contains(size));
         if let Some(font) = self.fonts.last_mut() {
             font.size = size;
         }

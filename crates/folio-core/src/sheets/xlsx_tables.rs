@@ -1,36 +1,40 @@
 //! The Excel tables of an XLSX sheet: where their parts are, and the rows
 //! that head them (spec 12, "Aparência (XLSX)").
 
-use std::io::BufRead;
+use std::io::{BufRead, Read, Seek};
 
+use quick_xml::escape::unescape;
 use quick_xml::events::BytesStart;
 
-use super::xlsx_sheet::position_of;
+use super::xlsx_package::{Package, folder_of, path_of};
 use super::xlsx_xml::{Broken, Visitor, attribute, walk};
 
 /// The part of the relationships of the sheet at `sheet`.
 pub fn rels_of(sheet: &str) -> String {
-    let (folder, file) = sheet.rsplit_once('/').unwrap_or(("", sheet));
-    format!("{folder}/_rels/{file}.rels")
+    let folder = folder_of(sheet);
+    format!("{folder}_rels/{}.rels", &sheet[folder.len()..])
 }
 
-/// The path in the package of `target`, a target of the sheet at `sheet`.
-pub fn path_of(sheet: &str, target: &str) -> String {
-    if let Some(absolute) = target.strip_prefix('/') {
-        return absolute.to_string();
-    }
-    let mut path: Vec<&str> = sheet.split('/').collect();
-    path.pop();
-    for step in target.split('/') {
-        match step {
-            ".." => {
-                path.pop();
-            }
-            "." => {}
-            name => path.push(name),
+/// Resolve the conventional table target, with a sheet-relative lookup for
+/// packages that store the part alongside the worksheet.
+pub fn table_part_index<R: Read + Seek>(
+    package: &Package<R>,
+    sheet: &str,
+    target: &str,
+) -> Option<usize> {
+    let target = unescape(target).ok()?;
+    let path = match target.strip_prefix("../") {
+        Some(relative) => {
+            let parent = sheet
+                .rsplit_once('/')
+                .map_or("", |(folder, _)| folder_of(folder));
+            format!("{parent}{relative}")
         }
-    }
-    path.join("/")
+        None => target.strip_prefix('/').unwrap_or(&target).to_string(),
+    };
+    package
+        .index(&path)
+        .or_else(|| package.index(&path_of(sheet, &target)))
 }
 
 /// The rows, from 1, that are the header of the table in `part`; an error
@@ -76,5 +80,13 @@ fn header_of(element: &BytesStart) -> Option<std::ops::Range<u32>> {
 
 /// The row, from 1, of the reference `B3`.
 fn row_of(reference: &str) -> Option<u32> {
-    Some(position_of(reference)?.0 + 1)
+    let split = reference.find(|c: char| c.is_ascii_digit())?;
+    let (letters, digits) = reference.split_at(split);
+    let column = letters.bytes().try_fold(0u32, |n, c| {
+        let letter = u32::from(c.to_ascii_uppercase().checked_sub(b'A')?) + 1;
+        let n = n * 26 + letter;
+        (letter <= 26 && n <= 16_384).then_some(n)
+    })?;
+    let row: u32 = digits.parse().ok()?;
+    (column > 0 && (1..=1_048_576).contains(&row)).then_some(row)
 }
