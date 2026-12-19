@@ -27,7 +27,7 @@ type TableGridProps = {
 export function TableGrid({ store, info, startRow, zoom, onZoom, onTop, scroller }: TableGridProps) {
   const { t } = useTranslation()
   const { counted, complete } = store.progress
-  const { widths, setWidth } = useColumnWidths(info.columns, info.rows.rows)
+  const { widths, setWidth } = useColumnWidths(info.columns, info.rows.rows, info.sheetLook)
   const layout = useGridLayout(widths, Math.max(info.columns.length, store.columnsSeen), zoom)
   const scroll = useGridScroll(scroller, { rowHeight: layout.rowHeight, startRow, total: counted, complete, onTop })
   const columns = useColumnWindow(scroller, layout.offsets, layout.numberWidth)

@@ -409,3 +409,19 @@ test('the look of the first row follows it between the header and the body', asy
   await user.click(screen.getByRole('button', { name: pt.table.headerToggle }))
   expect(await screen.findByRole('columnheader', { name: 'Aba 1' })).toHaveClass('font-bold')
 })
+
+test('column widths of a sheet are not carried to another sheet', async () => {
+  const widths = { styles: [], widths: [10, 20], defaultWidth: null, headerRows: [] }
+  const book = workbook({ extra: (sheet) => ({ sheetLook: sheet === 1 ? widths : null }) })
+  const { user } = await openBook(book.commands)
+  const widthOf = (name: string) => Number.parseFloat(screen.getByRole('columnheader', { name }).style.width)
+  expect(await screen.findByRole('columnheader', { name: 'Aba 1' })).toBeInTheDocument()
+  expect(widthOf('Aba 1')).toBe(72)
+
+  await user.click(tab('Estoque'))
+  const second = await screen.findByRole('columnheader', { name: 'Descrição completa do produto' })
+  expect(Number.parseFloat(second.style.width)).toBe(Math.round(29 * 7.2 + 20))
+
+  await user.click(tab('Vendas'))
+  expect(widthOf('Aba 1')).toBe(72)
+})

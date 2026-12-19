@@ -20,7 +20,7 @@ const cell = (text: string): TableCell => ({
 })
 const rowOf = (index: number) => names.map((_, column) => cell(`r${index}c${column}`))
 
-function setup() {
+function setup(sheetLook: TableInfo['sheetLook'] = null) {
   const rows = {
     rows: [rowOf(0), rowOf(1)],
     counted: 2,
@@ -38,7 +38,7 @@ function setup() {
     sheets: null,
     sheet: null,
     sheetTooLarge: null,
-    sheetLook: null,
+    sheetLook,
   }
   const scroller = createRef<HTMLElement>()
   const store = new RowStore('d', rows)
@@ -110,4 +110,39 @@ test('row_number_column_stays_fixed_while_columns_scroll', () => {
   expect(number).toHaveTextContent('1')
   expect(number).toHaveClass('sticky', 'left-0')
   expect(within(headerRow()).getAllByRole('columnheader')[0]).toHaveClass('sticky', 'left-0')
+})
+
+const fileLook = (widths: Array<number | null>): NonNullable<TableInfo['sheetLook']> => ({ styles: [], widths, defaultWidth: null, headerRows: [] })
+const widthOf = (node: HTMLElement) => Number.parseFloat(node.style.width)
+const wide = fileLook(names.map(() => 10))
+
+test('columns_open_with_the_width_of_the_file_in_header_and_body', () => {
+  setup(fileLook([10, 20]))
+
+  expect(within(headerRow()).getAllByRole('columnheader').slice(1, 3).map(widthOf)).toEqual([72, 144])
+  expect(within(firstRow()).getAllByRole('cell').slice(0, 2).map(widthOf)).toEqual([72, 144])
+})
+
+test('dragging_a_border_beats_the_width_of_the_file', () => {
+  setup(fileLook([10, 20]))
+  const border = within(headerRow()).getAllByRole('columnheader')[1].lastElementChild as HTMLElement
+
+  fireEvent.pointerDown(border, { clientX: 100 })
+  fireEvent.pointerMove(window, { clientX: 130 })
+  fireEvent.pointerUp(window)
+
+  expect(widthOf(within(headerRow()).getAllByRole('columnheader')[1])).toBe(102)
+  expect(widthOf(within(firstRow()).getAllByRole('cell')[0])).toBe(102)
+})
+
+test('file_widths_keep_header_and_body_aligned_while_scrolling_horizontally', () => {
+  const table = setup(wide)
+
+  scrollTo(table, 72 * 1000)
+
+  const first = columnsOf(firstRow())[0]
+  expect(first).toBeGreaterThan(900)
+  expect(leftSpacer(headerRow())).toBe(leftSpacer(firstRow()))
+  expect(leftSpacer(firstRow())).toBe(first * 72)
+  expect(within(headerRow()).getAllByRole('columnheader').slice(1).map(widthOf)).toEqual(within(firstRow()).getAllByRole('cell').map(widthOf))
 })

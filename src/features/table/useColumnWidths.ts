@@ -1,11 +1,12 @@
 import { useCallback, useMemo, useState } from 'react'
+import type { SheetLook } from '@/lib/bindings/SheetLook'
 import type { TableCell } from '@/lib/bindings/TableCell'
-import { columnGeometry, columnWidths, gridLayout } from './tableLayout'
+import { columnGeometry, columnWidths, fileColumnWidths, gridLayout } from './tableLayout'
 
-// The width of each column at 100%: from the first rows, then whatever the
-// reader drags. Not saved (Design/specs/15-tabela.md, "Largura das colunas").
-export function useColumnWidths(names: string[], rows: TableCell[][]) {
-  const [widths, setWidths] = useState(() => columnWidths(names, rows))
+// The width of each column at 100%: from the file, else from the first rows,
+// then whatever the reader drags. Not saved (Design/specs/15-tabela.md, "Largura das colunas").
+export function useColumnWidths(names: string[], rows: TableCell[][], look?: SheetLook | null) {
+  const [widths, setWidths] = useState(() => fileColumnWidths(look, columnWidths(names, rows)))
   const setWidth = useCallback((column: number, width: number) => {
     setWidths((previous) => Object.assign([...previous], { [column]: width }))
   }, [])

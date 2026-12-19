@@ -1,3 +1,4 @@
+import type { SheetLook } from '@/lib/bindings/SheetLook'
 import type { TableCell } from '@/lib/bindings/TableCell'
 import { columnOffsets } from './visibleColumns'
 
@@ -19,6 +20,9 @@ const SAMPLE_ROWS = 200
 const SAMPLE_CELLS = 100_000
 const CHAR_WIDTH = 7.2
 const CELL_PADDING = 20
+/** Bounds of a width that comes from the file, at 100%. */
+const MIN_FILE_COLUMN = 32
+const MAX_FILE_COLUMN = 640
 /** Used while the element has no layout yet (first render, tests). */
 export const FALLBACK_VIEWPORT = 600
 
@@ -51,6 +55,18 @@ export function columnWidths(names: string[], rows: TableCell[][]): number[] {
   return names.map((name, column) => {
     const longest = sample.reduce((max, row) => Math.max(max, row[column]?.text.length ?? 0), name.length)
     return clamp(longest * CHAR_WIDTH + CELL_PADDING, MIN_COLUMN, MAX_COLUMN)
+  })
+}
+
+const isUsable = (chars: number | null | undefined): chars is number => typeof chars === 'number' && Number.isFinite(chars) && chars > 0
+
+// The initial width of each column at 100%: the one the file gives the column,
+// then the default of the sheet, then the estimate by content.
+export function fileColumnWidths(look: SheetLook | null | undefined, estimated: number[]): number[] {
+  if (!look) return estimated
+  return estimated.map((guess, column) => {
+    const chars = [look.widths[column], look.defaultWidth].find(isUsable)
+    return chars === undefined ? guess : clamp(chars * CHAR_WIDTH, MIN_FILE_COLUMN, MAX_FILE_COLUMN)
   })
 }
 
