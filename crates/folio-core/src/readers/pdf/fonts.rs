@@ -4,7 +4,7 @@
 
 use super::family::family_of;
 use super::text_string;
-use hayro_font::{Font, FontCache, FontGlyph, OutlineGlyph};
+use hayro_font::{CharCode, Font, FontCache, FontGlyph, OutlineGlyph};
 use hayro_interpret::InterpreterSettings;
 use std::rc::Rc;
 
@@ -77,7 +77,13 @@ impl<'a> Fonts<'a> {
     /// The face of the font that drew `glyph`; plain and without a family
     /// when no declared font has its program.
     pub fn face(&self, glyph: &OutlineGlyph) -> FontFace {
-        let same_program = |font: &Font<'a>| match font.glyph(glyph.glyph_id(), glyph.char_code()) {
+        // Only the program and the glyph id are compared, so the length of
+        // the code does not matter.
+        let code = CharCode {
+            value: glyph.char_code(),
+            len: 1,
+        };
+        let same_program = |font: &Font<'a>| match font.glyph(glyph.glyph_id(), code) {
             FontGlyph::Outline(candidate) => candidate.identifier() == glyph.identifier(),
             FontGlyph::Type3(_) => false,
         };
