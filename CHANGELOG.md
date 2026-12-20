@@ -4,6 +4,12 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-12-19
+
+### Changed
+
+- Dependencies updated, among them the PDF library that reads text and fonts for conversion.
+
 ## [0.6.0] - 2026-12-19
 
 ### Added
