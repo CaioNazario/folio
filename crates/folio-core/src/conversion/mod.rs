@@ -6,6 +6,7 @@ mod folder;
 mod image;
 mod md_assets;
 mod odt;
+mod pdf_images;
 mod queue;
 mod read;
 mod write;
@@ -137,15 +138,30 @@ impl Workspace {
             (Format::Jpeg | Format::Png, _) => {
                 return file(self.publish_image(original, bytes, target, control));
             }
-            (Format::Xlsx, Format::Csv) => {
-                let folder = self.publish_xlsx_csv(original, bytes, password, control);
-                return folder.map(Published::Folder);
+            (Format::Pdf, Format::Png | Format::Jpeg) | (Format::Xlsx, Format::Csv) => {
+                return self.written_folder(original, bytes, target, password, control);
             }
             _ => {}
         }
         let model = self.model_of(original, bytes, password, control)?;
         control.report(Stage::Writing, None);
         file(self.publish(original, target, &model, control))
+    }
+
+    /// The folder of the pairs whose output is one.
+    fn written_folder(
+        &self,
+        original: &Document,
+        bytes: Vec<u8>,
+        target: Format,
+        password: Option<&str>,
+        control: &Control,
+    ) -> Result<Published> {
+        let folder = match target {
+            Format::Csv => self.publish_xlsx_csv(original, bytes, password, control),
+            _ => self.publish_pdf_images(original, bytes, target, password, control),
+        };
+        folder.map(Published::Folder)
     }
 
     /// The model of the original, read from its `bytes`.

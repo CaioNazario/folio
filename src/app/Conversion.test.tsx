@@ -1,7 +1,7 @@
 import { emit } from '@tauri-apps/api/event'
 import { act, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { expect, test } from 'vitest'
+import { expect, test, vi } from 'vitest'
 import { DEFAULT_PREFERENCES } from '@/features/preferences/api'
 import type { ConversionEvent } from '@/lib/bindings/ConversionEvent'
 import type { Document } from '@/lib/bindings/Document'
@@ -9,6 +9,11 @@ import { pt } from '@/lib/i18n/pt'
 import { mockCommands } from '@/test-utils'
 import { App } from './App'
 import { workspaceCommands } from './fixtures'
+
+// pdf.js does not run in jsdom.
+vi.mock('@/features/document/pdf/pdfEngine', () => ({
+  openPdf: vi.fn(() => ({ turn: vi.fn(), setZoom: vi.fn(), setWholePage: vi.fn(), close: vi.fn() })),
+}))
 
 // Converting the open document from the Converter menu (specs/08-conversao.md,
 // "Fluxo" and "Execução"). The fixtures offer PDF for every document.
@@ -187,4 +192,25 @@ test('an xlsx workbook offers CSV in the Converter menu', async () => {
 
   await user.click(screen.getByRole('menuitem', { name: /CSV/ }))
   expect(calls).toContainEqual({ cmd: 'convert_document', args: { id: 'd-xlsx', target: 'csv', password: null } })
+})
+
+test('a pdf offers PNG and JPG in the Converter menu', async () => {
+  const article = { ...DERIVATIVE, id: 'd-pdf', name: 'Article.pdf', format: 'pdf' as const }
+  const calls = mockCommands(
+    workspaceCommands({
+      convert_document: () => 1,
+      list_dir: () => ({ folders: [], documents: [article] }),
+      open_document: () => ({ document: article, folders: [], derived: false, conversionTargets: ['docx', 'md', 'txt', 'png', 'jpeg'], position: null }),
+      get_document_bytes: () => new ArrayBuffer(0),
+    }),
+  )
+  const user = userEvent.setup()
+  render(<App preferences={DEFAULT_PREFERENCES} />)
+  const sidebar = within(await screen.findByRole('complementary', { name: pt.shell.sidebar }))
+  await user.click(await sidebar.findByRole('button', { name: 'Article.pdf' }))
+  await user.click(await screen.findByRole('button', { name: pt.document.convert }))
+
+  expect(screen.getByRole('menuitem', { name: /JPG|JPEG/ })).toBeInTheDocument()
+  await user.click(screen.getByRole('menuitem', { name: /PNG/ }))
+  expect(calls).toContainEqual({ cmd: 'convert_document', args: { id: 'd-pdf', target: 'png', password: null } })
 })

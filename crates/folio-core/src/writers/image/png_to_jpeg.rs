@@ -14,7 +14,13 @@ use image::codecs::jpeg::JpegEncoder;
 use image::{ExtendedColorType, ImageEncoder};
 use png::{ColorType, DecodingError, Limits, Transformations};
 
-use exif_out::exif_from_texts;
+pub(super) use exif_out::exif_from_texts;
+
+/// `exif` when it fits in one APP1 segment (with its `Exif\0\0` header);
+/// a larger one is left out, as the segment length would overflow.
+pub(super) fn fitting_exif(exif: Vec<u8>) -> Option<Vec<u8>> {
+    (exif.len() + 6 <= xmp_out::MAX_PAYLOAD).then_some(exif)
+}
 pub(super) use metadata::read_metadata as read_png_metadata;
 use metadata::{PngMetadata, read_metadata};
 use xmp_out::insert_xmp;
@@ -97,7 +103,7 @@ fn encode_jpeg(
         .exif
         .clone()
         .or_else(|| exif_from_texts(&metadata.texts));
-    if let Some(exif) = exif.filter(|e| e.len() + 6 <= xmp_out::MAX_PAYLOAD) {
+    if let Some(exif) = exif.and_then(fitting_exif) {
         let _ = encoder.set_exif_metadata(exif);
     }
     if let Some(density) = metadata.density.and_then(jfif_density) {

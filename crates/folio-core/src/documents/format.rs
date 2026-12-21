@@ -51,10 +51,14 @@ impl Format {
     /// The formats this one converts to: the fixed table of pairs (spec 08).
     pub fn conversion_targets(self) -> Vec<Self> {
         if Self::CONVERTIBLE.contains(&self) {
-            return Self::CONVERTIBLE
+            let mut targets: Vec<Self> = Self::CONVERTIBLE
                 .into_iter()
                 .filter(|format| *format != self)
                 .collect();
+            if self == Self::Pdf {
+                targets.extend([Self::Png, Self::Jpeg]);
+            }
+            return targets;
         }
         match self {
             Self::Odt => vec![Self::Pdf, Self::Md, Self::Txt],
@@ -356,6 +360,13 @@ mod tests {
     #[test]
     fn jpg_converts_to_png() {
         assert!(Format::Jpeg.conversion_targets().contains(&Format::Png));
+    }
+
+    #[test]
+    fn pdf_converts_to_png_and_jpg() {
+        let targets = Format::Pdf.conversion_targets();
+        assert!(targets.contains(&Format::Png));
+        assert!(targets.contains(&Format::Jpeg));
     }
 
     #[test]

@@ -75,6 +75,18 @@ pub fn pdf_with_info(pages: &[Vec<Text>], info: &str) -> Vec<u8> {
     writer.finish()
 }
 
+/// A PDF with one page per item of `sizes` (width, height in pt), each
+/// with a 10 pt black square at its bottom left corner.
+pub fn pdf_with_page_sizes(sizes: &[(f64, f64)]) -> Vec<u8> {
+    let contents = vec![b"0 g 0 0 10 10 re f".to_vec(); sizes.len()];
+    let mut writer = Writer {
+        sizes: sizes.to_vec(),
+        ..Writer::default()
+    };
+    writer.document(&contents, "", "<< >>");
+    writer.finish()
+}
+
 /// A PDF whose fonts are embedded and described as pdflatex describes
 /// Computer Modern: names without "bold" and no weight, only the stem
 /// width. `/F1` is CMR10, `/F2` CMBX10 and `/F3` CMTI10.
@@ -321,6 +333,9 @@ pub struct Writer {
     /// The dictionaries of `/F1`, `/F2` and `/F3`; the standard fonts
     /// when empty.
     font_dicts: Vec<String>,
+    /// The width and height of each page; 612 × 792 for the missing ones.
+    sizes: Vec<(f64, f64)>,
+    pages_written: usize,
 }
 
 impl Writer {
@@ -383,8 +398,11 @@ impl Writer {
 
     fn page(&mut self, parent: usize, content: &[u8], resources: &str) -> String {
         let content = self.stream("", content);
+        let index = self.pages_written;
+        self.pages_written += 1;
+        let (width, height) = self.sizes.get(index).copied().unwrap_or((612.0, 792.0));
         let page = format!(
-            "<< /Type /Page /Parent {parent} 0 R /MediaBox [0 0 612 792] /Contents {content} 0 R /Resources << {resources} >> >>"
+            "<< /Type /Page /Parent {parent} 0 R /MediaBox [0 0 {width} {height}] /Contents {content} 0 R /Resources << {resources} >> >>"
         );
         format!("{} 0 R", self.add(page))
     }

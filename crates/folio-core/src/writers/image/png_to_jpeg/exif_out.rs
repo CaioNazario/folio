@@ -9,7 +9,7 @@ use crate::images::{ExifTexts, exif_date};
 
 /// The TIFF structure with the title, author and date of `texts`; none when
 /// there is nothing to say.
-pub(super) fn exif_from_texts(texts: &ExifTexts) -> Option<Vec<u8>> {
+pub(in crate::writers::image) fn exif_from_texts(texts: &ExifTexts) -> Option<Vec<u8>> {
     let created = texts.created.as_deref().and_then(exif_date);
     let wanted = [
         (Tag::ImageDescription, texts.title.clone()),

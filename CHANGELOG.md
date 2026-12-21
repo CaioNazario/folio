@@ -6,6 +6,7 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 
 ### Added
 
+- PDF documents convert to PNG and JPG: a folder with one image per page, in order, at 300 dpi over an opaque white background (a page above 100 megapixels is rendered at the largest resolution that fits), with the title, author and date of the PDF in each image. JPG uses quality 100 with no color subsampling.
 - XLSX workbooks convert to CSV, the first conversion that makes a folder: one CSV per sheet with cells (hidden ones included), named by position and sheet name, UTF-8 with BOM and CRLF, with every digit of the numbers, dates in ISO 8601 and long text uncut. A sheet above 5 million cells fails the whole conversion, with no folder left behind.
 - ODT documents convert to PDF, with the same PDF the Reader shows (an empty ODT becomes a blank page), and to MD and TXT, with images going to the `{name}.assets/` folder of the MD.
 - JPG images convert to PNG: the decoded pixels (the JPEG artifacts stay), the whole EXIF (location included), the XMP, the color profile, and the title, author and date as PNG text.

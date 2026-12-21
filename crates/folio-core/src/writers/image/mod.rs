@@ -5,10 +5,12 @@
 mod density;
 mod facts;
 mod jpeg_segments;
+mod pdf_page;
 mod png_to_jpeg;
 mod texts;
 
 pub(crate) use facts::{ImageFacts, image_facts};
+pub(crate) use pdf_page::{PageImage, write_page_jpeg, write_page_png};
 pub(crate) use png_to_jpeg::png_to_jpeg;
 
 use std::borrow::Cow;

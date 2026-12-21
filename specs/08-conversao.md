@@ -280,7 +280,7 @@ Saída em pasta, uma imagem por página, na ordem: `Trabalho/Trabalho-01.png`, `
 - **Fundo:** branco, opaco.
 - **JPG:** qualidade 100, 4:4:4, como no par 3.
 - **Memória:** uma página por vez, renderizada, gravada e descartada antes da próxima. O progresso é a fração de páginas.
-- **Metadados:** título, autor e data do PDF vão para cada imagem pelo mapeamento acima.
+- **Metadados:** título, autor e data do PDF vão para cada imagem pelo mapeamento acima. A data grava os números do horário local que o próprio PDF declara (`D:20240501102030-03'00'` vira `2024-05-01T10:20:30`), porque o EXIF e o `Creation Time` não têm fuso. O EXIF que não cabe num segmento APP1 do JPEG (título ou autor enormes) fica de fora, como no par 4. As imagens declaram a densidade usada: 300 dpi, ou a menor, quando a página foi reduzida.
 - **Renderizador:** `hayro` 0.10.0, decidido pelo spike S13 (ver o resultado do S13).
 
 ### 7 · XLSX → PDF
@@ -310,7 +310,7 @@ A detalhar antes de implementar. O XLSX guarda quase tudo que o ODS tem: fórmul
 
 - **Em segundo plano:** a conversão roda numa thread do core e nunca trava a interface. O usuário pode continuar lendo e navegando.
 - **Fila, uma por vez:** pedir outra conversão enquanto uma roda coloca a nova na fila. Uma de cada vez mantém o uso de memória previsível (o modelo de um documento grande, com imagens, ocupa memória) e simplifica a ordem dos sufixos de colisão.
-- **Progresso:** o core informa a etapa (lendo, escrevendo) e, quando dá para medir, a fração: na 0.1.0, só as páginas lidas de um PDF, a única leitura longa. A escrita não tem fração: o Typst compila o PDF de uma vez, e os outros escritores são rápidos. Os eventos da fila (`Queued`, `Started`, `Progress`, `Finished`, `Failed`, `Cancelled`, por id do pedido) saem por um canal que o `src-tauri` repassa à interface. O `Finished` traz o documento derivado e, quando a saída é uma pasta (ver "Saída em pasta"), a pasta; nesse caso o documento é o primeiro arquivo dela. A interface mostra um toast que não some sozinho enquanto a conversão roda: "Convertendo {nome} para {formato}… 40%", com "Cancelar". Itens na fila aparecem como "Na fila".
+- **Progresso:** o core informa a etapa (lendo, escrevendo) e, quando dá para medir, a fração: na 0.1.0, as páginas lidas de um PDF, a única leitura longa, e as páginas gravadas na conversão de PDF para imagens. Os outros escritores não têm fração: o Typst compila o PDF de uma vez, e os demais são rápidos. Os eventos da fila (`Queued`, `Started`, `Progress`, `Finished`, `Failed`, `Cancelled`, por id do pedido) saem por um canal que o `src-tauri` repassa à interface. O `Finished` traz o documento derivado e, quando a saída é uma pasta (ver "Saída em pasta"), a pasta; nesse caso o documento é o primeiro arquivo dela. A interface mostra um toast que não some sozinho enquanto a conversão roda: "Convertendo {nome} para {formato}… 40%", com "Cancelar". Itens na fila aparecem como "Na fila".
 - **Cancelar:** o core confere o pedido de cancelamento entre as páginas de um PDF lido e logo antes de publicar o derivado. Cancelada, a conversão descarta o temporário, não registra relação e não abre nada; o toast confirma "Conversão cancelada". Um item na fila sai dela sem começar.
 - Fechar o app com conversão em andamento a interrompe; o temporário é limpo na próxima abertura (spec 01).
 - **Memória:** ao fim de cada pedido (concluído, com falha ou cancelado), o app devolve ao sistema a memória que a conversão liberou, para não ficar no patamar do pico depois dela. No Linux com glibc, isso é o `malloc_trim`, e o app também fixa o limite de `mmap` do alocador em 128 KiB na abertura, para que os buffers grandes de uma conversão não fragmentem as arenas. Nas outras plataformas, o alocador fica como está.
@@ -385,6 +385,6 @@ Erros de disco (cheio, sem permissão) seguem a spec 01.
 - [x] Se o nome do MD ou da pasta já existir, os dois ganham o mesmo sufixo; uma falha ao publicar o MD não deixa a pasta no workspace.
 - [ ] Os formatos novos só oferecem os pares da tabela "Pares dos formatos novos", cada um depois de implementado; nenhum par fora dela aparece no menu Converter.
 - [x] Um par que gera vários arquivos gera sempre uma pasta, publicada inteira ou não publicada, com os arquivos em ordem e cada um com a relação `converted_to`.
-- [ ] Os metadados de imagem passam de um formato para o outro pelo mapeamento, com o EXIF e o perfil de cor inteiros quando o destino os guarda.
+- [x] Os metadados de imagem passam de um formato para o outro pelo mapeamento, com o EXIF e o perfil de cor inteiros quando o destino os guarda.
 - [x] Um XLSX com abas ocultas vira uma pasta com um CSV por aba, inclusive as ocultas, com os valores sem perda.
-- [ ] Um PDF de 30 páginas vira uma pasta com 30 imagens a 300 dpi, em ordem.
+- [x] Um PDF de 30 páginas vira uma pasta com 30 imagens a 300 dpi, em ordem.
