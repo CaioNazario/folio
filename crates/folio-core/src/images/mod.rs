@@ -6,6 +6,7 @@ mod header;
 mod metadata;
 mod png_text;
 
+pub(crate) use exif::{ExifTexts, read_texts};
 use exif::{oriented, read_exif};
 use header::read_size;
 pub(crate) use metadata::image_metadata;
@@ -29,8 +30,17 @@ pub(crate) fn check_pixel_limit(path: &Path) -> Result<()> {
     read_size(path).map_or(Ok(()), within_limit)
 }
 
+/// Refuses the image in `bytes` when its header declares more than
+/// [`MAX_MEGAPIXELS`]; an unreadable header passes.
+pub(crate) fn check_blob_limit(bytes: &[u8]) -> Result<()> {
+    let size = imagesize::blob_size(bytes).ok();
+    let size =
+        size.and_then(|s| Some((u32::try_from(s.width).ok()?, u32::try_from(s.height).ok()?)));
+    size.map_or(Ok(()), within_limit)
+}
+
 /// Refuses a size above the pixel limit.
-fn within_limit((width, height): (u32, u32)) -> Result<()> {
+pub(crate) fn within_limit((width, height): (u32, u32)) -> Result<()> {
     if u64::from(width) * u64::from(height) > MAX_PIXELS {
         return Err(Error::ImageTooLarge {
             max_megapixels: MAX_MEGAPIXELS,

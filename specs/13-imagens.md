@@ -2,7 +2,7 @@
 
 Fotos e imagens: **JPG e PNG**. Esta spec cobre o reconhecimento, os metadados e o que o core entrega ao palco. A aparência está em `Design/specs/16-imagem.md`.
 
-Só leitura: a conversão de imagens fica para depois; o menu Converter não aparece para estes formatos.
+JPG converte para PNG pelos pares da spec 08; PNG ainda não tem par.
 
 ## Formatos
 

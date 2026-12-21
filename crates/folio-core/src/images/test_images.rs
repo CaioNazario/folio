@@ -65,6 +65,8 @@ pub struct Exif {
     pub make: Option<&'static str>,
     pub model: Option<&'static str>,
     pub date: Option<&'static str>,
+    pub description: Option<&'static str>,
+    pub artist: Option<&'static str>,
     pub gps: bool,
 }
 
@@ -109,6 +111,8 @@ pub fn tiff(exif: &Exif) -> Vec<u8> {
     if let Some(value) = exif.orientation {
         ifd0.push(entry(0x0112, SHORT, 1, u32::from(value)));
     }
+    ifd0.extend(exif.description.map(|s| tail.ascii(0x010e, s)));
+    ifd0.extend(exif.artist.map(|s| tail.ascii(0x013b, s)));
     ifd0.extend(exif.make.map(|s| tail.ascii(0x010f, s)));
     ifd0.extend(exif.model.map(|s| tail.ascii(0x0110, s)));
     ifd0.extend(exif.date.map(|date| tail.date_ifd(date)));
@@ -123,6 +127,8 @@ fn ifd0_len(exif: &Exif) -> usize {
         exif.orientation.is_some(),
         exif.make.is_some(),
         exif.model.is_some(),
+        exif.description.is_some(),
+        exif.artist.is_some(),
         exif.date.is_some(),
         exif.gps,
     ];
@@ -205,4 +211,16 @@ impl Tail {
         bytes.extend(self.bytes);
         bytes
     }
+}
+
+/// A real, decodable JPEG of a gradient, so every pixel differs.
+pub fn real_jpeg(width: u32, height: u32) -> Vec<u8> {
+    let pixels = image::RgbImage::from_fn(width, height, |x, y| {
+        image::Rgb([(x * 7) as u8, (y * 5) as u8, (x + y) as u8])
+    });
+    let mut out = std::io::Cursor::new(Vec::new());
+    image::DynamicImage::ImageRgb8(pixels)
+        .write_to(&mut out, image::ImageFormat::Jpeg)
+        .unwrap();
+    out.into_inner()
 }

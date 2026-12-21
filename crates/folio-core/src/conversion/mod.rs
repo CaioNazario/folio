@@ -2,6 +2,7 @@
 //! new file next to the original (spec 08, "Fluxo").
 
 mod control;
+mod image;
 mod md_assets;
 mod odt;
 mod queue;
@@ -65,8 +66,10 @@ impl Workspace {
         password: Option<&str>,
         control: &Control,
     ) -> Result<std::path::PathBuf> {
-        if (original.format, target) == (Format::Odt, Format::Pdf) {
-            return self.publish_odt_pdf(original, bytes, control);
+        match (original.format, target) {
+            (Format::Odt, Format::Pdf) => return self.publish_odt_pdf(original, bytes, control),
+            (Format::Jpeg, Format::Png) => return self.publish_jpeg_png(original, bytes, control),
+            _ => {}
         }
         let model = self.model_of(original, bytes, password, control)?;
         control.report(Stage::Writing, None);

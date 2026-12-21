@@ -58,6 +58,7 @@ impl Format {
         }
         match self {
             Self::Odt => vec![Self::Pdf, Self::Md, Self::Txt],
+            Self::Jpeg => vec![Self::Png],
             _ => Vec::new(),
         }
     }
@@ -339,6 +340,11 @@ mod tests {
                 assert_eq!(targets.contains(&target), target != source);
             }
         }
+    }
+
+    #[test]
+    fn jpg_converts_to_png() {
+        assert!(Format::Jpeg.conversion_targets().contains(&Format::Png));
     }
 
     #[test]

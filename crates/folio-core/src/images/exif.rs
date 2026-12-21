@@ -37,6 +37,45 @@ pub(crate) fn read_exif(path: &Path) -> ExifFacts {
     }
 }
 
+/// The title, author and date of an EXIF segment, for the formats that
+/// store them as text.
+#[derive(Debug, Default, PartialEq, Eq)]
+pub(crate) struct ExifTexts {
+    pub title: Option<String>,
+    pub author: Option<String>,
+    /// `DateTimeOriginal` as ISO 8601 without a zone (EXIF has none).
+    pub created: Option<String>,
+}
+
+/// The texts of the EXIF `tiff` (the `APP1` payload after `Exif\0\0`);
+/// none when it cannot be read.
+pub(crate) fn read_texts(tiff: &[u8]) -> ExifTexts {
+    let Ok(exif) = Reader::new().read_raw(tiff.to_vec()) else {
+        return ExifTexts::default();
+    };
+    ExifTexts {
+        title: text(&exif, Tag::ImageDescription),
+        author: text(&exif, Tag::Artist),
+        created: text(&exif, Tag::DateTimeOriginal).and_then(|t| iso_date(&t)),
+    }
+}
+
+/// `2024:05:01 10:20:30` as `2024-05-01T10:20:30`; `None` when malformed.
+fn iso_date(text: &str) -> Option<String> {
+    let shape = "dddd:dd:dd dd:dd:dd";
+    let exact = text.len() == shape.len()
+        && text
+            .bytes()
+            .zip(shape.bytes())
+            .all(|(got, want)| match want {
+                b'd' => got.is_ascii_digit(),
+                separator => got == separator,
+            });
+    parse_date(text).filter(|_| exact)?;
+    let (date, time) = text.split_once(' ')?;
+    Some(format!("{}T{time}", date.replace(':', "-")))
+}
+
 /// The text of the ASCII field `tag`, trimmed; `None` when empty or absent.
 fn text(exif: &Exif, tag: Tag) -> Option<String> {
     let field = exif.get_field(tag, In::PRIMARY)?;

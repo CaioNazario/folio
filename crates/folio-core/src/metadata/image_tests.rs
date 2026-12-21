@@ -17,6 +17,7 @@ fn photo() -> Exif {
         model: Some("EOS 5D"),
         date: Some("2024:03:15 14:30:00"),
         gps: false,
+        ..Exif::default()
     }
 }
 

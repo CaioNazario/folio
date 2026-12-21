@@ -110,3 +110,23 @@ test('an odt document offers PDF, MD and TXT in the Converter menu', async () =>
   await user.click(screen.getByRole('menuitem', { name: /Markdown/ }))
   expect(calls).toContainEqual({ cmd: 'convert_document', args: { id: 'd-odt', target: 'md', password: null } })
 })
+
+test('a jpg image offers PNG in the Converter menu', async () => {
+  const foto = { ...DERIVATIVE, id: 'd-jpg', name: 'Foto.jpg', format: 'jpeg' as const }
+  const calls = mockCommands(
+    workspaceCommands({
+      convert_document: () => 1,
+      list_dir: () => ({ folders: [], documents: [foto] }),
+      open_document: () => ({ document: foto, folders: [], derived: false, conversionTargets: ['png'], position: null, width: 16, height: 12 }),
+      get_document_bytes: () => new ArrayBuffer(0),
+    }),
+  )
+  const user = userEvent.setup()
+  render(<App preferences={DEFAULT_PREFERENCES} />)
+  const sidebar = within(await screen.findByRole('complementary', { name: pt.shell.sidebar }))
+  await user.click(await sidebar.findByRole('button', { name: 'Foto.jpg' }))
+  await user.click(await screen.findByRole('button', { name: pt.document.convert }))
+
+  await user.click(screen.getByRole('menuitem', { name: /PNG/ }))
+  expect(calls).toContainEqual({ cmd: 'convert_document', args: { id: 'd-jpg', target: 'png', password: null } })
+})
