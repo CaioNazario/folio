@@ -53,6 +53,51 @@ Bloqueia o par 6 (PDF → imagens). Precisa responder:
 2. Tempo e memória por página a 300 dpi, no Linux e no Android.
 3. Licença compatível no `cargo deny check`.
 
+**Resultado (Linux, 2026-12-21):** o `hayro` 0.10.0 fica. Ele é Rust puro (`#![forbid(unsafe_code)]`), rasteriza com `vello_cpu` e usa o mesmo `hayro-interpret` 0.10 do leitor, sem duplicá-lo. Medido com um binário de linha de comando fora do repositório (`hayro` 0.10.0, release, fundo branco, 300 dpi, uma página por vez, `RenderCache` compartilhado) numa máquina com Core i3-1215U (8 threads, 16 GB). O corpus foi gerado de novo, porque o do S1 não é versionado: LibreOffice (texto em duas colunas, tabelas, DOCX do Word, slides com degradê e transparência, texto em chinês, japonês, coreano, árabe e grego), PDFs escritos à mão (degradê axial e radial, transparência, modos Multiply e Screen, máscara suave, fonte Type3, Helvetica e Times sem fonte embutida, tracejado), ImageMagick (JPEG, JPEG com CMYK, JPEG2000, digitalizado em JPEG cinza e em CCITT G4 bilevel, 20 páginas de JPEG de 5400x7500 num PDF de 192 MB), `qpdf` (AES-256 e RC4-128 com senha) e o `relatorio.pdf` das fixtures.
+
+| PDF | Páginas | Página (pt) | Mediana | Pior | Pico de memória |
+|---|---|---|---|---|---|
+| `relatorio.pdf` | 2 | 612x792 | 21 ms | 21 ms | 41 MB |
+| texto em duas colunas (LibreOffice) | 3 | A4 | 32 ms | 37 ms | 48 MB |
+| tabelas (LibreOffice) | 2 | A4 | 45 ms | 45 ms | 46 MB |
+| DOCX do Word (LibreOffice) | 2 | A4 | 34 ms | 34 ms | 47 MB |
+| slides com degradê e transparência | 5 | 794x446 | 15 ms | 25 ms | 35 MB |
+| CJK, árabe e grego | 1 | A4 | 21 ms | 21 ms | 43 MB |
+| transparência, degradês, Type3 (à mão) | 1 | A4 | 84 ms | 84 ms | 52 MB |
+| imagem JPEG, 2000x1400 | 1 | 720x504 | 38 ms | 38 ms | 43 MB |
+| imagem JPEG CMYK | 1 | 720x504 | 99 ms | 99 ms | 44 MB |
+| imagem JPEG2000 | 1 | 720x504 | 400 ms | 400 ms | 74 MB |
+| digitalizado, JPEG cinza 2480x3508 | 1 | A4 | 82 ms | 82 ms | 91 MB |
+| digitalizado, CCITT G4 | 1 | A4 | 52 ms | 52 ms | 75 MB |
+| protegido AES-256 / RC4-128 | 2 / 3 | A4 | 36 ms / 30 ms | 36 ms / 34 ms | 47 MB / 48 MB |
+| PDF de 192 MB (JPEG 5400x7500, 40 MP por página) | 20 | 1296x1800 | 369 ms | 460 ms | 512 MB |
+| página de 3000x3000 pt (156 MP, pixmap 12500x12500) | 1 | 3000x3000 | 298 ms | 298 ms | 619 MB |
+
+O tempo é só o de `render()`; a codificação em PNG ou JPEG não entra. O pico é o `VmHWM` do processo inteiro (inclui o arquivo lido para a memória).
+
+1. **Renderizador:** `hayro` 0.10.0. Um `RenderCache` por documento, `InterpreterSettings::default()` (as fontes padrão embutidas do `hayro-interpret` bastam) e `PixmapSettings { x_scale, y_scale, bg_color: WHITE }`, que entrega o fundo branco opaco. A página sai em RGBA com alfa 255 em todo pixel, então vira RGB sem desfazer pré-multiplicação.
+2. **Fidelidade**, contra o `pdftoppm -r 300` (poppler 26.11), em páginas reduzidas a um quarto (porcentagem de pixels com diferença acima de 32 em 255, e erro absoluto médio de 0 a 255):
+   - Sem diferença visível: JPEG e JPEG2000 (0,0%; erro 0,6), digitalizados (0,0%; erro 0,02 a 0,3), CJK, árabe e grego (0,08%), `relatorio.pdf` (0,12%), slides com degradê e transparência (0,10%), transparência, degradês, Multiply, Screen, máscara suave e Type3 do PDF à mão (0,16%; erro 1,1).
+   - Páginas de texto denso do LibreOffice (colunas, tabelas, Word): 2,4% a 4,1% dos blocos, erro 2,7 a 4,6. A diferença é proporcional à tinta (0,26 a 0,38 da fração de pixels com tinta, incluindo o `relatorio.pdf`), a tinta total difere menos de 2% (o `hayro` sai um pouco mais pesado) e nenhum glifo sumiu: é posição de subpixel e peso da haste, sem falha de fidelidade.
+   - **CMYK:** o JPEG em CMYK sai com cor um pouco diferente do poppler (média RGB 139/17/84 contra 135/19/79, erro 6,3), sem erro de estrutura. Aceitável para a conversão.
+   - Fonte padrão sem fonte embutida (Helvetica, Times) usa as fontes embutidas do `hayro-interpret`: o desenho difere do poppler (que usa as do sistema), mas o texto aparece.
+3. **Tamanho da imagem:** o `hayro` calcula a largura e a altura com `(largura_pt * escala) as u16`, truncando. A4 a 300 dpi sai com 2480x3507, e o poppler com 2481x3508. Duas consequências para o T9: o tamanho final da imagem é o do `Pixmap`, não o calculado pelo T9; e um lado acima de 65.535 pixels satura em silêncio, então o limite de 100 MP precisa também limitar cada lado a 65.535 (uma página muito estreita e comprida passa nos 100 MP e estoura o `u16`).
+4. **Senha:** `Pdf::new_with_password` (o que o `readers/pdf/open.rs` já usa) abre AES-256 e RC4-128. Sem senha ou com a errada devolve `Decryption(PasswordProtected)`; a senha do dono também abre. PDF truncado devolve `Invalid`, sem pânico.
+5. **Memória:** o pixmap é RGBA de 4 bytes por pixel (um de 156 MP ocupa 625 MB; o de 100 MP, 400 MB), e o `hayro` não aloca quase nada além dele (pico de 619 MB). O PDF de 192 MB com páginas de 40 MP pede 512 MB: o arquivo inteiro (192 MB, `Pdf::new` pega o `Vec<u8>`; passe o buffer, não uma cópia), o pixmap (162 MB) e a imagem decodificada (121 MB). O pico não cresce ao longo das 20 páginas, então descartar o pixmap a cada página funciona. No limite de 100 MP, o pico esperado é de ~400 MB do pixmap mais o do codificador: o T9 deve codificar por linhas (RGBA para RGB linha a linha), sem copiar a imagem inteira.
+6. **Tempo:** de 15 a 100 ms por página de documento a 300 dpi; JPEG2000 400 ms; 370 ms para 40 MP de JPEG. A renderização é de uma thread (`num_threads: 0` no `hayro`). O cancelamento entre páginas vale: uma página leva menos de meio segundo, até a de 156 MP.
+7. **Android:** o binário de teste compila para `aarch64-linux-android` (NDK 28.2.13676358, release, 9,1 MB sem `strip`), sem `unsafe` e sem dependência de C. A medida de tempo e memória no aparelho **fica para o mantenedor**, porque não há aparelho conectado aqui. Comando: `adb push target/aarch64-linux-android/release/s13 corpus/big_190mb.pdf /data/local/tmp/ && adb shell /data/local/tmp/s13 /data/local/tmp/big_190mb.pdf - "" 300` (o binário imprime tempo e pico de memória por página; o terceiro argumento é a senha e o quarto, o dpi). Espera-se o mesmo pico do Linux, ~510 MB, o que pede cuidado em aparelhos de 4 GB ou menos: em Android, vale testar o limite de 100 MP (400 MB só de pixmap).
+8. **Licença:** `cargo deny check licenses` com o `deny.toml` do repositório passa (`licenses ok`). O `hayro` é `Apache-2.0 OR MIT`. Sobre a árvore de dependências do workspace, entram só `hayro` 0.10.0, `vello_cpu` 0.4.0, `vello_common` 0.4.0 e `ab_glyph_rasterizer` 0.1.10; `hayro-interpret` 0.10, `fearless_simd`, `pic-scale` e `kurbo` já estão. O `hayro` 0.7.1 e o `vello_cpu` antigo, transitivos, ficam como duplicata na árvore (o `multiple-versions` é só aviso).
+
+**Decisão:** `hayro` 0.10.0 (`hayro = "0.10.0"`, features padrão, o `hayro-interpret` do leitor é o mesmo) rasteriza o par 6 com fidelidade e folga de tempo e de memória. Nenhuma alternativa foi necessária.
+
+**O que muda para o T9:**
+
+- Dependência `hayro = "0.10.0"` no `folio-core` (e o `image` com `png` e `jpeg` já existe).
+- Escala = dpi / 72 nos dois eixos; o tamanho final vem do `Pixmap` (`width()`, `height()`), truncado. A página que passa de 100 MP, ou de 65.535 pixels em algum lado, usa a escala menor que cabe.
+- `Pdf::new_with_password(bytes, senha)` como o leitor; os erros de senha viram o mesmo erro do leitor.
+- Um pixmap por vez, descartado após gravar; codificar por linhas. Cancelamento entre páginas.
+- Medir no Android com o comando acima antes de fechar o limite de 100 MP naquela plataforma.
+
 ## Arquitetura
 
 Toda conversão é um leitor (spec 07) seguido de um escritor, ligados pelo modelo de documento:
@@ -236,7 +281,7 @@ Saída em pasta, uma imagem por página, na ordem: `Trabalho/Trabalho-01.png`, `
 - **JPG:** qualidade 100, 4:4:4, como no par 3.
 - **Memória:** uma página por vez, renderizada, gravada e descartada antes da próxima. O progresso é a fração de páginas.
 - **Metadados:** título, autor e data do PDF vão para cada imagem pelo mapeamento acima.
-- **Renderizador:** decidido pelo spike S13.
+- **Renderizador:** `hayro` 0.10.0, decidido pelo spike S13 (ver o resultado do S13).
 
 ### 7 · XLSX → PDF
 
