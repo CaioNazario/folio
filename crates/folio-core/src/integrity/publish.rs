@@ -8,7 +8,7 @@ use std::io;
 use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 
-use tempfile::{Builder, NamedTempFile};
+use tempfile::{Builder, NamedTempFile, TempDir};
 
 use super::move_with_suffix::place_with_suffix;
 use super::rename_no_replace;
@@ -60,6 +60,18 @@ pub(crate) fn copy_to_hidden_temp(source: &Path, dest_dir: &Path) -> Result<Name
     })?;
     keep_source_facts(source, &temp)?;
     Ok(temp)
+}
+
+/// An empty hidden `.folio-tmp-*` directory inside `dest_dir`, where a folder
+/// can be built on the destination's own filesystem. Created `0o777`, so the
+/// umask decides, as for any folder the user makes.
+pub(crate) fn hidden_temp_dir(dest_dir: &Path) -> Result<TempDir> {
+    Builder::new()
+        .prefix(HIDDEN_TEMP_PREFIX)
+        .rand_bytes(HIDDEN_TEMP_RANDOM_LEN)
+        .permissions(Permissions::from_mode(0o777))
+        .tempdir_in(dest_dir)
+        .map_err(|e| Error::io(dest_dir, e))
 }
 
 /// Gives the copy the mode and the modification time of its source, as

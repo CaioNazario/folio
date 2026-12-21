@@ -184,6 +184,7 @@ export const pt = {
     waiting: '{{running}} · {{count, number}} na fila',
     cancel: 'Cancelar',
     done: '{{derivative}} criado · {{original}} preservado',
+    folderDone: '{{folder}} criada · {{original}} preservado',
     protected: {
       title: 'Converter documento protegido',
       warning: 'O documento convertido não terá senha.',

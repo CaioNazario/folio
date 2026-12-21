@@ -2,6 +2,7 @@
 //! new file next to the original (spec 08, "Fluxo").
 
 mod control;
+mod folder;
 mod image;
 mod md_assets;
 mod odt;
@@ -10,7 +11,7 @@ mod read;
 mod write;
 
 use std::ffi::OsString;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use uuid::Uuid;
 
@@ -22,9 +23,27 @@ use crate::size_limit::{MAX_DOCUMENT_BYTES, read_capped};
 use crate::workspace::Workspace;
 use crate::{Error, Result};
 pub use control::{Control, Progress, Stage};
+use folder::PublishedFolder;
 pub use queue::{ConversionEvent, ConversionQueue, Emitter, Job, Runner};
 use read::read_model;
 use write::publish_derivative;
+
+/// The result of a conversion.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Converted {
+    /// The derivative, or the first file of the folder.
+    pub document: Document,
+    /// The folder that holds the files, when the output is one.
+    pub folder: Option<RelativePath>,
+}
+
+/// What a conversion put in the workspace.
+enum Published {
+    File(PathBuf),
+    // No pair makes a folder yet: only the tests do.
+    #[cfg_attr(not(test), allow(dead_code))]
+    Folder(PublishedFolder),
+}
 
 impl Workspace {
     /// Converts the document `id` to `target`, publishing the derivative in
@@ -43,16 +62,61 @@ impl Workspace {
         password: Option<&str>,
         control: &Control,
     ) -> Result<Document> {
+        Ok(self.convert_output(id, target, password, control)?.document)
+    }
+
+    /// [`Workspace::convert_with`], keeping the folder when the output is
+    /// one (spec 08, "Saída em pasta"). The document is the derivative, or
+    /// the first file of the folder that is a document.
+    pub fn convert_output(
+        &self,
+        id: Uuid,
+        target: Format,
+        password: Option<&str>,
+        control: &Control,
+    ) -> Result<Converted> {
         let (original, bytes) = self.read_original(id, target, MAX_DOCUMENT_BYTES)?;
         control.report(Stage::Reading, None);
         let published = self.written(&original, bytes, target, password, control)?;
-        let path = RelativePath::from_absolute(self.root(), &published)?;
-        // The name keeps the original's stem, so it is always a document.
-        let derivative = self.index_file(&path)?.expect("a derivative is a document");
+        self.index_published(original, published)
+    }
+
+    /// Indexes what was published and records it as converted from
+    /// `original`.
+    fn index_published(&self, original: Document, published: Published) -> Result<Converted> {
+        let (files, dir) = match published {
+            Published::File(path) => (vec![path], None),
+            Published::Folder(folder) => (folder.files, Some(folder.dir)),
+        };
+        let derivatives = self.index_all(&files, dir.is_none())?;
+        let document = derivatives.first().cloned();
+        let document = document.ok_or(Error::WriteFailed(original.id))?;
         // The link keeps both files' mtimes as they are now (spec 04).
         let original = self.index_file(&original.path)?.unwrap_or(original);
-        self.record_conversion(&original, &derivative);
-        Ok(derivative)
+        for derivative in &derivatives {
+            self.record_conversion(&original, derivative);
+        }
+        let folder = dir
+            .map(|dir| RelativePath::from_absolute(self.root(), &dir))
+            .transpose()?;
+        Ok(Converted { document, folder })
+    }
+
+    /// The documents among the published `files`, indexed. A published
+    /// folder is whole and visible: a file that does not index (`strict` is
+    /// false) is skipped, and the watcher indexes it later; nothing the
+    /// conversion made is deleted.
+    fn index_all(&self, files: &[PathBuf], strict: bool) -> Result<Vec<Document>> {
+        let mut documents = Vec::new();
+        for file in files {
+            let path = RelativePath::from_absolute(self.root(), file)?;
+            match self.index_file(&path) {
+                Ok(indexed) => documents.extend(indexed),
+                Err(error) if strict => return Err(error),
+                Err(error) => log::warn!("cannot index {}: {error}", file.display()),
+            }
+        }
+        Ok(documents)
     }
 
     /// Converts the original's `bytes` and publishes the derivative. The
@@ -65,17 +129,20 @@ impl Workspace {
         target: Format,
         password: Option<&str>,
         control: &Control,
-    ) -> Result<std::path::PathBuf> {
+    ) -> Result<Published> {
+        let file = |path: Result<PathBuf>| path.map(Published::File);
         match (original.format, target) {
-            (Format::Odt, Format::Pdf) => return self.publish_odt_pdf(original, bytes, control),
+            (Format::Odt, Format::Pdf) => {
+                return file(self.publish_odt_pdf(original, bytes, control));
+            }
             (Format::Jpeg | Format::Png, _) => {
-                return self.publish_image(original, bytes, target, control);
+                return file(self.publish_image(original, bytes, target, control));
             }
             _ => {}
         }
         let model = self.model_of(original, bytes, password, control)?;
         control.report(Stage::Writing, None);
-        self.publish(original, target, &model, control)
+        file(self.publish(original, target, &model, control))
     }
 
     /// The model of the original, read from its `bytes`.

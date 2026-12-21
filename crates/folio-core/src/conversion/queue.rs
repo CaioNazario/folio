@@ -9,9 +9,10 @@ use serde::Serialize;
 use ts_rs::TS;
 use uuid::Uuid;
 
-use super::{Control, Progress};
+use super::{Control, Converted, Progress};
 use crate::bridge_error::BridgeError;
 use crate::documents::{Document, Format};
+use crate::paths::RelativePath;
 use crate::workspace::Workspace;
 use crate::{Error, Result};
 
@@ -43,9 +44,12 @@ pub enum ConversionEvent {
         job: u32,
         progress: Progress,
     },
+    /// `document` is the derivative, or the first file of `folder` when the
+    /// output is a folder (spec 08, "Saída em pasta").
     Finished {
         job: u32,
         document: Document,
+        folder: Option<RelativePath>,
     },
     Failed {
         job: u32,
@@ -57,7 +61,7 @@ pub enum ConversionEvent {
 }
 
 /// Runs one job, reporting to its control.
-pub type Runner = dyn Fn(&Job, &Control) -> Result<Document> + Send + Sync;
+pub type Runner = dyn Fn(&Job, &Control) -> Result<Converted> + Send + Sync;
 /// Receives the queue's events.
 pub type Emitter = dyn Fn(ConversionEvent) + Send + Sync;
 
@@ -199,9 +203,13 @@ impl Shared {
 }
 
 /// The event that closes a job.
-fn finished(job: u32, result: Result<Document>) -> ConversionEvent {
+fn finished(job: u32, result: Result<Converted>) -> ConversionEvent {
     match result {
-        Ok(document) => ConversionEvent::Finished { job, document },
+        Ok(Converted { document, folder }) => ConversionEvent::Finished {
+            job,
+            document,
+            folder,
+        },
         Err(Error::ConversionCancelled(_)) => ConversionEvent::Cancelled { job },
         Err(error) => ConversionEvent::Failed {
             job,
@@ -210,10 +218,10 @@ fn finished(job: u32, result: Result<Document>) -> ConversionEvent {
     }
 }
 
-fn run_conversion(job: &Job, control: &Control) -> Result<Document> {
+fn run_conversion(job: &Job, control: &Control) -> Result<Converted> {
     let password = job.password.as_deref();
     job.workspace
-        .convert_with(job.document, job.target, password, control)
+        .convert_output(job.document, job.target, password, control)
 }
 
 #[cfg(test)]
@@ -238,10 +246,20 @@ mod tests {
 
     /// The document of the next `Finished` event, past any progress.
     fn finished_document(events: &Receiver<ConversionEvent>) -> Document {
+        finished_output(events).0
+    }
+
+    /// The document and folder of the next `Finished` event, past any
+    /// progress.
+    fn finished_output(events: &Receiver<ConversionEvent>) -> (Document, Option<RelativePath>) {
         loop {
             match next(events) {
-                ConversionEvent::Progress { .. } => continue,
-                ConversionEvent::Finished { document, .. } => return document,
+                ConversionEvent::Queued { .. }
+                | ConversionEvent::Started { .. }
+                | ConversionEvent::Progress { .. } => continue,
+                ConversionEvent::Finished {
+                    document, folder, ..
+                } => return (document, folder),
                 other => panic!("expected Finished, got {other:?}"),
             }
         }
@@ -268,11 +286,53 @@ mod tests {
         assert_eq!(document.path.display(), "Aula.md");
     }
 
+    #[test]
+    fn single_file_conversion_finishes_without_folder() {
+        let env = TestEnv::new();
+        let workspace = Arc::new(env.open_workspace());
+        let txt = indexed(&workspace, "Aula.txt", b"texto\n");
+        let (sender, events) = channel();
+        let queue = ConversionQueue::new(move |event| sender.send(event).unwrap());
+
+        queue.enqueue(workspace.clone(), txt, Format::Md, None);
+
+        assert_eq!(finished_output(&events).1, None);
+    }
+
+    /// A runner that converts into a folder of two files.
+    fn folder_runner(job: &Job, control: &Control) -> Result<Converted> {
+        let (original, _, _) = job.workspace.open_valid(job.document)?;
+        let folder = job
+            .workspace
+            .publish_folder_of(&original, control, |writer| {
+                writer.add(std::ffi::OsStr::new("01.txt"), b"a")?;
+                writer.add(std::ffi::OsStr::new("02.txt"), b"b")
+            })?;
+        job.workspace
+            .index_published(original, super::super::Published::Folder(folder))
+    }
+
+    #[test]
+    fn finished_event_carries_folder_and_first_file() {
+        let env = TestEnv::new();
+        let workspace = Arc::new(env.open_workspace());
+        let txt = indexed(&workspace, "Aula.txt", b"texto\n");
+        let (sender, events) = channel();
+        let emit = move |event| sender.send(event).unwrap();
+        let queue = ConversionQueue::with_runner(Box::new(folder_runner), Box::new(emit));
+
+        queue.enqueue(workspace.clone(), txt, Format::Md, None);
+
+        let (document, folder) = finished_output(&events);
+        assert_eq!(document.path.display(), "Aula/01.txt");
+        assert_eq!(folder.unwrap().display(), "Aula");
+    }
+
     /// A runner that ends a job as failed when `gate` receives a `()`, or as
     /// cancelled once its control is cancelled.
     fn gated_runner(
         gate: Mutex<Receiver<()>>,
-    ) -> impl Fn(&Job, &Control) -> Result<Document> + Send + Sync {
+    ) -> impl Fn(&Job, &Control) -> Result<Converted> + Send + Sync {
         move |job, control| loop {
             if control.is_cancelled() {
                 return Err(Error::ConversionCancelled(job.document));

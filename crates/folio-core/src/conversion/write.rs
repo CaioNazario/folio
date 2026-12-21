@@ -15,6 +15,7 @@ use crate::writers::{write_docx, write_pdf, write_txt};
 use crate::{Error, Result};
 
 /// Why a derivative was not published.
+#[derive(Debug)]
 pub enum WriteFailure {
     /// The writer's reason, for the log.
     Writer(String),

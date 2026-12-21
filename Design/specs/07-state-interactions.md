@@ -36,7 +36,7 @@ O protótipo criava um item de timeline; o produto segue `specs/08-conversao.md`
 1. O dropdown fecha. Documento protegido por senha: abre o diálogo "Converter documento protegido", com o aviso "O documento convertido não terá senha." e, se o core ainda não tem a senha (PDF, que o pdf.js abriu), o campo de senha. "Converter" segue; fechar desiste
 2. O pedido entra na fila do core, que responde por eventos
 3. Enquanto roda: toast fixo (ver [toast](06-components.md#toast)) "Convertendo {nome} para {formato}…", com a porcentagem quando o core a informa e " · {n} na fila" quando há pedidos esperando, e o botão "Cancelar"
-4. Terminou: o derivado abre no Reader, a sidebar recarrega e o toast diz "{nome do derivado} criado · {nome do original} preservado"
+4. Terminou: o derivado abre no Reader, a sidebar recarrega e o toast diz "{nome do derivado} criado · {nome do original} preservado". Quando a saída é uma pasta (ver spec 08, "Saída em pasta"), abre o primeiro arquivo dela e o toast diz "{nome da pasta} criada · {nome do original} preservado"
 5. Cancelada: toast "Conversão cancelada". Falhou: toast com a mensagem do erro
 
 ## Favoritos

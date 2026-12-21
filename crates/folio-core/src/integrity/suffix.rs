@@ -16,6 +16,14 @@ pub fn with_suffix(name: &OsStr, n: u32) -> OsString {
     result
 }
 
+/// Returns `name` with ` (n)` at its very end: for a name that has no
+/// extension to keep, like a folder's.
+pub fn with_suffix_at_end(name: &OsStr, n: u32) -> OsString {
+    let mut result = name.to_os_string();
+    result.push(format!(" ({n})"));
+    result
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

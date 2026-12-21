@@ -183,6 +183,7 @@ export const en = {
     waiting: '{{running}} · {{count, number}} queued',
     cancel: 'Cancel',
     done: '{{derivative}} created · {{original}} kept',
+    folderDone: '{{folder}} created · {{original}} kept',
     protected: {
       title: 'Convert protected document',
       warning: 'The converted document will not have a password.',

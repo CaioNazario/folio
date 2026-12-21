@@ -1,10 +1,10 @@
 //! Move into a directory, adding ` (n)` on name collision (guarantee 1).
 
-use std::ffi::OsStr;
+use std::ffi::{OsStr, OsString};
 use std::io;
 use std::path::{Path, PathBuf};
 
-use super::{move_by_copy, rename_no_replace, with_suffix};
+use super::{move_by_copy, rename_no_replace, with_suffix, with_suffix_at_end};
 use crate::{Error, Result};
 
 /// Moves `from` into `dest_dir` and returns the final path.
@@ -28,6 +28,25 @@ pub fn move_with_suffix(from: &Path, dest_dir: &Path) -> Result<PathBuf> {
 pub(crate) fn place_with_suffix(
     dest_dir: &Path,
     name: &OsStr,
+    place: impl FnMut(&Path) -> Result<()>,
+) -> Result<PathBuf> {
+    place_named(dest_dir, name, with_suffix, place)
+}
+
+/// [`place_with_suffix`] for a name with no extension to keep (a folder): the
+/// suffix always goes at the end, as in `Trabalho.v2 (1)`.
+pub(crate) fn place_dir_with_suffix(
+    dest_dir: &Path,
+    name: &OsStr,
+    place: impl FnMut(&Path) -> Result<()>,
+) -> Result<PathBuf> {
+    place_named(dest_dir, name, with_suffix_at_end, place)
+}
+
+fn place_named(
+    dest_dir: &Path,
+    name: &OsStr,
+    suffixed: fn(&OsStr, u32) -> OsString,
     mut place: impl FnMut(&Path) -> Result<()>,
 ) -> Result<PathBuf> {
     let mut to = dest_dir.join(name);
@@ -37,7 +56,7 @@ pub(crate) fn place_with_suffix(
             Err(Error::AlreadyExists(_)) => n += 1,
             other => return other.map(|()| to),
         }
-        to = dest_dir.join(with_suffix(name, n));
+        to = dest_dir.join(suffixed(name, n));
     }
 }
 

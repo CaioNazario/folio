@@ -1,5 +1,6 @@
 import type { TFunction } from "i18next";
 import type { ConversionEvent } from "@/lib/bindings/ConversionEvent";
+import type { RelativePath } from "@/lib/bindings/RelativePath";
 import { errorMessage } from "@/lib/i18n/errors";
 import type { Job, QueueState } from "./queueState";
 
@@ -24,12 +25,26 @@ export function runningText(state: QueueState, t: TFunction, format: Format): st
   return waiting === 0 ? text : t('conversion.waiting', { running: text, count: waiting })
 }
 
+const SLASH = 47
+const utf8 = new TextDecoder()
+
+/** The last component of a path of raw bytes, as the UI names it. */
+function lastName(path: RelativePath): string {
+  const start = path.lastIndexOf(SLASH) + 1
+  return utf8.decode(new Uint8Array(path.slice(start)))
+}
+
 /** The toast that closes a job; null for events that do not. */
 export function endText(
   event: ConversionEvent,
   job: Job | undefined,
   t: TFunction,
 ): string | null {
+  if (event.kind === "finished" && event.folder)
+    return t("conversion.folderDone", {
+      folder: lastName(event.folder),
+      original: job?.name ?? "",
+    });
   if (event.kind === "finished")
     return t("conversion.done", {
       derivative: event.document.name,

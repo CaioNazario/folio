@@ -54,10 +54,25 @@ test('a finished conversion opens the derivative and confirms with a toast', asy
   await convertReadme({ open_document: openDocument })
   await send({ kind: 'queued', job: 1, document: 'd-readme', target: 'pdf' })
   await send({ kind: 'started', job: 1 })
-  await send({ kind: 'finished', job: 1, document: DERIVATIVE })
+  await send({ kind: 'finished', job: 1, document: DERIVATIVE, folder: null })
 
   expect(toast()).toHaveTextContent('Leia-me.pdf criado · Leia-me.txt preservado')
   expect(await screen.findByRole('heading', { name: 'Leia-me.pdf' })).toBeInTheDocument()
+})
+
+test('a finished folder conversion confirms with the folder and opens its first file', async () => {
+  const first: Document = { ...DERIVATIVE, id: 'd-readme-01', name: '01 Leia-me.txt', format: 'txt' }
+  const view = { document: first, folders: [], derived: true, conversionTargets: [], position: null }
+  const fallback = workspaceCommands().open_document
+  const openDocument = (args: unknown) => ((args as { id: string }).id === first.id ? view : fallback(args))
+  await convertReadme({ open_document: openDocument })
+  const folder = Array.from(new TextEncoder().encode('Notas/Leia-me'))
+  await send({ kind: 'queued', job: 1, document: 'd-readme', target: 'pdf' })
+  await send({ kind: 'started', job: 1 })
+  await send({ kind: 'finished', job: 1, document: first, folder })
+
+  expect(toast()).toHaveTextContent('Leia-me criada · Leia-me.txt preservado')
+  expect(await screen.findByRole('heading', { name: '01 Leia-me.txt' })).toBeInTheDocument()
 })
 
 test('a cancelled conversion says so', async () => {

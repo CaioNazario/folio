@@ -3,8 +3,9 @@ import type { BridgeError } from "./BridgeError";
 import type { Document } from "./Document";
 import type { Format } from "./Format";
 import type { Progress } from "./Progress";
+import type { RelativePath } from "./RelativePath";
 
 /**
  * What the queue tells the UI about each job.
  */
-export type ConversionEvent = { "kind": "queued", job: number, document: string, target: Format, } | { "kind": "started", job: number, } | { "kind": "progress", job: number, progress: Progress, } | { "kind": "finished", job: number, document: Document, } | { "kind": "failed", job: number, error: BridgeError, } | { "kind": "cancelled", job: number, };
+export type ConversionEvent = { "kind": "queued", job: number, document: string, target: Format, } | { "kind": "started", job: number, } | { "kind": "progress", job: number, progress: Progress, } | { "kind": "finished", job: number, document: Document, folder: RelativePath | null, } | { "kind": "failed", job: number, error: BridgeError, } | { "kind": "cancelled", job: number, };
