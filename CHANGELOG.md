@@ -4,6 +4,8 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-21
+
 ### Added
 
 - PDF documents convert to PNG and JPG: a folder with one image per page, in order, at 300 dpi over an opaque white background (a page above 100 megapixels is rendered at the largest resolution that fits), with the title, author and date of the PDF in each image. JPG uses quality 100 with no color subsampling.
