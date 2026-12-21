@@ -383,7 +383,7 @@ Erros de disco (cheio, sem permissão) seguem a spec 01.
 - [x] Imagem remota de um MD não é baixada na conversão; imagem local entra no DOCX e no PDF.
 - [x] Converter para MD um documento com imagens grava as imagens em `{nome}.assets/`, o MD as referencia por caminho relativo e o Folio as exibe.
 - [x] Se o nome do MD ou da pasta já existir, os dois ganham o mesmo sufixo; uma falha ao publicar o MD não deixa a pasta no workspace.
-- [ ] Os formatos novos só oferecem os pares da tabela "Pares dos formatos novos", cada um depois de implementado; nenhum par fora dela aparece no menu Converter.
+- [x] Os formatos novos só oferecem os pares da tabela "Pares dos formatos novos", cada um depois de implementado; nenhum par fora dela aparece no menu Converter.
 - [x] Um par que gera vários arquivos gera sempre uma pasta, publicada inteira ou não publicada, com os arquivos em ordem e cada um com a relação `converted_to`.
 - [x] Os metadados de imagem passam de um formato para o outro pelo mapeamento, com o EXIF e o perfil de cor inteiros quando o destino os guarda.
 - [x] Um XLSX com abas ocultas vira uma pasta com um CSV por aba, inclusive as ocultas, com os valores sem perda.
