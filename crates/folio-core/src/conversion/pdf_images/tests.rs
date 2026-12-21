@@ -303,8 +303,10 @@ fn protected_pdf_requires_password() {
     assert_eq!(names_in(&workspace, "S"), ["S-01.png"]);
 }
 
+/// Spec 08 criterion: "Um PDF de 30 páginas vira uma pasta com 30 imagens
+/// a 300 dpi, em ordem."
 #[test]
-fn thirty_page_pdf_becomes_thirty_images_in_order() {
+fn many_page_pdf_keeps_every_page_at_300_dpi_in_order() {
     let env = TestEnv::new();
     let workspace = env.open_workspace();
     let sizes: Vec<(f64, f64)> = (1..=30)
