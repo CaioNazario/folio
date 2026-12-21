@@ -6,7 +6,7 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 
 ### Added
 
-- ODT documents convert to PDF, with the same PDF the Reader shows; an empty ODT becomes a blank page.
+- ODT documents convert to PDF, with the same PDF the Reader shows (an empty ODT becomes a blank page), and to MD and TXT, with images going to the `{name}.assets/` folder of the MD.
 
 ## [0.6.1] - 2026-12-19
 

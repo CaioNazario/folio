@@ -1,4 +1,6 @@
 //! ODT → PDF: the PDF the Reader composes, published as it is (spec 08).
+//! ODT → MD and TXT do not live here: they go through `read_model`
+//! (`read.rs`) and the MD and TXT writers; only their tests are kept here.
 
 use std::path::PathBuf;
 
@@ -54,7 +56,8 @@ mod tests {
     use super::*;
     use crate::documents::test_docs::write_doc;
     use crate::readers::read_pdf;
-    use crate::readers::test_odt::{odt, protected_odt};
+    use crate::readers::test_docx::zip_of;
+    use crate::readers::test_odt::{odt, odt_with, protected_odt};
     use crate::workspace::test_env::TestEnv;
 
     fn indexed(workspace: &Workspace, path: &str, content: &[u8]) -> Uuid {
@@ -62,7 +65,7 @@ mod tests {
         workspace.index_file(&path).unwrap().unwrap().id
     }
 
-    fn odt_with(text: &str) -> Vec<u8> {
+    fn odt_paragraph(text: &str) -> Vec<u8> {
         odt(&format!("<text:p>{text}</text:p>"))
     }
 
@@ -70,7 +73,7 @@ mod tests {
     fn converting_odt_to_pdf_publishes_the_composed_pdf() {
         let env = TestEnv::new();
         let workspace = env.open_workspace();
-        let bytes = odt_with("Olá, mundo");
+        let bytes = odt_paragraph("Olá, mundo");
         let odt = indexed(&workspace, "Carta.odt", &bytes);
 
         let derivative = workspace.convert(odt, Format::Pdf, None).unwrap();
@@ -84,7 +87,7 @@ mod tests {
     fn converting_odt_to_pdf_records_converted_to() {
         let env = TestEnv::new();
         let workspace = env.open_workspace();
-        let odt = indexed(&workspace, "Carta.odt", &odt_with("oi"));
+        let odt = indexed(&workspace, "Carta.odt", &odt_paragraph("oi"));
 
         let derivative = workspace.convert(odt, Format::Pdf, None).unwrap();
 
@@ -97,7 +100,7 @@ mod tests {
     fn converting_odt_to_docx_is_unavailable() {
         let env = TestEnv::new();
         let workspace = env.open_workspace();
-        let odt = indexed(&workspace, "Carta.odt", &odt_with("oi"));
+        let odt = indexed(&workspace, "Carta.odt", &odt_paragraph("oi"));
 
         let result = workspace.convert(odt, Format::Docx, None);
 
@@ -112,7 +115,7 @@ mod tests {
     fn converting_odt_to_pdf_leaves_the_original_untouched() {
         let env = TestEnv::new();
         let workspace = env.open_workspace();
-        let bytes = odt_with("oi");
+        let bytes = odt_paragraph("oi");
         let odt = indexed(&workspace, "Carta.odt", &bytes);
 
         workspace.convert(odt, Format::Pdf, None).unwrap();
@@ -148,7 +151,7 @@ mod tests {
     fn converting_odt_cancelled_before_composing_publishes_nothing() {
         let env = TestEnv::new();
         let workspace = env.open_workspace();
-        let odt = indexed(&workspace, "Carta.odt", &odt_with("oi"));
+        let odt = indexed(&workspace, "Carta.odt", &odt_paragraph("oi"));
         let control = Control::silent();
         control.cancel();
 
@@ -156,5 +159,96 @@ mod tests {
 
         assert!(matches!(result, Err(Error::ConversionCancelled(id)) if id == odt));
         assert!(!workspace.root().join("Carta.pdf").exists());
+    }
+
+    const LIBREOFFICE: &[u8] = include_bytes!("../../tests/fixtures/odt/libreoffice.odt");
+    const PNG: &[u8] = b"\x89PNG\r\n\x1a\nresto";
+
+    fn converted_text(workspace: &Workspace, id: Uuid, target: Format, file: &str) -> String {
+        workspace.convert(id, target, None).unwrap();
+        fs::read_to_string(workspace.root().join(file)).unwrap()
+    }
+
+    #[test]
+    fn converting_odt_to_txt_keeps_the_text() {
+        let env = TestEnv::new();
+        let workspace = env.open_workspace();
+        let odt = indexed(&workspace, "Relatorio.odt", LIBREOFFICE);
+
+        let txt = converted_text(&workspace, odt, Format::Txt, "Relatorio.txt");
+
+        assert!(txt.contains("Relatório"));
+        assert!(txt.contains("Um texto com negrito, itálico e um link (https://exemplo.com/)."));
+        assert!(txt.contains("Subitem"));
+    }
+
+    #[test]
+    fn converting_odt_to_md_keeps_headings_lists_and_emphasis() {
+        let env = TestEnv::new();
+        let workspace = env.open_workspace();
+        let odt = indexed(&workspace, "Relatorio.odt", LIBREOFFICE);
+
+        let md = converted_text(&workspace, odt, Format::Md, "Relatorio.md");
+
+        assert!(md.contains("# Relatório"));
+        assert!(md.contains("## Lista"));
+        assert!(md.contains("**negrito**"));
+        assert!(md.contains("[link](https://exemplo.com/)"));
+        assert!(md.contains("1. Primeiro\n   - Subitem\n2. Segundo"));
+    }
+
+    #[test]
+    fn converting_odt_with_image_to_md_writes_assets_folder() {
+        let env = TestEnv::new();
+        let workspace = env.open_workspace();
+        let body = r#"<text:p><draw:frame><draw:image xlink:href="Pictures/a.png"/><svg:desc>Logo</svg:desc></draw:frame></text:p>"#;
+        let bytes = odt_with(body, "", &[("Pictures/a.png", PNG)]);
+        let odt = indexed(&workspace, "Aula.odt", &bytes);
+
+        let md = converted_text(&workspace, odt, Format::Md, "Aula.md");
+
+        assert_eq!(md, "![Logo](Aula.assets/imagem-1.png)\n");
+        let image = fs::read(workspace.root().join("Aula.assets/imagem-1.png")).unwrap();
+        assert_eq!(image, PNG);
+    }
+
+    #[test]
+    fn converting_invalid_odt_fails_with_read_failed() {
+        let env = TestEnv::new();
+        let workspace = env.open_workspace();
+        // A zip that passes the index but has no content.xml.
+        let parts: &[(&str, &[u8])] = &[("mimetype", b"application/vnd.oasis.opendocument.text")];
+        let broken = indexed(&workspace, "Quebrado.odt", &zip_of(parts));
+
+        let result = workspace.convert(broken, Format::Md, None);
+
+        assert!(matches!(result, Err(Error::ReadFailed(id)) if id == broken));
+        assert!(!workspace.root().join("Quebrado.md").exists());
+    }
+
+    #[test]
+    fn converting_odt_to_md_records_converted_to() {
+        let env = TestEnv::new();
+        let workspace = env.open_workspace();
+        let odt = indexed(&workspace, "Carta.odt", &odt_paragraph("oi"));
+
+        let derivative = workspace.convert(odt, Format::Md, None).unwrap();
+
+        let link = workspace.converted_from(derivative.id).unwrap().unwrap();
+        let formats = (link.document.id, link.source_format, link.target_format);
+        assert_eq!(formats, (odt, Format::Odt, Format::Md));
+    }
+
+    #[test]
+    fn converting_odt_above_layout_budget_fails_with_read_failed() {
+        let env = TestEnv::new();
+        let workspace = env.open_workspace();
+        let body = "<text:p>x</text:p>".repeat(40_000);
+        let odt = indexed(&workspace, "Grande.odt", &odt(&body));
+
+        let result = workspace.convert(odt, Format::Txt, None);
+
+        assert!(matches!(result, Err(Error::ReadFailed(id)) if id == odt));
+        assert!(!workspace.root().join("Grande.txt").exists());
     }
 }

@@ -50,7 +50,9 @@ fn read_odt_within(bytes: &[u8], limit: u64) -> Result<DocumentModel, ReadError>
     check_inflated(bytes, limit)?;
     let mut package = Package::open(bytes)?;
     let content = package.xml("content.xml")?;
-    let styles = Styles::of(&content, package.optional_xml("styles.xml")?.as_ref());
+    let document_styles = package.optional_xml("styles.xml")?;
+    layout_budget::check(std::iter::once(&content).chain(document_styles.iter()))?;
+    let styles = Styles::of(&content, document_styles.as_ref());
     let media = frames::media_of(&mut package, &content)?;
     let blocks = body_of(&content, &styles, &media)?;
     model(&mut package, &styles, blocks)

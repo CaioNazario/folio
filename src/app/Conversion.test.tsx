@@ -89,12 +89,13 @@ test('a protected document warns and asks for the password before converting', a
   expect(calls).toContainEqual({ cmd: 'convert_document', args: { id: 'd-readme', target: 'pdf', password: 'segredo' } })
 })
 
-test('an odt document offers PDF in the Converter menu', async () => {
+test('an odt document offers PDF, MD and TXT in the Converter menu', async () => {
   const carta = { ...DERIVATIVE, id: 'd-odt', name: 'Carta.odt', format: 'odt' as const }
-  mockCommands(
+  const calls = mockCommands(
     workspaceCommands({
+      convert_document: () => 1,
       list_dir: () => ({ folders: [], documents: [carta] }),
-      open_document: () => ({ document: carta, folders: [], derived: false, conversionTargets: ['pdf'], position: null }),
+      open_document: () => ({ document: carta, folders: [], derived: false, conversionTargets: ['pdf', 'md', 'txt'], position: null }),
       get_document_bytes: () => new ArrayBuffer(0),
     }),
   )
@@ -105,4 +106,7 @@ test('an odt document offers PDF in the Converter menu', async () => {
   await user.click(await screen.findByRole('button', { name: pt.document.convert }))
 
   expect(screen.getByRole('menuitem', { name: /PDF/ })).toBeInTheDocument()
+  expect(screen.getByRole('menuitem', { name: /Texto simples/ })).toBeInTheDocument()
+  await user.click(screen.getByRole('menuitem', { name: /Markdown/ }))
+  expect(calls).toContainEqual({ cmd: 'convert_document', args: { id: 'd-odt', target: 'md', password: null } })
 })

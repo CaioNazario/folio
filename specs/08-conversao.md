@@ -148,7 +148,7 @@ A dificuldade vem quase toda do leitor. Sair de PDF é difícil porque o leitor 
 
 ## Pares dos formatos novos
 
-Os formatos que entraram depois da 0.1.0 (specs 12, 13 e 16) não passam pelo modelo de documento: planilha é célula, imagem é pixel, e o ODT tem layout que o modelo não guarda. Cada par tem o próprio caminho, e só existem os pares desta tabela, sem combinações. Um par só aparece no menu Converter depois de implementado.
+Os formatos que entraram depois da 0.1.0 (specs 12, 13 e 16) não passam pelo modelo de documento: planilha é célula, imagem é pixel, e o ODT → PDF compõe o layout que o modelo não guarda. O ODT → MD e o ODT → TXT passam pelo modelo, porque esses destinos não guardam layout. Cada par tem o próprio caminho, e só existem os pares desta tabela, sem combinações. Um par só aparece no menu Converter depois de implementado.
 
 | # | Origem → destino | Caminho | Perda (só do destino) |
 |---|---|---|---|

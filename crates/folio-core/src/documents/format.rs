@@ -57,7 +57,7 @@ impl Format {
                 .collect();
         }
         match self {
-            Self::Odt => vec![Self::Pdf],
+            Self::Odt => vec![Self::Pdf, Self::Md, Self::Txt],
             _ => Vec::new(),
         }
     }
@@ -344,6 +344,13 @@ mod tests {
     #[test]
     fn odt_converts_to_pdf() {
         assert!(Format::Odt.conversion_targets().contains(&Format::Pdf));
+    }
+
+    #[test]
+    fn odt_converts_to_md_and_txt() {
+        let targets = Format::Odt.conversion_targets();
+        assert!(targets.contains(&Format::Md));
+        assert!(targets.contains(&Format::Txt));
     }
 
     #[test]
