@@ -165,3 +165,26 @@ test('a png image offers JPG in the Converter menu', async () => {
   await user.click(screen.getByRole('menuitem', { name: /JPG|JPEG/ }))
   expect(calls).toContainEqual({ cmd: 'convert_document', args: { id: 'd-png', target: 'jpeg', password: null } })
 })
+
+test('an xlsx workbook offers CSV in the Converter menu', async () => {
+  const pasta = { ...DERIVATIVE, id: 'd-xlsx', name: 'Pasta.xlsx', format: 'xlsx' as const }
+  const calls = mockCommands(
+    workspaceCommands({
+      convert_document: () => 1,
+      list_dir: () => ({ folders: [], documents: [pasta] }),
+      open_document: () => ({ document: pasta, folders: [], derived: false, conversionTargets: ['csv'], position: null, width: null, height: null }),
+      open_table: () => {
+        throw new Error('not needed')
+      },
+      close_table: () => null,
+    }),
+  )
+  const user = userEvent.setup()
+  render(<App preferences={DEFAULT_PREFERENCES} />)
+  const sidebar = within(await screen.findByRole('complementary', { name: pt.shell.sidebar }))
+  await user.click(await sidebar.findByRole('button', { name: 'Pasta.xlsx' }))
+  await user.click(await screen.findByRole('button', { name: pt.document.convert }))
+
+  await user.click(screen.getByRole('menuitem', { name: /CSV/ }))
+  expect(calls).toContainEqual({ cmd: 'convert_document', args: { id: 'd-xlsx', target: 'csv', password: null } })
+})

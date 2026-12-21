@@ -60,6 +60,7 @@ impl Format {
             Self::Odt => vec![Self::Pdf, Self::Md, Self::Txt],
             Self::Jpeg => vec![Self::Png, Self::Pdf],
             Self::Png => vec![Self::Jpeg, Self::Pdf],
+            Self::Xlsx => vec![Self::Csv],
             _ => Vec::new(),
         }
     }
@@ -384,6 +385,11 @@ mod tests {
         let targets = Format::Odt.conversion_targets();
         assert!(targets.contains(&Format::Md));
         assert!(targets.contains(&Format::Txt));
+    }
+
+    #[test]
+    fn xlsx_converts_to_csv() {
+        assert!(Format::Xlsx.conversion_targets().contains(&Format::Csv));
     }
 
     #[test]

@@ -2,7 +2,7 @@
 
 Arquivos de dados em tabela: **CSV e TSV**, e as planilhas **XLSX e ODS**, com as abas. Esta spec cobre o reconhecimento, a leitura em pedaços (um CSV pode ter vários GB), as abas, a posição, os metadados e os commands. A aparência está em `Design/specs/15-tabela.md`.
 
-Só leitura: a conversão de tabelas fica para depois (`ideias.md` não é spec; até virar spec, o menu Converter não aparece para estes formatos).
+Só leitura, com uma exceção: o XLSX converte para CSV, uma pasta com um CSV por aba, pelos pares da spec 08. O ODS e o CSV/TSV ainda não convertem (`ideias.md` não é spec; até virar spec, o menu Converter não aparece para eles).
 
 ## Formatos
 

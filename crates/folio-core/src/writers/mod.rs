@@ -1,6 +1,7 @@
 //! Writers: turn the document model into a file of one format (spec 08,
 //! "Escritores"). They return bytes or text and never touch the disk.
 
+mod csv;
 mod docx;
 mod image;
 mod image_size;
@@ -8,6 +9,7 @@ mod md;
 mod pdf;
 mod txt;
 
+pub(crate) use csv::{SheetCell, used_area, write_sheet_csv};
 pub use docx::write_docx;
 pub(crate) use image::{ImageFacts, ImageWriteError, image_facts, jpeg_to_png, png_to_jpeg};
 pub(crate) use md::model_tree;

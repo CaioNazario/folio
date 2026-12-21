@@ -9,6 +9,7 @@ mod odt;
 mod queue;
 mod read;
 mod write;
+mod xlsx_csv;
 
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
@@ -40,8 +41,6 @@ pub struct Converted {
 /// What a conversion put in the workspace.
 enum Published {
     File(PathBuf),
-    // No pair makes a folder yet: only the tests do.
-    #[cfg_attr(not(test), allow(dead_code))]
     Folder(PublishedFolder),
 }
 
@@ -137,6 +136,10 @@ impl Workspace {
             }
             (Format::Jpeg | Format::Png, _) => {
                 return file(self.publish_image(original, bytes, target, control));
+            }
+            (Format::Xlsx, Format::Csv) => {
+                let folder = self.publish_xlsx_csv(original, bytes, password, control);
+                return folder.map(Published::Folder);
             }
             _ => {}
         }

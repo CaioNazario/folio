@@ -268,7 +268,7 @@ fn convert_reports_reading_then_writing() {
 }
 
 /// A control that cancels itself when it hears `stage`.
-fn cancelling_at(stage: Stage) -> std::sync::Arc<Control> {
+pub(super) fn cancelling_at(stage: Stage) -> std::sync::Arc<Control> {
     let slot = std::sync::Arc::new(std::sync::OnceLock::<std::sync::Weak<Control>>::new());
     let me = slot.clone();
     let control = std::sync::Arc::new(Control::new(move |progress| {

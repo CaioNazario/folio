@@ -3,10 +3,11 @@
 use std::io::Cursor;
 use std::sync::Arc;
 
-use calamine::{Data, Ods, Reader, Sheet, SheetType, SheetVisible, Xlsx};
+use calamine::{Data, DataRef, Ods, Reader, Sheet, SheetType, SheetVisible, Xlsx};
 
 use crate::documents::Format;
 use crate::readers::ReadError;
+use crate::writers::SheetCell;
 
 use super::xlsx_look::{self, SheetAppearance};
 use super::xlsx_plain::without_styles;
@@ -100,6 +101,44 @@ impl Workbook {
         Ok(grid)
     }
 
+    /// The names of the sheets that hold cells, in the order of the workbook.
+    pub fn cell_sheet_names(&self) -> Vec<String> {
+        let with_cells = self
+            .metadata()
+            .iter()
+            .filter(|s| s.typ == SheetType::WorkSheet);
+        with_cells.map(|sheet| sheet.name.clone()).collect()
+    }
+
+    /// The cells with a value of the sheet `name`, as `calamine` reads them
+    /// (not cut, not formatted), in the order of the file. The reading stops
+    /// at more than `max_cells` cells, or when the text of the cells goes
+    /// past what is left of `text_budget`, which it spends.
+    pub fn raw_cells(
+        &mut self,
+        name: &str,
+        max_cells: u32,
+        text_budget: &mut u64,
+    ) -> Result<RawCells, ReadError> {
+        let Book::Xlsx(book) = &mut self.book else {
+            return Err(failed("only an XLSX gives its raw cells"));
+        };
+        let mut reader = book.worksheet_cells_reader(name).map_err(failed)?;
+        let mut cells = Vec::new();
+        while let Some(cell) = reader.next_cell().map_err(failed)? {
+            let (row, column) = cell.get_position();
+            let value = cell.get_value();
+            if *value == DataRef::Empty {
+                continue;
+            }
+            if let Some(refused) = refusal(cells.len(), max_cells, value, text_budget) {
+                return Ok(refused);
+            }
+            cells.push((row, column, Data::from(value.clone())));
+        }
+        Ok(RawCells::Cells(cells))
+    }
+
     /// The name of the sheet `number`, which must hold cells.
     fn name_of(&self, number: u32) -> Result<String, ReadError> {
         let index = usize::try_from(number).ok().and_then(|n| n.checked_sub(1));
@@ -169,6 +208,42 @@ fn load_ods(
 /// not tabs.
 fn is_shown(sheet: &Sheet) -> bool {
     sheet.visible == SheetVisible::Visible && sheet.typ == SheetType::WorkSheet
+}
+
+/// The cells of a sheet read by [`Workbook::raw_cells`], or why it did not
+/// read them.
+pub enum RawCells {
+    Cells(Vec<SheetCell>),
+    TooManyCells,
+    TooMuchText,
+}
+
+/// Why the cell `value`, after `count` cells, is not read: too many cells, or
+/// its text past the `text_budget`, which it otherwise spends.
+fn refusal(
+    count: usize,
+    max_cells: u32,
+    value: &DataRef<'_>,
+    budget: &mut u64,
+) -> Option<RawCells> {
+    if count >= max_cells as usize {
+        return Some(RawCells::TooManyCells);
+    }
+    let spent = text_len(value) as u64;
+    if spent > *budget {
+        return Some(RawCells::TooMuchText);
+    }
+    *budget -= spent;
+    None
+}
+
+/// The bytes of text `value` holds.
+fn text_len(value: &DataRef<'_>) -> usize {
+    match value {
+        DataRef::String(text) => text.len(),
+        DataRef::SharedString(text) => text.len(),
+        _ => 0,
+    }
 }
 
 fn failed(error: impl std::fmt::Display) -> ReadError {

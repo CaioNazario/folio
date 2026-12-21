@@ -18,6 +18,9 @@ pub struct TableLimits {
     pub max_package_bytes: u64,
     /// Cells a spreadsheet sheet may hold (spec 12, "Limites").
     pub max_sheet_cells: u32,
+    /// Bytes of cell text a conversion of a workbook to CSV reads and
+    /// writes at most (spec 08, "XLSX → CSV").
+    pub max_csv_bytes: u64,
     /// Cells one request gives at most: a wide table gets fewer rows.
     pub max_chunk_cells: u32,
 }
@@ -42,6 +45,7 @@ impl Default for TableLimits {
             probe_bytes: 64 * 1024,
             max_package_bytes: crate::size_limit::MAX_DOCUMENT_BYTES,
             max_sheet_cells: 5_000_000,
+            max_csv_bytes: 512 * 1024 * 1024,
             max_chunk_cells: 100_000,
         }
     }

@@ -38,12 +38,13 @@ mod table_header_tests;
 #[cfg(test)]
 pub(crate) mod test_books;
 
+pub(crate) use cells::iso_duration;
 pub(crate) use commands::is_spreadsheet;
 pub use grid::Grid;
 pub use look::{CellAlign, CellStyle, SheetLook};
 pub(crate) use metadata::read_sheet_metadata;
 pub(crate) use session::SheetSession;
-pub use workbook::Workbook;
+pub use workbook::{RawCells, Workbook};
 
 /// A visible sheet of a workbook: its number among all the sheets of the
 /// workbook, from 1, and its name.

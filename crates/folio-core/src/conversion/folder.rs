@@ -1,12 +1,9 @@
 //! Publishing a conversion that makes several files as a new folder (spec 08,
 //! "Saída em pasta").
-//!
-//! No pair makes a folder yet: until one does, only the tests use this.
-#![cfg_attr(not(test), allow(dead_code))]
 
 use std::ffi::{OsStr, OsString};
 use std::fs;
-use std::io::{self, Write};
+use std::io;
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
@@ -59,7 +56,9 @@ impl FolderWriter<'_> {
     }
 
     /// Creates the file `name` with `bytes`.
+    #[cfg(test)]
     pub fn add(&mut self, name: &OsStr, bytes: &[u8]) -> WriteResult<()> {
+        use io::Write;
         self.add_with(name, |file| file.write_all(bytes))
     }
 }

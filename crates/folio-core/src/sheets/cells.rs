@@ -27,7 +27,7 @@ pub fn cell_of(value: &Data, max_bytes: usize) -> Option<TableCell> {
 }
 
 /// `days` as an ISO duration in hours, minutes and seconds (`PT36H00M00S`).
-fn iso_duration(days: f64) -> String {
+pub(crate) fn iso_duration(days: f64) -> String {
     let seconds = (days * 86_400.0).round() as i64;
     let (hours, rest) = (seconds / 3600, seconds % 3600);
     format!("PT{hours}H{:02}M{:02}S", rest / 60, rest % 60)

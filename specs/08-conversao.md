@@ -224,8 +224,8 @@ Saída em pasta, um CSV por aba: `Planilha/01 Vendas.csv`, `Planilha/02 Custos.c
 - **Todas as abas com células** entram, inclusive as ocultas, na ordem da pasta de trabalho. Abas de gráfico e de diálogo não têm células e ficam de fora.
 - **Nome do arquivo:** o número da aba e o nome dela; os caracteres que não valem em nome de arquivo (`/ \ : * ? " < > |` e de controle) viram `_`.
 - **Conteúdo:** o retângulo usado da aba (spec 12), vírgula como separador, aspas pela RFC 4180, linhas terminadas em `\r\n` e UTF-8 com BOM (sem o BOM, o Excel lê os acentos errado).
-- **Valores sem perda:** número com todos os algarismos (a menor representação que volta ao mesmo valor), data em ISO 8601 (`2025-04-03`, `2025-04-03T14:30:00`), booleano `TRUE`/`FALSE`, erro como o texto dele (`#DIV/0!`), texto inteiro, sem o corte de 32 KiB do palco (spec 12). Fórmula sai como o valor calculado que o arquivo guarda.
-- **Limites:** os da leitura (spec 12). Uma aba acima de 5 milhões de células faz a conversão inteira falhar com `SheetTooLarge`, sem pasta parcial: todas as abas ou nenhuma.
+- **Valores sem perda:** número com todos os algarismos (a menor representação que volta ao mesmo valor), data em ISO 8601 (`2025-04-03`, `2025-04-03T14:30:00`), hora sem data como `14:30:00`, duração em ISO 8601 como o palco a mostra (`PT36H00M00S`), booleano `TRUE`/`FALSE`, erro como o texto dele (`#DIV/0!`), texto inteiro, sem o corte de 32 KiB do palco (spec 12). Fórmula sai como o valor calculado que o arquivo guarda. O texto vai como está, mesmo quando começa com `=`, `+`, `-` ou `@`: o CSV não tem como marcá-lo como texto, e uma planilha pode interpretá-lo como fórmula ao abrir o CSV.
+- **Limites:** os da leitura (spec 12), mais dois da escrita. Uma aba acima de 5 milhões de células, ou cujo retângulo usado (linhas × colunas, vazias inclusive: o CSV as escreve) passa de 5 milhões, faz a conversão inteira falhar com `SheetTooLarge`; a spec 12 conta só as células com valor no XLSX, por isso o retângulo é uma regra daqui. O texto das células de toda a conversão tem teto de 512 MiB (`max_csv_bytes`): acima dele, a conversão falha com `TooLarge` (o limite em bytes), porque uma mesma string repetida em milhões de células cabe no arquivo mas explode na saída. Cada aba é lida e escrita em sequência, só uma na memória, dentro da pasta temporária: todas as abas ou nenhuma, sem pasta parcial.
 
 ### 6 · PDF → JPG e PDF → PNG
 
@@ -339,7 +339,7 @@ Erros de disco (cheio, sem permissão) seguem a spec 01.
 - [x] Converter para MD um documento com imagens grava as imagens em `{nome}.assets/`, o MD as referencia por caminho relativo e o Folio as exibe.
 - [x] Se o nome do MD ou da pasta já existir, os dois ganham o mesmo sufixo; uma falha ao publicar o MD não deixa a pasta no workspace.
 - [ ] Os formatos novos só oferecem os pares da tabela "Pares dos formatos novos", cada um depois de implementado; nenhum par fora dela aparece no menu Converter.
-- [ ] Um par que gera vários arquivos gera sempre uma pasta, publicada inteira ou não publicada, com os arquivos em ordem e cada um com a relação `converted_to`.
+- [x] Um par que gera vários arquivos gera sempre uma pasta, publicada inteira ou não publicada, com os arquivos em ordem e cada um com a relação `converted_to`.
 - [ ] Os metadados de imagem passam de um formato para o outro pelo mapeamento, com o EXIF e o perfil de cor inteiros quando o destino os guarda.
-- [ ] Um XLSX com abas ocultas vira uma pasta com um CSV por aba, inclusive as ocultas, com os valores sem perda.
+- [x] Um XLSX com abas ocultas vira uma pasta com um CSV por aba, inclusive as ocultas, com os valores sem perda.
 - [ ] Um PDF de 30 páginas vira uma pasta com 30 imagens a 300 dpi, em ordem.
