@@ -59,6 +59,7 @@ impl Format {
         match self {
             Self::Odt => vec![Self::Pdf, Self::Md, Self::Txt],
             Self::Jpeg => vec![Self::Png],
+            Self::Png => vec![Self::Jpeg],
             _ => Vec::new(),
         }
     }
@@ -113,6 +114,15 @@ pub fn is_ignored_name(name: &OsStr) -> bool {
 }
 
 impl Format {
+    /// The extension a derived file gets: the name in the index, except
+    /// for JPEG, which is `jpg`.
+    pub fn extension(self) -> &'static str {
+        match self {
+            Self::Jpeg => "jpg",
+            other => other.as_str(),
+        }
+    }
+
     /// The name stored in the index.
     pub fn as_str(self) -> &'static str {
         match self {
@@ -345,6 +355,17 @@ mod tests {
     #[test]
     fn jpg_converts_to_png() {
         assert!(Format::Jpeg.conversion_targets().contains(&Format::Png));
+    }
+
+    #[test]
+    fn jpeg_files_get_the_jpg_extension() {
+        assert_eq!(Format::Jpeg.extension(), "jpg");
+        assert_eq!(Format::Png.extension(), "png");
+    }
+
+    #[test]
+    fn png_converts_to_jpg() {
+        assert!(Format::Png.conversion_targets().contains(&Format::Jpeg));
     }
 
     #[test]

@@ -8,6 +8,7 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 
 - ODT documents convert to PDF, with the same PDF the Reader shows (an empty ODT becomes a blank page), and to MD and TXT, with images going to the `{name}.assets/` folder of the MD.
 - JPG images convert to PNG: the decoded pixels (the JPEG artifacts stay), the whole EXIF (location included), the XMP, the color profile, and the title, author and date as PNG text.
+- PNG images convert to JPG with the least loss the format allows: quality 100, no color subsampling, transparency over white, 16 bits per channel reduced to 8, the whole EXIF, the XMP, the color profile, and the title, author and date from the PNG text as EXIF fields.
 
 ## [0.6.1] - 2026-12-19
 

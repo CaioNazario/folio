@@ -6,7 +6,7 @@ mod header;
 mod metadata;
 mod png_text;
 
-pub(crate) use exif::{ExifTexts, read_texts};
+pub(crate) use exif::{ExifTexts, exif_date, read_texts};
 use exif::{oriented, read_exif};
 use header::read_size;
 pub(crate) use metadata::image_metadata;

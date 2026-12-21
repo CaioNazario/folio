@@ -68,7 +68,9 @@ impl Workspace {
     ) -> Result<std::path::PathBuf> {
         match (original.format, target) {
             (Format::Odt, Format::Pdf) => return self.publish_odt_pdf(original, bytes, control),
-            (Format::Jpeg, Format::Png) => return self.publish_jpeg_png(original, bytes, control),
+            (Format::Jpeg, Format::Png) | (Format::Png, Format::Jpeg) => {
+                return self.publish_image(original, bytes, target, control);
+            }
             _ => {}
         }
         let model = self.model_of(original, bytes, password, control)?;
@@ -127,7 +129,7 @@ impl Workspace {
 /// `Trabalho.docx`.
 fn derivative_name(original: &Document, target: Format) -> OsString {
     let name = Path::new(original.path.file_name());
-    name.with_extension(target.as_str()).into_os_string()
+    name.with_extension(target.extension()).into_os_string()
 }
 
 #[cfg(test)]

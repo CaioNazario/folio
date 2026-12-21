@@ -1,8 +1,13 @@
-//! Image writers: a JPEG becomes a PNG with its pixels and metadata (spec 08,
-//! "Metadados de imagem"). Bytes in, bytes out; the disk is never touched.
+//! Image writers: a JPEG becomes a PNG and a PNG becomes a JPEG, with the
+//! pixels and the metadata the target keeps (spec 08, "Metadados de
+//! imagem"). Bytes in, bytes out; the disk is never touched.
 
+mod density;
 mod jpeg_segments;
+mod png_to_jpeg;
 mod texts;
+
+pub(crate) use png_to_jpeg::png_to_jpeg;
 
 use std::borrow::Cow;
 
@@ -21,9 +26,9 @@ use crate::images::{read_texts, within_limit};
 pub(crate) enum ImageWriteError {
     /// The source cannot be decoded.
     Read(String),
-    /// The PNG cannot be encoded.
+    /// The target cannot be encoded.
     Write(String),
-    /// The decoder refused the size.
+    /// The image is too big to convert: the decoder or the target refused it.
     TooLarge,
 }
 
@@ -71,6 +76,11 @@ fn encode_png(
 /// profile goes only when its color space is the one of the PNG type.
 fn add_metadata<'a>(info: &mut png::Info<'a>, metadata: &'a JpegMetadata) {
     info.exif_metadata = metadata.exif.as_deref().map(Cow::Borrowed);
+    info.pixel_dims = metadata.density.map(|d| png::PixelDimensions {
+        xppu: d.x,
+        yppu: d.y,
+        unit: d.unit,
+    });
     if let Some(exif) = &metadata.exif {
         add_texts(info, &read_texts(exif));
     }

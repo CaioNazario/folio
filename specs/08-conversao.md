@@ -185,6 +185,7 @@ Os pares com imagem (3, 4 e 6) levam os metadados de um formato para o outro sem
 | EXIF inteiro | Segmento APP1 | Chunk `eXIf` | — (não tem onde guardar) |
 | Perfil de cor | Segmento ICC | Chunk `iCCP` | Perfil ICC da imagem |
 | XMP | Segmento APP1 (XMP) | `iTXt` `XML:com.adobe.xmp` | — |
+| Densidade | JFIF (ou EXIF `XResolution`, `YResolution` e `ResolutionUnit`, quando o JFIF não traz unidade) | `pHYs` (por metro) | Tamanho da página |
 
 O EXIF vai inteiro, inclusive a localização (GPS): o original já a tem, e a conversão não esconde nem acrescenta nada. A spec 13 continua sem ler nem mostrar a localização.
 
@@ -201,7 +202,7 @@ Grava os mesmos bytes que o Reader mostra (spec 16): o PDF composto pelo Typst a
 ### 3 · Imagem ↔ imagem
 
 - **JPG → PNG:** sem perda. Os pixels decodificados do JPEG vão para o PNG sem compressão com perda; os artefatos que o JPEG já tinha continuam. O arquivo fica maior. Um JPEG em CMYK vira RGB, porque o PNG não tem CMYK (perda do destino); o perfil ICC de CMYK fica de fora nesse caso. Também ficam de fora, por perda do destino, o perfil incompleto (os pedaços do ICC no JPEG não cobrem a sequência inteira) e o de espaço de cor que o PNG não aceita naquele tipo (só `RGB ` para RGB e `GRAY` para cinza), e o IPTC, que o PNG não tem onde guardar.
-- **PNG → JPG:** o JPEG sempre perde um pouco (perda do destino). Para reduzir ao mínimo: qualidade 100 e sem subamostragem de cor (4:4:4). A transparência é composta sobre **branco**. Um PNG de 16 bits por canal vira 8 bits, o máximo do JPEG.
+- **PNG → JPG:** o JPEG sempre perde um pouco (perda do destino). Para reduzir ao mínimo: qualidade 100 e sem subamostragem de cor (4:4:4). A transparência é composta sobre **branco**. Um PNG de 16 bits por canal vira 8 bits, o máximo do JPEG. Cinza (com ou sem alfa) vira JPEG cinza; paleta e RGB(A) viram RGB. O perfil ICC vai quando o espaço de cor bate com o do JPEG gerado (`RGB ` para RGB, `GRAY` para cinza). Um PNG com `eXIf` leva o EXIF intacto, byte a byte, e os chunks de texto não são fundidos nele; sem `eXIf`, título, autor e data dos textos geram um EXIF mínimo com esses três campos, e `Creation Time` só vira `DateTimeOriginal` no formato exato `AAAA-MM-DDTHH:MM:SS`. EXIF ou XMP que não cabe num segmento `APP1` (65533 bytes) fica de fora (perda do destino), e o XMP estendido também. O mesmo vale para um perfil ICC maior que o JPEG consegue guardar (255 segmentos `APP2`). Um lado acima de 65535 pixels não cabe num JPEG: `TooLarge`/`ImageTooLarge` (limite do destino), conferido antes de decodificar. A densidade passa nos dois sentidos (`pHYs` por metro ↔ JFIF em DPI, arredondada); uma razão de aspecto sem unidade passa como sem unidade.
 - **Orientação:** o EXIF vai inteiro, então a orientação continua nele e os pixels não são girados.
 - **Limites:** os da exibição (spec 13): 128 MiB e 100 megapixels, conferidos antes de decodificar; acima, `TooLarge` ou `ImageTooLarge`.
 
@@ -254,7 +255,7 @@ A detalhar antes de implementar. O XLSX guarda quase tudo que o ODS tem: fórmul
 7. O derivado abre no Reader (e entra nos recentes, spec 06), e o toast confirma: "{nome do derivado} criado · {nome do original} preservado".
 8. O derivado pode ser lido, movido, compartilhado e convertido de novo como qualquer outro.
 
-**Destino:** na 0.1.0, sempre o diretório do original (de um link simbólico, o diretório do link, spec 04), com o nome do original e a extensão nova: `Trabalho.pdf` → `Trabalho.docx`. Se o nome já existir, sufixo automático (`Trabalho (1).docx`, spec 01); nunca sobrescreve. Não há escolha de outro diretório.
+**Destino:** na 0.1.0, sempre o diretório do original (de um link simbólico, o diretório do link, spec 04), com o nome do original e a extensão nova: `Trabalho.pdf` → `Trabalho.docx`. O JPEG ganha a extensão `.jpg` (`Foto.png` → `Foto.jpg`). Se o nome já existir, sufixo automático (`Trabalho (1).docx`, spec 01); nunca sobrescreve. Não há escolha de outro diretório.
 
 **Falha:** o temporário é descartado, o original fica intacto, o usuário recebe a mensagem de erro e nenhuma relação é registrada. Temporários órfãos de uma conversão interrompida (app fechado, queda de energia) são removidos na próxima abertura do workspace (spec 01).
 

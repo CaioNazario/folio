@@ -9,7 +9,7 @@ mod pdf;
 mod txt;
 
 pub use docx::write_docx;
-pub(crate) use image::{ImageWriteError, jpeg_to_png};
+pub(crate) use image::{ImageWriteError, jpeg_to_png, png_to_jpeg};
 pub(crate) use md::model_tree;
 pub use md::{MdDocument, MdImage, write_md};
 pub(crate) use pdf::compose_odt_pdf;

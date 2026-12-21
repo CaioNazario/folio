@@ -1,4 +1,4 @@
-//! JPG → PNG: the decoded pixels and the metadata, published as they are
+//! JPG ↔ PNG: the decoded pixels and the metadata, published as they are
 //! (spec 08, "Metadados de imagem").
 
 use std::path::PathBuf;
@@ -9,34 +9,50 @@ use crate::documents::{Document, Format};
 use crate::images::{MAX_MEGAPIXELS, check_blob_limit};
 use crate::readers::ReadError;
 use crate::workspace::Workspace;
-use crate::writers::{ImageWriteError, jpeg_to_png};
+use crate::writers::{ImageWriteError, jpeg_to_png, png_to_jpeg};
 use crate::{Error, Result};
 
 impl Workspace {
-    /// Publishes the PNG of the JPEG `bytes` next to `original`. The pixel
-    /// limit is checked on the header before decoding (a header that cannot
-    /// be read passes, and the decoder's own limits then refuse an image
-    /// too big to allocate); the bytes are freed before the PNG is published.
-    pub(super) fn publish_jpeg_png(
+    /// Publishes the `target` image of the image `bytes` next to `original`;
+    /// only the pairs of spec 08 exist. The pixel limit is checked on the
+    /// header before decoding (a header that cannot be read passes, and the
+    /// decoder's own limits then refuse an image too big to allocate); the
+    /// bytes are freed before the derivative is published.
+    pub(super) fn publish_image(
         &self,
         original: &Document,
         bytes: Vec<u8>,
+        target: Format,
         control: &Control,
     ) -> Result<PathBuf> {
         if control.is_cancelled() {
             return Err(Error::ConversionCancelled(original.id));
         }
+        let convert = converter(original.format, target)
+            .ok_or(Error::ConversionUnavailable(original.id, target))?;
         check_blob_limit(&bytes)?;
-        let png = jpeg_to_png(&bytes).map_err(|e| image_error(original, e))?;
+        let converted = convert(&bytes).map_err(|e| image_error(original, e))?;
         drop(bytes);
         control.report(Stage::Writing, None);
         let full = original.path.resolve(self.root());
         let dir = full.parent().unwrap_or(self.root());
-        let name = derivative_name(original, Format::Png);
-        publish_bytes(self.tmp_dir(), dir, &name, &png, control)
+        let name = derivative_name(original, target);
+        publish_bytes(self.tmp_dir(), dir, &name, &converted, control)
             .map_err(|failure| failure.into_error(original.id))
     }
 }
+
+/// The writer of the image pair `source` → `target`; none outside the pairs.
+fn converter(source: Format, target: Format) -> Option<ImageWriter> {
+    match (source, target) {
+        (Format::Jpeg, Format::Png) => Some(jpeg_to_png),
+        (Format::Png, Format::Jpeg) => Some(png_to_jpeg),
+        _ => None,
+    }
+}
+
+/// A writer of one image format from the bytes of another.
+type ImageWriter = fn(&[u8]) -> std::result::Result<Vec<u8>, ImageWriteError>;
 
 /// The error of converting `original` that `failure` is.
 fn image_error(original: &Document, failure: ImageWriteError) -> Error {
@@ -126,5 +142,40 @@ mod tests {
 
         assert!(matches!(result, Err(Error::ConversionCancelled(got)) if got == id));
         assert!(!workspace.root().join("Foto.png").exists());
+    }
+
+    #[test]
+    fn converting_png_to_jpg_publishes_jpg_and_records_converted_to() {
+        let env = TestEnv::new();
+        let workspace = env.open_workspace();
+        let mut png = std::io::Cursor::new(Vec::new());
+        let pixels = image::RgbImage::from_pixel(16, 12, image::Rgb([9, 99, 199]));
+        pixels.write_to(&mut png, image::ImageFormat::Png).unwrap();
+        let id = indexed(&workspace, "Foto.png", png.get_ref());
+
+        let derivative = workspace.convert(id, Format::Jpeg, None).unwrap();
+
+        assert_eq!(derivative.path.display(), "Foto.jpg");
+        let written = fs::read(workspace.root().join("Foto.jpg")).unwrap();
+        assert_eq!(&written[..2], &[0xff, 0xd8]);
+        let link = workspace.converted_from(derivative.id).unwrap().unwrap();
+        let formats = (link.document.id, link.source_format, link.target_format);
+        assert_eq!(formats, (id, Format::Png, Format::Jpeg));
+    }
+
+    #[test]
+    fn image_conversion_outside_the_pairs_is_unavailable() {
+        let env = TestEnv::new();
+        let workspace = env.open_workspace();
+        let jpeg = real_jpeg(16, 12);
+        let path = write_doc(&workspace, "Foto.jpg", &jpeg);
+        let document = workspace.index_file(&path).unwrap().unwrap();
+
+        let result = workspace.publish_image(&document, jpeg, Format::Jpeg, &Control::silent());
+
+        assert!(matches!(
+            result,
+            Err(Error::ConversionUnavailable(id, Format::Jpeg)) if id == document.id
+        ));
     }
 }

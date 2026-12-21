@@ -130,3 +130,23 @@ test('a jpg image offers PNG in the Converter menu', async () => {
   await user.click(screen.getByRole('menuitem', { name: /PNG/ }))
   expect(calls).toContainEqual({ cmd: 'convert_document', args: { id: 'd-jpg', target: 'png', password: null } })
 })
+
+test('a png image offers JPG in the Converter menu', async () => {
+  const foto = { ...DERIVATIVE, id: 'd-png', name: 'Foto.png', format: 'png' as const }
+  const calls = mockCommands(
+    workspaceCommands({
+      convert_document: () => 1,
+      list_dir: () => ({ folders: [], documents: [foto] }),
+      open_document: () => ({ document: foto, folders: [], derived: false, conversionTargets: ['jpeg'], position: null, width: 16, height: 12 }),
+      get_document_bytes: () => new ArrayBuffer(0),
+    }),
+  )
+  const user = userEvent.setup()
+  render(<App preferences={DEFAULT_PREFERENCES} />)
+  const sidebar = within(await screen.findByRole('complementary', { name: pt.shell.sidebar }))
+  await user.click(await sidebar.findByRole('button', { name: 'Foto.png' }))
+  await user.click(await screen.findByRole('button', { name: pt.document.convert }))
+
+  await user.click(screen.getByRole('menuitem', { name: /JPG|JPEG/ }))
+  expect(calls).toContainEqual({ cmd: 'convert_document', args: { id: 'd-png', target: 'jpeg', password: null } })
+})

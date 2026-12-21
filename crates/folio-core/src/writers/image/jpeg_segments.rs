@@ -1,8 +1,11 @@
 //! The metadata segments of a JPEG: the EXIF of `APP1`, the ICC profile of
 //! `APP2`. Only the marker segments before the scan are walked.
 
+use super::density::{Density, from_exif, from_jfif};
+
 const SOS: u8 = 0xda;
 const EOI: u8 = 0xd9;
+const APP0: u8 = 0xe0;
 const APP1: u8 = 0xe1;
 const APP2: u8 = 0xe2;
 const EXIF_HEADER: &[u8] = b"Exif\0\0";
@@ -18,21 +21,32 @@ pub(super) struct JpegMetadata {
     pub xmp: Option<Vec<u8>>,
     /// The ICC profile, when its `APP2` chunks are complete and in order.
     pub icc: Option<Vec<u8>>,
+    /// The JFIF density, else the EXIF one, else the JFIF aspect ratio.
+    pub density: Option<Density>,
 }
 
 /// The metadata of the JPEG `bytes`; whatever cannot be walked is skipped.
 pub(super) fn read_metadata(bytes: &[u8]) -> JpegMetadata {
     let mut metadata = JpegMetadata::default();
     let mut icc_chunks = Vec::new();
+    let mut jfif = None;
     for (marker, payload) in segments(bytes) {
         match marker {
+            APP0 => jfif = jfif.or_else(|| from_jfif(payload)),
             APP1 => read_app1(&mut metadata, payload),
             APP2 => icc_chunks.extend(icc_chunk(payload)),
             _ => {}
         }
     }
     metadata.icc = join_icc(icc_chunks);
+    metadata.density = pick_density(jfif, metadata.exif.as_deref());
     metadata
+}
+
+/// The density with a unit (JFIF, then EXIF), else the JFIF aspect ratio.
+fn pick_density(jfif: Option<Density>, exif: Option<&[u8]>) -> Option<Density> {
+    let measured = jfif.filter(|density| density.unit == png::Unit::Meter);
+    measured.or_else(|| exif.and_then(from_exif)).or(jfif)
 }
 
 /// Takes the EXIF or the XMP of an `APP1` payload; the first of each wins.
@@ -80,7 +94,7 @@ fn join_icc(mut chunks: Vec<IccChunk>) -> Option<Vec<u8>> {
 }
 
 /// The `(marker, payload)` of each segment up to the scan.
-fn segments(bytes: &[u8]) -> Vec<(u8, &[u8])> {
+pub(super) fn segments(bytes: &[u8]) -> Vec<(u8, &[u8])> {
     let mut found = Vec::new();
     let mut at = 2;
     while let Some((marker, payload, next)) = segment_at(bytes, at) {

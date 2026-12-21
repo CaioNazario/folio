@@ -60,6 +60,13 @@ pub(crate) fn read_texts(tiff: &[u8]) -> ExifTexts {
     }
 }
 
+/// `2024-05-01T10:20:30` as the EXIF `2024:05:01 10:20:30`; `None` when it is
+/// not exactly that shape or not a real date and time.
+pub(crate) fn exif_date(iso: &str) -> Option<String> {
+    let exif = iso.replacen('T', " ", 1).replacen('-', ":", 2);
+    iso_date(&exif).map(|_| exif)
+}
+
 /// `2024:05:01 10:20:30` as `2024-05-01T10:20:30`; `None` when malformed.
 fn iso_date(text: &str) -> Option<String> {
     let shape = "dddd:dd:dd dd:dd:dd";
