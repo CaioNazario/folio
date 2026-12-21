@@ -210,10 +210,11 @@ Grava os mesmos bytes que o Reader mostra (spec 16): o PDF composto pelo Typst a
 
 Uma página do tamanho da imagem, com a imagem inteira e sem margem:
 
-- **Sem recompressão:** o JPEG entra no PDF como está (`DCTDecode`); o PNG entra sem perda.
-- **Tamanho da página:** pela densidade declarada (JFIF ou EXIF no JPEG, `pHYs` no PNG); sem densidade, 1 pixel = 1 ponto (72 dpi).
-- **Orientação:** aplicada pela página (página girada), sem reamostrar os pixels.
+- **Sem recompressão:** o JPEG entra no PDF como está (`DCTDecode`, os mesmos bytes do arquivo); o PNG entra sem perda, com a profundidade de bits (8 ou 16 por canal) e o perfil de cor que tem. Um JPEG com a varredura corrompida entra como está, sem erro: o PDF guarda os bytes e o leitor decide o que mostrar. No PDF, o JPEG não passa de 16384 px por lado (o limite do decodificador que lê o cabeçalho) e o PNG não pode ter chunk acima de 64 MiB; acima disso a conversão falha com `ImageTooLarge`, mesmo que a imagem caiba nos 100 megapixels. O perfil de cor entra até a versão 4.2 do ICC; um perfil mais novo fica de fora (o PDF sai sem perfil, com os pixels iguais).
+- **Tamanho da página:** pela densidade declarada (JFIF ou EXIF no JPEG, `pHYs` no PNG); sem densidade, 1 pixel = 1 ponto (72 dpi). Densidade inválida (zero, infinita ou que não cabe) vale como ausente. Densidade sem unidade (JFIF `units=0`, `pHYs` sem unidade) só dá a proporção do pixel: aplica-se a razão x:y ao 1 pixel = 1 ponto. Um lado acima de 14400 pontos (o limite de página do PDF) reduz a página inteira na mesma proporção; a imagem continua inteira, só a escala muda. Depois desse ajuste, nenhum lado fica abaixo de 3 pontos (o mínimo do PDF): o lado curto sobe a 3 pontos, e uma tira muito fina sai com a proporção levemente alterada. Os pontos saem da densidade declarada, sem arredondá-la (150 dpi em 300 × 150 px dá exatamente 144 × 72 pt).
+- **Orientação:** a página tem a largura e a altura da imagem já orientada (as orientações 5 a 8 trocam os lados) e a imagem é desenhada com a transformação de rotação ou espelhamento da orientação EXIF (do JPEG ou do `eXIf` do PNG), por matriz, sem reamostrar os pixels.
 - Metadados pelo mapeamento acima; o resto do EXIF se perde (o PDF não tem onde guardá-lo).
+- **Erros:** imagem que não decodifica (inclusive PNG truncado) falha com `ReadFailed`; acima dos limites, com `ImageTooLarge`.
 
 ### 5 · XLSX → CSV
 

@@ -15,6 +15,7 @@ use image::{ExtendedColorType, ImageEncoder};
 use png::{ColorType, DecodingError, Limits, Transformations};
 
 use exif_out::exif_from_texts;
+pub(super) use metadata::read_metadata as read_png_metadata;
 use metadata::{PngMetadata, read_metadata};
 use xmp_out::insert_xmp;
 
@@ -39,7 +40,7 @@ pub(crate) fn png_to_jpeg(bytes: &[u8]) -> Result<Vec<u8>, ImageWriteError> {
     let mut decoder = png::Decoder::new(Cursor::new(bytes));
     decoder.set_transformations(Transformations::EXPAND | Transformations::STRIP_16);
     decoder.set_limits(Limits { bytes: CHUNK_BYTES });
-    let mut reader = decoder.read_info().map_err(read_error)?;
+    let mut reader = decoder.read_info().map_err(png_read_error)?;
     let (width, height) = reader.info().size();
     check_size((width, height))?;
     let mut pixels = vec![
@@ -48,7 +49,7 @@ pub(crate) fn png_to_jpeg(bytes: &[u8]) -> Result<Vec<u8>, ImageWriteError> {
             .output_buffer_size()
             .ok_or(ImageWriteError::TooLarge)?
     ];
-    let frame = reader.next_frame(&mut pixels).map_err(read_error)?;
+    let frame = reader.next_frame(&mut pixels).map_err(png_read_error)?;
     pixels.truncate(frame.buffer_size());
     let _ = reader.finish();
     let metadata = read_metadata(reader.info());
@@ -76,7 +77,7 @@ fn check_size((width, height): (u32, u32)) -> Result<(), ImageWriteError> {
 }
 
 /// A decoding failure; the decoder's own limits mean the image is too big.
-fn read_error(error: DecodingError) -> ImageWriteError {
+pub(super) fn png_read_error(error: DecodingError) -> ImageWriteError {
     match error {
         DecodingError::LimitsExceeded => ImageWriteError::TooLarge,
         other => ImageWriteError::Read(other.to_string()),

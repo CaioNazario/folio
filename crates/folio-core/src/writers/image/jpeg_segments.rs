@@ -13,7 +13,7 @@ const XMP_HEADER: &[u8] = b"http://ns.adobe.com/xap/1.0/\0";
 const ICC_HEADER: &[u8] = b"ICC_PROFILE\0";
 
 /// What a JPEG carries besides its pixels.
-#[derive(Debug, Default, PartialEq, Eq)]
+#[derive(Debug, Default, PartialEq)]
 pub(super) struct JpegMetadata {
     /// The TIFF structure inside `APP1`, as it is in the file.
     pub exif: Option<Vec<u8>>,

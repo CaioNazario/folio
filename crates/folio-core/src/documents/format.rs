@@ -58,8 +58,8 @@ impl Format {
         }
         match self {
             Self::Odt => vec![Self::Pdf, Self::Md, Self::Txt],
-            Self::Jpeg => vec![Self::Png],
-            Self::Png => vec![Self::Jpeg],
+            Self::Jpeg => vec![Self::Png, Self::Pdf],
+            Self::Png => vec![Self::Jpeg, Self::Pdf],
             _ => Vec::new(),
         }
     }
@@ -355,6 +355,12 @@ mod tests {
     #[test]
     fn jpg_converts_to_png() {
         assert!(Format::Jpeg.conversion_targets().contains(&Format::Png));
+    }
+
+    #[test]
+    fn images_convert_to_pdf() {
+        assert!(Format::Jpeg.conversion_targets().contains(&Format::Pdf));
+        assert!(Format::Png.conversion_targets().contains(&Format::Pdf));
     }
 
     #[test]

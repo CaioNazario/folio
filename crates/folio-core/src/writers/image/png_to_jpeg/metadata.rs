@@ -5,7 +5,7 @@ use crate::images::{ExifTexts, exif_date};
 
 /// What a PNG carries besides its pixels.
 #[derive(Debug, Default)]
-pub(super) struct PngMetadata {
+pub(in crate::writers::image) struct PngMetadata {
     pub exif: Option<Vec<u8>>,
     pub icc: Option<Vec<u8>>,
     pub texts: ExifTexts,
@@ -14,7 +14,7 @@ pub(super) struct PngMetadata {
 }
 
 /// The metadata of the PNG whose `info` the decoder has read to the end.
-pub(super) fn read_metadata(info: &png::Info) -> PngMetadata {
+pub(in crate::writers::image) fn read_metadata(info: &png::Info) -> PngMetadata {
     PngMetadata {
         exif: info.exif_metadata.as_ref().map(|e| e.to_vec()),
         icc: info.icc_profile.as_ref().map(|p| p.to_vec()),

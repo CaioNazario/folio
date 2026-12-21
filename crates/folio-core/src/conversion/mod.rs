@@ -68,7 +68,7 @@ impl Workspace {
     ) -> Result<std::path::PathBuf> {
         match (original.format, target) {
             (Format::Odt, Format::Pdf) => return self.publish_odt_pdf(original, bytes, control),
-            (Format::Jpeg, Format::Png) | (Format::Png, Format::Jpeg) => {
+            (Format::Jpeg | Format::Png, _) => {
                 return self.publish_image(original, bytes, target, control);
             }
             _ => {}

@@ -4,8 +4,12 @@
 
 #[cfg(test)]
 pub(crate) mod drawn;
+mod image;
+#[cfg(test)]
+mod image_probe;
 mod inputs;
 mod odt;
+pub(crate) use image::{jpeg_to_pdf, png_to_pdf};
 pub(crate) use odt::compose_odt_pdf;
 #[cfg(test)]
 mod test_png;

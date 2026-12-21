@@ -1,5 +1,6 @@
 //! JPG ↔ PNG: the decoded pixels and the metadata, published as they are
-//! (spec 08, "Metadados de imagem").
+//! (spec 08, "Metadados de imagem"); and JPG, PNG → PDF: one page with the
+//! image as it is (spec 08, "Imagem → PDF").
 
 use std::path::PathBuf;
 
@@ -9,7 +10,7 @@ use crate::documents::{Document, Format};
 use crate::images::{MAX_MEGAPIXELS, check_blob_limit};
 use crate::readers::ReadError;
 use crate::workspace::Workspace;
-use crate::writers::{ImageWriteError, jpeg_to_png, png_to_jpeg};
+use crate::writers::{ImageWriteError, jpeg_to_pdf, jpeg_to_png, png_to_jpeg, png_to_pdf};
 use crate::{Error, Result};
 
 impl Workspace {
@@ -31,8 +32,7 @@ impl Workspace {
         let convert = converter(original.format, target)
             .ok_or(Error::ConversionUnavailable(original.id, target))?;
         check_blob_limit(&bytes)?;
-        let converted = convert(&bytes).map_err(|e| image_error(original, e))?;
-        drop(bytes);
+        let converted = convert(bytes).map_err(|e| image_error(original, e))?;
         control.report(Stage::Writing, None);
         let full = original.path.resolve(self.root());
         let dir = full.parent().unwrap_or(self.root());
@@ -45,14 +45,16 @@ impl Workspace {
 /// The writer of the image pair `source` → `target`; none outside the pairs.
 fn converter(source: Format, target: Format) -> Option<ImageWriter> {
     match (source, target) {
-        (Format::Jpeg, Format::Png) => Some(jpeg_to_png),
-        (Format::Png, Format::Jpeg) => Some(png_to_jpeg),
+        (Format::Jpeg, Format::Png) => Some(|bytes| jpeg_to_png(&bytes)),
+        (Format::Png, Format::Jpeg) => Some(|bytes| png_to_jpeg(&bytes)),
+        (Format::Jpeg, Format::Pdf) => Some(jpeg_to_pdf),
+        (Format::Png, Format::Pdf) => Some(png_to_pdf),
         _ => None,
     }
 }
 
 /// A writer of one image format from the bytes of another.
-type ImageWriter = fn(&[u8]) -> std::result::Result<Vec<u8>, ImageWriteError>;
+type ImageWriter = fn(Vec<u8>) -> std::result::Result<Vec<u8>, ImageWriteError>;
 
 /// The error of converting `original` that `failure` is.
 fn image_error(original: &Document, failure: ImageWriteError) -> Error {
@@ -128,6 +130,22 @@ mod tests {
         let link = workspace.converted_from(derivative.id).unwrap().unwrap();
         let formats = (link.document.id, link.source_format, link.target_format);
         assert_eq!(formats, (id, Format::Jpeg, Format::Png));
+    }
+
+    #[test]
+    fn converting_jpg_to_pdf_publishes_pdf_and_records_converted_to() {
+        let env = TestEnv::new();
+        let workspace = env.open_workspace();
+        let id = indexed(&workspace, "Foto.jpg", &real_jpeg(16, 12));
+
+        let derivative = workspace.convert(id, Format::Pdf, None).unwrap();
+
+        assert_eq!(derivative.path.display(), "Foto.pdf");
+        let written = fs::read(workspace.root().join("Foto.pdf")).unwrap();
+        assert_eq!(&written[..5], b"%PDF-");
+        let link = workspace.converted_from(derivative.id).unwrap().unwrap();
+        let formats = (link.document.id, link.source_format, link.target_format);
+        assert_eq!(formats, (id, Format::Jpeg, Format::Pdf));
     }
 
     #[test]

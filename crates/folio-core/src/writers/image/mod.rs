@@ -3,10 +3,12 @@
 //! imagem"). Bytes in, bytes out; the disk is never touched.
 
 mod density;
+mod facts;
 mod jpeg_segments;
 mod png_to_jpeg;
 mod texts;
 
+pub(crate) use facts::{ImageFacts, image_facts};
 pub(crate) use png_to_jpeg::png_to_jpeg;
 
 use std::borrow::Cow;
@@ -98,7 +100,7 @@ fn add_metadata<'a>(info: &mut png::Info<'a>, metadata: &'a JpegMetadata) {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
     use crate::images::test_images::{Exif, app1, real_jpeg, tiff};
     use image::{ImageFormat, RgbImage};
@@ -111,7 +113,7 @@ mod tests {
     }
 
     /// `jpeg` with the `segments` right after the SOI marker.
-    pub(super) fn with_segments(jpeg: &[u8], segments: &[Vec<u8>]) -> Vec<u8> {
+    pub(crate) fn with_segments(jpeg: &[u8], segments: &[Vec<u8>]) -> Vec<u8> {
         let mut out = jpeg[..2].to_vec();
         segments.iter().for_each(|s| out.extend_from_slice(s));
         out.extend_from_slice(&jpeg[2..]);
@@ -140,14 +142,14 @@ mod tests {
     }
 
     /// A profile header declaring `space`, padded to `len` bytes.
-    pub(super) fn icc_profile(space: &[u8; 4], len: usize) -> Vec<u8> {
+    pub(crate) fn icc_profile(space: &[u8; 4], len: usize) -> Vec<u8> {
         let mut profile = (0..len).map(|i| (i % 251) as u8).collect::<Vec<_>>();
         profile[16..20].copy_from_slice(space);
         profile
     }
 
     /// The `APP2` segments carrying `profile`, split in two.
-    pub(super) fn icc_segments(profile: &[u8]) -> Vec<Vec<u8>> {
+    pub(crate) fn icc_segments(profile: &[u8]) -> Vec<Vec<u8>> {
         let (first, second) = profile.split_at(profile.len() / 2);
         [first, second]
             .iter()

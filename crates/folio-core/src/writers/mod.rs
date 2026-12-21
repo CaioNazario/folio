@@ -9,13 +9,13 @@ mod pdf;
 mod txt;
 
 pub use docx::write_docx;
-pub(crate) use image::{ImageWriteError, jpeg_to_png, png_to_jpeg};
+pub(crate) use image::{ImageFacts, ImageWriteError, image_facts, jpeg_to_png, png_to_jpeg};
 pub(crate) use md::model_tree;
 pub use md::{MdDocument, MdImage, write_md};
-pub(crate) use pdf::compose_odt_pdf;
 #[cfg(test)]
 pub(crate) use pdf::drawn::drawn as pdf_drawn;
 pub use pdf::write_pdf;
+pub(crate) use pdf::{compose_odt_pdf, jpeg_to_pdf, png_to_pdf};
 pub use txt::write_txt;
 
 /// The file name extension of an image of type `mime`, for the files a

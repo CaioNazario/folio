@@ -8,11 +8,14 @@ use png::{PixelDimensions, Unit};
 
 /// A density as the PNG keeps it: pixels per meter, or an aspect ratio when
 /// the unit is unspecified.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq)]
 pub(super) struct Density {
     pub x: u32,
     pub y: u32,
     pub unit: Unit,
+    /// The pixels per inch as the file declares them, before they were
+    /// rounded to whole pixels per meter; the PDF page size uses them.
+    pub inch: Option<(f64, f64)>,
 }
 
 const INCH_IN_METERS: f64 = 0.0254;
@@ -51,6 +54,7 @@ pub(super) fn from_jfif(payload: &[u8]) -> Option<Density> {
             x,
             y,
             unit: Unit::Unspecified,
+            inch: None,
         }),
     }
 }
@@ -66,15 +70,26 @@ pub(super) fn from_exif(tiff: &[u8]) -> Option<Density> {
     let unit = exif.get_field(Tag::ResolutionUnit, In::PRIMARY);
     match unit.and_then(|field| field.value.get_uint(0)) {
         None | Some(2) => per_inch(x, y),
-        Some(3) => per_meter((x * 100.0).round() as u32, (y * 100.0).round() as u32),
+        Some(3) => per_meter(meters(x * 100.0)?, meters(y * 100.0)?),
         _ => None,
     }
 }
 
 /// A density of `x` by `y` pixels per inch.
 fn per_inch(x: f64, y: f64) -> Option<Density> {
-    let meter = |dpi: f64| (dpi / INCH_IN_METERS).round() as u32;
-    per_meter(meter(x), meter(y))
+    let rounded = per_meter(meters(x / INCH_IN_METERS)?, meters(y / INCH_IN_METERS)?)?;
+    Some(Density {
+        inch: Some((x, y)),
+        ..rounded
+    })
+}
+
+/// `value` rounded to whole pixels per meter; none when it is not a finite
+/// number that fits (an EXIF resolution of 1/0 is infinite).
+fn meters(value: f64) -> Option<u32> {
+    let rounded = value.round();
+    let fits = rounded.is_finite() && rounded <= f64::from(u32::MAX);
+    fits.then_some(rounded as u32)
 }
 
 /// A density of `x` by `y` pixels per meter; none when an axis is 0.
@@ -83,6 +98,7 @@ fn per_meter(x: u32, y: u32) -> Option<Density> {
         x,
         y,
         unit: Unit::Meter,
+        inch: None,
     })
 }
 
