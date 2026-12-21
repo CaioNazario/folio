@@ -67,7 +67,7 @@ Cada camada tem uma única responsabilidade e uma única fonte de verdade.
 | 05 | [indexacao](05-indexacao.md) | Reconciliação, escaneamento em segundo plano, hash, reconexão, ausentes por 30 dias, reindexação | S5, S6 |
 | 06 | [busca-favoritos-recentes](06-busca-favoritos-recentes.md) | Busca por nome normalizado, filtros, favoritos, recentes, continuar de onde parou | — |
 | 07 | [reader](07-reader.md) | Exibição por formato, posição, links, imagens do MD, estados do palco, Propriedades, atalhos, CSP, modelo de documento, leitores, metadados | S1, S2, S4 |
-| 08 | [conversao](08-conversao.md) | Escritores, as 12 conversões, fluxo atômico, fila com progresso e cancelamento, imagens, critério mínimo de qualidade | S3 |
+| 08 | [conversao](08-conversao.md) | Princípio de preservar os dados, escritores, as 12 conversões, pares dos formatos novos, saída em pasta, fluxo atômico, fila com progresso e cancelamento, imagens, critério mínimo de qualidade | S3, S13 |
 | 09 | [entrada](09-entrada.md) | Entrada (Downloads, watcher, downloads em andamento, mover para projeto) e importação (seletor, arrastar, copiar) | — |
 | 10 | [compartilhamento](10-compartilhamento.md) | Mostrar na pasta, arrastar para fora, copiar arquivo, menu de contexto | S8, S9 |
 | 11 | [lixeira](11-lixeira.md) | Lixeira do Folio em `.folio/trash/`: excluir, restaurar, apagar de vez depois de 30 dias, esvaziar | — |
@@ -106,6 +106,7 @@ Cada spike fica no topo da spec que ele bloqueia e se resolve antes da parte que
 | S10 | Armazenamento compartilhado do Android: rename sem substituir e permissões em `Documents/`, plugin Kotlin do app | 03 |
 | S11 | EPUB no WebKitGTK: capítulo numa shadow root com o CSS e as fontes do livro, paginação por colunas CSS, fixed-layout escalado | 14 |
 | S12 | Fidelidade, tempo de abertura e memória do ODT paginado com Typst e pdf.js no Linux e no Android | 16 |
+| S13 | Renderizador de páginas de PDF em Rust puro, para a conversão PDF → imagens | 08 |
 
 ## Fora do escopo da 0.1.0
 

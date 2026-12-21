@@ -4,7 +4,7 @@ O documento de texto do OpenDocument (LibreOffice Writer, Google Docs, OnlyOffic
 
 **Situação atual:** reconhecimento, modelo semântico, exibição paginada (Typst e pdf.js, no Reader e na Entrada) e "Abrir com" já implementados; a exibição como HTML do ODT foi retirada. Pendente: o aceite final do B2-10, com a comparação visual e as medições na integração final, no Linux e no Android. O S12 tem medições no Linux e no Android.
 
-Só leitura: a conversão de ODT fica para depois; o menu Converter não aparece para este formato.
+O ODT nunca é gravado. Ele converte pelos pares da spec 08 (hoje: PDF), e o menu Converter oferece só esses destinos.
 
 ## S12 · Fidelidade e memória da exibição paginada
 
@@ -204,7 +204,7 @@ A ordem abaixo é sequencial. Cada tarefa preserva os comportamentos já coberto
 - [ ] Os metadados do `meta.xml` e as páginas chegam ao cache conforme "Metadados".
 - [ ] A amostra S12 resulta em quatro páginas A4 com margens de 2 cm, uma logo em cada cabeçalho, linha, alinhamentos, tabulações e espaçamentos conferidos contra a referência.
 - [ ] A ausência de marcas de paginação e uma marca obsoleta não provocam cortes, duplicações ou páginas vazias. Uma quebra no meio de um item preserva o número e o texto.
-- [ ] Reader e Entrada usam o pdf.js em memória, com seleção, cópia, links, zoom, tela cheia, estados de erro e vazio. O arquivo continua ODT, sem menu Converter, gravação no original ou PDF no disco.
+- [ ] Reader e Entrada usam o pdf.js em memória, com seleção, cópia, links, zoom, tela cheia, estados de erro e vazio. O arquivo continua ODT, sem gravação no original nem PDF no disco; o menu Converter oferece só os destinos da spec 08 (hoje: PDF).
 - [ ] Posições antigas em 0, fração intermediária e 1 são restauradas. Uma página nova é salva e restaurada, inclusive a primeira e páginas além do novo fim.
 - [ ] No Linux e no Android, a leitura offline e a troca rápida de documentos atendem aos limites definidos no S12. Abertura, fechamento e reabertura não acumulam sessões ou resultados obsoletos.
 - [ ] O Folio aparece no "Abrir com" do Android e do desktop para `.odt`.

@@ -4,6 +4,10 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 
 ## [Unreleased]
 
+### Added
+
+- ODT documents convert to PDF, with the same PDF the Reader shows; an empty ODT becomes a blank page.
+
 ## [0.6.1] - 2026-12-19
 
 ### Changed

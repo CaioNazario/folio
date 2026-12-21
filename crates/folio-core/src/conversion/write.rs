@@ -50,10 +50,21 @@ pub fn publish_derivative(
         return publish_md(tmp_dir, dest_dir, name, model, control);
     }
     let bytes = written_bytes(model, target)?;
+    publish_bytes(tmp_dir, dest_dir, name, &bytes, control)
+}
+
+/// Publishes `bytes` as `dest_dir/name`, unless `control` was cancelled.
+pub fn publish_bytes(
+    tmp_dir: &Path,
+    dest_dir: &Path,
+    name: &OsStr,
+    bytes: &[u8],
+    control: &Control,
+) -> std::result::Result<PathBuf, WriteFailure> {
     if control.is_cancelled() {
         return Err(WriteFailure::Cancelled);
     }
-    publish(tmp_dir, dest_dir, name, &bytes).map_err(WriteFailure::Publish)
+    publish(tmp_dir, dest_dir, name, bytes).map_err(WriteFailure::Publish)
 }
 
 /// `model` written in `target`, one of the formats written as a single file.

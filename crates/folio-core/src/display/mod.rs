@@ -14,7 +14,7 @@ mod text;
 mod view;
 mod workspace;
 
-pub(crate) use bytes::reader_bytes;
+pub(crate) use bytes::{reader_bytes, refuse_protected_odt};
 pub(crate) use image_files::{
     DOCUMENT_IMAGES_LIMIT, IMAGE_LIMIT, ImageResolver, outside_workspace_image,
 };

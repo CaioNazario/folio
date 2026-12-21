@@ -34,7 +34,7 @@ impl Workspace {
 
 /// A protected ODT is not read: `office-crypto` decrypts the Office
 /// container, not the ODF one.
-fn refuse_protected_odt(doc: &Document) -> Result<()> {
+pub(crate) fn refuse_protected_odt(doc: &Document) -> Result<()> {
     if doc.protected {
         return Err(Error::UnsupportedProtection(doc.id));
     }

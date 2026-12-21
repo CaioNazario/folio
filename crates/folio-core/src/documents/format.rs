@@ -48,6 +48,20 @@ impl Format {
     /// The formats that convert to one another (spec 08).
     pub const CONVERTIBLE: [Self; 4] = [Self::Pdf, Self::Docx, Self::Md, Self::Txt];
 
+    /// The formats this one converts to: the fixed table of pairs (spec 08).
+    pub fn conversion_targets(self) -> Vec<Self> {
+        if Self::CONVERTIBLE.contains(&self) {
+            return Self::CONVERTIBLE
+                .into_iter()
+                .filter(|format| *format != self)
+                .collect();
+        }
+        match self {
+            Self::Odt => vec![Self::Pdf],
+            _ => Vec::new(),
+        }
+    }
+
     /// The format of a file named `name`, by extension and ignoring case;
     /// `None` when it is not a document.
     pub fn from_name(name: &OsStr) -> Option<Self> {
@@ -314,6 +328,33 @@ mod tests {
                 .query_row("SELECT ?1", [format], |row| row.get(0))
                 .unwrap();
             assert_eq!(back, format);
+        }
+    }
+
+    #[test]
+    fn text_formats_still_convert_to_one_another() {
+        for source in Format::CONVERTIBLE {
+            let targets = source.conversion_targets();
+            for target in Format::CONVERTIBLE {
+                assert_eq!(targets.contains(&target), target != source);
+            }
+        }
+    }
+
+    #[test]
+    fn odt_converts_to_pdf() {
+        assert!(Format::Odt.conversion_targets().contains(&Format::Pdf));
+    }
+
+    #[test]
+    fn odt_does_not_convert_to_docx() {
+        assert!(!Format::Odt.conversion_targets().contains(&Format::Docx));
+    }
+
+    #[test]
+    fn formats_without_pairs_have_no_targets() {
+        for format in [Format::Csv, Format::Epub, Format::Rtf] {
+            assert_eq!(format.conversion_targets(), Vec::<Format>::new());
         }
     }
 

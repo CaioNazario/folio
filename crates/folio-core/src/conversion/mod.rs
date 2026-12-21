@@ -3,6 +3,7 @@
 
 mod control;
 mod md_assets;
+mod odt;
 mod queue;
 mod read;
 mod write;
@@ -12,7 +13,7 @@ use std::path::Path;
 
 use uuid::Uuid;
 
-use crate::display::ImageResolver;
+use crate::display::{ImageResolver, refuse_protected_odt};
 use crate::documents::{Document, Format};
 use crate::model::DocumentModel;
 use crate::paths::RelativePath;
@@ -41,9 +42,9 @@ impl Workspace {
         password: Option<&str>,
         control: &Control,
     ) -> Result<Document> {
-        let (original, model) = self.model_of(id, target, password, control)?;
-        control.report(Stage::Writing, None);
-        let published = self.publish(&original, target, &model, control)?;
+        let (original, bytes) = self.read_original(id, target, MAX_DOCUMENT_BYTES)?;
+        control.report(Stage::Reading, None);
+        let published = self.written(&original, bytes, target, password, control)?;
         let path = RelativePath::from_absolute(self.root(), &published)?;
         // The name keeps the original's stem, so it is always a document.
         let derivative = self.index_file(&path)?.expect("a derivative is a document");
@@ -53,34 +54,50 @@ impl Workspace {
         Ok(derivative)
     }
 
-    /// The original `id` and its model. The original's bytes are freed
-    /// here, before the derivative is written: a large PDF would otherwise
-    /// stay in memory next to the model and the writer's output.
-    fn model_of(
+    /// Converts the original's `bytes` and publishes the derivative. The
+    /// bytes are freed before the derivative is written: a large PDF would
+    /// otherwise stay in memory next to the model and the writer's output.
+    fn written(
         &self,
-        id: Uuid,
+        original: &Document,
+        bytes: Vec<u8>,
         target: Format,
         password: Option<&str>,
         control: &Control,
-    ) -> Result<(Document, DocumentModel)> {
-        let (original, bytes) = self.read_original(id, target, MAX_DOCUMENT_BYTES)?;
-        control.report(Stage::Reading, None);
+    ) -> Result<std::path::PathBuf> {
+        if (original.format, target) == (Format::Odt, Format::Pdf) {
+            return self.publish_odt_pdf(original, bytes, control);
+        }
+        let model = self.model_of(original, bytes, password, control)?;
+        control.report(Stage::Writing, None);
+        self.publish(original, target, &model, control)
+    }
+
+    /// The model of the original, read from its `bytes`.
+    fn model_of(
+        &self,
+        original: &Document,
+        bytes: Vec<u8>,
+        password: Option<&str>,
+        control: &Control,
+    ) -> Result<DocumentModel> {
         let mut images = ImageResolver::new(self, &original.path);
         let model = read_model(original.format, &bytes, password, control, &mut |url| {
             images.lookup(url)
         })
-        .map_err(|e| Error::read(id, e))?;
-        drop(images);
-        Ok((original, model))
+        .map_err(|e| Error::read(original.id, e))?;
+        Ok(model)
     }
 
     /// The original `id` and its bytes, once it is known to convert to
     /// `target`.
     fn read_original(&self, id: Uuid, target: Format, limit: u64) -> Result<(Document, Vec<u8>)> {
         let (original, file, full) = self.open_valid(id)?;
-        let convertible = [original.format, target].map(|f| Format::CONVERTIBLE.contains(&f));
-        if original.format == target || convertible.contains(&false) {
+        if !original.format.conversion_targets().contains(&target) {
             return Err(Error::ConversionUnavailable(id, target));
+        }
+        if original.format == Format::Odt {
+            refuse_protected_odt(&original)?;
         }
         let bytes = read_capped(file, &full, limit)?;
         Ok((original, bytes))

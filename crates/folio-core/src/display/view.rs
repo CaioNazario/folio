@@ -6,6 +6,7 @@ use serde::Serialize;
 use ts_rs::TS;
 use uuid::Uuid;
 
+use super::bytes::refuse_protected_odt;
 use crate::Result;
 use crate::documents::{Document, Format};
 use crate::images::displayed_size;
@@ -61,17 +62,16 @@ impl Workspace {
     }
 }
 
-/// The convertible formats convert to one another (spec 08, the 12
-/// conversions); an invalid document cannot be read, so it converts to none,
-/// and the other formats are neither sources nor targets.
+/// The formats the document converts to (spec 08); an invalid document
+/// cannot be read, so it converts to none.
 fn conversion_targets(document: &Document) -> Vec<Format> {
-    if !document.valid || !Format::CONVERTIBLE.contains(&document.format) {
+    if !document.valid {
         return Vec::new();
     }
-    let others = Format::CONVERTIBLE
-        .into_iter()
-        .filter(|format| *format != document.format);
-    others.collect()
+    if document.format == Format::Odt && refuse_protected_odt(document).is_err() {
+        return Vec::new();
+    }
+    document.format.conversion_targets()
 }
 
 /// The names of the directories above `path`, outermost first.
@@ -91,6 +91,7 @@ mod tests {
     use crate::Error;
     use crate::documents::test_docs::write_doc;
     use crate::images::test_images::{Exif, jpeg, png, png_declaring};
+    use crate::readers::test_odt::protected_odt;
     use crate::workspace::test_env::TestEnv;
 
     fn indexed(workspace: &Workspace, path: &str, content: &[u8]) -> Uuid {
@@ -176,18 +177,13 @@ mod tests {
     }
 
     #[test]
-    fn document_view_of_new_formats_offers_no_conversion() {
+    fn protected_odt_offers_no_conversion() {
         let env = TestEnv::new();
         let workspace = env.open_workspace();
-        let png = b"\x89PNG\r\n\x1a\n";
-        let csv = indexed(&workspace, "Dados.csv", b"a,b\n1,2\n");
-        let jpeg = indexed(&workspace, "Foto.jpg", b"\xff\xd8\xff\xe0");
-        let png = indexed(&workspace, "Logo.png", png);
 
-        let targets =
-            [csv, jpeg, png].map(|id| workspace.document_view(id).unwrap().conversion_targets);
+        let view = view_of(&workspace, "Secreto.odt", &protected_odt()).unwrap();
 
-        assert_eq!(targets, [[], [], []]);
+        assert_eq!(view.conversion_targets, []);
     }
 
     fn view_of(workspace: &Workspace, name: &str, content: &[u8]) -> Result<DocumentView> {

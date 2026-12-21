@@ -1,6 +1,15 @@
 # 08 · Conversão
 
-A conversão gera um **novo arquivo** no filesystem e nunca altera o original. Formatos da 0.1.0: PDF, TXT, MD e DOCX, em qualquer direção (12 conversões).
+A conversão gera um **novo arquivo** (ou uma pasta nova, ver "Saída em pasta") no filesystem e nunca altera o original. Na 0.1.0: PDF, TXT, MD e DOCX, em qualquer direção (12 conversões). Depois, os pares dos formatos novos (ver "Pares dos formatos novos"), sem N:N.
+
+## Princípio: preservar os dados
+
+A conversão preserva tudo o que o formato de destino consegue representar, com o mínimo de alteração e de perda de qualidade. O ideal é zero perda. Há dois tipos de perda:
+
+1. **Do destino:** o formato de destino não tem onde guardar a informação (o CSV não tem fórmula, a imagem não tem texto selecionável). É inevitável quando o usuário escolhe um destino mais pobre; a conversão só a reduz ao mínimo.
+2. **Do conversor:** o destino guardaria a informação, mas a conversão a descarta. **Não é aceita** num par novo: um par que só sairia com perda desse tipo não entra até ser feito sem ela.
+
+Cada par lista o que se perde e por quê. As 12 conversões da 0.1.0 são anteriores ao princípio e ficam como estão: as que saem do PDF, por exemplo, só têm a estrutura que o leitor deduz (spec 07).
 
 ## Spikes
 
@@ -36,6 +45,14 @@ Resolver antes de implementar a parte que cada spike bloqueia. O resultado vai p
 4. **Escape:** `#`, `$`, `*`, `_`, `@`, `<` e `[` saem literais (conferido com `pdftotext`). O texto do documento nunca entra no código Typst: o modelo vai para o template como dados, em `sys.inputs` (ver "Escritores").
 5. **Android:** compila para `aarch64-linux-android` (29/11/2026). Num Redmi 12 (Android 15), com o build de debug, um MD curto virou PDF em segundos e o PDF abriu no leitor. Falta medir tempo e memória no build de release, com o corpus do Linux.
 
+### S13 · Renderizador de páginas de PDF
+
+Bloqueia o par 6 (PDF → imagens). Precisa responder:
+
+1. Qual renderizador em Rust puro, de preferência da família `hayro` que o leitor já usa, rasteriza páginas com fidelidade (texto, vetores, imagens, transparência) num corpus de PDFs reais.
+2. Tempo e memória por página a 300 dpi, no Linux e no Android.
+3. Licença compatível no `cargo deny check`.
+
 ## Arquitetura
 
 Toda conversão é um leitor (spec 07) seguido de um escritor, ligados pelo modelo de documento:
@@ -46,7 +63,7 @@ origem ─▶ leitor do formato de origem ─▶ modelo de documento ─▶ escr
 
 O leitor de DOCX recusa como inválido o pacote cujo XML passa de 256 níveis de aninhamento (spec 07, DOCX), também na conversão.
 
-Com 4 leitores e 4 escritores, as 12 conversões saem das combinações. Melhorar um leitor melhora todas as conversões que saem daquele formato. É a mesma arquitetura do Pandoc, reproduzida em Rust com bibliotecas embarcáveis.
+Com 4 leitores e 4 escritores, as 12 conversões da 0.1.0 saem das combinações. Melhorar um leitor melhora todas as conversões que saem daquele formato. É a mesma arquitetura do Pandoc, reproduzida em Rust com bibliotecas embarcáveis.
 
 A conversão reconstrói o documento: preserva texto, ordem e estrutura (títulos, listas, ênfase, tabelas, imagens, conforme o leitor de origem reconhece), mas não a aparência exata da origem: posições, colunas, espaçamento, alinhamento, cor e a fonte de cada trecho se perdem. Do PDF para o DOCX, a tipografia do documento (fonte e tamanho do corpo e de cada nível de título) é preservada.
 
@@ -129,6 +146,100 @@ A conversão reconstrói o documento: preserva texto, ordem e estrutura (título
 
 A dificuldade vem quase toda do leitor. Sair de PDF é difícil porque o leitor de PDF deduz a estrutura (spec 07). Gerar PDF deixou de ser o gargalo com o Typst: DOCX → PDF e MD → PDF passam a ser médias.
 
+## Pares dos formatos novos
+
+Os formatos que entraram depois da 0.1.0 (specs 12, 13 e 16) não passam pelo modelo de documento: planilha é célula, imagem é pixel, e o ODT tem layout que o modelo não guarda. Cada par tem o próprio caminho, e só existem os pares desta tabela, sem combinações. Um par só aparece no menu Converter depois de implementado.
+
+| # | Origem → destino | Caminho | Perda (só do destino) |
+|---|---|---|---|
+| 1 | ODT → PDF | O PDF que o Reader já compõe (spec 16) | A fonte que não está instalada é substituída (spec 16) |
+| 2 | ODT → MD, ODT → TXT | `read_odt` (modelo de documento) + escritores de MD e TXT | Layout: fontes, cores, recuos, posição das imagens |
+| 3 | JPG → PNG, PNG → JPG | `image` | Ver "Imagem ↔ imagem" |
+| 4 | JPG → PDF, PNG → PDF | Typst, uma página com a imagem | EXIF fora do mapeamento de metadados |
+| 5 | XLSX → CSV | Leitor de planilhas (spec 12) + escritor de CSV | Fórmulas (fica o valor), estilos, células mescladas; as abas viram arquivos |
+| 6 | PDF → JPG, PDF → PNG | Renderizador de páginas (spike S13) | Texto e vetores viram pixels |
+| 7 | XLSX → PDF | A detalhar antes de implementar | Fórmulas (fica o valor calculado) |
+| 8 | ODS → XLSX | Leitor de ODS completo + escritor de XLSX, a detalhar antes de implementar | Só o que o XLSX não tem equivalente |
+
+A ordem de implementação é a da tabela. Ficam fora, no `ideias.md`: ODT → DOCX (pelo modelo perderia o layout, que o DOCX guarda) e CSV → XLSX (falta decidir o tipo das células).
+
+### Saída em pasta
+
+Um par que gera vários arquivos (XLSX → CSV, PDF → imagens) gera **sempre** uma pasta, mesmo quando sai um arquivo só (PDF de uma página, planilha de uma aba):
+
+- **Nome:** a pasta tem o nome do original sem a extensão (`Trabalho.pdf` → `Trabalho/`), no diretório do original. Se o nome existir, ganha o sufixo automático (`Trabalho (1)/`, spec 01).
+- **Arquivos:** numerados na ordem da origem, com zeros à esquerda pelo total (no mínimo 2 algarismos), para que fiquem em ordem em qualquer gerenciador de arquivos.
+- **Publicação:** a pasta nasce inteira num temporário em `.folio/tmp/` e é publicada de uma vez, sem sobrescrita. Uma falha ou um cancelamento no meio não deixa pasta nem arquivo parcial.
+- **Índice:** cada arquivo da pasta vira um documento com a relação `converted_to` a partir do original.
+- **Ao terminar:** abre no Reader o primeiro arquivo da pasta; o toast diz "{nome da pasta} criada · {nome do original} preservado".
+
+### Metadados de imagem
+
+Os pares com imagem (3, 4 e 6) levam os metadados de um formato para o outro sempre que o destino tem onde guardá-los:
+
+| Dado | JPEG | PNG | PDF |
+|---|---|---|---|
+| Título | EXIF `ImageDescription` | `tEXt`/`iTXt` `Title` | `Title` |
+| Autor | EXIF `Artist` | `tEXt`/`iTXt` `Author` | `Author` |
+| Data de criação | EXIF `DateTimeOriginal` | `tEXt` `Creation Time` | `CreationDate` |
+| EXIF inteiro | Segmento APP1 | Chunk `eXIf` | — (não tem onde guardar) |
+| Perfil de cor | Segmento ICC | Chunk `iCCP` | Perfil ICC da imagem |
+
+O EXIF vai inteiro, inclusive a localização (GPS): o original já a tem, e a conversão não esconde nem acrescenta nada. A spec 13 continua sem ler nem mostrar a localização.
+
+### 1 · ODT → PDF
+
+Grava os mesmos bytes que o Reader mostra (spec 16): o PDF composto pelo Typst a partir dos dados visuais do ODT. Mesma fila, progresso e cancelamento das outras conversões. O que a spec 16 não resolve (desenhos complexos, objetos incorporados) também fica de fora do PDF. Um ODT sem conteúdo vira um PDF válido de uma página em branco; a conversão nunca grava um PDF vazio (0 bytes).
+
+### 2 · ODT → MD e ODT → TXT
+
+`read_odt` gera o modelo de documento (spec 16) e os escritores de MD e TXT desta spec gravam o destino, com as mesmas regras das 12 conversões. As imagens do ODT vão para a pasta `{nome}.assets/` do MD, como as das outras origens.
+
+### 3 · Imagem ↔ imagem
+
+- **JPG → PNG:** sem perda. Os pixels decodificados do JPEG vão para o PNG sem compressão com perda; os artefatos que o JPEG já tinha continuam. O arquivo fica maior. Um JPEG em CMYK vira RGB, porque o PNG não tem CMYK (perda do destino); o perfil ICC de CMYK fica de fora nesse caso.
+- **PNG → JPG:** o JPEG sempre perde um pouco (perda do destino). Para reduzir ao mínimo: qualidade 100 e sem subamostragem de cor (4:4:4). A transparência é composta sobre **branco**. Um PNG de 16 bits por canal vira 8 bits, o máximo do JPEG.
+- **Orientação:** o EXIF vai inteiro, então a orientação continua nele e os pixels não são girados.
+- **Limites:** os da exibição (spec 13): 128 MiB e 100 megapixels, conferidos antes de decodificar; acima, `TooLarge` ou `ImageTooLarge`.
+
+### 4 · Imagem → PDF
+
+Uma página do tamanho da imagem, com a imagem inteira e sem margem:
+
+- **Sem recompressão:** o JPEG entra no PDF como está (`DCTDecode`); o PNG entra sem perda.
+- **Tamanho da página:** pela densidade declarada (JFIF ou EXIF no JPEG, `pHYs` no PNG); sem densidade, 1 pixel = 1 ponto (72 dpi).
+- **Orientação:** aplicada pela página (página girada), sem reamostrar os pixels.
+- Metadados pelo mapeamento acima; o resto do EXIF se perde (o PDF não tem onde guardá-lo).
+
+### 5 · XLSX → CSV
+
+Saída em pasta, um CSV por aba: `Planilha/01 Vendas.csv`, `Planilha/02 Custos.csv`.
+
+- **Todas as abas com células** entram, inclusive as ocultas, na ordem da pasta de trabalho. Abas de gráfico e de diálogo não têm células e ficam de fora.
+- **Nome do arquivo:** o número da aba e o nome dela; os caracteres que não valem em nome de arquivo (`/ \ : * ? " < > |` e de controle) viram `_`.
+- **Conteúdo:** o retângulo usado da aba (spec 12), vírgula como separador, aspas pela RFC 4180, linhas terminadas em `\r\n` e UTF-8 com BOM (sem o BOM, o Excel lê os acentos errado).
+- **Valores sem perda:** número com todos os algarismos (a menor representação que volta ao mesmo valor), data em ISO 8601 (`2025-04-03`, `2025-04-03T14:30:00`), booleano `TRUE`/`FALSE`, erro como o texto dele (`#DIV/0!`), texto inteiro, sem o corte de 32 KiB do palco (spec 12). Fórmula sai como o valor calculado que o arquivo guarda.
+- **Limites:** os da leitura (spec 12). Uma aba acima de 5 milhões de células faz a conversão inteira falhar com `SheetTooLarge`, sem pasta parcial: todas as abas ou nenhuma.
+
+### 6 · PDF → JPG e PDF → PNG
+
+Saída em pasta, uma imagem por página, na ordem: `Trabalho/Trabalho-01.png`, `Trabalho/Trabalho-02.png`.
+
+- **Resolução:** 300 dpi. Uma página que passaria de 100 megapixels nessa resolução (spec 13) é renderizada na maior resolução que cabe no limite.
+- **Fundo:** branco, opaco.
+- **JPG:** qualidade 100, 4:4:4, como no par 3.
+- **Memória:** uma página por vez, renderizada, gravada e descartada antes da próxima. O progresso é a fração de páginas.
+- **Metadados:** título, autor e data do PDF vão para cada imagem pelo mapeamento acima.
+- **Renderizador:** decidido pelo spike S13.
+
+### 7 · XLSX → PDF
+
+A detalhar antes de implementar. Pelo princípio, o PDF preserva o que consegue representar: valores formatados, fontes, cores, bordas, células mescladas, larguras de coluna e alturas de linha, abas na ordem, área e configuração de impressão que o arquivo declara.
+
+### 8 · ODS → XLSX
+
+A detalhar antes de implementar. O XLSX guarda quase tudo que o ODS tem: fórmulas, formatação de números e células, células mescladas, larguras, alturas, abas ocultas. O `calamine` só entrega valores e fórmulas; o par exige um leitor de ODS completo e um escritor de XLSX. Só se perde o que o XLSX não tem equivalente, listado na seção quando ela for detalhada.
+
 ## Fluxo
 
 1. O usuário escolhe Converter → formato de destino, no documento aberto, ou acha o documento pelo card "Converter arquivo" da Home (`Design/specs/04-home.md`). Só aparecem as conversões disponíveis para aquele documento (`Design/specs/05-document-view.md`). Documento inválido (spec 04) não oferece conversão.
@@ -199,7 +310,7 @@ Além dos da spec 04 (`InvalidDocument`, `PasswordRequired`, `WrongPassword`) e 
 
 | Erro | Quando |
 |---|---|
-| `ConversionUnavailable` | Pedido de uma conversão que não está na 0.1.0 (fora do critério mínimo) |
+| `ConversionUnavailable` | Pedido de uma conversão que não está disponível: fora das 12 da 0.1.0 e dos pares novos já implementados |
 | `WriteFailed` | O escritor não conseguiu gerar o destino (ex.: erro de compilação do Typst); o motivo técnico vai para o log |
 | `TooLarge` | O original passa do limite de 128 MiB de leitura (spec 07, "Arquivos grandes"); a conversão nem começa |
 | `ConversionCancelled` | O usuário cancelou; a interface mostra só o toast de cancelamento, sem tom de erro |
@@ -221,3 +332,8 @@ Erros de disco (cheio, sem permissão) seguem a spec 01.
 - [x] Imagem remota de um MD não é baixada na conversão; imagem local entra no DOCX e no PDF.
 - [x] Converter para MD um documento com imagens grava as imagens em `{nome}.assets/`, o MD as referencia por caminho relativo e o Folio as exibe.
 - [x] Se o nome do MD ou da pasta já existir, os dois ganham o mesmo sufixo; uma falha ao publicar o MD não deixa a pasta no workspace.
+- [ ] Os formatos novos só oferecem os pares da tabela "Pares dos formatos novos", cada um depois de implementado; nenhum par fora dela aparece no menu Converter.
+- [ ] Um par que gera vários arquivos gera sempre uma pasta, publicada inteira ou não publicada, com os arquivos em ordem e cada um com a relação `converted_to`.
+- [ ] Os metadados de imagem passam de um formato para o outro pelo mapeamento, com o EXIF e o perfil de cor inteiros quando o destino os guarda.
+- [ ] Um XLSX com abas ocultas vira uma pasta com um CSV por aba, inclusive as ocultas, com os valores sem perda.
+- [ ] Um PDF de 30 páginas vira uma pasta com 30 imagens a 300 dpi, em ordem.

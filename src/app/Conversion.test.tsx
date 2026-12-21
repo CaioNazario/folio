@@ -88,3 +88,21 @@ test('a protected document warns and asks for the password before converting', a
   await user.click(dialog.getByRole('button', { name: pt.conversion.protected.convert }))
   expect(calls).toContainEqual({ cmd: 'convert_document', args: { id: 'd-readme', target: 'pdf', password: 'segredo' } })
 })
+
+test('an odt document offers PDF in the Converter menu', async () => {
+  const carta = { ...DERIVATIVE, id: 'd-odt', name: 'Carta.odt', format: 'odt' as const }
+  mockCommands(
+    workspaceCommands({
+      list_dir: () => ({ folders: [], documents: [carta] }),
+      open_document: () => ({ document: carta, folders: [], derived: false, conversionTargets: ['pdf'], position: null }),
+      get_document_bytes: () => new ArrayBuffer(0),
+    }),
+  )
+  const user = userEvent.setup()
+  render(<App preferences={DEFAULT_PREFERENCES} />)
+  const sidebar = within(await screen.findByRole('complementary', { name: pt.shell.sidebar }))
+  await user.click(await sidebar.findByRole('button', { name: 'Carta.odt' }))
+  await user.click(await screen.findByRole('button', { name: pt.document.convert }))
+
+  expect(screen.getByRole('menuitem', { name: /PDF/ })).toBeInTheDocument()
+})
