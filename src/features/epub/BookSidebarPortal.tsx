@@ -5,6 +5,7 @@ import type { DocumentProperties } from '@/lib/bindings/DocumentProperties'
 import { BookSidebarContext } from './bookSidebarContext'
 import { BookSidebar } from './components/BookSidebar'
 import type { Target } from './target'
+import type { Annotations } from './useAnnotations'
 
 type BookSidebarPortalProps = {
   id: string
@@ -12,6 +13,7 @@ type BookSidebarPortalProps = {
   toc: TocEntry[]
   chapter: number
   onGo: (chapter: number, target: Target) => void
+  annotations: Annotations
 }
 
 // Draws the book's sidebar in the shell, when it gives a place for it.

@@ -7,6 +7,7 @@ import { DocumentCover } from '@/features/library/components/DocumentCover'
 import type { DocumentProperties } from '@/lib/bindings/DocumentProperties'
 import type { TocEntry } from '@/lib/bindings/TocEntry'
 import type { Target } from '../target'
+import type { Annotations } from '../useAnnotations'
 import { BookAnnotations } from './BookAnnotations'
 import { BookToc } from './BookToc'
 
@@ -17,6 +18,7 @@ type BookSidebarProps = {
   chapter: number
   onGo: (chapter: number, target: Target) => void
   onInfo: () => void
+  annotations: Annotations
 }
 
 function BookCard({ id, info, onInfo }: Pick<BookSidebarProps, 'id' | 'info' | 'onInfo'>) {
@@ -51,7 +53,7 @@ function Tab({ value, icon, label }: { value: string; icon: ReactNode; label: st
 }
 
 // The sidebar of an open book: what it is, then its contents or annotations.
-export function BookSidebar({ id, info, toc, chapter, onGo, onInfo }: BookSidebarProps) {
+export function BookSidebar({ id, info, toc, chapter, onGo, onInfo, annotations }: BookSidebarProps) {
   const { t } = useTranslation()
   return (
     <Tabs.Root defaultValue="toc" className="flex min-h-0 flex-1 flex-col">
@@ -60,7 +62,7 @@ export function BookSidebar({ id, info, toc, chapter, onGo, onInfo }: BookSideba
         <BookToc toc={toc} chapter={chapter} onGo={onGo} />
       </Tabs.Content>
       <Tabs.Content value="annotations" className={PANEL}>
-        <BookAnnotations />
+        <BookAnnotations annotations={annotations} toc={toc} onOpen={(item) => onGo(item.chapter, { kind: 'offset', offset: item.start })} />
       </Tabs.Content>
       <Tabs.List aria-label={t('epub.sidebar.tabs')} className="flex gap-1.5 border-t border-surf-4 p-2">
         <Tab value="toc" icon={<List size={16} aria-hidden="true" />} label={t('epub.toc')} />

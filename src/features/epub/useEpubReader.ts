@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { Reading } from '@/features/document/types'
 import type { EpubBook } from '@/lib/bindings/EpubBook'
+import { markRules } from './annotationPaint'
 import { bookSheet } from './bookSheet'
 import { fixedPage } from './fixedFit'
 import { geometryOf } from './geometry'
@@ -41,7 +42,7 @@ function useDrawing({ id, book, zoom }: ReaderOptions, settings: EpubSettings, s
   const frame = useFrameSize(elements.page)
   const geometry = useMemo(() => geometryOf(frame, settings.reading, zoom), [frame, settings.reading, zoom])
   const page = fixedPage(book.chapters, loaded?.chapter ?? session.chapter)
-  const shadow = useBookShadow(elements.host, loaded, bookSheet({ geometry, zoom, reading: settings.reading, dark: settings.dark, page }))
+  const shadow = useBookShadow(elements.host, loaded, `${bookSheet({ geometry, zoom, reading: settings.reading, dark: settings.dark, page })}\n${markRules()}`)
   return { loaded, loading, elements, frame, geometry, page, shadow }
 }
 
@@ -64,7 +65,7 @@ export function useEpubReader(options: ReaderOptions) {
   const navigation = useEpubNavigation(session, view, book.chapters.length, onLink)
   useTurnKeys(reading, navigation.turn)
   useSpaceKeys(navigation.turn)
-  return { settings, session, loaded, loading, mount: elements.mount, geometry, view, navigation, frame, page }
+  return { settings, session, loaded, loading, mount: elements.mount, mounted: shadow.mounted, geometry, view, navigation, frame, page }
 }
 
 export type EpubReader = ReturnType<typeof useEpubReader>

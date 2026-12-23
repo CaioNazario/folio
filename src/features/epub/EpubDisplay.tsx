@@ -1,3 +1,6 @@
+import { AnnotationBalloon } from './components/AnnotationBalloon'
+import { useAnnotationBalloon } from './useAnnotationBalloon'
+import { useAnnotations } from './useAnnotations'
 import { useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import type { Reading } from '@/features/document/types'
@@ -11,6 +14,8 @@ import { useBookInfo } from './useBookInfo'
 import { useEpubReader } from './useEpubReader'
 
 type EpubDisplayProps = {
+  /** False in the inbox preview, which has no annotations. */
+  annotate: boolean
   id: string
   book: EpubBook
   reader: ReaderState
@@ -26,9 +31,11 @@ function useCloseOnExit(id: string) {
 
 // A reflowable EPUB in the stage (Design/specs/17-epub.md): one chapter at a
 // time, paginated or scrolled, in a shadow root.
-export function EpubDisplay({ id, book, reader, reading, onLink, headerSlot }: EpubDisplayProps) {
+export function EpubDisplay({ id, book, reader, reading, onLink, headerSlot, annotate }: EpubDisplayProps) {
   const epub = useEpubReader({ id, book, zoom: reader.zoom, reading, onLink })
   useCloseOnExit(id)
+  const annotations = useAnnotations(id, annotate)
+  const balloon = useAnnotationBalloon(annotations, epub.mounted, epub.geometry.width)
   const info = useBookInfo(id)
   const paginated = epub.settings.reading.flow === 'paginated' && epub.page === null
   const page = paginated && epub.loaded?.data ? { current: epub.view.page + 1, total: epub.view.pages } : null
@@ -52,8 +59,9 @@ export function EpubDisplay({ id, book, reader, reading, onLink, headerSlot }: E
           />,
           headerSlot,
         )}
-      <BookSidebarPortal id={id} info={info} toc={book.toc} chapter={epub.session.chapter} onGo={epub.navigation.go} />
-      <EpubPage language={typeof info?.metadata?.extra.language === 'string' ? info.metadata.extra.language : ''} epub={epub} book={book} fullscreen={reader.fullscreen} zoom={reader.zoom} />
+      <BookSidebarPortal id={id} info={info} toc={book.toc} chapter={epub.session.chapter} onGo={epub.navigation.go} annotations={annotations} />
+      <AnnotationBalloon annotations={annotations} chapter={epub.mounted?.chapter ?? epub.session.chapter} target={balloon.target} onTarget={balloon.setTarget} />
+      <EpubPage balloon={balloon} language={typeof info?.metadata?.extra.language === 'string' ? info.metadata.extra.language : ''} epub={epub} book={book} fullscreen={reader.fullscreen} zoom={reader.zoom} />
     </>
   )
 }

@@ -141,6 +141,11 @@
   --danger: #c98b7f;
   --icon: #787f88;
   --icon-2: #565d66;
+  --ann-red: #e5484d;
+  --ann-yellow: #f2b81f;
+  --ann-green: #46b46a;
+  --ann-blue: #3b82f6;
+  --ann-purple: #a15bd6;
   --paper: #efece5;
   --paper-alt: #e8e5dd;
   --paper-tx: #22242a;
@@ -279,6 +284,11 @@
   --color-line-8: var(--line-8);
   --color-line-9: var(--line-9);
   --color-sel: var(--sel);
+  --color-ann-red: var(--ann-red);
+  --color-ann-yellow: var(--ann-yellow);
+  --color-ann-green: var(--ann-green);
+  --color-ann-blue: var(--ann-blue);
+  --color-ann-purple: var(--ann-purple);
   --color-bar: var(--bar);
   --color-tx-0: var(--tx-0);
   --color-tx-1: var(--tx-1);

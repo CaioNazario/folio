@@ -2,8 +2,8 @@ import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import type { PageMove } from '@/features/document/pageScroll'
 import type { PageTarget } from '@/features/document/paged/types'
 import { type Geometry, pageCount, pageOfFraction } from './geometry'
-import { anchorPage, showPage } from './pagedView'
-import { atBottom, scrollScreen, scrollToAnchor, scrollToFraction } from './scrolledView'
+import { anchorPage, offsetPage, showPage } from './pagedView'
+import { atBottom, scrollScreen, scrollToAnchor, scrollToFraction, scrollToOffset } from './scrolledView'
 import type { Target } from './target'
 import type { Want } from './useEpubSession'
 import type { Mounted } from './useBookShadow'
@@ -35,6 +35,7 @@ type ViewOptions = {
 function pageFor(want: Target, mounted: Mounted, pages: number, geometry: Geometry): number {
   if (want.kind === 'end') return pages - 1
   if (want.kind === 'anchor') return anchorPage(mounted.content, want.id, pages, geometry)
+  if (want.kind === 'offset') return offsetPage(mounted.content, want.offset, pages, geometry)
   return pageOfFraction(want.fraction, pages)
 }
 
@@ -58,7 +59,8 @@ function layoutFixed({ report }: ViewOptions, set: (view: { page: number; pages:
 function layoutScrolled({ mounted, scroller, want }: ViewOptions) {
   const target = want.get()
   if (!mounted || !scroller) return
-  if (target.kind === 'anchor') scrollToAnchor(scroller, mounted.content, target.id)
+  if (target.kind === 'offset') scrollToOffset(scroller, mounted.content, target.offset)
+  else if (target.kind === 'anchor') scrollToAnchor(scroller, mounted.content, target.id)
   else scrollToFraction(scroller, target.kind === 'end' ? 1 : target.fraction)
 }
 

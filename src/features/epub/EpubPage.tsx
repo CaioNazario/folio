@@ -8,6 +8,7 @@ import { ChapterButton } from './ChapterButtons'
 import { scrollFraction } from './scrolledView'
 import { stageStyle } from './stageStyle'
 import { useChapterClicks } from './useChapterClicks'
+import type { AnnotationBalloonState } from './useAnnotationBalloon'
 import type { EpubReader } from './useEpubReader'
 import { useSwipe } from './useSwipe'
 import { useWheelTurn } from './useWheelTurn'
@@ -20,12 +21,12 @@ function pageLook(dark: boolean, fullscreen: boolean): string {
   return cn('overflow-hidden', dark ? 'bg-surf-2' : 'bg-paper', frame, 'drawer:size-full drawer:rounded-none drawer:border-0')
 }
 
-type EpubPageProps = { epub: EpubReader; book: EpubBook; fullscreen: boolean; zoom: number; language: string }
+type EpubPageProps = { epub: EpubReader; book: EpubBook; fullscreen: boolean; zoom: number; language: string; balloon: AnnotationBalloonState }
 
 // The page of the book: the Folio's frame, with the chapter's shadow host in a
 // container that clips what the book draws outside it (`contain: layout paint`,
 // specs/14-epub.md, S11).
-export function EpubPage({ epub, book, fullscreen, zoom, language }: EpubPageProps) {
+export function EpubPage({ epub, book, fullscreen, zoom, language, balloon }: EpubPageProps) {
   const { t } = useTranslation()
   const { settings, session, loaded, geometry, navigation, mount, frame, page } = epub
   const { page: onPage, stage: onStage, host: onHost } = mount
@@ -35,13 +36,14 @@ export function EpubPage({ epub, book, fullscreen, zoom, language }: EpubPagePro
   const waiting = useDelayedFlag(epub.loading, LOADING_DELAY_MS) || loaded === null
   const buttons = { chapter: session.chapter, total: book.chapters.length, toc: book.toc }
   const onClick = useChapterClicks(navigation, paginated || fixed)
-  const swipe = useSwipe(navigation.turn, paginated || fixed)
+  const swipe = useSwipe((move) => window.getSelection()?.isCollapsed !== false && navigation.turn(move), paginated || fixed)
   const wheel = useWheelTurn(navigation.turn, paginated)
   return (
     <div className="flex min-h-0 flex-1 items-center justify-center overflow-hidden">
       <div
         ref={onPage}
-        onClick={onClick}
+        onPointerDown={balloon.onPointerDown}
+        onClick={(event) => balloon.claimClick(event) || onClick(event)}
         {...swipe}
         {...wheel}
         className={cn(

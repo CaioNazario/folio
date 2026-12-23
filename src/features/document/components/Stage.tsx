@@ -25,6 +25,8 @@ type StageProps = {
   bars: FullscreenBars
   /** Where the page controls of the header go. */
   headerSlot: HTMLElement | null
+  /** False in the inbox preview. */
+  annotate: boolean
 }
 
 const MOTION = 'transition-[padding,border-radius] duration-200 ease-in-out'
@@ -33,7 +35,7 @@ const MOTION = 'transition-[padding,border-radius] duration-200 ease-in-out'
 // (14-fullscreen.md) it drops the padding, border and radius and fills the
 // screen. In Android's drawer layout the stage is always like that, and a
 // pinch zooms (12-android.md).
-export function Stage({ content, format, reading, reader, actions, bars, headerSlot }: StageProps) {
+export function Stage({ content, format, reading, reader, actions, bars, headerSlot, annotate }: StageProps) {
   const { t } = useTranslation()
   const [pages, setPages] = useState<Pages | null>(null)
   const area = useRef<HTMLDivElement>(null)
@@ -51,7 +53,7 @@ export function Stage({ content, format, reading, reader, actions, bars, headerS
         aria-label={t('document.stage.label')}
         className="relative flex flex-1 flex-col overflow-hidden"
       >
-        {ownStage(content, reader, reading, actions, headerSlot) ?? (
+        {ownStage(content, reader, reading, actions, headerSlot, annotate) ?? (
           <ReadingArea {...{ content, format, reading, reader, actions, bars, pages, area, onPages, headerSlot }} />
         )}
         {!reader.fullscreen && <StageControls reader={reader} raised={content.status === 'table' && content.info.sheets !== null} />}
@@ -61,8 +63,8 @@ export function Stage({ content, format, reading, reader, actions, bars, headerS
 }
 
 // Tables and books fill the stage with their own toolbar and page.
-function ownStage(content: StageContent, reader: ReaderState, reading: Reading, actions: DocumentActions, headerSlot: HTMLElement | null): ReactNode {
-  if (content.status === 'epub') return <EpubDisplay id={content.id} book={content.book} reader={reader} reading={reading} onLink={actions.onLink} headerSlot={headerSlot} />
+function ownStage(content: StageContent, reader: ReaderState, reading: Reading, actions: DocumentActions, headerSlot: HTMLElement | null, annotate: boolean): ReactNode {
+  if (content.status === 'epub') return <EpubDisplay id={content.id} book={content.book} reader={reader} reading={reading} onLink={actions.onLink} headerSlot={headerSlot} annotate={annotate} />
   if (content.status !== 'table') return null
   return <TableDisplay id={content.id} info={content.info} reader={reader} reading={reading} onReload={actions.onRetry} showInFolder={showInFolderAction(actions.onShowInFolder)} />
 }
@@ -81,7 +83,7 @@ function PageStatus({ content, pages, reading }: { content: StageContent; pages:
   return <PageField current={pages.current} total={pages.total} onGo={(page) => reading.pagerRef.current?.(page)} />
 }
 
-type ReadingAreaProps = StageProps & {
+type ReadingAreaProps = Omit<StageProps, 'annotate'> & {
   pages: Pages | null
   area: RefObject<HTMLDivElement | null>
   onPages: (pages: Pages) => void

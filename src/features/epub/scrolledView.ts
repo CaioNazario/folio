@@ -1,4 +1,4 @@
-import { findAnchor } from './pagedView'
+import { findAnchor, offsetRect } from './pagedView'
 
 const range = (scroller: HTMLElement) => Math.max(0, scroller.scrollHeight - scroller.clientHeight)
 
@@ -9,6 +9,11 @@ export function scrollFraction(scroller: HTMLElement): number {
 
 export function scrollToFraction(scroller: HTMLElement, fraction: number) {
   scroller.scrollTop = fraction * range(scroller)
+}
+
+export function scrollToOffset(scroller: HTMLElement, content: HTMLElement, offset: number) {
+  const rect = offsetRect(content, offset)
+  if (rect) scroller.scrollTop += rect.top - scroller.getBoundingClientRect().top
 }
 
 export function scrollToAnchor(scroller: HTMLElement, content: HTMLElement, id: string) {

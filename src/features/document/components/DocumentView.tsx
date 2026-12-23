@@ -67,6 +67,7 @@ export function DocumentView({ document, content, reader, actions, preview }: Do
         actions={actions}
         bars={bars}
         headerSlot={headerSlot}
+        annotate={!preview}
       />
     </div>
   )

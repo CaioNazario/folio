@@ -7,6 +7,7 @@ import { MENU_CONTENT } from './menu-styles'
 // it on outside click and Esc and returns focus to the trigger.
 const Popover = PopoverPrimitive.Root
 const PopoverTrigger = PopoverPrimitive.Trigger
+const PopoverAnchor = PopoverPrimitive.Anchor
 
 function PopoverContent({ className, ...props }: React.ComponentProps<typeof PopoverPrimitive.Content>) {
   return (
@@ -22,4 +23,4 @@ function PopoverContent({ className, ...props }: React.ComponentProps<typeof Pop
   )
 }
 
-export { Popover, PopoverContent, PopoverTrigger }
+export { Popover, PopoverAnchor, PopoverContent, PopoverTrigger }
