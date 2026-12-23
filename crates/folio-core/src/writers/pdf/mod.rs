@@ -32,7 +32,15 @@ pub fn write_pdf(model: &DocumentModel) -> Result<Vec<u8>, String> {
         timestamp: model.metadata.created_at.and_then(timestamp),
         ..PdfOptions::default()
     };
-    typst_pdf::pdf(&document, &options).map_err(|error| format!("{error:?}"))
+    export(&document, &options)
+}
+
+/// Exporting fills Typst's global memoization cache with the document's images
+/// and fonts; it is emptied here so none of them outlives the PDF.
+fn export(document: &PagedDocument, options: &PdfOptions) -> Result<Vec<u8>, String> {
+    let pdf = typst_pdf::pdf(document, options);
+    typst::comemo::evict(0);
+    pdf.map_err(|error| format!("{error:?}"))
 }
 
 fn layout(template: &'static str, inputs: Dict) -> Result<PagedDocument, String> {
@@ -65,9 +73,41 @@ fn timestamp(millis: i64) -> Option<Timestamp> {
 
 #[cfg(test)]
 mod tests {
+    use std::sync::Arc;
+
+    use typst::foundations::{Bytes, IntoValue};
+
     use super::*;
+    use crate::images::test_images::real_jpeg;
     use crate::model::{Block, DocumentModel, Inline};
     use crate::writers::pdf::testing::*;
+
+    /// Image bytes that can be watched: the `Weak` of the `Arc` dies only when
+    /// nothing holds the image anymore.
+    struct WatchedBytes(Arc<Vec<u8>>);
+
+    impl AsRef<[u8]> for WatchedBytes {
+        fn as_ref(&self) -> &[u8] {
+            &self.0
+        }
+    }
+
+    #[test]
+    fn exporting_a_pdf_keeps_no_image_in_memory() {
+        // A JPEG, because the cache keeps its bytes as they are; of a PNG it
+        // keeps only the compressed pixels.
+        let jpeg = Arc::new(real_jpeg(40, 20));
+        let image = Arc::downgrade(&jpeg);
+        let mut inputs = Dict::new();
+        inputs.insert("image".into(), Bytes::new(WatchedBytes(jpeg)).into_value());
+        let document = layout("#image(sys.inputs.image)", inputs).unwrap();
+
+        let pdf = export(&document, &PdfOptions::default()).unwrap();
+        drop(document);
+
+        assert!(pdf.starts_with(b"%PDF-"));
+        assert_eq!(image.upgrade(), None);
+    }
 
     #[test]
     fn write_pdf_produces_a_readable_pdf() {

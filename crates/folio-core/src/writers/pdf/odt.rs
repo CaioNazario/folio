@@ -21,8 +21,7 @@ pub(crate) fn compose_odt_pdf(bytes: &[u8]) -> Result<Vec<u8>, ReadError> {
     limits::check_images(&source)?;
     let document = super::layout(TEMPLATE, inputs::of(&source)).map_err(ReadError::Failed)?;
     limits::check_pages(document.pages().len())?;
-    let pdf = typst_pdf::pdf(&document, &typst_pdf::PdfOptions::default())
-        .map_err(|error| ReadError::Failed(format!("{error:?}")))?;
+    let pdf = super::export(&document, &Default::default()).map_err(ReadError::Failed)?;
     limits::check_pdf_bytes(pdf.len())?;
     Ok(pdf)
 }
