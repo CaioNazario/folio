@@ -153,7 +153,7 @@ fn line_text(line: &Line, margin: f64, width: f64) -> String {
         padded += spaces;
         text.push_str(&" ".repeat(spaces));
         push_drawn(&mut text, &glyph.text);
-        (end, spaced) = (end_of(glyph, width).unwrap_or(end), false);
+        (end, spaced) = (end_of(glyph, end, width), false);
     }
     text
 }
@@ -191,18 +191,21 @@ fn page_width(glyph: &Glyph) -> f64 {
     glyph.end - glyph.x
 }
 
-/// Where `glyph` ends on the grid of the block; a monospaced one may take
-/// more than one column, as an ideograph does. A combining mark is drawn
-/// over another glyph and ends nowhere.
-fn end_of(glyph: &Glyph, width: f64) -> Option<f64> {
+/// Where the line ends on the grid of the block once `glyph` is drawn after
+/// `end`; a monospaced glyph may take more than one column, as an ideograph
+/// does. A combining mark is drawn over another glyph and only moves the end
+/// forward, past the gap already written before it: to where it ends if the
+/// font declares its width, since a made up one would hide the next space.
+fn end_of(glyph: &Glyph, end: f64, width: f64) -> f64 {
     if glyph.text.chars().all(is_combining_mark) {
-        return None;
+        let reached = declared(glyph.advance).map_or(glyph.x, |_| glyph.end);
+        return end.max(reached);
     }
     // Without a width there is no grid to put the glyph on.
     if !glyph.mono || width <= 0.0 {
-        return Some(glyph.end);
+        return glyph.end;
     }
-    Some(glyph.x + (page_width(glyph) / width).round().max(1.0) * width)
+    glyph.x + (page_width(glyph) / width).round().max(1.0) * width
 }
 
 fn is_combining_mark(c: char) -> bool {

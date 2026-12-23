@@ -331,3 +331,38 @@ fn code_block_gives_no_column_to_combining_mark() {
     line.extend(drawn("b", 84.0, 100.0));
     assert_eq!(text_of_block(vec![line]), "e\u{301} b");
 }
+
+#[test]
+fn code_block_counts_the_gap_before_a_combining_mark_once() {
+    // The space before the accent is not drawn.
+    let mut line = drawn("'", 72.0, 100.0);
+    let mut accent = placed('\u{301}', 84.0, 0.0);
+    accent.advance = Some(0.0);
+    line.push(accent);
+    line.extend(drawn("'", 84.0, 100.0));
+    assert_eq!(text_of_block(vec![line]), "' \u{301}'");
+}
+
+#[test]
+fn code_block_keeps_words_with_full_width_combining_mark_together() {
+    // The accent takes a whole column of the font.
+    let mut line = drawn("cafe", 72.0, 100.0);
+    line.push(placed('\u{301}', 96.0, 6.0));
+    line.extend(drawn(".txt", 102.0, 100.0));
+    assert_eq!(text_of_block(vec![line]), "cafe\u{301}.txt");
+}
+
+#[test]
+fn code_block_keeps_space_after_combining_mark_of_unknown_width() {
+    // The space after the accent is not drawn, and the reader makes up where
+    // the accent ends: 500 units without a width, 1000 by default in a Type0.
+    let texts = [(None, 5.0), (Some(1000.0), 10.0)].map(|(advance, made_up)| {
+        let mut line = drawn("e", 72.0, 100.0);
+        let mut accent = placed('\u{301}', 78.0, made_up);
+        accent.advance = advance;
+        line.push(accent);
+        line.extend(drawn("b", 84.0, 100.0));
+        text_of_block(vec![line])
+    });
+    assert_eq!(texts, ["e\u{301} b", "e\u{301} b"]);
+}
