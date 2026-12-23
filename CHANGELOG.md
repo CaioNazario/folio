@@ -16,6 +16,7 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 - Opening a document, in the reader or in the inbox preview, now gives the memory used to read it back to the system.
 - Leaving a book or a spreadsheet before it finishes opening no longer keeps it held in memory.
 - Markdown files made by a conversion now fence every code block; a block without a language used to be indented instead.
+- A conversion that crashes is now reported as failed, and the conversions waiting behind it go on; the queue used to stop until the app was restarted.
 
 ## [0.7.0] - 2026-12-21
 
