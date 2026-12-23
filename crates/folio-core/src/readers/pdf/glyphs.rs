@@ -95,11 +95,16 @@ struct Collector<'a> {
 }
 
 impl<'a> Device<'a> for Collector<'a> {
-    fn draw_glyph_run(&mut self, run: &GlyphRun<'_, 'a>, props: DrawProps<'a>, _: &DrawMode) {
-        let placed = run
+    fn draw_glyph_run(&mut self, run: &GlyphRun<'_, 'a>, props: DrawProps<'a>, mode: &DrawMode) {
+        let placed: Vec<Glyph> = run
             .glyphs()
             .iter()
-            .filter_map(|glyph| placed(glyph, props.transform, &self.fonts));
+            .filter_map(|glyph| placed(glyph, props.transform, &self.fonts))
+            .collect();
+        // Text filled and stroked (`2 Tr`, simulated bold) is drawn twice.
+        if matches!(mode, DrawMode::Stroke(_)) && self.glyphs.ends_with(&placed) {
+            return;
+        }
         self.glyphs.extend(placed);
     }
 
@@ -216,6 +221,20 @@ mod tests {
 
     fn para(text: &str) -> Block {
         Block::Paragraph(vec![Inline::Text(text.to_string())])
+    }
+
+    #[test]
+    fn read_pdf_reads_filled_and_stroked_text_once() {
+        let page = vec![text("Title", 72.0, 700.0).rendered(2)];
+
+        assert_eq!(blocks(page), [para("Title")]);
+    }
+
+    #[test]
+    fn read_pdf_keeps_text_that_is_only_stroked() {
+        let page = vec![text("Title", 72.0, 700.0).rendered(1)];
+
+        assert_eq!(blocks(page), [para("Title")]);
     }
 
     #[test]
