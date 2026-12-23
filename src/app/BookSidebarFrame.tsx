@@ -17,7 +17,7 @@ export function BookSidebarFrame({ collapsed, onCollapse, onLibrary, slotRef }: 
     <aside
       aria-label={t('shell.sidebar')}
       hidden={collapsed}
-      className="flex w-[max(196px,min(272px,24vw))] shrink-0 flex-col border-r border-surf-4 bg-bg drawer:min-h-0 drawer:w-auto drawer:min-w-0 drawer:flex-1 drawer:border-r-0 drawer:select-none [&[hidden]]:hidden"
+      className="flex w-[max(196px,min(272px,24vw))] shrink-0 flex-col border-r border-surf-4 bg-bg-rail drawer:min-h-0 drawer:w-auto drawer:min-w-0 drawer:flex-1 drawer:border-r-0 drawer:select-none [&[hidden]]:hidden"
     >
       <div className="flex items-center justify-between gap-2 px-3 pt-3 pb-1">
         <Button onClick={onLibrary}>

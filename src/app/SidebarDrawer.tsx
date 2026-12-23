@@ -50,7 +50,7 @@ export function SidebarDrawer({ open, drag, onClose, children }: SidebarDrawerPr
         inert={!open}
         style={panelStyle}
         className={cn(
-          'fixed inset-y-0 left-0 z-35 flex w-[min(320px,85vw)] flex-col border-r border-surf-4 bg-bg pt-[calc(env(safe-area-inset-top)+8px)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] outline-none transition-transform duration-[260ms] ease-folio',
+          'fixed inset-y-0 left-0 z-35 flex w-[min(320px,85vw)] flex-col border-r border-surf-4 bg-bg-rail pt-[calc(env(safe-area-inset-top)+8px)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] outline-none transition-transform duration-[260ms] ease-folio',
           open ? 'translate-x-0' : '-translate-x-full',
           (open || dragging) && 'shadow-pop',
         )}
