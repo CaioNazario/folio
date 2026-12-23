@@ -12,6 +12,7 @@ use tauri_plugin_opener::OpenerExt;
 use uuid::Uuid;
 
 use super::{CommandResult, with_workspace};
+use crate::memory;
 use crate::state::AppState;
 
 /// Records that the Reader is showing the document now (spec 06): it goes
@@ -128,7 +129,8 @@ pub fn save_position(
 /// The bytes of a PDF or DOCX for the stage, as raw binary over the bridge
 /// (spec 07, "Exibição"): no JSON, no base64. `password` opens a protected
 /// DOCX; a PDF goes as it is, since pdf.js asks for its password. Runs off
-/// the main thread: a large file must not freeze the window.
+/// the main thread: a large file must not freeze the window. What the read
+/// freed, such as an ODT composed to PDF, goes back to the system.
 #[tauri::command(async)]
 pub fn get_document_bytes(
     state: State<'_, AppState>,
@@ -137,6 +139,7 @@ pub fn get_document_bytes(
 ) -> CommandResult<Response> {
     let bytes = with_workspace(&state, |workspace| {
         workspace.document_bytes(id, password.as_deref())
-    })?;
-    Ok(Response::new(bytes))
+    });
+    memory::release_free_memory();
+    Ok(Response::new(bytes?))
 }

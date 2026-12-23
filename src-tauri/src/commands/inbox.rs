@@ -15,6 +15,7 @@ use tauri::ipc::Response;
 use tauri::{AppHandle, Emitter, Manager, State};
 
 use super::{CommandResult, bridged, with_workspace};
+use crate::memory;
 use crate::state::{AppState, INBOX_EVENT};
 
 /// The inbox folder: the user's choice, or the default (spec 09).
@@ -234,6 +235,7 @@ pub fn get_inbox_document_bytes(
 ) -> CommandResult<Response> {
     let dir = inbox_dir(&app, &state).map_err(bridged)?;
     let bytes = inbox::inbox_document_bytes(&dir, &file_name, password.as_deref());
+    memory::release_free_memory();
     bytes.map(Response::new).map_err(bridged)
 }
 
