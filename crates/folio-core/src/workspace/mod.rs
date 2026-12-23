@@ -32,6 +32,6 @@ pub use open::Workspace;
 pub use public_migration::{MigrationOutcome, migrate_to_public};
 pub use slot::{Opened, WorkspaceSlot};
 pub use storage_access::StorageAccess;
-pub(crate) use store::refuse_symlink;
 pub use store::{FolioDirStore, WorkspaceState, WorkspaceStore};
+pub(crate) use store::{create_dir_if_missing, refuse_symlink};
 pub use summary::WorkspaceSummary;

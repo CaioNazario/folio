@@ -26,6 +26,7 @@ use crate::workspace::Workspace;
 use crate::{Error, Result};
 pub use control::{Control, Progress, Stage};
 use folder::PublishedFolder;
+pub(crate) use pdf_images::render_page;
 pub use queue::{ConversionEvent, ConversionQueue, Emitter, Job, Runner};
 use read::read_model;
 use write::publish_derivative;

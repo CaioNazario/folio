@@ -36,6 +36,7 @@ macro_rules! command_list {
             $crate::commands::documents::open_document,
             $crate::commands::documents::get_markdown_content,
             $crate::commands::documents::get_document_bytes,
+            $crate::commands::documents::document_cover,
             $crate::commands::documents::get_properties,
             $crate::commands::documents::follow_link,
             $crate::commands::documents::open_external_link,

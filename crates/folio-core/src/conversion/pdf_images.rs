@@ -23,7 +23,7 @@ use crate::readers::{ReadError, open_pdf_owned, pdf_metadata_of};
 use crate::workspace::Workspace;
 use crate::writers::{PageImage, write_page_jpeg, write_page_png};
 use crate::{Error, Result};
-use render::{Rendered, render_page};
+pub(crate) use render::{Rendered, render_page};
 
 impl Workspace {
     /// Publishes the pages of the PDF `bytes` as the `target` images of a
@@ -74,7 +74,7 @@ fn write_pages(
         if run.control.is_cancelled() {
             return Err(WriteFailure::Cancelled);
         }
-        let image = render_page(page, &RenderCache::new(), &settings);
+        let image = render_page(page, &RenderCache::new(), &settings, f64::INFINITY);
         write_page(writer, run, image, &texts, (index + 1, pages.len()))?;
         let done = (index + 1) as f64 / pages.len() as f64;
         run.control.report(Stage::Writing, Some(done));

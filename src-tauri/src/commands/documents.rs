@@ -1,5 +1,6 @@
 //! Opening documents in the Reader (specs 06 and 07).
 
+use folio_core::Error;
 use folio_core::display::{
     DisplayText, DocumentProperties, DocumentView, ExternalLinkPrompt, LinkTarget, MarkdownContent,
     external_link_host,
@@ -11,7 +12,7 @@ use tauri_plugin_dialog::{DialogExt, MessageDialogButtons, MessageDialogKind};
 use tauri_plugin_opener::OpenerExt;
 use uuid::Uuid;
 
-use super::{CommandResult, with_workspace};
+use super::{CommandResult, bridged, with_workspace};
 use crate::state::AppState;
 
 /// Records that the Reader is showing the document now (spec 06): it goes
@@ -139,4 +140,24 @@ pub fn get_document_bytes(
         workspace.document_bytes(id, password.as_deref())
     })?;
     Ok(Response::new(bytes))
+}
+
+/// The cover of a document as raw JPEG bytes, empty when it has none. Made
+/// on a blocking thread: a first render must not freeze the window.
+#[tauri::command]
+pub async fn document_cover(state: State<'_, AppState>, id: Uuid) -> CommandResult<Response> {
+    let workspace = state
+        .workspace()
+        .ok_or(Error::NoWorkspaceOpen)
+        .map_err(bridged)?;
+    let made = tauri::async_runtime::spawn_blocking(move || {
+        let cover = workspace.document_cover(id);
+        crate::memory::release_free_memory();
+        cover
+    });
+    let cover = made.await.map_err(|error| {
+        log::warn!("the cover task failed: {error}");
+        bridged(Error::Unreadable)
+    })?;
+    Ok(Response::new(cover.map_err(bridged)?.unwrap_or_default()))
 }

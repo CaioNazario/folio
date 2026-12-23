@@ -18,12 +18,12 @@ const MAX_SIDE: f64 = 65_535.0;
 const POINTS_PER_INCH: f64 = 72.0;
 
 /// A rendered page: `width` × `height` opaque RGB pixels.
-pub(super) struct Rendered {
-    pub rgb: Vec<u8>,
-    pub width: u32,
-    pub height: u32,
+pub(crate) struct Rendered {
+    pub(crate) rgb: Vec<u8>,
+    pub(crate) width: u32,
+    pub(crate) height: u32,
     /// The dots per inch the page was rendered at.
-    pub dpi: f64,
+    pub(crate) dpi: f64,
 }
 
 /// The pixels per point for a page of `width` × `height` points: that of
@@ -46,14 +46,15 @@ pub(super) fn pixel_size(width: f64, height: f64, scale: f64) -> (u32, u32) {
 
 /// `page` rendered over opaque white, as RGB; none when the page has no
 /// pixel to draw at the scale that fits it (nothing is rendered then).
-pub(super) fn render_page<'a>(
+pub(crate) fn render_page<'a>(
     page: &'a Page<'a>,
     cache: &RenderCache<'a>,
     settings: &InterpreterSettings,
+    max_width: f64,
 ) -> Option<Rendered> {
     let (width, height) = page.render_dimensions();
     let (width, height) = (f64::from(width), f64::from(height));
-    let scale = fit_scale(width, height);
+    let scale = fit_scale(width, height).min(max_width / width);
     if pixel_size(width, height, scale).0 == 0 || pixel_size(width, height, scale).1 == 0 {
         return None;
     }

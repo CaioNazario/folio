@@ -2,6 +2,7 @@
 
 mod chapter;
 mod commands;
+mod cover;
 mod css;
 mod entities;
 mod files;
@@ -18,6 +19,7 @@ mod svg;
 mod toc;
 mod types;
 
+pub(crate) use cover::cover_image;
 pub use layout::Layout;
 pub(crate) use metadata::read_epub_metadata;
 pub use reading::{EpubReading, Flow, FontFamily, LineHeight, ReadingStyle, TextWidth};

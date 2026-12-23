@@ -50,7 +50,7 @@ impl WorkspaceStore for FolioDirStore {
 /// `.folio/` is Folio's own directory, so finding it already there is normal,
 /// as long as it is a real directory: a symlink would send the state (and the
 /// emptying of `tmp/`) to wherever it points.
-pub(super) fn create_dir_if_missing(dir: &Path) -> Result<()> {
+pub(crate) fn create_dir_if_missing(dir: &Path) -> Result<()> {
     match create_private_dir(dir) {
         Err(e) if e.kind() != io::ErrorKind::AlreadyExists => return Err(Error::io(dir, e)),
         _ => {}
