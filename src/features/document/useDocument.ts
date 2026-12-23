@@ -39,6 +39,8 @@ function afterLoad(id: string, content: StageContent, events: DocumentEvents) {
 // The result of loading `ref` for this attempt, or null while it loads.
 function useLoaded(ref: DocumentRef | null, key: string, password: string | null, events: DocumentEvents): Loaded | null {
   const [loaded, setLoaded] = useState<Loaded | null>(null)
+  // pdf.js takes the bytes it is given: content left behind cannot be shown again.
+  if (loaded && loaded.key !== key) setLoaded(null)
   useEffect(() => {
     if (!ref) return
     let current = true
