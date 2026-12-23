@@ -158,6 +158,19 @@ pub enum Error {
     /// The file of a table changed while it was open (spec 12).
     #[error("document {0} changed while it was open")]
     DocumentChanged(uuid::Uuid),
+    /// An annotation on a document that is not an EPUB.
+    #[error("document {0} does not take annotations")]
+    AnnotationsUnsupported(uuid::Uuid),
+    #[error("annotation not found: {0}")]
+    AnnotationNotFound(uuid::Uuid),
+    /// Chapters count from 1 and `start` comes before `end`.
+    #[error("the annotated range is not valid")]
+    InvalidAnnotationRange,
+    /// The quote is blank or above `max` characters.
+    #[error("the quote is empty or longer than {max} characters")]
+    InvalidQuote { max: u32 },
+    #[error("the note is longer than {max} characters")]
+    NoteTooLong { max: u32 },
 }
 
 impl Error {

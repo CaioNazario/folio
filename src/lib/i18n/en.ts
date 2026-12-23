@@ -457,5 +457,10 @@ export const en = {
     SheetTooLarge: 'This sheet is too large for Folio to open (maximum of {{maxCells, number}} cells)',
     UnsupportedProtection: 'This file is protected by a password in a format Folio does not open yet',
     DrmProtected: 'This book is protected by DRM and cannot be opened by Folio',
+    AnnotationsUnsupported: 'Only EPUB books take annotations',
+    AnnotationNotFound: 'The annotation was not found',
+    InvalidAnnotationRange: 'The selected range is not valid',
+    InvalidQuote: 'The quote must have text and at most {{max}} characters',
+    NoteTooLong: 'A note can have at most {{max}} characters',
   },
 } satisfies Resources

@@ -458,6 +458,11 @@ export const pt = {
     SheetTooLarge: 'Esta aba é grande demais para o Folio abrir (máximo de {{maxCells, number}} células)',
     UnsupportedProtection: 'Este arquivo está protegido por senha num formato que o Folio ainda não abre',
     DrmProtected: 'Este livro está protegido por DRM e não pode ser aberto pelo Folio',
+    AnnotationsUnsupported: 'Só livros EPUB aceitam anotações',
+    AnnotationNotFound: 'A anotação não foi encontrada',
+    InvalidAnnotationRange: 'O trecho selecionado não é válido',
+    InvalidQuote: 'O trecho deve ter texto e no máximo {{max}} caracteres',
+    NoteTooLong: 'A nota pode ter no máximo {{max}} caracteres',
   } satisfies ErrorMessages,
 }
 

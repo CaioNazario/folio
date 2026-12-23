@@ -132,6 +132,22 @@ pub const MIGRATIONS: &[&str] = &[
      UPDATE recent_documents SET position_is_scroll = 1
          WHERE position IS NOT NULL
            AND document_id IN (SELECT id FROM documents WHERE format = 'odt');",
+    // Annotations of EPUB books: `start` and `end` count characters of the
+    // text of the chapter.
+    "CREATE TABLE annotations (
+         id TEXT PRIMARY KEY NOT NULL,
+         document_id TEXT NOT NULL REFERENCES documents (id) ON DELETE CASCADE,
+         chapter INTEGER NOT NULL,
+         \"start\" INTEGER NOT NULL,
+         \"end\" INTEGER NOT NULL,
+         quote TEXT NOT NULL,
+         style TEXT NOT NULL,
+         color TEXT NOT NULL,
+         note TEXT NOT NULL,
+         created_at INTEGER NOT NULL,
+         updated_at INTEGER NOT NULL
+     );
+     CREATE INDEX annotations_by_document ON annotations (document_id);",
 ];
 
 #[cfg(test)]

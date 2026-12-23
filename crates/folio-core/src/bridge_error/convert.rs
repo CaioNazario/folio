@@ -14,6 +14,7 @@ impl From<&Error> for BridgeError {
             .or_else(|| conversion(error))
             .or_else(|| kind_only(error))
             .or_else(|| content_limit(error))
+            .or_else(|| annotation(error))
             .unwrap_or_else(|| with_other_data(error))
     }
 }
@@ -113,6 +114,21 @@ fn content_limit(error: &Error) -> Option<BridgeError> {
         }),
         _ => None,
     }
+}
+
+/// The errors of annotations.
+fn annotation(error: &Error) -> Option<BridgeError> {
+    let bridged = match error {
+        Error::AnnotationsUnsupported(id) => {
+            BridgeError::AnnotationsUnsupported { id: id.to_string() }
+        }
+        Error::AnnotationNotFound(id) => BridgeError::AnnotationNotFound { id: id.to_string() },
+        Error::InvalidAnnotationRange => BridgeError::InvalidAnnotationRange,
+        Error::InvalidQuote { max } => BridgeError::InvalidQuote { max: *max },
+        Error::NoteTooLong { max } => BridgeError::NoteTooLong { max: *max },
+        _ => return None,
+    };
+    Some(bridged)
 }
 
 fn with_other_data(error: &Error) -> BridgeError {

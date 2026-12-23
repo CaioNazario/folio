@@ -157,6 +157,21 @@ pub enum BridgeError {
     DocumentChanged {
         id: String,
     },
+    /// Only EPUB books take annotations; `id` is the document.
+    AnnotationsUnsupported {
+        id: String,
+    },
+    AnnotationNotFound {
+        id: String,
+    },
+    InvalidAnnotationRange,
+    /// The quote is blank or above `max` characters.
+    InvalidQuote {
+        max: u32,
+    },
+    NoteTooLong {
+        max: u32,
+    },
 }
 
 mod convert;

@@ -4,6 +4,7 @@
 
 #![forbid(unsafe_code)]
 
+pub mod annotations;
 pub mod bridge_error;
 pub mod clock;
 pub mod conversion;

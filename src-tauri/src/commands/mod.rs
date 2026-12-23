@@ -49,6 +49,10 @@ macro_rules! command_list {
             $crate::commands::epub::epub_chapter,
             $crate::commands::epub::close_epub,
             $crate::commands::epub::set_epub_reading,
+            $crate::commands::annotations::list_annotations,
+            $crate::commands::annotations::add_annotation,
+            $crate::commands::annotations::update_annotation,
+            $crate::commands::annotations::delete_annotation,
             $crate::commands::document_ops::rename_document,
             $crate::commands::document_ops::trash_document,
             $crate::commands::sharing::show_document_in_folder,
@@ -79,6 +83,7 @@ macro_rules! command_list {
     };
 }
 
+pub mod annotations;
 pub mod conversion;
 pub mod dirs;
 pub mod document_ops;
