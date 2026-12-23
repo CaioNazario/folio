@@ -1,4 +1,4 @@
-import type { PageMove } from '@/features/document/pageScroll'
+import type { Pager } from '@/features/document/paged/types'
 import { type BookLink, parseBookLink } from './bookLinks'
 import { START, type Target } from './target'
 import type { Edge, ChapterView } from './useChapterView'
@@ -9,7 +9,7 @@ export type EpubNavigation = {
   go: (chapter: number, target: Target) => void
   next: () => void
   previous: () => void
-  turn: (move: PageMove) => void
+  turn: Pager
   onLink: (href: string) => void
 }
 

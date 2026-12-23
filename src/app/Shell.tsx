@@ -33,7 +33,7 @@ import { HomeArea } from './HomeArea'
 import { useFolderMenu } from './useFolderMenu'
 import { useHomeLibrary } from './useHomeLibrary'
 import { useCopyShortcut } from './useCopyShortcut'
-import { DrawerContext } from '@/components/ui/drawer-context'
+import { ShellContexts } from './ShellContexts'
 import { SidebarSlot } from './SidebarSlot'
 import { useSidebarToggle } from './useSidebarToggle'
 import { TopBar } from './TopBar'
@@ -110,7 +110,7 @@ export function Shell() {
   if (view.trash) idle = <TrashArea items={trash.items} actions={trash.actions} now={now} />
   if (view.inbox) idle = <InboxArea inbox={inbox} preview={view.inbox.preview} reader={reader} actions={inboxActions} now={now} />
   return (
-    <DrawerContext value={drawer}>
+    <ShellContexts drawer={drawer} navigation={{ onBack: view.inbox ? openInbox : goHome, onToggleSidebar: sidebarToggle.toggle }}>
       <div className={cn(SHELL, !reader.fullscreen && SYSTEM_BARS)}>
       <SidebarSlot fullscreen={reader.fullscreen} toggle={sidebarToggle} data={sidebar.data} tree={sidebar.tree} inbox={inboxRow} trash={trash.row} actions={actions} selectedId={view.selectedId} now={now} />
       <main className="relative flex min-w-0 flex-1 flex-col">
@@ -133,6 +133,6 @@ export function Shell() {
         <ToastViewport />
       </main>
       </div>
-    </DrawerContext>
+    </ShellContexts>
   )
 }

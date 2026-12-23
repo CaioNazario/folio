@@ -26,7 +26,7 @@ export function TableView({ id, info, startRow, reader, scroller, onTop, onToggl
   return (
     <>
       {!reader.fullscreen && (
-        <TableToolbar reader={reader} rows={counted} complete={complete} hasHeader={info.hasHeader} onToggleHeader={onToggleHeader} />
+        <TableToolbar rows={counted} complete={complete} hasHeader={info.hasHeader} onToggleHeader={onToggleHeader} />
       )}
       <TableBody store={store} info={info} startRow={startRow} zoom={reader.zoom} onZoom={reader.setZoom} onTop={onTop} scroller={scroller} showInFolder={showInFolder} />
     </>

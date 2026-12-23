@@ -35,6 +35,7 @@ export function DocumentView({ document, content, reader, actions, preview }: Do
     },
   }
   const bars = useFullscreenBars(reader.fullscreen, openMenu !== null)
+  const [headerSlot, setHeaderSlot] = useState<HTMLElement | null>(null)
   const page = useRef<HTMLElement>(null)
   const pager = useRef<Pager>(null)
   // A PDF turns its pages; MD and TXT scroll a screen.
@@ -53,6 +54,7 @@ export function DocumentView({ document, content, reader, actions, preview }: Do
           openMenu={openMenu}
           onOpenMenu={setOpenMenu}
           controls={preview}
+          slotRef={setHeaderSlot}
           onExitFullscreen={reader.fullscreen ? withMenusClosed.toggleFullscreen : undefined}
         />
       </BarSlot>
@@ -64,6 +66,7 @@ export function DocumentView({ document, content, reader, actions, preview }: Do
         reader={withMenusClosed}
         actions={actions}
         bars={bars}
+        headerSlot={headerSlot}
       />
     </div>
   )

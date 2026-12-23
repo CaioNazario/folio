@@ -1,4 +1,3 @@
-import { Type } from 'lucide-react'
 import type { KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
@@ -21,8 +20,8 @@ export function EpubReadingOptions({ reading, onChange, fixed }: EpubReadingOpti
   return (
     <DropdownMenu modal={false}>
       <DropdownMenuTrigger asChild>
-        <Button variant="iconSmall" title={t('epub.reading.title')} aria-label={t('epub.reading.title')} className="drawer:size-11">
-          <Type />
+        <Button variant="icon" title={t('epub.reading.title')} aria-label={t('epub.reading.title')} className="text-ui drawer:size-11">
+          <span aria-hidden="true">Aa</span>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-[280px] pb-2" aria-label={t('epub.reading.title')} onKeyDown={keepPageKeys}>

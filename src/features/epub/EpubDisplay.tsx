@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { createPortal } from 'react-dom'
 import type { Reading } from '@/features/document/types'
 import type { ReaderState } from '@/features/document/useReaderState'
 import type { EpubBook } from '@/lib/bindings/EpubBook'
@@ -13,6 +14,7 @@ type EpubDisplayProps = {
   reader: ReaderState
   reading: Reading
   onLink: (href: string) => void
+  headerSlot: HTMLElement | null
 }
 
 // Releases the core's package when the book leaves the stage.
@@ -22,7 +24,7 @@ function useCloseOnExit(id: string) {
 
 // A reflowable EPUB in the stage (Design/specs/17-epub.md): one chapter at a
 // time, paginated or scrolled, in a shadow root.
-export function EpubDisplay({ id, book, reader, reading, onLink }: EpubDisplayProps) {
+export function EpubDisplay({ id, book, reader, reading, onLink, headerSlot }: EpubDisplayProps) {
   const epub = useEpubReader({ id, book, zoom: reader.zoom, reading, onLink })
   useCloseOnExit(id)
   const paginated = epub.settings.reading.flow === 'paginated' && epub.page === null
@@ -30,20 +32,23 @@ export function EpubDisplay({ id, book, reader, reading, onLink }: EpubDisplayPr
   const allFixed = book.chapters.every(({ layout }) => layout === 'Fixed')
   return (
     <>
-      {!reader.fullscreen && (
-        <EpubToolbar
-          reader={reader}
-          chapter={epub.session.chapter}
-          total={book.chapters.length}
-          page={page}
-          toc={book.toc}
-          allFixed={allFixed}
-          fixed={epub.page !== null}
-          reading={epub.settings.reading}
-          onReading={epub.settings.setReading}
-          onGo={epub.navigation.go}
-        />
-      )}
+      {!reader.fullscreen &&
+        headerSlot &&
+        createPortal(
+          <EpubToolbar
+            chapter={epub.session.chapter}
+            total={book.chapters.length}
+            page={page}
+            toc={book.toc}
+            allFixed={allFixed}
+            fixed={epub.page !== null}
+            reading={epub.settings.reading}
+            onReading={epub.settings.setReading}
+            onGo={epub.navigation.go}
+            onPage={epub.navigation.turn}
+          />,
+          headerSlot,
+        )}
       <EpubPage epub={epub} book={book} fullscreen={reader.fullscreen} zoom={reader.zoom} />
     </>
   )

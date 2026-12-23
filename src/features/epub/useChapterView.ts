@@ -1,5 +1,6 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import type { PageMove } from '@/features/document/pageScroll'
+import type { PageTarget } from '@/features/document/paged/types'
 import { type Geometry, pageCount, pageOfFraction } from './geometry'
 import { anchorPage, showPage } from './pagedView'
 import { atBottom, scrollScreen, scrollToAnchor, scrollToFraction } from './scrolledView'
@@ -12,7 +13,7 @@ export type ChapterView = {
   page: number
   pages: number
   /** Moves inside the chapter; at its ends, says which neighbour chapter is next. */
-  move: (move: PageMove) => Edge | null
+  move: (move: PageTarget) => Edge | null
   /** Applies the target again (an anchor of this chapter, a new size). */
   apply: () => void
   /** The scroller reported a new scroll fraction (scrolled flow). */
@@ -73,8 +74,8 @@ function useApply(options: ViewOptions, set: (view: { page: number; pages: numbe
   }, [set])
 }
 
-function pagedMove(view: { page: number; pages: number }, move: PageMove, options: ViewOptions): Edge | null {
-  const target = { next: view.page + 1, previous: view.page - 1, first: 0, last: view.pages - 1 }[move]
+function pagedMove(view: { page: number; pages: number }, move: PageTarget, options: ViewOptions): Edge | null {
+  const target = typeof move === 'number' ? move - 1 : { next: view.page + 1, previous: view.page - 1, first: 0, last: view.pages - 1 }[move]
   if (target >= view.pages) return 'next'
   if (target < 0) return 'previous'
   options.want.set({ kind: 'fraction', fraction: target / view.pages })
@@ -100,9 +101,10 @@ export function useChapterView(options: ViewOptions): ChapterView {
   const [view, setView] = useState({ page: 0, pages: 1 })
   const apply = useApply(options, useCallback((next: typeof view) => setView((now) => (now.page === next.page && now.pages === next.pages ? now : next)), []))
   useLayoutEffect(apply, [apply, options.mounted, options.geometry, options.layout, options.paginated, options.fixed])
-  const move = (value: PageMove): Edge | null => {
-    if (options.fixed) return fixedMove(value)
-    if (!options.paginated) return scrolledMove(options.scroller, value)
+  const move = (value: PageTarget): Edge | null => {
+    // Only a paginated chapter has numbered pages.
+    if (typeof value !== 'number' && options.fixed) return fixedMove(value)
+    if (typeof value !== 'number' && !options.paginated) return scrolledMove(options.scroller, value)
     const edge = pagedMove(view, value, options)
     if (!edge) apply()
     return edge

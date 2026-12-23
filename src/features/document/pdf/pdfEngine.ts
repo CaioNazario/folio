@@ -1,10 +1,9 @@
 import { PDFJS_OPTIONS, pdfjs } from './pdfjs'
 import 'pdfjs-dist/web/pdf_viewer.css'
 import { EventBus, PDFLinkService, PDFViewer } from 'pdfjs-dist/web/pdf_viewer.mjs'
-import type { PageMove } from '../pageScroll'
 import { fillsStage } from '../paged/fill'
 import { resolvePageStart } from '../paged/pageStart'
-import type { OpenPaged, PagedEvents, PagedStart } from '../paged/types'
+import type { OpenPaged, PagedEvents, PagedStart, PageTarget } from '../paged/types'
 import { watchSize } from '../paged/watchSize'
 import { baseScaleValue } from './scaleValue'
 
@@ -32,8 +31,9 @@ function applyZoom(viewer: PDFViewer, zoom: number, wholePage: boolean) {
   viewer.currentScale = (viewer.currentScale * zoom) / 100
 }
 
-function turnPage(viewer: PDFViewer, move: PageMove) {
-  if (move === 'next') viewer.nextPage()
+function turnPage(viewer: PDFViewer, move: PageTarget) {
+  if (typeof move === 'number') viewer.currentPageNumber = move
+  else if (move === 'next') viewer.nextPage()
   else if (move === 'previous') viewer.previousPage()
   else viewer.currentPageNumber = move === 'first' ? 1 : viewer.pagesCount
 }

@@ -1,8 +1,7 @@
 import { renderAsync } from 'docx-preview'
-import type { PageMove } from '../pageScroll'
 import { fillsStage } from '../paged/fill'
 import { type PageStart, resolvePageStart } from '../paged/pageStart'
-import type { OpenPaged, PagedEvents } from '../paged/types'
+import type { OpenPaged, PagedEvents, PageTarget } from '../paged/types'
 import { watchSize } from '../paged/watchSize'
 import { revokeBlobUrls } from './blobUrls'
 import { baseScale } from '../paged/pageFit'
@@ -49,7 +48,8 @@ function goTo(view: View, index: number) {
   if (page) scrollToPage(view.container, page, gutter())
 }
 
-function turnPage(view: View, move: PageMove) {
+function turnPage(view: View, move: PageTarget) {
+  if (typeof move === 'number') return goTo(view, move - 1)
   const current = pageAt(view.container, view.pages)
   const targets = { next: current + 1, previous: current - 1, first: 0, last: view.pages.length - 1 }
   goTo(view, targets[move])

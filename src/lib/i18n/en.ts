@@ -195,6 +195,8 @@ export const en = {
   },
   document: {
     breadcrumb: 'Document location',
+    back: 'Back',
+    toggleSidebar: 'Show or hide the sidebar',
     derived: 'derived',
     convert: 'Convert',
     convertTo: 'Convert to',
@@ -300,12 +302,10 @@ export const en = {
     },
     stage: {
       label: 'Reader',
-      preview: 'Preview',
-      status: '{{mode}} · {{zoom}}',
-      statusImage: '{{mode}} · {{dimensions}} · {{zoom}}',
       imageDimensions: '{{width}} × {{height}}',
+      pageNumber: 'Current page',
+      pageTotal: 'of {{total}}',
       imageLabel: 'Image',
-      statusPaged: '{{mode}} · page {{page}} of {{total}} · {{zoom}}',
       enterFullscreen: 'Fullscreen',
       exitFullscreen: 'Exit fullscreen',
       zoomIn: 'Zoom in',
@@ -343,7 +343,6 @@ export const en = {
   },
   epub: {
     chapterOf: 'Chapter {{chapter}} of {{total}}',
-    pageOf: 'page {{page}} of {{total}}',
     toc: 'Table of contents',
     untitledChapter: 'Chapter {{chapter}}',
     nextChapter: 'Next chapter',
