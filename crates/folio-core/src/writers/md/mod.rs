@@ -33,8 +33,11 @@ pub fn write_md(model: &DocumentModel, assets: &str) -> MdDocument {
     let tree = Tree::new(&arena, assets);
     let root = tree.document(&model.blocks);
     let mut text = front_matter(&model.metadata);
+    let mut options = markdown_options();
+    // Without a language, comrak would indent the code instead.
+    options.render.prefer_fenced = true;
     // Writing to a String never fails.
-    _ = format_commonmark(root, &markdown_options(), &mut text);
+    _ = format_commonmark(root, &options, &mut text);
     MdDocument {
         text: trim_quote_marks(&text),
         images: tree.into_images(),
@@ -227,6 +230,19 @@ mod tests {
         assert_eq!(
             markdown(vec![code]),
             "```rust\nfn main() {\n    run();\n}\n```\n"
+        );
+    }
+
+    #[test]
+    fn write_md_fences_code_without_language() {
+        let code = Block::Code {
+            language: None,
+            text: "fn main() {\n    run();\n}\n".to_string(),
+        };
+
+        assert_eq!(
+            markdown(vec![code]),
+            "```\nfn main() {\n    run();\n}\n```\n"
         );
     }
 
