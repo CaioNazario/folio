@@ -1,0 +1,82 @@
+<!-- Gerado por Design/v9/extrator/run.mjs. Não edite à mão: mude a referência ou o extrator e rode de novo. -->
+
+# Livro com o sumário
+
+Capturas: [escuro](../../telas/livro-sumario.webp) · [claro](../../telas/livro-sumario-claro.webp) · [janela estreita](../../telas/livro-sumario-estreito.webp)
+
+Cada linha é um elemento: classe na referência, tamanho e posição na janela de 1410 de largura, conteúdo e estilo. Só aparece o que o elemento define; tipografia e cor herdadas do pai não se repetem. Cores: `token` (escuro · claro). Medidas em px.
+
+- **div#app** (1412×900 em 0,0)<br>flex · fundo `--bg` (#000000 · #eff1f5) · borda 1 `--bar` (#333338 · #bcc0cc) · raio 11 · fonte Cantarell · tamanho 15 · peso 400 · linha 21 · cor `--tx-2` (#e6e8ea · #4c4f69) · corta o que passa
+  - **aside#side** (300×898 em 1,1)<br>flex em coluna · z 20 · fundo `--bg-rail` (#070707 · #e6e9ef) · borda 1 só em direita `--line-3` (#212124 · #d9dde5)
+    - **div.sh** (299×58 em 1,1)<br>flex · alinhar center · espaço 4 · padding 0 12
+      - **button.pill** (136,9×38 em 13,11) “Biblioteca”<br>flex · alinhar center · distribuir center · espaço 8 · padding 0 16 · fundo `--surf-3` (#1f1f22 · #dfe3ea) · raio 10 · peso 700 · texto center · sem quebra · cursor pointer
+        - **svg.i** — ícone `chevron-left` (18×18 em 29,21) aria-hidden="true"<br>cor `--tx-2` (#e6e8ea · #4c4f69)
+      - **span.grow** (134,1×0 em 153,9,30)<br>cresce 1
+    - **div.bookid** (299×101 em 1,59)<br>flex · alinhar center · espaço 13 · padding 6 14 14
+      - **div.cv** (54×81 em 15,65)<br>raio 5 · sombra 0 2 10 0 #000000 a 50% · 0 2 10 0 #4c4f69 a 14% · corta o que passa
+        - **svg** — prévia [dom](../previas/dom.svg) (54×81 em 15,65) aria-hidden="true"
+      - **div.grow** (153×39,2 em 82,85,9)<br>cresce 1
+        - **b** (119,4×21 em 82,85,9) “Dom Casmurro”<br>peso 700 · cor `--tx-1` (#ffffff · #3c3f58)
+        - **div.muted** (153×18,2 em 82,106,9) “Machado de Assis”<br>tamanho 13 · linha 18,2 · cor `--tx-8` (#8f979f · #666980)
+      - **button.ib** (38×38 em 248,86,5) title="Informações" · aria-label="Informações"<br>grade de colunas 38 · alinhar center · raio 9 · texto center · cursor pointer
+        - **svg.i** — ícone `info` (18×18 em 258,96,5) aria-hidden="true"<br>cor `--tx-2` (#e6e8ea · #4c4f69)
+    - **div#sb.sb** (299×668,2 em 1,160)<br>cresce 1 · padding 4 10 14 · rola na vertical
+      - **button.row** (279×38 em 11,164) aria-current="true"<br>flex · alinhar center · espaço 11 · padding 5 11 · fundo `--surf-3` (#1f1f22 · #dfe3ea) · raio 8 · texto left · cursor pointer · cor `--tx-1` (#ffffff · #3c3f58)
+        - **span.grow** (257×21 em 22,172,5) “I · Do título”<br>cresce 1
+      - **button.row** (279×38 em 11,202) aria-current="false"<br>flex · alinhar center · espaço 11 · padding 5 11 · raio 8 · texto left · cursor pointer
+        - **span.grow** (257×21 em 22,210,5) “II · Do livro”<br>cresce 1
+      - *mais 8 com a mesma aparência:* 279×38 em 11,240 “III · A denúncia”; 279×38 em 11,278 “IV · Um dever amaríssimo!”; 279×38 em 11,316 “V · O agregado”; 279×38 em 11,354 “VI · Tio Cosme”; 279×38 em 11,392 “VII · D. Glória”; 279×38 em 11,430 “VIII · É tempo”; 279×38 em 11,468 “IX · A ópera”; 279×38 em 11,506 “X · Aceito a teoria”
+    - **div.tabs** (299×70,8 em 1,828,2) role="tablist"<br>flex · espaço 4 · padding 8 · borda 1 só em cima `--line-3` (#212124 · #d9dde5)
+      - **button** (139,5×53,8 em 9,837,2) “Sumário” · role="tab" · aria-selected="true"<br>flex em coluna · alinhar center · espaço 3 · cresce 1 · padding 8 2 · fundo `--surf-3` (#1f1f22 · #dfe3ea) · raio 9 · tamanho 12 · peso 700 · linha 16,8 · texto center · cursor pointer · cor `--tx-1` (#ffffff · #3c3f58)
+        - **svg.i** — ícone `list` (18×18 em 69,8,845,2) aria-hidden="true"<br>cor `--tx-1` (#ffffff · #3c3f58)
+      - **button** (139,5×53,8 em 152,5,837,2) “Anotações” · role="tab" · aria-selected="false"<br>flex em coluna · alinhar center · espaço 3 · cresce 1 · padding 8 2 · raio 9 · tamanho 12 · peso 700 · linha 16,8 · texto center · cursor pointer · cor `--tx-3` (#b9bfc6 · #5c5f77)
+        - **svg.i** — ícone `pencil` (18×18 em 213,3,845,2) aria-hidden="true"<br>cor `--tx-3` (#b9bfc6 · #5c5f77)
+  - **main#main** (1110×898 em 301,1)<br>flex em coluna · cresce 1
+    - **header.hb** (1110×58 em 301,1)<br>grade de colunas 471,3 119,4 471,3 · alinhar center · espaço 12 · padding 0 12 · z 10 · borda 1 só em baixo `--line-3` (#212124 · #d9dde5)
+      - **div** (471,3×38 em 313,10,5)<br>flex · alinhar center · espaço 6
+        - **button.ib** (38×38 em 313,10,5) title="Mostrar ou ocultar barra lateral" · aria-label="Mostrar ou ocultar barra lateral"<br>grade de colunas 38 · alinhar center · raio 9 · texto center · cursor pointer
+          - **svg.i** — ícone `panel-left` (18×18 em 323,20,5) aria-hidden="true"<br>cor `--tx-2` (#e6e8ea · #4c4f69)
+        - *mais 1 com a mesma aparência:* 38×38 em 357,10,5 ícone `arrow-left`
+      - **div.ti** (119,4×21 em 796,3,19)<br>flex · alinhar center · espaço 6 · peso 700 · cor `--tx-1` (#ffffff · #3c3f58)
+        - **span.clip** (119,4×21 em 796,3,19) “Dom Casmurro”<br>sem quebra · reticências · corta o que passa
+      - **div** (471,3×38 em 927,7,10,5)<br>flex · alinhar center · distribuir flow-end · espaço 6
+        - **span.muted.num.cap** (108,7×18,2 em 964,5,20,4) “Capítulo 1 de 148”<br>tamanho 13 · linha 18,2 · algarismos tabulares · sem quebra · cor `--tx-8` (#8f979f · #666980)
+        - **label.pn.num** (88,4×36 em 1079,2,11,5)<br>flex · alinhar center · espaço 8 · algarismos tabulares · sem quebra · cursor default · cor `--tx-8` (#8f979f · #666980)
+          - **input#pn** (50×36 em 1079,2,11,5) valor “1” · aria-label="Página"<br>padding 1 2 · fundo `--surf-3` (#1f1f22 · #dfe3ea) · raio 7 · texto center · cursor text · cor `--tx-1` (#ffffff · #3c3f58)
+          - **span#pt** (30,4×21 em 1137,2,19) “de 9”
+        - **button.ib** (38×38 em 1173,6,10,5) title="Opções de leitura" · aria-label="Opções de leitura"<br>grade de colunas 38 · alinhar center · raio 9 · texto center · cursor pointer
+          - **svg.i** — ícone `a-large-small` (18×18 em 1183,6,20,5) aria-hidden="true"<br>cor `--tx-2` (#e6e8ea · #4c4f69)
+        - **button.pill.conv** (137,4×38 em 1217,6,10,5) aria-label="Converter"<br>flex · alinhar center · distribuir center · espaço 8 · padding 0 16 · fundo `--surf-3` (#1f1f22 · #dfe3ea) · raio 10 · peso 700 · texto center · sem quebra · cursor pointer
+          - **svg.i** — ícone `arrow-left-right` (18×18 em 1233,6,20,5) aria-hidden="true"<br>cor `--tx-2` (#e6e8ea · #4c4f69)
+          - **span** (79,4×21 em 1259,6,19) “Converter”
+        - **button.ib** (38×38 em 1361,10,5) title="Mais" · aria-label="Mais"<br>grade de colunas 38 · alinhar center · raio 9 · texto center · cursor pointer
+          - **svg.i** — ícone `ellipsis-vertical` (18×18 em 1371,20,5) aria-hidden="true"<br>cor `--tx-2` (#e6e8ea · #4c4f69)
+    - **div#stage.stage** (1110×840 em 301,59)<br>flex · cresce 1
+      - **div.book.pp** (1082×812 em 315,73)<br>cresce 1 · margem 14 · fundo `--paper` (#efece5 · #ffffff) · raio 12 · cor `--paper-tx` (#22242a) · corta o que passa
+        - **div.flow** (680×714 em 516,117)<br>1 coluna de texto · posição absolute (top 44, right 201, bottom 54, left 201) · fonte Literata · tamanho 18 · linha 29,2 · texto justify · hifenização auto · corta o que passa
+          - **h2#c1** (680×37,9 em 516,159,1) “I”<br>margem 42,1 0 2,3 · tamanho 23,4 · peso 700 · linha 37,9 · texto center
+          - **h3** (680×36,4 em 516,199,3) “Do título”<br>margem 0 0 49,5 · tamanho 22,5 · linha 36,5 · versalete small-caps · texto center
+          - **p** (680×204,1 em 516,285,3) “Uma noite destas, vindo da cidade para o Engenho Novo, encontrei no trem da Central um rapaz aqui do bairro, que eu conheço de vista e de chapéu. Cumprimentou-m…”
+            - **mark.hl** (680×56,2 em 516,373,8) “A viagem era curta, e os versos pode ser que não fossem inteiramente maus.”<br>fundo #f2b81f a 42% · raio 3 · cursor pointer
+          - **p** (680×29,2 em 516,489,4) “— Continue, disse eu acordando.”<br>recuo 27
+          - *mais 2 com a mesma aparência:* 680×29,2 em 516,518,5 “— Já acabei, murmurou ele.”; 680×29,2 em 516,547,7 “— São muito bonitos.”
+          - **p** (680×204,1 em 516,576,8) “Vi-lhe fazer um gesto para tirá-los outra vez do bolso, mas não passou do gesto; estava amuado. No dia seguinte entrou a dizer de mim nomes feios, e acabou alcu…”<br>recuo 27
+            - **i** (125,5×27 em 723,3,636,2) “Dom Casmurro”<br>itálico
+          - **p** (680×145,8 em 1272,117) “Não consultes dicionários. … Dom veio por ironia, para atribuir-me fumos de fidalgo. Tudo por estar cochilando! Também não achei melhor título para a minha narr…”<br>recuo 27
+            - **mark.sq** (680×56,2 em 1272,118) “Casmurro não está aqui no sentido que eles lhe dão, mas no que lhe pôs o vulgo de homem calado e metido consigo.”<br>raio 3 · cursor pointer · underline wavy 1,5 #e5484d, afastado 4
+          - **h2#c2** (680×37,9 em 2028,159,1) “II”<br>margem 42,1 0 2,3 · tamanho 23,4 · peso 700 · linha 37,9 · texto center
+          - **h3** (680×36,4 em 2028,199,3) “Do livro”<br>margem 0 0 49,5 · tamanho 22,5 · linha 36,5 · versalete small-caps · texto center
+          - **p** (680×58,3 em 2028,285,3) “Agora que expliquei o título, passo a escrever o livro. Antes disso, porém, digamos os motivos que me põem a pena na mão.”
+          - **p** (680×87,5 em 2028,343,6) “Vivo só, com um criado.”<br>recuo 27
+            - **mark.ul** (680×85,3 em 2028,344,6) “A casa em que moro é própria; fi-la construir de propósito, levado de um desejo tão particular que me vexa imprimi-lo, mas vá lá.”<br>raio 3 · cursor pointer · underline solid 2 #3b82f6, afastado 4
+        - **button.turn** (48×812 em 315,73) aria-label="Página anterior"<br>grade de colunas 48 · alinhar center · posição absolute (top 0, right 1034, bottom 0, left 0), z 4 · opacidade 0.35 · texto center · cursor pointer
+          - **svg.i** — ícone `chevron-left` (18×18 em 330,470) aria-hidden="true"<br>cor `--paper-tx` (#22242a)
+        - **button.turn** (48×812 em 1349,73) aria-label="Próxima página"<br>grade de colunas 48 · alinhar center · posição absolute (top 0, right 0, bottom 0, left 1034), z 4 · opacidade 0.35 · texto center · cursor pointer
+          - **svg.i** — ícone `chevron-right` (18×18 em 1364,470) aria-hidden="true"<br>cor `--paper-tx` (#22242a)
+        - **svg.ink** (1082×812 em 315,73)
+        - **span#l1.loc.num** (38,2×18,2 em 836,9,848,8) “1 de 9”<br>posição absolute (top 775,8, right 502,8, bottom 18, left 541) · opacidade 0.7 · transform matrix(1, 0, 0, 1, -19.0781, 0) · tamanho 13 · linha 18,2 · algarismos tabulares
+      - **div.fabs** (44×150 em 1339,721)<br>flex em coluna · alinhar flow-end · espaço 9 · posição absolute (top 662, right 28, bottom 28, left 1038), z 12
+        - **button.fab** (44×44 em 1339,721) aria-label="Mais zoom"<br>grade de colunas 42 · alinhar center · fundo `--surf-2` (#151517 · #ffffff) · borda 1 `--bar` (#333338 · #bcc0cc) · raio 12 · sombra 0 2 10 0 #000000 a 50% · 0 2 10 0 #4c4f69 a 14% · texto center · cursor pointer
+          - **svg.i** — ícone `zoom-in` (18×18 em 1352,734) aria-hidden="true"<br>cor `--tx-2` (#e6e8ea · #4c4f69)
+        - *mais 2 com a mesma aparência:* 44×44 em 1339,774 ícone `zoom-out`; 44×44 em 1339,827 ícone `maximize`
+  - **div#over** (0×898 em 1411,1)

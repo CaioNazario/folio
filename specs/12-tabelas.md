@@ -55,7 +55,7 @@ Extraídos dos primeiros 64 KiB, sem percorrer o arquivo, e guardados em `docume
 
 - `pages`: ausente.
 - `extra`: `columns` (número de colunas), `separator`, `encoding`, `header` (se a primeira linha é cabeçalho).
-- `extra.rows`: o total de linhas de dado, preenchido no cache quando uma contagem do Reader termina para aquele `size` e `modified_at`. Antes disso, Propriedades não mostra linhas.
+- `extra.rows`: o total de linhas de dado, preenchido no cache quando uma contagem do Reader termina para aquele `size` e `modified_at`. Antes disso, Informações não mostra linhas.
 
 ---
 

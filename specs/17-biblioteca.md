@@ -1,0 +1,125 @@
+# 17 · Biblioteca
+
+A Home mostra todos os documentos do workspace com capa, autor, assunto, idioma e progresso de leitura, e deixa pesquisar e filtrar por esses dados. Esta spec cobre os dados: a listagem, os filtros e as capas. A aparência está em `Design/specs/04-home.md`.
+
+Vale para todos os formatos. Um documento sem algum dado aparece do mesmo jeito, sem ele: a biblioteca nunca esconde um arquivo por falta de metadado.
+
+## O documento da biblioteca
+
+`LibraryDocument` reúne o índice (spec 04), o cache de metadados e o estado de leitura (spec 06):
+
+| Campo | De onde |
+|---|---|
+| `id`, `path`, `name`, `format`, `valid`, `protected`, `size`, `modifiedAt` | O `Document` do índice |
+| `title` | O título dos metadados, aparado; vazio ou ausente, o nome do arquivo sem a extensão |
+| `section` | Só no MD: o texto do primeiro título de nível 2, para a prévia; vazio nos outros formatos ou sem seção. Lido junto com os metadados e guardado em `extra` (`folio:section`), sem aparecer na interface |
+| `author` | O autor dos metadados |
+| `subjects` | O assunto e as palavras-chave, aparados, sem vazios e sem repetidos (ignorando maiúsculas) |
+| `language` | `extra.language`, como o arquivo declara |
+| `documentDate` | A criação declarada no documento; num livro, a publicação |
+| `project` | O projeto, ou vazio na raiz do workspace |
+| `openedAt` | O último acesso, quando está em `recent_documents` |
+| `progress` | De 0 a 1, ou vazio (ver "Progresso") |
+
+**Idioma:** o EPUB já grava `extra.language` (spec 14). O DOCX passa a gravar o `dc:language` do `core.xml`, e o PDF, o `/Lang` do catálogo, na mesma chave.
+
+### Metadados sem espera
+
+A listagem **nunca lê arquivos**: usa só o que já está em `document_metadata`. Um documento ainda sem cache, ou com o cache velho, aparece com o nome do arquivo e sem os outros dados.
+
+1. Depois do escaneamento (spec 05), o core extrai em segundo plano os metadados que faltam ou envelheceram, um arquivo por vez, sem segurar o lock do banco durante a leitura.
+2. A cada lote, no máximo uma vez por segundo, emite `library-changed`, e a interface pede a lista de novo.
+3. Um arquivo que falha (corrompido, grande demais, em pânico no leitor) não para a fila: vai para o log e só é tentado de novo quando mudar.
+
+Trocar de workspace ou fechar o app interrompe a fila.
+
+### Progresso
+
+| Posição salva (spec 06) | Progresso |
+|---|---|
+| Fração (MD, TXT, RTF) | A própria fração |
+| Página (PDF, DOCX, ODT) | Página sobre o total de páginas |
+| Capítulo e fração (EPUB) | (capítulo − 1 + fração) sobre o total de capítulos |
+| Linha ou aba (tabelas) | Vazio |
+
+Sem um total confiável, o progresso é vazio. No DOCX e no ODT, o total só vale quando está gravado no arquivo: um total estimado pelo Folio não é o da paginação do Reader e daria "100%" na primeira página. O cache de metadados guarda se o total foi estimado (`folio:pagesEstimated`, em `extra`, que não aparece na interface); uma entrada de DOCX ou ODT sem essa marca é relida.
+
+## Pesquisa e filtros
+
+É uma busca diferente da busca da sidebar (spec 06), que continua por nome de arquivo. Aqui o texto procura também nos metadados, e o resultado é a biblioteca filtrada. As duas usam a mesma normalização (`folio_normalize`: sem acento e sem diferenciar maiúsculas).
+
+`LibraryQuery`:
+
+| Campo | Efeito |
+|---|---|
+| `text` | Todas as palavras precisam aparecer, em qualquer ordem |
+| `scope` | Onde o texto procura: `all` (título, nome, autor e assuntos), `title` (título e nome), `author`, `subject`, `description`, `publisher` ou `language` (o nome da língua, enviado pela interface no idioma dela) |
+| `authors`, `subjects`, `languages`, `formats`, `projects` | Valores escolhidos em cada filtro |
+| `yearFrom`, `yearTo` | Intervalo de anos, inclusivo; cada ponta é opcional |
+| `modified` | Período da modificação: `any`, `last7Days`, `last30Days`, `thisYear` ou `earlierYears`, pelo `Clock` e no fuso local. Combina com o intervalo de anos |
+
+- **Dentro de um filtro, os valores somam** (qualquer um dos autores); **filtros diferentes se combinam** (o autor e o idioma).
+- **Ano:** o de `documentDate`; sem ele, o de `modifiedAt`.
+- **Idioma:** comparado pela língua principal. `pt`, `pt-BR` e `por` são o mesmo valor, `pt`.
+- **Sem valor:** autor, assunto, idioma e projeto aceitam o valor vazio, que acha os documentos sem aquele dado.
+
+A resposta, `LibraryResult`, traz os documentos, do modificado mais recente para o mais antigo, e as **contagens** de cada filtro: os valores existentes com o número de documentos, contados com o texto e os **outros** filtros aplicados. Um valor escolhido continua na lista mesmo com contagem zero.
+
+O filtro roda em memória, sobre a lista já montada, que o core guarda até algo mudar. A ordenação por título ou autor depende do idioma da interface e fica no frontend.
+
+## Capas
+
+| Formato | Capa |
+|---|---|
+| EPUB | A imagem declarada no OPF: o item com `properties="cover-image"` (EPUB 3) ou o apontado por `<meta name="cover">` (EPUB 2) |
+| PDF | A primeira página, renderizada com o hayro pelo mesmo caminho da conversão (spec 08) |
+| JPEG, PNG | A própria imagem, com a orientação do EXIF aplicada (spec 13) |
+| Outros | Sem imagem: a interface desenha o modelo do formato (`Design/v9/specs/04-previas.md`) |
+
+- Sai em JPEG, com até 480px de largura, sem ampliar.
+- **Sem capa** também para documento protegido ou inválido, EPUB sem capa declarada, imagem de capa em outro formato (SVG, GIF, WebP), arquivo acima dos limites da spec 07 ou ilegível. Nada disso é erro para a interface.
+- **Uma geração por vez**, fora da thread principal: a renderização de um PDF custa memória.
+
+### Cache
+
+Em `covers/`, dentro do estado do workspace: `.folio/covers/` no desktop e, no Android, ao lado do `folio.db` interno (spec 02, "`WorkspaceStore`"). É derivado: apagar a pasta só faz as capas serem geradas de novo.
+
+- O nome do arquivo tem o id do documento, o tamanho e o `modified_at`; quando um deles muda, a capa é refeita e a antiga sai.
+- "Sem capa" também é guardado, com um arquivo vazio, para não reler o documento a cada abertura.
+- A gravação é atômica (spec 01), e uma falha ao gravar não impede devolver a capa.
+- Ao abrir o workspace, depois do escaneamento, saem as capas de ids que não estão mais no índice.
+- `covers/` como link simbólico é recusado, como `trash/` (spec 03): o core não lê nem grava através dele, e a biblioteca funciona sem cache.
+
+## Commands
+
+| Command | Recebe | Devolve |
+|---|---|---|
+| `query_library` | `LibraryQuery` | `LibraryResult`: documentos e contagens |
+| `document_cover` | `id` | Os bytes do JPEG, ou vazio quando não há capa |
+
+Evento: `library-changed`, sem dados. Os dois commands são assíncronos. Erros: `NoWorkspaceOpen` e `DocumentNotFound`.
+
+## Fora do escopo
+
+- Editar autor, assunto ou idioma pelo Folio.
+- Pesquisar no conteúdo dos documentos.
+- Capa escolhida pelo usuário e miniatura real de DOCX, ODT, planilhas e textos.
+
+## Critérios de aceite
+
+- [ ] Um workspace vazio devolve uma lista vazia; documentos ausentes não aparecem.
+- [ ] Um documento sem metadados, protegido, inválido ou ilegível aparece com o nome do arquivo.
+- [ ] A listagem responde sem abrir nenhum arquivo, e os metadados que faltam chegam depois, por `library-changed`.
+- [ ] Um arquivo corrompido não interrompe a extração dos outros.
+- [ ] DOCX com `dc:language` e PDF com `/Lang` mostram o idioma.
+- [ ] O progresso segue a tabela; um DOCX sem total de páginas gravado não tem progresso.
+- [ ] "sistemas distribuidos" acha "Sistemas Distribuídos" no assunto; com o escopo em autor, não acha.
+- [ ] Dois autores somam; autor e idioma se combinam; `pt` e `pt-BR` contam como um idioma só.
+- [ ] As contagens de um filtro consideram os outros filtros, e não ele mesmo.
+- [ ] Os documentos sem autor são achados pelo valor vazio.
+- [ ] Filtrar 50.000 documentos já carregados responde em menos de 100 ms.
+- [ ] EPUB 2 e EPUB 3 com capa declarada, PDF, JPEG e PNG têm capa; uma foto girada pelo EXIF aparece em pé.
+- [ ] Mudar o arquivo refaz a capa e remove a antiga; um documento sem capa não é relido a cada pedido.
+- [ ] A capa de um documento que saiu do índice é removida na abertura seguinte.
+- [ ] Apagar `covers/` não perde nada.
+- [ ] `just check` verde.

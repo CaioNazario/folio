@@ -66,7 +66,7 @@ Cada camada tem uma única responsabilidade e uma única fonte de verdade.
 | 04 | [documentos](04-documentos.md) | Reconhecimento, protegidos por senha, links simbólicos, id estável, tabelas do índice, derivados e avisos de desatualizado | — |
 | 05 | [indexacao](05-indexacao.md) | Reconciliação, escaneamento em segundo plano, hash, reconexão, ausentes por 30 dias, reindexação | S5, S6 |
 | 06 | [busca-favoritos-recentes](06-busca-favoritos-recentes.md) | Busca por nome normalizado, filtros, favoritos, recentes, continuar de onde parou | — |
-| 07 | [reader](07-reader.md) | Exibição por formato, posição, links, imagens do MD, estados do palco, Propriedades, atalhos, CSP, modelo de documento, leitores, metadados | S1, S2, S4 |
+| 07 | [reader](07-reader.md) | Exibição por formato, posição, links, imagens do MD, estados do palco, Informações, atalhos, CSP, modelo de documento, leitores, metadados | S1, S2, S4 |
 | 08 | [conversao](08-conversao.md) | Princípio de preservar os dados, escritores, as 12 conversões, pares dos formatos novos, saída em pasta, fluxo atômico, fila com progresso e cancelamento, imagens, critério mínimo de qualidade | S3, S13 |
 | 09 | [entrada](09-entrada.md) | Entrada (Downloads, watcher, downloads em andamento, mover para projeto) e importação (seletor, arrastar, copiar) | — |
 | 10 | [compartilhamento](10-compartilhamento.md) | Mostrar na pasta, arrastar para fora, copiar arquivo, menu de contexto | S8, S9 |
@@ -76,6 +76,8 @@ Cada camada tem uma única responsabilidade e uma única fonte de verdade.
 | 14 | [epub](14-epub.md) | EPUB 2 e 3, reflowable e fixed-layout: DRM e fontes ofuscadas, pacote, sanitização dos capítulos, CSS do livro, sumário, posição, preferências de leitura, limites, metadados | S11 |
 | 15 | [rtf](15-rtf.md) | RTF: leitor próprio (tokens, codificações, destinos), RTF → modelo de documento, exibição como o MD, limites, metadados | — |
 | 16 | [odt](16-odt.md) | ODT: reconhecimento, modelo semântico, exibição paginada com Typst e pdf.js, senha, limites, metadados | S12 |
+| 17 | [biblioteca](17-biblioteca.md) | Listagem com metadados e progresso, pesquisa e filtros, capas com cache | — |
+| 18 | [anotacoes](18-anotacoes.md) | Trechos marcados e notas em EPUB, no banco e em arquivo próprio | — |
 
 ## Ordem de implementação
 

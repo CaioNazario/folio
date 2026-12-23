@@ -1,0 +1,89 @@
+<!-- Gerado por Design/v9/extrator/run.mjs. Não edite à mão: mude a referência ou o extrator e rode de novo. -->
+
+# Biblioteca filtrada
+
+Capturas: [escuro](../../telas/biblioteca-filtrada.webp) · [claro](../../telas/biblioteca-filtrada-claro.webp)
+
+Cada linha é um elemento: classe na referência, tamanho e posição na janela de 1410 de largura, conteúdo e estilo. Só aparece o que o elemento define; tipografia e cor herdadas do pai não se repetem. Cores: `token` (escuro · claro). Medidas em px.
+
+- **main#main** (1110×898 em 301,1)<br>flex em coluna · cresce 1 · fonte Cantarell · tamanho 15 · peso 400 · linha 21 · cor `--tx-2` (#e6e8ea · #4c4f69)
+  - **div.scroll** (1110×898 em 301,1)<br>cresce 1 · rola na vertical
+    - **div.lib** (1110×612,1 em 301,1)<br>padding 26 34 50
+      - **div.lt** (1042×39,2 em 335,27)<br>flex · alinhar center · espaço 10 · margem 0 0 18
+        - **h1** (846,6×39,2 em 335,27) “Documentos”<br>cresce 1 · tamanho 28 · peso 700 · linha 39,2 · entre letras -0,3 · cor `--tx-1` (#ffffff · #3c3f58)
+        - **button.pill** (137,4×38 em 1191,6,27,6) “Converter”<br>flex · alinhar center · distribuir center · espaço 8 · padding 0 16 · fundo `--surf-3` (#1f1f22 · #dfe3ea) · raio 10 · peso 700 · texto center · sem quebra · cursor pointer
+          - **svg.i** — ícone `arrow-left-right` (18×18 em 1207,6,37,6) aria-hidden="true"<br>cor `--tx-2` (#e6e8ea · #4c4f69)
+        - **button.ib** (38×38 em 1339,27,6) title="Novo projeto" · aria-label="Novo projeto"<br>grade de colunas 38 · alinhar center · raio 9 · texto center · cursor pointer
+          - **svg.i** — ícone `folder-plus` (18×18 em 1349,37,6) aria-hidden="true"<br>cor `--tx-2` (#e6e8ea · #4c4f69)
+      - **div.sline** (1042×48 em 335,84,2)<br>flex · alinhar center · espaço 10
+        - **div.search** (1042×48 em 335,84,2)<br>flex · alinhar center · espaço 9 · cresce 1 · padding 0 6 0 15 · fundo `--surf-2` (#151517 · #ffffff) · borda 1 `--line-3` (#212124 · #d9dde5) · raio 13 · tamanho 16 · linha 22,4
+          - **svg.i** — ícone `search` (18×18 em 351,99,2) aria-hidden="true"<br>cor `--tx-2` (#e6e8ea · #4c4f69)
+          - **input#q** (882,5×24,4 em 378,96) type="search" · placeholder="Pesquisar na biblioteca" · aria-label="Pesquisar na biblioteca"<br>cresce 1 · padding 1 2 · cursor text
+          - **button.pill** (100,5×36 em 1269,5,90,2) “Tudo” · aria-label="Pesquisar em"<br>flex · alinhar center · distribuir center · espaço 8 · padding 0 16 · fundo `--surf-3` (#1f1f22 · #dfe3ea) · raio 8 · peso 700 · texto center · sem quebra · cursor pointer
+            - **svg.i** — ícone `chevron-down` (18×18 em 1336,99,2) aria-hidden="true"<br>cor `--tx-2` (#e6e8ea · #4c4f69)
+      - **div#filters.filters** (1042×36 em 335,144,2)<br>flex com quebra · espaço 8 · margem 12 0 6
+        - **button.fbtn** (111,2×36 em 335,144,2) “Autor” · aria-haspopup="true"<br>flex · alinhar center · espaço 7 · padding 0 13 · borda 1 `--bar` (#333338 · #bcc0cc) · raio 9 · texto center · cursor pointer
+          - **svg.i** — ícone `user-round` (15×15 em 349,154,7) aria-hidden="true"<br>cor `--tx-2` (#e6e8ea · #4c4f69)
+          - *mais 1 com a mesma aparência:* 15×15 em 417,2,154,7 ícone `chevron-down`
+        - *mais 1 com a mesma aparência:* 105,1×36 em 454,2,144,2 “Data” ícone `calendar` ícone `chevron-down`
+        - **button.fbtn.on** (242,7×36 em 567,3,144,2) “Sistemas distribuídos” · aria-haspopup="true"<br>flex · alinhar center · espaço 7 · padding 0 13 · fundo `--accent` (#ffffff · #3c3f58) · borda 1 transparente · raio 9 · peso 700 · texto center · cursor pointer · cor `--accent-tx` (#000000 · #ffffff)
+          - **svg.i** — ícone `tag` (15×15 em 581,3,154,7) aria-hidden="true"<br>cor `--accent-tx` (#000000 · #ffffff)
+          - *mais 1 com a mesma aparência:* 15×15 em 780,9,154,7 ícone `chevron-down`
+        - **button.fbtn** (119,3×36 em 817,9,144,2) “Idioma” · aria-haspopup="true"<br>flex · alinhar center · espaço 7 · padding 0 13 · borda 1 `--bar` (#333338 · #bcc0cc) · raio 9 · texto center · cursor pointer
+          - **svg.i** — ícone `languages` (15×15 em 831,9,154,7) aria-hidden="true"<br>cor `--tx-2` (#e6e8ea · #4c4f69)
+          - *mais 1 com a mesma aparência:* 15×15 em 908,2,154,7 ícone `chevron-down`
+        - *mais 2 com a mesma aparência:* 131×36 em 945,2,144,2 “Formato” ícone `file-text` ícone `chevron-down`; 123×36 em 1084,2,144,2 “Projeto” ícone `folder` ícone `chevron-down`
+        - **button.fbtn** (97,2×36 em 1215,2,144,2) “Limpar”<br>flex · alinhar center · espaço 7 · padding 0 13 · borda 1 transparente · raio 9 · texto center · cursor pointer
+          - **svg.i** — ícone `x` (15×15 em 1229,2,154,7) aria-hidden="true"<br>cor `--tx-2` (#e6e8ea · #4c4f69)
+      - **div#res** (1042×354,9 em 335,208,2)
+        - **div.sec** (1042×41,5 em 335,208,2)<br>flex · alinhar baseline · espaço 10 · margem 28 0 13
+          - **h2.grow** (852,7×23,8 em 335,218,2) “4 resultados” · role="status"<br>cresce 1 · tamanho 17 · peso 700 · linha 23,8 · cor `--tx-1` (#ffffff · #3c3f58)
+          - **button.pill** (131,3×38 em 1197,7,211,7) “Recentes”<br>flex · alinhar center · distribuir center · espaço 8 · padding 0 16 · fundo `--surf-3` (#1f1f22 · #dfe3ea) · raio 10 · peso 700 · texto center · sem quebra · cursor pointer
+            - **svg.i** — ícone `chevron-down` (18×18 em 1295,221,7) aria-hidden="true"<br>cor `--tx-2` (#e6e8ea · #4c4f69)
+          - **button.ib** (38×38 em 1339,208,2) title="Ver em lista" · aria-label="Ver em lista"<br>grade de colunas 38 · alinhar center · raio 9 · texto center · cursor pointer
+            - **svg.i** — ícone `list` (18×18 em 1349,218,2) aria-hidden="true"<br>cor `--tx-2` (#e6e8ea · #4c4f69)
+        - **div.grid** (1042×300,4 em 335,262,7)<br>grade de colunas 155,3 155,3 155,3 155,3 155,3 155,3 · espaço 28 22
+          - **div.card** (155,3×300,4 em 335,262,7)
+            - **button.open** (155,3×300,4 em 335,262,7)<br>texto left · cursor pointer
+              - **span.cv** (155,3×233 em 335,262,7)<br>flex · alinhar flow-end · margem 0 0 10 · proporção 2 / 3
+                - **svg** — prévia [trab](../previas/trab.svg) (155,3×219,8 em 335,275,9) aria-hidden="true"<br>raio 7 · sombra 0 2 10 0 #000000 a 50% · 0 2 10 0 #4c4f69 a 14%
+              - **span** (155,3×39,2 em 335,505,7)
+                - **b.clip** (155,3×21 em 335,505,7) “Trabalho v3”<br>peso 700 · sem quebra · cor `--tx-1` (#ffffff · #3c3f58) · reticências · corta o que passa
+                - **span.muted.clip** (155,3×18,2 em 335,526,7) “Caio Nazario”<br>tamanho 13 · linha 18,2 · sem quebra · cor `--tx-8` (#8f979f · #666980) · reticências · corta o que passa
+              - **span.meta.num** (155,3×18,2 em 335,544,9) “· 62%”<br>flex · alinhar center · espaço 4 · padding 0 32 0 0 · tamanho 13 · linha 18,2 · algarismos tabulares · cor `--tx-8` (#8f979f · #666980)
+                - **b.fmt** (39,7×16,8 em 335,545,5) “DOCX”<br>tamanho 12 · peso 700 · linha 16,8 · cor #4a9fee · #2b5c8a
+            - **button.ib** (34×34 em 462,3,536,1) title="Mais ações de Trabalho v3" · aria-label="Mais ações de Trabalho v3"<br>grade de colunas 34 · alinhar center · posição absolute (top 273,4, right -6, bottom -7, left 127,3) · raio 9 · texto center · cursor pointer
+              - **svg.i** — ícone `ellipsis-vertical` (18×18 em 470,3,544,1) aria-hidden="true"<br>cor `--tx-2` (#e6e8ea · #4c4f69)
+          - **div.card** (155,3×300,4 em 512,3,262,7)
+            - **button.open** (155,3×300,4 em 512,3,262,7)<br>texto left · cursor pointer
+              - **span.cv** (155,3×233 em 512,3,262,7)<br>flex · alinhar flow-end · margem 0 0 10 · proporção 2 / 3
+                - **svg** — prévia [art](../previas/art.svg) (155,3×219,8 em 512,3,275,9) aria-hidden="true"<br>raio 7 · sombra 0 2 10 0 #000000 a 50% · 0 2 10 0 #4c4f69 a 14%
+              - **span** (155,3×39,2 em 512,3,505,7)
+                - **b.clip** (155,3×21 em 512,3,505,7) “Consistência eventual: uma revisão”<br>peso 700 · sem quebra · cor `--tx-1` (#ffffff · #3c3f58) · reticências · corta o que passa
+                - **span.muted.clip** (155,3×18,2 em 512,3,526,7) “L. Prado”<br>tamanho 13 · linha 18,2 · sem quebra · cor `--tx-8` (#8f979f · #666980) · reticências · corta o que passa
+              - **span.meta.num** (155,3×18,2 em 512,3,544,9) “· 40%”<br>flex · alinhar center · espaço 4 · padding 0 32 0 0 · tamanho 13 · linha 18,2 · algarismos tabulares · cor `--tx-8` (#8f979f · #666980)
+                - **b.fmt** (27,5×16,8 em 512,3,545,5) “PDF”<br>tamanho 12 · peso 700 · linha 16,8 · cor #ee5a50 · #8a342e
+            - **button.ib** (34×34 em 639,7,536,1) title="Mais ações de Consistência eventual: uma revisão" · aria-label="Mais ações de Consistência eventual: uma revisão"<br>grade de colunas 34 · alinhar center · posição absolute (top 273,4, right -6, bottom -7, left 127,3) · raio 9 · texto center · cursor pointer
+              - **svg.i** — ícone `ellipsis-vertical` (18×18 em 647,7,544,1) aria-hidden="true"<br>cor `--tx-2` (#e6e8ea · #4c4f69)
+          - **div.card** (155,3×300,4 em 689,7,262,7)
+            - **button.open** (155,3×300,4 em 689,7,262,7)<br>texto left · cursor pointer
+              - **span.cv** (155,3×233 em 689,7,262,7)<br>flex · alinhar flow-end · margem 0 0 10 · proporção 2 / 3
+                - **svg** — prévia [fich](../previas/fich.svg) (155,3×219,8 em 689,7,275,9) aria-hidden="true"<br>raio 7 · sombra 0 2 10 0 #000000 a 50% · 0 2 10 0 #4c4f69 a 14%
+              - **span** (155,3×39,2 em 689,7,505,7)
+                - **b.clip** (155,3×21 em 689,7,505,7) “Fichamento Tanenbaum”<br>peso 700 · sem quebra · cor `--tx-1` (#ffffff · #3c3f58) · reticências · corta o que passa
+                - **span.muted.clip** (155,3×18,2 em 689,7,526,7) “Caio Nazario”<br>tamanho 13 · linha 18,2 · sem quebra · cor `--tx-8` (#8f979f · #666980) · reticências · corta o que passa
+              - **span.meta.num** (155,3×18,2 em 689,7,544,9) “· 2026”<br>flex · alinhar center · espaço 4 · padding 0 32 0 0 · tamanho 13 · linha 18,2 · algarismos tabulares · cor `--tx-8` (#8f979f · #666980)
+                - **b.fmt** (22,4×16,8 em 689,7,545,5) “MD”<br>tamanho 12 · peso 700 · linha 16,8 · cor #957bf5 · #56478e
+            - **button.ib** (34×34 em 817,536,1) title="Mais ações de Fichamento Tanenbaum" · aria-label="Mais ações de Fichamento Tanenbaum"<br>grade de colunas 34 · alinhar center · posição absolute (top 273,4, right -6, bottom -7, left 127,3) · raio 9 · texto center · cursor pointer
+              - **svg.i** — ícone `ellipsis-vertical` (18×18 em 825,544,1) aria-hidden="true"<br>cor `--tx-2` (#e6e8ea · #4c4f69)
+          - **div.card** (155,3×300,4 em 867,262,7)
+            - **button.open** (155,3×300,4 em 867,262,7)<br>texto left · cursor pointer
+              - **span.cv** (155,3×233 em 867,262,7)<br>flex · alinhar flow-end · margem 0 0 10 · proporção 2 / 3
+                - **svg** — prévia [diag](../previas/diag.svg) (155,3×116,5 em 867,379,2) aria-hidden="true"<br>raio 7 · sombra 0 2 10 0 #000000 a 50% · 0 2 10 0 #4c4f69 a 14%
+              - **span** (155,3×39,2 em 867,505,7)
+                - **b.clip** (155,3×21 em 867,505,7) “Diagrama NFS”<br>peso 700 · sem quebra · cor `--tx-1` (#ffffff · #3c3f58) · reticências · corta o que passa
+                - **span.muted.clip** (155,3×18,2 em 867,526,7) “Sem autor”<br>tamanho 13 · linha 18,2 · sem quebra · cor `--tx-8` (#8f979f · #666980) · reticências · corta o que passa
+              - **span.meta.num** (155,3×18,2 em 867,544,9) “· 2026”<br>flex · alinhar center · espaço 4 · padding 0 32 0 0 · tamanho 13 · linha 18,2 · algarismos tabulares · cor `--tx-8` (#8f979f · #666980)
+                - **b.fmt** (29,8×16,8 em 867,545,6) “PNG”<br>tamanho 12 · peso 700 · linha 16,8 · cor #c97be0 · #754782
+            - **button.ib** (34×34 em 994,3,536,1) title="Mais ações de Diagrama NFS" · aria-label="Mais ações de Diagrama NFS"<br>grade de colunas 34 · alinhar center · posição absolute (top 273,4, right -6, bottom -7, left 127,3) · raio 9 · texto center · cursor pointer
+              - **svg.i** — ícone `ellipsis-vertical` (18×18 em 1002,3,544,1) aria-hidden="true"<br>cor `--tx-2` (#e6e8ea · #4c4f69)

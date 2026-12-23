@@ -1,61 +1,81 @@
-# 04 · Home ("Documentos")
+# 04 · Home (biblioteca)
 
-É a view inicial da área principal, quando nenhum documento está aberto, e o logo da sidebar volta para ela (`03-sidebar.md`). O protótipo a abria pelo "Importar documento", que agora abre o seletor de arquivos (`10-known-issues.md`, item 5). Container rolável (`flex:1; overflow-y:auto`). Conteúdo: `max-width: 880px; margin: 0 auto; padding: 72px 40px 60px`.
+Aparência e medidas: `Design/v9/specs/telas/`, arquivos `biblioteca*` e `menu-*`.
+
+A Home é a biblioteca: todos os documentos do workspace, com capa, pesquisa e filtros. Dados e regras em `specs/17-biblioteca.md`.
+
+A área rola na vertical, com o conteúdo centralizado.
 
 ## Cabeçalho
-- "Documentos": 26px / 600, letter-spacing -0.01em
-- Subtítulo (margin-top 6, 14px, `--tx-7`): "Leia e converta localmente neste dispositivo."
 
-## Ações rápidas
-Grid de 3 colunas iguais, gap 10, margin-top 32.
+Quebra de linha quando não cabe:
 
-**Card de ação:** o card de `06-components.md` (classe `card`, padding 14), cursor pointer. Hover: a sombra cresce.
-- Linha do título: flex, gap 9, 13/500. Ícone 15px `--icon`
-- Descrição: margin-top 3, 12px, `--tx-8`
+- **"Documentos"**, sem subtítulo.
+- **Converter:** botão secundário com o ícone Lucide `arrow-left-right`. Abre a escolha do documento e do formato (`specs/08-conversao.md`).
+- **Novo projeto:** botão de ícone, Lucide `folder-plus`, title "Novo projeto". Abre o [diálogo de nome](06-components.md#diálogo-de-nome).
 
-| Ícone (Lucide) | Título | Descrição |
-|---|---|---|
-| upload | Importar arquivos | Arraste ou selecione do disco |
-| file-plus | Converter arquivo | PDF, Markdown, TXT ou DOCX |
-| folder-plus | Novo projeto | Agrupe documentos por contexto |
+Importar fica só na sidebar (`03-sidebar.md`).
 
-Os cards não têm ação no protótipo. No produto:
+## Pesquisa
 
-- **Importar arquivos:** abre o seletor de arquivos (`specs/09-entrada.md`, "Importação").
-- **Novo projeto** (`specs/03-workspace.md`, "Criar projeto"): abre o diálogo "Novo projeto" (Dialog de `06-components.md`) com o campo do nome (rótulo acessível "Nome do projeto", com foco ao abrir) e o botão "Criar", à direita, desabilitado com o campo vazio. `Enter` também cria.
-  - Um nome que o core recusa (já existe, inválido) mostra o motivo abaixo do campo, 12px `--danger`, e o diálogo continua aberto.
-  - Criado, o diálogo fecha, o projeto aparece na árvore e o toast confirma "Projeto {nome} criado". Fechar o diálogo descarta o nome digitado.
-- **Converter arquivo** (`specs/08-conversao.md`): abre o Dialog "Converter arquivo", que acha o documento pasta a pasta, sem abri-lo no Reader:
-  - **Voltar:** dentro de uma pasta, à esquerda do caminho, um botão no estilo "Ícone pequeno" com o ícone `arrow-left` e title "Voltar para a pasta de cima", que sobe um nível. Na raiz, não aparece.
-  - **Local:** o caminho desde a raiz, "Workspace › Faculdade › TCC", 12px `--tx-8`, separado por `chevron-right` 11px; cada parte é um botão que volta até ela (hover `--tx-1`).
-  - **Lista:** as pastas primeiro (ícone `folder` 14px `--icon`, nome, `chevron-right` 13px `--tx-5`), depois os documentos (chip de formato e nome), nas linhas do diálogo "Importar para…" (`padding: 7px 9px`, raio 12, 13px `--tx-1`, hover `--hover-3`). Pasta abre; documento inválido aparece em `--tx-8`, sem clique. Pasta vazia: "Nenhum documento nesta pasta".
-  - **Documento escolhido:** "Converter {nome} para", os formatos disponíveis para ele (como no dropdown Converter do Reader, `05-document-view.md`), a nota "O original é preservado. O novo arquivo é criado ao lado dele." e o botão "Voltar". Sem conversão disponível: "Este documento não pode ser convertido".
-  - Escolhido o formato, o diálogo fecha e a conversão segue o fluxo do Reader: o aviso e a senha de um documento protegido, a fila com o toast, o derivado aberto no fim.
-  - Converter um arquivo de fora do workspace fica para depois da 0.1.0.
+- Ícone `search` e campo com o placeholder "Pesquisar na biblioteca" e, com texto, um botão `x` "Limpar pesquisa".
+- À direita, o botão de **escopo** com `chevron-down`: "Tudo", "Título", "Autor", "Assunto", "Descrição", "Editora" ou "Idioma".
+- Filtra 150 ms depois da última tecla. `Esc` limpa o texto.
 
-## Onde você parou
-- A seção inteira (cabeçalho e lista) tem largura máxima de 640px e fica centralizada na Home. Mais larga, a linha espalha nome, meta e tempo e fica difícil de ler de uma vez. A lista da view "Recentes" ocupa a largura do container
-- Cabeçalho (margin-top 40): flex, `align-items: baseline`, `space-between`
-  - Rótulo "Onde você parou" (em inglês, "Where you left off"): 11/600, uppercase, 0.04em, `--tx-9`
-  - "Ver tudo": 12px `--tx-8`, cursor pointer. Abre na área principal a view "Recentes": o mesmo container da Home, o título "Recentes" (26px / 600) e a lista abaixo, com todos os recentes que o core guarda (até 100, `specs/06-busca-favoritos-recentes.md`), do mais recente para o mais antigo. Sem recentes: "Os documentos que você abrir aparecem aqui." O logo volta para a Home.
-- Lista (margin-top 12): classe `card`. **Rola por dentro:** altura máxima de 248px (cerca de cinco linhas e meia; a linha cortada mostra que há mais), `overflow-y: auto` e `overscroll-behavior: contain`, para que chegar ao fim da lista não role a Home. A lista da view "Recentes" não tem altura máxima: rola com a página
-- Linha: flex, gap 12, `padding: 12px 14px`, `border-bottom: 1px solid --line-3`, fundo `--surf-2`. Hover: `--hover-2`
-  - Nome 13px
-  - Meta 12px `--tx-8` ("Faculdade · 42 KB")
-  - Tempo em Mono 11px `--tx-10`, margin-left auto
-- Usa a mesma lista de Recentes (7 itens). Clique: igual ao item de Recentes da sidebar
-- Documento na raiz do workspace (sem projeto): a meta mostra só o tamanho
-- Sem recentes: só o cabeçalho da seção, sem a lista
+## Filtros
 
-## Projetos
-- Rótulo "Projetos" (margin-top 36, mesmo estilo de rótulo da home)
-- Grid de 4 colunas, gap 10, margin-top 12
-- Card: mesmo estilo do card de ação
-  - Ícone `folder` 16px `--icon`, ou o ícone escolhido para o projeto (`03-sidebar.md`, "Ícone de projeto e pasta")
-  - Nome (margin-top 12): 13/500
-  - Contagem (margin-top 2): Mono 11px `--tx-10`, "{n} documentos"
-- Clique: abre/fecha o projeto na sidebar (não muda de view). Com a sidebar fora de vista (na gaveta do Android ou recolhida na faixa do desktop), abre o projeto e mostra a sidebar com ele aberto
-- Workspace sem projetos: a seção não aparece
+Linha que quebra quando não cabe: Autor (`user-round`), Data (`calendar`), Assunto (`tag`), Idioma (`languages`), Formato (`file`) e Projeto (`folder`).
 
-## Responsividade
-O protótipo usa colunas fixas (3 e 4). Na implementação, usar `repeat(auto-fill, minmax(200px, 1fr))` ou breakpoints para que os cards quebrem de linha em larguras estreitas.
+- **Botão:** ícone antes e `chevron-down` depois; um valor longo termina em reticências.
+- **Ativo:** destacado (`biblioteca-filtrada`). Com um valor, o botão mostra o valor ("Machado de Assis"); com vários, o nome e a quantidade ("Autor · 2").
+- **Menu:** popover com rolagem própria. Uma linha por valor, com checkbox, nome e contagem; os mais frequentes primeiro. Acima de 8 valores, um campo de busca no topo. Fica aberto ao marcar.
+- **Data:** popover com duas partes: "Modificado" ("Qualquer data", "Últimos 7 dias", "Últimos 30 dias", "Este ano", "Anos anteriores") e "Ano de publicação ou criação", com os campos "De" e "Até". As duas se combinam.
+- **Idioma:** o nome da língua no idioma da interface (`Intl.DisplayNames`).
+- **Sem valor:** "Sem autor", "Sem assunto", "Sem idioma" e "Sem projeto", quando existem documentos assim.
+- **Limpar:** com qualquer filtro ou texto, um botão sem borda com o ícone `x`, no fim da linha. Limpa tudo, menos o escopo.
+
+Pesquisa, filtros e ordenação ficam como estavam ao abrir um documento e voltar. Não são lembrados entre aberturas do app.
+
+## Continuar lendo
+
+Os **3** documentos abertos por último. Some quando não há nenhum, e enquanto houver pesquisa ou filtro.
+
+- **Card:** capa à esquerda. À direita: título, autor, barra de progresso e "34% · hoje".
+- **Sem progresso,** a barra não aparece e a linha tem só o tempo.
+
+## Todos os documentos
+
+- **Cabeçalho:** "Todos os documentos" ou, com pesquisa ou filtro, "{n} resultados". À direita, a ordenação ("Recentes", "Título", "Autor", "Ano") e o botão que alterna entre grade (`layout-grid`) e lista (`list`). A escolha de grade ou lista é lembrada neste dispositivo.
+- **Recentes:** pelo último acesso e, sem ele, pela modificação. Por autor, os sem autor ficam no fim. Título e autor seguem a ordem alfabética do idioma da interface.
+- **Grade:** cada item tem a capa, o título em uma linha, o autor ou "Sem autor" e a linha "EPUB · 34%", com o formato na cor dele. Sem progresso, o ano no lugar da porcentagem.
+- **Lista:** capa, título e autor, assuntos (somem numa janela estreita), formato e ano.
+- **Ações:** clicar abre o documento. O botão `ellipsis-vertical` e o botão direito abrem o menu de contexto do documento (`specs/10-compartilhamento.md`).
+- Só as linhas perto da área visível ficam no DOM, para a biblioteca continuar fluida com milhares de documentos.
+
+## Capa
+
+A prévia do documento, igual na Home, na sidebar, no leitor de livros e na janela Informações. **Cada formato tem o seu desenho:** capa para EPUB, primeira página para PDF, a própria imagem para PNG e JPEG, e um modelo por formato para os outros (página com título, página do Markdown, faixa azul do ODT, grade da planilha). As regras, as medidas e os SVG estão em `Design/v9/specs/04-previas.md`.
+
+- Os modelos são desenhados pela interface, com o título real do documento (`title`). O do MD usa também a primeira seção (`section`, `specs/17-biblioteca.md`).
+- A imagem só é pedida quando a capa chega perto da área visível, no máximo 4 por vez. Enquanto não chega, a caixa fica vazia, com o tamanho reservado. Se não houver imagem, entra o modelo.
+- É decorativa para o leitor de tela: o nome do documento já está ao lado.
+
+## Estados
+
+- **Carregando:** "Carregando documentos…", só depois de 300 ms.
+- **Workspace vazio:** "Nenhum documento ainda. Importe um para começar."
+- **Nada encontrado:** "Nenhum documento combina com esta pesquisa." e o botão "Limpar filtros".
+- **Falha:** "Não foi possível listar os documentos." e o botão "Tentar de novo".
+
+## Critérios de aceite
+
+- [ ] Todos os documentos do workspace aparecem, com capa quando há imagem e com a capa desenhada quando não há.
+- [ ] A biblioteca aparece antes de os metadados serem lidos e se completa sozinha.
+- [ ] Pesquisa, escopo e filtros funcionam sozinhos e combinados; "Limpar" volta ao começo.
+- [ ] Abrir um documento e voltar mantém pesquisa, filtros e ordenação.
+- [ ] "Continuar lendo" mostra os últimos 3 com o progresso certo e some durante uma pesquisa.
+- [ ] Grade e lista alternam, e a escolha continua depois de reabrir o app.
+- [ ] Importar, renomear, excluir, restaurar e converter atualizam a biblioteca.
+- [ ] Os menus de filtro funcionam por teclado; no Android, abrem como folha inferior.
+- [ ] Numa janela de 360px, nada passa da largura.
+- [ ] Com 5.000 documentos, a rolagem continua fluida no WebKitGTK.

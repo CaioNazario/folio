@@ -167,7 +167,7 @@ Todas seguem a spec 01: no disco primeiro, sem sobrescrita.
 
 O core responde, a partir do índice:
 
-- Quantidade de documentos de cada projeto, contando as pastas dentro dele (cards da Home e árvore da sidebar).
+- Quantidade de documentos de cada projeto, contando as pastas dentro dele (árvore da sidebar).
 - Quantidade e tamanho total dos documentos do workspace (rodapé da sidebar).
 
 Documentos inválidos entram nas contagens: eles aparecem na interface.

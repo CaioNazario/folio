@@ -1,0 +1,99 @@
+<!-- Gerado por Design/v9/extrator/run.mjs. Não edite à mão: mude a referência ou o extrator e rode de novo. -->
+
+# Documento
+
+Capturas: [escuro](../../telas/documento.webp) · [claro](../../telas/documento-claro.webp) · [janela estreita](../../telas/documento-estreito.webp)
+
+Cada linha é um elemento: classe na referência, tamanho e posição na janela de 1410 de largura, conteúdo e estilo. Só aparece o que o elemento define; tipografia e cor herdadas do pai não se repetem. Cores: `token` (escuro · claro). Medidas em px.
+
+- **div#app** (1412×900 em 0,0)<br>flex · fundo `--bg` (#000000 · #eff1f5) · borda 1 `--bar` (#333338 · #bcc0cc) · raio 11 · fonte Cantarell · tamanho 15 · peso 400 · linha 21 · cor `--tx-2` (#e6e8ea · #4c4f69) · corta o que passa
+  - **aside#side** (300×898 em 1,1)<br>flex em coluna · z 20 · fundo `--bg-rail` (#070707 · #e6e9ef) · borda 1 só em direita `--line-3` (#212124 · #d9dde5)
+    - **div.sh** (299×58 em 1,1)<br>flex · alinhar center · espaço 4 · padding 0 12 0 16
+      - **svg** (20,3×22 em 17,19) aria-hidden="true"
+      - **b** (53,6×31 em 47,3,14,5) “Folio”<br>margem 0 0 0 6 · fonte Literata · tamanho 21 · peso 700 · linha normal
+      - **span.grow** (141,1×0 em 104,9,30)<br>cresce 1
+      - **button.ib** (38×38 em 250,11) title="Ocultar barra lateral" · aria-label="Ocultar barra lateral"<br>grade de colunas 38 · alinhar center · raio 9 · texto center · cursor pointer
+        - **svg.i** — ícone `panel-left` (18×18 em 260,21) aria-hidden="true"<br>cor `--tx-2` (#e6e8ea · #4c4f69)
+    - **div.sb** (299×732,6 em 1,59)<br>cresce 1 · padding 4 10 14 · rola na vertical
+      - **button.pill** (279×38 em 11,63) “Importar documento”<br>flex · alinhar center · distribuir center · espaço 8 · padding 0 16 · margem 0 0 8 · fundo `--surf-3` (#1f1f22 · #dfe3ea) · raio 10 · peso 700 · texto center · sem quebra · cursor pointer
+        - **svg.i** — ícone `plus` (18×18 em 56,73) aria-hidden="true"<br>cor `--tx-2` (#e6e8ea · #4c4f69)
+      - **div.search** (279×42 em 11,109)<br>flex · alinhar center · espaço 9 · padding 0 6 0 15 · margem 0 0 8 · fundo `--surf-2` (#151517 · #ffffff) · borda 1 `--line-3` (#212124 · #d9dde5) · raio 12
+        - **svg.i** — ícone `search` (18×18 em 27,121) aria-hidden="true"<br>cor `--tx-2` (#e6e8ea · #4c4f69)
+        - **input** (229×23 em 54,118,5) placeholder="Pesquisar documentos" · aria-label="Pesquisar documentos"<br>cresce 1 · padding 1 2 · cursor text
+      - **button.row** (279×38 em 11,159) aria-current="false"<br>flex · alinhar center · espaço 11 · padding 5 11 · raio 8 · texto left · cursor pointer
+        - **svg.i** — ícone `library` (18×18 em 22,169) aria-hidden="true"<br>cor `--tx-2` (#e6e8ea · #4c4f69)
+        - **span.grow** (200,5×21 em 51,167,5) “Todos os documentos”<br>cresce 1
+        - **small.num** (16,5×18,2 em 262,5,168,9) “15”<br>tamanho 13 · linha 18,2 · algarismos tabulares · cor `--tx-8` (#8f979f · #666980)
+      - **button.row** (279×38 em 11,197)<br>flex · alinhar center · espaço 11 · padding 5 11 · raio 8 · texto left · cursor pointer
+        - **svg.i** — ícone `inbox` (18×18 em 22,207) aria-hidden="true"<br>cor `--tx-2` (#e6e8ea · #4c4f69)
+        - **span.grow** (208,7×21 em 51,205,5) “Entrada”<br>cresce 1
+        - **small** (8,3×18,2 em 270,7,206,9) “3”<br>tamanho 13 · linha 18,2 · cor `--tx-8` (#8f979f · #666980)
+      - *mais 1 com a mesma aparência:* 279×38 em 11,235 ícone `trash` “Lixeira” “4”
+      - **h3** (259×18,2 em 21,291) “Favoritos”<br>flex · distribuir space-between · margem 18 10 6 · tamanho 13 · peso 700 · linha 18,2 · cor `--tx-8` (#8f979f · #666980)
+      - **button.row** (279×44 em 11,315,2) aria-current="false"<br>flex · alinhar center · espaço 11 · padding 5 11 · raio 8 · texto left · cursor pointer
+        - **span.mini** (24×34 em 22,320,2)<br>flex · alinhar flow-end · raio 4 · corta o que passa
+          - **svg** — prévia [dom](../previas/dom.svg) (24×36 em 22,318,2) aria-hidden="true"<br>raio 3
+        - **span.grow.clip** (222×21 em 57,326,7) “Dom Casmurro”<br>cresce 1 · sem quebra · reticências · corta o que passa
+      - **button.row** (279×44 em 11,359,2) aria-current="true"<br>flex · alinhar center · espaço 11 · padding 5 11 · fundo `--surf-3` (#1f1f22 · #dfe3ea) · raio 8 · texto left · cursor pointer · cor `--tx-1` (#ffffff · #3c3f58)
+        - **span.mini** (24×34 em 22,364,2)<br>flex · alinhar flow-end · raio 4 · corta o que passa
+          - **svg** — prévia [trab](../previas/trab.svg) (24×34 em 22,364,2) aria-hidden="true"<br>raio 3
+        - **span.grow.clip** (222×21 em 57,370,7) “Trabalho v3.docx”<br>cresce 1 · sem quebra · reticências · corta o que passa
+      - **h3** (259×18,2 em 21,421,2) “Projetos”<br>flex · distribuir space-between · margem 18 10 6 · tamanho 13 · peso 700 · linha 18,2 · cor `--tx-8` (#8f979f · #666980)
+      - **button.row** (279×38 em 11,445,4) aria-expanded="false" · aria-current="false"<br>flex · alinhar center · espaço 11 · padding 5 11 · raio 8 · texto left · cursor pointer
+        - **svg.i** — ícone `folder` (18×18 em 22,455,4) aria-hidden="true"<br>cor `--tx-2` (#e6e8ea · #4c4f69)
+        - **span.grow** (208,7×21 em 51,453,9) “Livros”<br>cresce 1
+        - **small.num** (8,3×18,2 em 270,7,455,3) “6”<br>tamanho 13 · linha 18,2 · algarismos tabulares · cor `--tx-8` (#8f979f · #666980)
+      - *mais 2 com a mesma aparência:* 279×38 em 11,483,4 ícone `folder` “Faculdade” “5”; 279×38 em 11,521,4 ícone `folder` “Trabalho” “4”
+      - **h3** (259×18,2 em 21,577,4) “Recentes”<br>flex · distribuir space-between · margem 18 10 6 · tamanho 13 · peso 700 · linha 18,2 · cor `--tx-8` (#8f979f · #666980)
+      - **button.row** (279×44 em 11,601,6) aria-current="true"<br>flex · alinhar center · espaço 11 · padding 5 11 · fundo `--surf-3` (#1f1f22 · #dfe3ea) · raio 8 · texto left · cursor pointer · cor `--tx-1` (#ffffff · #3c3f58)
+        - **span.mini** (24×34 em 22,606,6)<br>flex · alinhar flow-end · raio 4 · corta o que passa
+          - **svg** — prévia [trab](../previas/trab.svg) (24×34 em 22,606,6) aria-hidden="true"<br>raio 3
+        - **span.grow.clip** (222×21 em 57,613,1) “Trabalho v3.docx”<br>cresce 1 · sem quebra · reticências · corta o que passa
+      - **button.row** (279×44 em 11,645,6) aria-current="false"<br>flex · alinhar center · espaço 11 · padding 5 11 · raio 8 · texto left · cursor pointer
+        - **span.mini** (24×34 em 22,650,6)<br>flex · alinhar flow-end · raio 4 · corta o que passa
+          - **svg** — prévia [moby](../previas/moby.svg) (24×36 em 22,648,6) aria-hidden="true"<br>raio 3
+        - **span.grow.clip** (222×21 em 57,657,1) “Moby-Dick”<br>cresce 1 · sem quebra · reticências · corta o que passa
+      - *mais 3 com a mesma aparência:* 279×44 em 11,689,6 prévia rel “Relatório Q1.xlsx”; 279×44 em 11,733,6 prévia art “Artigo base.pdf”; 279×44 em 11,777,6 prévia prop “Proposta.odt”
+    - **div.sf** (299×59,4 em 1,791,6)<br>flex · alinhar center · espaço 10 · padding 11 14 · borda 1 só em cima `--line-3` (#212124 · #d9dde5) · tamanho 13 · linha 18,2
+      - **span.av** (32×32 em 15,805,8) “C”<br>grade de colunas 32 · alinhar center · fundo `--surf-3` (#1f1f22 · #dfe3ea) · raio 50% · peso 700
+      - **span.grow.clip** (229×36,4 em 57,803,6) “~/Documentos/Folio”<br>cresce 1 · sem quebra · reticências · corta o que passa
+        - **br** (0×18 em 181,5,803,6)
+        - **span.muted.num** (122,5×18 em 57,821,8) “15 arquivos · 38 MB”<br>algarismos tabulares · cor `--tx-8` (#8f979f · #666980)
+    - **div.sf2** (299×48 em 1,851)<br>flex · espaço 4 · padding 0 10 10
+      - **button.ib** (90,3×38 em 11,851) title="Fontes" · aria-label="Fontes"<br>grade de colunas 90,3 · alinhar center · cresce 1 · fundo `--surf-2` (#151517 · #ffffff) · raio 9 · texto center · cursor pointer
+        - **svg.i** — ícone `a-large-small` (18×18 em 47,2,861) aria-hidden="true"<br>cor `--tx-2` (#e6e8ea · #4c4f69)
+      - *mais 2 com a mesma aparência:* 90,3×38 em 105,3,851 ícone `languages`; 90,3×38 em 199,7,851 ícone `sun-moon`
+  - **main#main** (1110×898 em 301,1)<br>flex em coluna · cresce 1
+    - **header.hb** (1110×58 em 301,1)<br>grade de colunas 463,8 134,5 463,8 · alinhar center · espaço 12 · padding 0 12 · z 10 · borda 1 só em baixo `--line-3` (#212124 · #d9dde5)
+      - **div** (463,8×38 em 313,10,5)<br>flex · alinhar center · espaço 6
+        - **button.ib** (38×38 em 313,10,5) title="Mostrar ou ocultar barra lateral" · aria-label="Mostrar ou ocultar barra lateral"<br>grade de colunas 38 · alinhar center · raio 9 · texto center · cursor pointer
+          - **svg.i** — ícone `panel-left` (18×18 em 323,20,5) aria-hidden="true"<br>cor `--tx-2` (#e6e8ea · #4c4f69)
+        - *mais 1 com a mesma aparência:* 38×38 em 357,10,5 ícone `arrow-left`
+      - **div.ti** (134,5×21 em 788,8,19)<br>flex · alinhar center · espaço 6 · peso 700 · cor `--tx-1` (#ffffff · #3c3f58)
+        - **span.clip** (134,5×21 em 788,8,19) “Trabalho v3.docx”<br>sem quebra · reticências · corta o que passa
+      - **div** (463,8×38 em 935,2,10,5)<br>flex · alinhar center · distribuir flow-end · espaço 6
+        - **label.pn.num** (88,4×36 em 1123,2,11,5)<br>flex · alinhar center · espaço 8 · algarismos tabulares · sem quebra · cursor default · cor `--tx-8` (#8f979f · #666980)
+          - **input#pn** (50×36 em 1123,2,11,5) valor “1” · aria-label="Página"<br>padding 1 2 · fundo `--surf-3` (#1f1f22 · #dfe3ea) · raio 7 · texto center · cursor text · cor `--tx-1` (#ffffff · #3c3f58)
+          - **span#pt** (30,4×21 em 1181,2,19) “de 2”
+        - **button.pill.conv** (137,4×38 em 1217,6,10,5) aria-label="Converter"<br>flex · alinhar center · distribuir center · espaço 8 · padding 0 16 · fundo `--surf-3` (#1f1f22 · #dfe3ea) · raio 10 · peso 700 · texto center · sem quebra · cursor pointer
+          - **svg.i** — ícone `arrow-left-right` (18×18 em 1233,6,20,5) aria-hidden="true"<br>cor `--tx-2` (#e6e8ea · #4c4f69)
+          - **span** (79,4×21 em 1259,6,19) “Converter”
+        - **button.ib** (38×38 em 1361,10,5) title="Mais" · aria-label="Mais"<br>grade de colunas 38 · alinhar center · raio 9 · texto center · cursor pointer
+          - **svg.i** — ícone `ellipsis-vertical` (18×18 em 1371,20,5) aria-hidden="true"<br>cor `--tx-2` (#e6e8ea · #4c4f69)
+    - **div#stage.stage** (1110×840 em 301,59)<br>flex · cresce 1
+      - **div.docs** (1110×840 em 301,59)<br>cresce 1 · padding 26 26 100 · rola na vertical
+        - **div.sheet** (780×940 em 466,85)<br>padding 66 74 · margem 0 139 22 · fundo `--paper` (#efece5 · #ffffff) · raio 10 · fonte Literata · tamanho 17 · linha 28,1 · cor `--paper-tx` (#22242a)
+          - **h1** (632×70,1 em 540,151) “A evolução dos sistemas de arquivos distribuídos”<br>margem 0 0 8,4 · tamanho 28,1 · peso 700 · linha 35,1
+          - **p.by** (632×46 em 540,229,5) “Caio Nazario · Trabalho final”<br>padding 0 0 17 · margem 0 0 22,1 · borda 1 só em baixo `--paper-rule` (#d8d3c8) · itálico · cor `--paper-mut` (#6c6960)
+          - **p** (632×112,2 em 540,297,6) “O armazenamento distribuído deixou de ser um problema restrito a grandes centros de processamento. Hoje, qualquer estação de trabalho participa de alguma forma …”<br>margem 0 0 14,5
+          - *mais 1 com a mesma aparência:* 632×84,1 em 540,424,3 “Este trabalho percorre três gerações de sistemas de arquivos, do NFS aos modelos orientados a objetos, e discute como a noção de consistência foi sendo negociad…”
+          - **h2** (632×33,1 em 540,536,5) “1. Contexto histórico”<br>margem 28,1 0 8 · tamanho 20,1 · peso 700 · linha 33,1
+          - **p** (632×112,2 em 540,577,6) “As primeiras implementações partiam da premissa de uma rede local confiável. A latência era previsível e o número de clientes, pequeno. A partir da década de 20…”<br>margem 0 0 14,5
+          - **h2** (632×33,1 em 540,717,9) “2. Consistência”<br>margem 28,1 0 8 · tamanho 20,1 · peso 700 · linha 33,1
+          - **p** (632×84,1 em 540,759) “A resposta comum foi abrir mão da consistência forte. Em vez de garantir que toda leitura devolvesse a última escrita, os sistemas passaram a oferecer garantias…”<br>margem 0 0 14,5
+          - **svg.ink** (780×940 em 466,85)
+      - **div.fabs** (44×150 em 1339,721)<br>flex em coluna · alinhar flow-end · espaço 9 · posição absolute (top 662, right 28, bottom 28, left 1038), z 12
+        - **button.fab** (44×44 em 1339,721) aria-label="Mais zoom"<br>grade de colunas 42 · alinhar center · fundo `--surf-2` (#151517 · #ffffff) · borda 1 `--bar` (#333338 · #bcc0cc) · raio 12 · sombra 0 2 10 0 #000000 a 50% · 0 2 10 0 #4c4f69 a 14% · texto center · cursor pointer
+          - **svg.i** — ícone `zoom-in` (18×18 em 1352,734) aria-hidden="true"<br>cor `--tx-2` (#e6e8ea · #4c4f69)
+        - *mais 2 com a mesma aparência:* 44×44 em 1339,774 ícone `zoom-out`; 44×44 em 1339,827 ícone `maximize`
+  - **div#over** (0×898 em 1411,1)

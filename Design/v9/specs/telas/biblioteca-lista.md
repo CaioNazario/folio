@@ -1,0 +1,186 @@
+<!-- Gerado por Design/v9/extrator/run.mjs. Não edite à mão: mude a referência ou o extrator e rode de novo. -->
+
+# Biblioteca em lista
+
+Capturas: [escuro](../../telas/biblioteca-lista.webp) · [claro](../../telas/biblioteca-lista-claro.webp) · [janela estreita](../../telas/biblioteca-lista-estreito.webp)
+
+Cada linha é um elemento: classe na referência, tamanho e posição na janela de 1410 de largura, conteúdo e estilo. Só aparece o que o elemento define; tipografia e cor herdadas do pai não se repetem. Cores: `token` (escuro · claro). Medidas em px.
+
+- **div#res** (1042×1313,3 em 335,208,2)<br>fonte Cantarell · tamanho 15 · peso 400 · linha 21 · cor `--tx-2` (#e6e8ea · #4c4f69)
+  - **div.sec** (1042×23,8 em 335,208,2)<br>flex · alinhar baseline · espaço 10 · margem 28 0 13
+    - **h2** (143,1×23,8 em 335,208,2) “Continuar lendo”<br>tamanho 17 · peso 700 · linha 23,8 · cor `--tx-1` (#ffffff · #3c3f58)
+  - **div.cont** (1042×129 em 335,245)<br>grade de colunas 338 338 338 · espaço 14
+    - **button.cc** (338×129 em 335,245)<br>flex · alinhar center · espaço 16 · padding 14 · fundo `--surf-1` (#0d0d0e · #f7f8fa) · borda 1 `--line-3` (#212124 · #d9dde5) · raio 14 · texto left · cursor pointer
+      - **span.cv** (66×99 em 350,260)<br>flex · alinhar flow-end
+        - **svg** — prévia [dom](../previas/dom.svg) (66×99 em 350,260) aria-hidden="true"<br>raio 5
+      - **span.grow** (226×84,6 em 432,267,2)<br>cresce 1
+        - **b.clip** (226×22,4 em 432,267,2) “Dom Casmurro”<br>tamanho 16 · peso 700 · linha 22,4 · sem quebra · cor `--tx-1` (#ffffff · #3c3f58) · reticências · corta o que passa
+        - **span.muted** (107,8×18 em 432,291,6) “Machado de Assis”<br>tamanho 13 · linha 18,2 · cor `--tx-8` (#8f979f · #666980)
+        - **span.bar** (226×5 em 432,322,6)<br>margem 12 0 0 · fundo `--surf-4` (#2b2b2f · #ccd0da) · raio 9 · corta o que passa
+          - **i** (76,8×5 em 432,322,6)<br>fundo `--accent` (#ffffff · #3c3f58) · raio 9 · itálico
+        - **span.muted.num** (226×18,2 em 432,333,6) “34% · hoje”<br>margem 6 0 0 · tamanho 13 · linha 18,2 · algarismos tabulares · cor `--tx-8` (#8f979f · #666980)
+    - *mais 2 com a mesma aparência:* 338×129 em 687,245 prévia trab “Trabalho v3” “Caio Nazario” “62% · há 2 dias”; 338×129 em 1039,245 prévia moby “Moby-Dick” “Herman Melville” “12% · há 6 dias”
+  - **div.sec** (1042×41,5 em 335,402)<br>flex · alinhar baseline · espaço 10 · margem 28 0 13
+    - **h2.grow** (852,7×23,8 em 335,412) “Todos os documentos” · role="status"<br>cresce 1 · tamanho 17 · peso 700 · linha 23,8 · cor `--tx-1` (#ffffff · #3c3f58)
+    - **button.pill** (131,3×38 em 1197,7,405,5) “Recentes”<br>flex · alinhar center · distribuir center · espaço 8 · padding 0 16 · fundo `--surf-3` (#1f1f22 · #dfe3ea) · raio 10 · peso 700 · texto center · sem quebra · cursor pointer
+      - **svg.i** — ícone `chevron-down` (18×18 em 1295,415,5) aria-hidden="true"<br>cor `--tx-2` (#e6e8ea · #4c4f69)
+    - **button.ib** (38×38 em 1339,402) title="Ver em grade" · aria-label="Ver em grade"<br>grade de colunas 38 · alinhar center · raio 9 · texto center · cursor pointer
+      - **svg.i** — ícone `layout-grid` (18×18 em 1349,412) aria-hidden="true"<br>cor `--tx-2` (#e6e8ea · #4c4f69)
+  - **div.list** (1042×1065 em 335,456,5)
+    - **div.card** (1042×71 em 335,456,5)<br>flex · alinhar center · padding 8 4 · borda 1 só em cima `--line-3` (#212124 · #d9dde5)
+      - **button.open** (1000×54 em 339,465,5)<br>grade de colunas 42 446,8 290,4 178,7 · alinhar center · espaço 14 · texto left · cursor pointer
+        - **span.cv** (36×54 em 339,465,5)<br>flex · alinhar flow-end
+          - **svg** — prévia [dom](../previas/dom.svg) (36×54 em 339,465,5) aria-hidden="true"<br>raio 5
+        - **span** (446,8×42 em 395,471,5)
+          - **b.clip** (446,8×21 em 395,471,5) “Dom Casmurro”<br>peso 700 · sem quebra · cor `--tx-1` (#ffffff · #3c3f58) · reticências · corta o que passa
+          - **span.muted** (107,8×18 em 395,494,5) “Machado de Assis”<br>tamanho 13 · linha 18,2 · cor `--tx-8` (#8f979f · #666980)
+        - **span.muted.clip** (290,4×18,2 em 855,8,483,4) “Romance, Literatura brasileira, Realismo”<br>tamanho 13 · linha 18,2 · sem quebra · cor `--tx-8` (#8f979f · #666980) · reticências · corta o que passa
+        - **span.muted.num** (178,7×18,8 em 1160,3,483,1) “· 1899”<br>tamanho 13 · linha 18,2 · algarismos tabulares · cor `--tx-8` (#8f979f · #666980)
+          - **b.fmt** (36,8×17 em 1160,3,484,1) “EPUB”<br>tamanho 12 · peso 700 · linha 16,8 · cor #e8963a · #875722
+      - **button.ib** (34×34 em 1339,475,5) title="Mais ações de Dom Casmurro" · aria-label="Mais ações de Dom Casmurro"<br>grade de colunas 34 · alinhar center · raio 9 · texto center · cursor pointer
+        - **svg.i** — ícone `ellipsis-vertical` (18×18 em 1347,483,5) aria-hidden="true"<br>cor `--tx-2` (#e6e8ea · #4c4f69)
+    - **div.card** (1042×71 em 335,527,5)<br>flex · alinhar center · padding 8 4 · borda 1 só em cima `--line-3` (#212124 · #d9dde5)
+      - **button.open** (1000×54 em 339,536,5)<br>grade de colunas 42 446,8 290,4 178,7 · alinhar center · espaço 14 · texto left · cursor pointer
+        - **span.cv** (36×54 em 339,536,5)<br>flex · alinhar flow-end
+          - **svg** — prévia [trab](../previas/trab.svg) (36×50,9 em 339,539,5) aria-hidden="true"<br>raio 5
+        - **span** (446,8×42 em 395,542,5)
+          - **b.clip** (446,8×21 em 395,542,5) “Trabalho v3”<br>peso 700 · sem quebra · cor `--tx-1` (#ffffff · #3c3f58) · reticências · corta o que passa
+          - **span.muted** (77,6×18 em 395,565,5) “Caio Nazario”<br>tamanho 13 · linha 18,2 · cor `--tx-8` (#8f979f · #666980)
+        - **span.muted.clip** (290,4×18,2 em 855,8,554,4) “Sistemas distribuídos, Faculdade”<br>tamanho 13 · linha 18,2 · sem quebra · cor `--tx-8` (#8f979f · #666980) · reticências · corta o que passa
+        - **span.muted.num** (178,7×18,8 em 1160,3,554,1) “· 2026”<br>tamanho 13 · linha 18,2 · algarismos tabulares · cor `--tx-8` (#8f979f · #666980)
+          - **b.fmt** (39,7×17 em 1160,3,555,1) “DOCX”<br>tamanho 12 · peso 700 · linha 16,8 · cor #4a9fee · #2b5c8a
+      - **button.ib** (34×34 em 1339,546,5) title="Mais ações de Trabalho v3" · aria-label="Mais ações de Trabalho v3"<br>grade de colunas 34 · alinhar center · raio 9 · texto center · cursor pointer
+        - **svg.i** — ícone `ellipsis-vertical` (18×18 em 1347,554,5) aria-hidden="true"<br>cor `--tx-2` (#e6e8ea · #4c4f69)
+    - **div.card** (1042×71 em 335,598,5)<br>flex · alinhar center · padding 8 4 · borda 1 só em cima `--line-3` (#212124 · #d9dde5)
+      - **button.open** (1000×54 em 339,607,5)<br>grade de colunas 42 446,8 290,4 178,7 · alinhar center · espaço 14 · texto left · cursor pointer
+        - **span.cv** (36×54 em 339,607,5)<br>flex · alinhar flow-end
+          - **svg** — prévia [moby](../previas/moby.svg) (36×54 em 339,607,5) aria-hidden="true"<br>raio 5
+        - **span** (446,8×42 em 395,613,5)
+          - **b.clip** (446,8×21 em 395,613,5) “Moby-Dick”<br>peso 700 · sem quebra · cor `--tx-1` (#ffffff · #3c3f58) · reticências · corta o que passa
+          - **span.muted** (97,4×18 em 395,636,5) “Herman Melville”<br>tamanho 13 · linha 18,2 · cor `--tx-8` (#8f979f · #666980)
+        - **span.muted.clip** (290,4×18,2 em 855,8,625,4) “Romance, Aventura, Mar”<br>tamanho 13 · linha 18,2 · sem quebra · cor `--tx-8` (#8f979f · #666980) · reticências · corta o que passa
+        - **span.muted.num** (178,7×18,8 em 1160,3,625,1) “· 1851”<br>tamanho 13 · linha 18,2 · algarismos tabulares · cor `--tx-8` (#8f979f · #666980)
+          - **b.fmt** (36,8×17 em 1160,3,626,1) “EPUB”<br>tamanho 12 · peso 700 · linha 16,8 · cor #e8963a · #875722
+      - **button.ib** (34×34 em 1339,617,5) title="Mais ações de Moby-Dick" · aria-label="Mais ações de Moby-Dick"<br>grade de colunas 34 · alinhar center · raio 9 · texto center · cursor pointer
+        - **svg.i** — ícone `ellipsis-vertical` (18×18 em 1347,625,5) aria-hidden="true"<br>cor `--tx-2` (#e6e8ea · #4c4f69)
+    - **div.card** (1042×71 em 335,669,5)<br>flex · alinhar center · padding 8 4 · borda 1 só em cima `--line-3` (#212124 · #d9dde5)
+      - **button.open** (1000×54 em 339,678,5)<br>grade de colunas 42 446,8 290,4 178,7 · alinhar center · espaço 14 · texto left · cursor pointer
+        - **span.cv** (36×54 em 339,678,5)<br>flex · alinhar flow-end
+          - **svg** — prévia [rel](../previas/rel.svg) (36×50,9 em 339,681,5) aria-hidden="true"<br>raio 5
+        - **span** (446,8×42 em 395,684,5)
+          - **b.clip** (446,8×21 em 395,684,5) “Relatório Q1”<br>peso 700 · sem quebra · cor `--tx-1` (#ffffff · #3c3f58) · reticências · corta o que passa
+          - **span.muted** (103,2×18 em 395,707,5) “Equipe financeira”<br>tamanho 13 · linha 18,2 · cor `--tx-8` (#8f979f · #666980)
+        - **span.muted.clip** (290,4×18,2 em 855,8,696,4) “Finanças”<br>tamanho 13 · linha 18,2 · sem quebra · cor `--tx-8` (#8f979f · #666980) · reticências · corta o que passa
+        - **span.muted.num** (178,7×18,8 em 1160,3,696,1) “· 2026”<br>tamanho 13 · linha 18,2 · algarismos tabulares · cor `--tx-8` (#8f979f · #666980)
+          - **b.fmt** (34,5×17 em 1160,3,697,1) “XLSX”<br>tamanho 12 · peso 700 · linha 16,8 · cor #3fb673 · #256a43
+      - **button.ib** (34×34 em 1339,688,5) title="Mais ações de Relatório Q1" · aria-label="Mais ações de Relatório Q1"<br>grade de colunas 34 · alinhar center · raio 9 · texto center · cursor pointer
+        - **svg.i** — ícone `ellipsis-vertical` (18×18 em 1347,696,5) aria-hidden="true"<br>cor `--tx-2` (#e6e8ea · #4c4f69)
+    - **div.card** (1042×71 em 335,740,5)<br>flex · alinhar center · padding 8 4 · borda 1 só em cima `--line-3` (#212124 · #d9dde5)
+      - **button.open** (1000×54 em 339,749,5)<br>grade de colunas 42 446,8 290,4 178,7 · alinhar center · espaço 14 · texto left · cursor pointer
+        - **span.cv** (36×54 em 339,749,5)<br>flex · alinhar flow-end
+          - **svg** — prévia [art](../previas/art.svg) (36×50,9 em 339,752,5) aria-hidden="true"<br>raio 5
+        - **span** (446,8×42 em 395,755,5)
+          - **b.clip** (446,8×21 em 395,755,5) “Consistência eventual: uma revisão”<br>peso 700 · sem quebra · cor `--tx-1` (#ffffff · #3c3f58) · reticências · corta o que passa
+          - **span.muted** (50×18 em 395,778,5) “L. Prado”<br>tamanho 13 · linha 18,2 · cor `--tx-8` (#8f979f · #666980)
+        - **span.muted.clip** (290,4×18,2 em 855,8,767,4) “Sistemas distribuídos, Artigo”<br>tamanho 13 · linha 18,2 · sem quebra · cor `--tx-8` (#8f979f · #666980) · reticências · corta o que passa
+        - **span.muted.num** (178,7×18,8 em 1160,3,767,1) “· 2021”<br>tamanho 13 · linha 18,2 · algarismos tabulares · cor `--tx-8` (#8f979f · #666980)
+          - **b.fmt** (27,5×17 em 1160,3,768,1) “PDF”<br>tamanho 12 · peso 700 · linha 16,8 · cor #ee5a50 · #8a342e
+      - **button.ib** (34×34 em 1339,759,5) title="Mais ações de Consistência eventual: uma revisão" · aria-label="Mais ações de Consistência eventual: uma revisão"<br>grade de colunas 34 · alinhar center · raio 9 · texto center · cursor pointer
+        - **svg.i** — ícone `ellipsis-vertical` (18×18 em 1347,767,5) aria-hidden="true"<br>cor `--tx-2` (#e6e8ea · #4c4f69)
+    - **div.card** (1042×71 em 335,811,5)<br>flex · alinhar center · padding 8 4 · borda 1 só em cima `--line-3` (#212124 · #d9dde5)
+      - **button.open** (1000×54 em 339,820,5)<br>grade de colunas 42 446,8 290,4 178,7 · alinhar center · espaço 14 · texto left · cursor pointer
+        - **span.cv** (36×54 em 339,820,5)<br>flex · alinhar flow-end
+          - **svg** — prévia [prop](../previas/prop.svg) (36×50,9 em 339,823,5) aria-hidden="true"<br>raio 5
+        - **span** (446,8×42 em 395,826,5)
+          - **b.clip** (446,8×21 em 395,826,5) “Proposta comercial”<br>peso 700 · sem quebra · cor `--tx-1` (#ffffff · #3c3f58) · reticências · corta o que passa
+          - **span.muted** (77,6×18 em 395,849,5) “Caio Nazario”<br>tamanho 13 · linha 18,2 · cor `--tx-8` (#8f979f · #666980)
+        - **span.muted.clip** (290,4×18,2 em 855,8,838,4) “Contrato, Finanças”<br>tamanho 13 · linha 18,2 · sem quebra · cor `--tx-8` (#8f979f · #666980) · reticências · corta o que passa
+        - **span.muted.num** (178,7×18,8 em 1160,3,838,1) “· 2026”<br>tamanho 13 · linha 18,2 · algarismos tabulares · cor `--tx-8` (#8f979f · #666980)
+          - **b.fmt** (29,3×17 em 1160,3,839,1) “ODT”<br>tamanho 12 · peso 700 · linha 16,8 · cor #cdb03a · #776622
+      - **button.ib** (34×34 em 1339,830,5) title="Mais ações de Proposta comercial" · aria-label="Mais ações de Proposta comercial"<br>grade de colunas 34 · alinhar center · raio 9 · texto center · cursor pointer
+        - **svg.i** — ícone `ellipsis-vertical` (18×18 em 1347,838,5) aria-hidden="true"<br>cor `--tx-2` (#e6e8ea · #4c4f69)
+    - **div.card** (1042×71 em 335,882,5)<br>flex · alinhar center · padding 8 4 · borda 1 só em cima `--line-3` (#212124 · #d9dde5)
+      - **button.open** (1000×54 em 339,891,5)<br>grade de colunas 42 446,8 290,4 178,7 · alinhar center · espaço 14 · texto left · cursor pointer
+        - **span.cv** (36×54 em 339,891,5)<br>flex · alinhar flow-end
+          - **svg** — prévia [fich](../previas/fich.svg) (36×50,9 em 339,894,5) aria-hidden="true"<br>raio 5
+        - **span** (446,8×42 em 395,897,5)
+          - **b.clip** (446,8×21 em 395,897,5) “Fichamento Tanenbaum”<br>peso 700 · sem quebra · cor `--tx-1` (#ffffff · #3c3f58) · reticências · corta o que passa
+          - **span.muted** (77,6×18 em 395,920,5) “Caio Nazario”<br>tamanho 13 · linha 18,2 · cor `--tx-8` (#8f979f · #666980)
+        - **span.muted.clip** (290,4×18,2 em 855,8,909,4) “Sistemas distribuídos, Faculdade, Notas”<br>tamanho 13 · linha 18,2 · sem quebra · cor `--tx-8` (#8f979f · #666980) · reticências · corta o que passa
+        - **span.muted.num** (178,7×18,8 em 1160,3,909,1) “· 2026”<br>tamanho 13 · linha 18,2 · algarismos tabulares · cor `--tx-8` (#8f979f · #666980)
+          - **b.fmt** (22,4×17 em 1160,3,910,1) “MD”<br>tamanho 12 · peso 700 · linha 16,8 · cor #957bf5 · #56478e
+      - **button.ib** (34×34 em 1339,901,5) title="Mais ações de Fichamento Tanenbaum" · aria-label="Mais ações de Fichamento Tanenbaum"<br>grade de colunas 34 · alinhar center · raio 9 · texto center · cursor pointer
+        - **svg.i** — ícone `ellipsis-vertical` (18×18 em 1347,909,5) aria-hidden="true"<br>cor `--tx-2` (#e6e8ea · #4c4f69)
+    - **div.card** (1042×71 em 335,953,5)<br>flex · alinhar center · padding 8 4 · borda 1 só em cima `--line-3` (#212124 · #d9dde5)
+      - **button.open** (1000×54 em 339,962,5)<br>grade de colunas 42 446,8 290,4 178,7 · alinhar center · espaço 14 · texto left · cursor pointer
+        - **span.cv** (36×54 em 339,962,5)<br>flex · alinhar flow-end
+          - **svg** — prévia [bras](../previas/bras.svg) (36×54 em 339,962,5) aria-hidden="true"<br>raio 5
+        - **span** (446,8×42 em 395,968,5)
+          - **b.clip** (446,8×21 em 395,968,5) “Memórias Póstumas de Brás Cubas”<br>peso 700 · sem quebra · cor `--tx-1` (#ffffff · #3c3f58) · reticências · corta o que passa
+          - **span.muted** (107,8×18 em 395,991,5) “Machado de Assis”<br>tamanho 13 · linha 18,2 · cor `--tx-8` (#8f979f · #666980)
+        - **span.muted.clip** (290,4×18,2 em 855,8,980,4) “Romance, Literatura brasileira, Realismo”<br>tamanho 13 · linha 18,2 · sem quebra · cor `--tx-8` (#8f979f · #666980) · reticências · corta o que passa
+        - **span.muted.num** (178,7×18,8 em 1160,3,980,1) “· 1881”<br>tamanho 13 · linha 18,2 · algarismos tabulares · cor `--tx-8` (#8f979f · #666980)
+          - **b.fmt** (36,8×17 em 1160,3,981,1) “EPUB”<br>tamanho 12 · peso 700 · linha 16,8 · cor #e8963a · #875722
+      - **button.ib** (34×34 em 1339,972,5) title="Mais ações de Memórias Póstumas de Brás Cubas" · aria-label="Mais ações de Memórias Póstumas de Brás Cubas"<br>grade de colunas 34 · alinhar center · raio 9 · texto center · cursor pointer
+        - **svg.i** — ícone `ellipsis-vertical` (18×18 em 1347,980,5) aria-hidden="true"<br>cor `--tx-2` (#e6e8ea · #4c4f69)
+    - **div.card** (1042×71 em 335,1024,5)<br>flex · alinhar center · padding 8 4 · borda 1 só em cima `--line-3` (#212124 · #d9dde5)
+      - **button.open** (1000×54 em 339,1033,5)<br>grade de colunas 42 446,8 290,4 178,7 · alinhar center · espaço 14 · texto left · cursor pointer
+        - **span.cv** (36×54 em 339,1033,5)<br>flex · alinhar flow-end
+          - **svg** — prévia [diag](../previas/diag.svg) (36×27 em 339,1060,5) aria-hidden="true"<br>raio 5
+        - **span** (446,8×42 em 395,1039,5)
+          - **b.clip** (446,8×21 em 395,1039,5) “Diagrama NFS”<br>peso 700 · sem quebra · cor `--tx-1` (#ffffff · #3c3f58) · reticências · corta o que passa
+          - **span.muted** (62,2×18 em 395,1062,5) “Sem autor”<br>tamanho 13 · linha 18,2 · cor `--tx-8` (#8f979f · #666980)
+        - **span.muted.clip** (290,4×18,2 em 855,8,1051,4) “Sistemas distribuídos”<br>tamanho 13 · linha 18,2 · sem quebra · cor `--tx-8` (#8f979f · #666980) · reticências · corta o que passa
+        - **span.muted.num** (178,7×18,8 em 1160,3,1051,1) “· 2026”<br>tamanho 13 · linha 18,2 · algarismos tabulares · cor `--tx-8` (#8f979f · #666980)
+          - **b.fmt** (29,8×17 em 1160,3,1052,1) “PNG”<br>tamanho 12 · peso 700 · linha 16,8 · cor #c97be0 · #754782
+      - **button.ib** (34×34 em 1339,1043,5) title="Mais ações de Diagrama NFS" · aria-label="Mais ações de Diagrama NFS"<br>grade de colunas 34 · alinhar center · raio 9 · texto center · cursor pointer
+        - **svg.i** — ícone `ellipsis-vertical` (18×18 em 1347,1051,5) aria-hidden="true"<br>cor `--tx-2` (#e6e8ea · #4c4f69)
+    - **div.card** (1042×71 em 335,1095,5)<br>flex · alinhar center · padding 8 4 · borda 1 só em cima `--line-3` (#212124 · #d9dde5)
+      - **button.open** (1000×54 em 339,1104,5)<br>grade de colunas 42 446,8 290,4 178,7 · alinhar center · espaço 14 · texto left · cursor pointer
+        - **span.cv** (36×54 em 339,1104,5)<br>flex · alinhar flow-end
+          - **svg** — prévia [notas](../previas/notas.svg) (36×50,9 em 339,1107,5) aria-hidden="true"<br>raio 5
+        - **span** (446,8×42 em 395,1110,5)
+          - **b.clip** (446,8×21 em 395,1110,5) “Notas de aula”<br>peso 700 · sem quebra · cor `--tx-1` (#ffffff · #3c3f58) · reticências · corta o que passa
+          - **span.muted** (62,2×18 em 395,1133,5) “Sem autor”<br>tamanho 13 · linha 18,2 · cor `--tx-8` (#8f979f · #666980)
+        - **span.muted.clip** (290,4×18,2 em 855,8,1122,4) “Faculdade, Notas”<br>tamanho 13 · linha 18,2 · sem quebra · cor `--tx-8` (#8f979f · #666980) · reticências · corta o que passa
+        - **span.muted.num** (178,7×18,8 em 1160,3,1122,1) “· 2026”<br>tamanho 13 · linha 18,2 · algarismos tabulares · cor `--tx-8` (#8f979f · #666980)
+          - **b.fmt** (25,1×17 em 1160,3,1123,1) “TXT”<br>tamanho 12 · peso 700 · linha 16,8 · cor #98a0aa · #585d63
+      - **button.ib** (34×34 em 1339,1114,5) title="Mais ações de Notas de aula" · aria-label="Mais ações de Notas de aula"<br>grade de colunas 34 · alinhar center · raio 9 · texto center · cursor pointer
+        - **svg.i** — ícone `ellipsis-vertical` (18×18 em 1347,1122,5) aria-hidden="true"<br>cor `--tx-2` (#e6e8ea · #4c4f69)
+    - **div.card** (1042×71 em 335,1166,5)<br>flex · alinhar center · padding 8 4 · borda 1 só em cima `--line-3` (#212124 · #d9dde5)
+      - **button.open** (1000×54 em 339,1175,5)<br>grade de colunas 42 446,8 290,4 178,7 · alinhar center · espaço 14 · texto left · cursor pointer
+        - **span.cv** (36×54 em 339,1175,5)<br>flex · alinhar flow-end
+          - **svg** — prévia [vingt](../previas/vingt.svg) (36×54 em 339,1175,5) aria-hidden="true"<br>raio 5
+        - **span** (446,8×42 em 395,1181,5)
+          - **b.clip** (446,8×21 em 395,1181,5) “Vingt mille lieues sous les mers”<br>peso 700 · sem quebra · cor `--tx-1` (#ffffff · #3c3f58) · reticências · corta o que passa
+          - **span.muted** (69,5×18 em 395,1204,5) “Jules Verne”<br>tamanho 13 · linha 18,2 · cor `--tx-8` (#8f979f · #666980)
+        - **span.muted.clip** (290,4×18,2 em 855,8,1193,4) “Aventura, Mar, Ficção científica”<br>tamanho 13 · linha 18,2 · sem quebra · cor `--tx-8` (#8f979f · #666980) · reticências · corta o que passa
+        - **span.muted.num** (178,7×18,8 em 1160,3,1193,1) “· 1870”<br>tamanho 13 · linha 18,2 · algarismos tabulares · cor `--tx-8` (#8f979f · #666980)
+          - **b.fmt** (36,8×17 em 1160,3,1194,1) “EPUB”<br>tamanho 12 · peso 700 · linha 16,8 · cor #e8963a · #875722
+      - **button.ib** (34×34 em 1339,1185,5) title="Mais ações de Vingt mille lieues sous les mers" · aria-label="Mais ações de Vingt mille lieues sous les mers"<br>grade de colunas 34 · alinhar center · raio 9 · texto center · cursor pointer
+        - **svg.i** — ícone `ellipsis-vertical` (18×18 em 1347,1193,5) aria-hidden="true"<br>cor `--tx-2` (#e6e8ea · #4c4f69)
+    - *mais 2 com a mesma aparência:* 1042×71 em 335,1237,5 prévia cortico “O Cortiço” “Aluísio Azevedo” “Romance, Literatura brasileira, Naturalismo” “· 1890” “EPUB” ícone `ellipsis-vertical`; 1042×71 em 335,1308,5 prévia alice “Alice’s Adventures in Wonderland” “Lewis Carroll” “Fantasia, Infantil” “· 1865” “EPUB” ícone `ellipsis-vertical`
+    - **div.card** (1042×71 em 335,1379,5)<br>flex · alinhar center · padding 8 4 · borda 1 só em cima `--line-3` (#212124 · #d9dde5)
+      - **button.open** (1000×54 em 339,1388,5)<br>grade de colunas 42 446,8 290,4 178,7 · alinhar center · espaço 14 · texto left · cursor pointer
+        - **span.cv** (36×54 em 339,1388,5)<br>flex · alinhar flow-end
+          - **svg** — prévia [cont](../previas/cont.svg) (36×50,9 em 339,1391,5) aria-hidden="true"<br>raio 5
+        - **span** (446,8×42 em 395,1394,5)
+          - **b.clip** (446,8×21 em 395,1394,5) “Contrato de prestação de serviços”<br>peso 700 · sem quebra · cor `--tx-1` (#ffffff · #3c3f58) · reticências · corta o que passa
+          - **span.muted** (62,2×18 em 395,1417,5) “Sem autor”<br>tamanho 13 · linha 18,2 · cor `--tx-8` (#8f979f · #666980)
+        - **span.muted.clip** (290,4×18,2 em 855,8,1406,4) “Contrato”<br>tamanho 13 · linha 18,2 · sem quebra · cor `--tx-8` (#8f979f · #666980) · reticências · corta o que passa
+        - **span.muted.num** (178,7×18,8 em 1160,3,1406,1) “· 2025”<br>tamanho 13 · linha 18,2 · algarismos tabulares · cor `--tx-8` (#8f979f · #666980)
+          - **b.fmt** (27,5×17 em 1160,3,1407,1) “PDF”<br>tamanho 12 · peso 700 · linha 16,8 · cor #ee5a50 · #8a342e
+      - **button.ib** (34×34 em 1339,1398,5) title="Mais ações de Contrato de prestação de serviços" · aria-label="Mais ações de Contrato de prestação de serviços"<br>grade de colunas 34 · alinhar center · raio 9 · texto center · cursor pointer
+        - **svg.i** — ícone `ellipsis-vertical` (18×18 em 1347,1406,5) aria-hidden="true"<br>cor `--tx-2` (#e6e8ea · #4c4f69)
+    - **div.card** (1042×71 em 335,1450,5)<br>flex · alinhar center · padding 8 4 · borda 1 só em cima `--line-3` (#212124 · #d9dde5)
+      - **button.open** (1000×54 em 339,1459,5)<br>grade de colunas 42 446,8 290,4 178,7 · alinhar center · espaço 14 · texto left · cursor pointer
+        - **span.cv** (36×54 em 339,1459,5)<br>flex · alinhar flow-end
+          - **svg** — prévia [ata](../previas/ata.svg) (36×50,9 em 339,1462,5) aria-hidden="true"<br>raio 5
+        - **span** (446,8×42 em 395,1465,5)
+          - **b.clip** (446,8×21 em 395,1465,5) “Ata da reunião”<br>peso 700 · sem quebra · cor `--tx-1` (#ffffff · #3c3f58) · reticências · corta o que passa
+          - **span.muted** (103,2×18 em 395,1488,5) “Equipe financeira”<br>tamanho 13 · linha 18,2 · cor `--tx-8` (#8f979f · #666980)
+        - **span.muted.clip** (290,4×18,2 em 855,8,1477,4) “Reunião”<br>tamanho 13 · linha 18,2 · sem quebra · cor `--tx-8` (#8f979f · #666980) · reticências · corta o que passa
+        - **span.muted.num** (178,7×18,8 em 1160,3,1477,1) “· 2025”<br>tamanho 13 · linha 18,2 · algarismos tabulares · cor `--tx-8` (#8f979f · #666980)
+          - **b.fmt** (25,7×17 em 1160,3,1478,1) “RTF”<br>tamanho 12 · peso 700 · linha 16,8 · cor #7f9bd0 · #4a5a79
+      - **button.ib** (34×34 em 1339,1469,5) title="Mais ações de Ata da reunião" · aria-label="Mais ações de Ata da reunião"<br>grade de colunas 34 · alinhar center · raio 9 · texto center · cursor pointer
+        - **svg.i** — ícone `ellipsis-vertical` (18×18 em 1347,1477,5) aria-hidden="true"<br>cor `--tx-2` (#e6e8ea · #4c4f69)

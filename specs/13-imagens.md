@@ -52,7 +52,7 @@ Nenhum novo: `get_document_bytes` entrega os bytes, e `open_document` devolve as
 ## Critérios de aceite
 
 - [x] `.jpg`, `.jpeg` e `.png` aparecem na árvore, na busca, em Favoritos e em Recentes; um `.png` que não é PNG aparece como inválido.
-- [ ] Uma foto tirada com o celular na vertical aparece em pé, e Propriedades mostra as dimensões giradas, a data da foto e a câmera, sem a localização.
+- [ ] Uma foto tirada com o celular na vertical aparece em pé, e Informações mostra as dimensões giradas, a data da foto e a câmera, sem a localização.
 - [x] Uma PNG que declara mais de 100 megapixels mostra a mensagem de imagem grande demais, sem decodificar.
 - [ ] As imagens de um projeto de Markdown numa subpasta aparecem dentro dela, e o `.md` continua mostrando-as.
 - [x] Os testes do core cobrem assinatura, dimensões, orientação, data, câmera e o limite de pixels, com imagens geradas no próprio teste.

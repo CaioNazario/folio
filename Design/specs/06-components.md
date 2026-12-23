@@ -1,20 +1,25 @@
 # 06 · Componentes compartilhados
 
-## Botão secundário
-Borda 1px `--line-6`, fundo `--surf-2`, fonte herdada. Hover: fundo `--line-3` (no botão Importar, também borda `--line-9`).
-| Variante | Padding / tamanho | Raio | Texto |
-|---|---|---|---|
-| Importar (sidebar) | 8px 10px, 100% | 14 | 13/500 `--tx-1` |
-| Converter | 6px 12px | 12 | 12.5 `--tx-2` |
-| Ícone (Mais) | 30×29 | 12 | ícone 15 `--tx-3` |
-| Ícone pequeno (fullscreen) | 26×24, fundo `--pop` | 10 | ícone 13 `--tx-3` |
-| Perigo (confirmar lixeira de pasta) | 6px 12px | 12 | 12.5 `--danger` |
+Medidas em `Design/v9/specs/` (`05-medidas.md` e a tela de cada peça); mouse, foco e pressionado em `06-estados.md`. Aqui fica o que cada componente é e onde se usa.
+
+## Botões
+
+| Variante | Aparência | Onde |
+|---|---|---|
+| **Cheio** | Fundo `--surf-3`, sem borda, 38px de altura, 15/700, raio 10 | Importar, Converter, ordenação, "Biblioteca" |
+| **Principal** | O cheio com fundo `--accent` e texto `--accent-tx` | "Abrir" em Informações, confirmação de diálogo |
+| **Ícone** | 38×38, sem fundo até o mouse passar, raio 9, ícone de 18px | Mais, recolher, novo projeto |
+| **Flutuante** | 44×44, fundo `--surf-2`, borda `--bar`, raio 12, sombra `--shadow-1` | Zoom e tela cheia |
+| **Perigo** | O cheio com o texto `--danger` | Esvaziar lixeira, confirmar exclusão de pasta |
+| **Texto** | Só o texto, com o mouse da linha de menu | "Restaurar", ações em listas |
 
 ## Campo de texto
-Mesma família do botão secundário: borda 1px `--line-6`, fundo `--surf-2`, raio 12, `padding: 6px 10px`, 13px `--tx-1`, placeholder `--tx-8`. Foco: borda `--line-9`, sem anel. Com erro: borda `--danger`, e a mensagem abaixo do campo em 12px `--danger`.
+
+Fundo `--surf-2`, borda 1px `--line-3`, raio 12, 15px `--tx-1`, placeholder `--tx-8`. Foco: contorno de 2px `--accent`. Com erro: borda `--danger` e a mensagem abaixo do campo, em `--text-caption` `--danger`.
 
 ## Linha de navegação (sidebar)
-Raio 12, gap 8, cursor pointer, hover `--hover`. Padding vertical 5px (arquivos e recentes) ou 6px (pastas), horizontal 8px. Nome 13px com ellipsis.
+
+38px de altura mínima, raio 8, ícone ou miniatura, nome com ellipsis e, à direita, pin e contagem em texto discreto com algarismos tabulares. Mouse em cima: `--surf-2`. Selecionada: `--surf-3` e texto `--tx-1`.
 
 ## Botão de pin
 Aparece em favoritos, pastas, arquivos da árvore e recentes.
@@ -28,19 +33,22 @@ Aparece em favoritos, pastas, arquivos da árvore e recentes.
 - O hover é rastreado **por linha e por contexto**: o mesmo arquivo em Recentes e na árvore são linhas diferentes
 
 ## Card
-Padding 14, classe `card` (raio 18, borda 1px `--card-line`, fundo `--surf-2`, sombra `--shadow-card`; `01-tokens.md`, "Sombras e profundidade"). Hover: a sombra cresce para `--shadow-card-hover` em 200ms, sem mover o card (deslocar texto com `transform` borra no WebKitGTK).
+
+Fundo `--surf-1`, borda 1px `--line-3`, raio 14, padding 14, sem sombra. Quando é clicável, o mouse em cima muda o fundo para `--surf-2`. As listas da Entrada e da Lixeira são um card, com um divisor `--line-3` entre as linhas.
 
 ## Rótulo de seção
-11/600, uppercase, letter-spacing 0.04em. Sidebar `--tx-5`, home `--tx-9`.
+
+Na sidebar e nos menus: `--text-caption` / 700 `--tx-8`. Na Home: `--text-heading` / 700 `--tx-1`. Nunca em maiúsculas.
 
 ## Dropdown
-Fundo `--pop`, borda 1px `--bar`, raio 18, padding 5, sombra `--shadow-2`, z-index 40. Itens com raio 12, `padding: 7px 9px`, 13px, hover `--hover-3`. Abre 38px abaixo do topo do grupo de botões, sem animação.
+
+Fundo `--surf-2`, borda 1px `--bar`, raio 14, padding 9, sombra `--shadow-2`. Itens de 38px, raio 8, ícone de 18px à esquerda, mouse em cima `--surf-3`. Abre 8px abaixo do botão, alinhado à esquerda dele; sem espaço embaixo, abre 8px acima. Fica a pelo menos 10px da borda esquerda da janela e 12px da direita. Um por vez; clique fora e `Esc` fecham, e o botão fica com a aparência de pressionado enquanto está aberto. Sem animação. O item ativo de uma escolha única é um rádio.
 
 ## Diálogo
-- Painel com a aparência do dropdown e do toast: fundo `--pop`, borda 1px `--bar`, raio 18, sombra `--shadow-2`
+- Painel com fundo `--surf-2`, raio 17 e sombra `--shadow-2`
 - Largura 440 (no máximo a janela menos 32), `padding: 18px`, altura máxima 80% da janela com rolagem interna, centralizado pelo layout (grid no fundo escurecido), nunca por `translate(-50%)`, que borra o texto numa altura ímpar (`hurdle.md`), z-index 50 (acima do dropdown, abaixo do toast)
 - Fundo escurecido: `--bg` com 60% de opacidade
-- Título no estilo do título do documento (15/600 `--tx-1`); à direita, o botão Fechar no estilo "Ícone pequeno" do botão secundário, com o ícone Lucide `x` e title "Fechar"
+- Título em `--text-heading` / 700 `--tx-1`; à direita, o botão de ícone Fechar, com o ícone Lucide `x` e title "Fechar"
 - Fecha com `Esc`, clique fora ou o botão Fechar; o foco volta para quem abriu
 - Sem animação de entrada ou saída
 
@@ -49,30 +57,22 @@ Fundo `--pop`, borda 1px `--bar`, raio 18, padding 5, sombra `--shadow-2`, z-ind
 
 ## Diálogo de nome
 - Dialog (acima) com um formulário: o campo do nome, com rótulo acessível, foco e texto selecionado ao abrir, e o botão primário à direita, desabilitado com o campo vazio. `Enter` envia.
-- Sufixo opcional logo depois do campo, Mono 12px `--tx-8`, que não se edita (a extensão de um documento ao renomear).
-- Quem valida o nome é o core: um nome recusado mostra o motivo abaixo do campo, 12px `--danger`, e o diálogo continua aberto. Fechar descarta o que foi digitado.
+- Sufixo opcional logo depois do campo, em texto discreto, que não se edita (a extensão de um documento ao renomear).
+- Quem valida o nome é o core: um nome recusado mostra o motivo abaixo do campo e o diálogo continua aberto. Fechar descarta o que foi digitado.
 
 ## Toast
 - Absoluto: `bottom: 26px`, centralizado pela margem (`left: 0; right: 0; margin: 0 auto; width: fit-content`), não por `translateX(-50%)`, que borra o texto numa largura ímpar (`hurdle.md`). z-index 60
-- Flex, gap 11, `padding: 10px 14px`, raio 18, fundo `--pop`, borda 1px `--bar`, sombra `--shadow-2`
-- Ponto 7×7 circular + texto 12.5px. O ponto diz o tom: `--success` no toast de sucesso, `--danger` no de erro (erro do backend, conversão que falhou, link que o Folio não abre, Propriedades que não carregam, importação que deixou arquivo de fora, seletor do sistema que não abriu)
+- Fundo `--accent`, texto `--accent-tx` 15/700, raio 12, `padding: 11px 20px`, sombra `--shadow-2`
+- **Tom:** um ponto de 7px antes do texto, só quando há tom a dizer: `--success` no toast de sucesso, `--danger` no de erro (erro do backend, conversão que falhou, link que o Folio não abre, Informações que não carregam, importação que deixou arquivo de fora, seletor do sistema que não abriu)
 - Some sozinho após 2600ms. Um toast novo substitui o anterior e reinicia o timer
 - **Fixo:** um toast fixo não some sozinho; fica até outro toast substituí-lo (a conversão em andamento, `specs/08-conversao.md`)
-- **Ação:** um botão de texto opcional no fim ("Cancelar"): 12.5px/500 `--tx-1`, `padding: 2px 6px`, raio 10, hover e foco `--hover-3`
-- Sem animação de entrada ou saída no protótipo
+- **Ação:** um botão de texto opcional no fim ("Cancelar"), sublinhado, na cor do aviso
+- Sem animação de entrada ou saída
 
-## Chip de formato / badge
-- Chip: Mono 9/500, `padding: 2px 4px`, raio 7, largura 34px, em **tint**: o texto na cor do formato e o fundo na mesma cor a 15% de opacidade. A cor tem um tom por tema, mais escuro no claro e mais claro no escuro, para o texto manter o contraste. A cor ajuda a achar o tipo de arquivo de relance; o texto continua dizendo o formato, então a cor nunca é a única pista:
-  - PDF: vermelho, `--fmt-pdf`
-  - DOCX: azul, `--fmt-docx`
-  - RTF: azul acinzentado, `--fmt-rtf`
-  - ODT: amarelo, `--fmt-odt`
-  - XLSX: verde, `--fmt-xlsx`
-  - ODS: verde-limão, `--fmt-ods`
-  - CSV e TSV: verde-água, `--fmt-csv`
-  - EPUB: laranja, `--fmt-epub`
-  - MD: roxo, `--fmt-md`
-  - TXT: cinza, `--fmt-txt`
-  - JPEG: rosa, `--fmt-jpeg`
-  - PNG: magenta, `--fmt-png`
-- Badge de versão: Mono 10, `padding: 2px 5px`, raio 8, fundo `--surf-4`, `--tx-1`
+## Marca do formato
+
+O nome do formato em texto, 12/700, na cor dele (`--fmt-*`, `01-tokens.md`), sem fundo nem borda. Aparece na biblioteca, na Entrada e na Lixeira. O texto diz o formato, então a cor nunca é a única pista.
+
+## Popover
+
+Painel ancorado com conteúdo livre: filtros da Home, seletor de fontes, opções de leitura e balão de anotação. Radix Popover, com a aparência e a posição do dropdown. O foco volta à âncora ao fechar. No layout de gaveta, abre como folha inferior (`12-android.md`).

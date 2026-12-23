@@ -4,19 +4,15 @@ A exibição de JPG e PNG no palco da view de documento (`05-document-view.md`).
 
 ## Palco
 
-- No lugar da página (5.5), a imagem fica centralizada no palco, sem papel nem borda. Fundo `--surf-1`; uma PNG transparente mostra esse fundo.
+- No lugar da página (5.5), a imagem fica centralizada no palco, sem papel nem borda. Fundo `--bg`; uma PNG transparente mostra esse fundo.
 - **Encaixe (100%):** a imagem inteira cabendo no palco, na largura e na altura. Uma imagem menor que o palco fica no tamanho real, sem ampliar. O encaixe é recalculado quando o palco muda de tamanho (janela, rotação, fullscreen). No fullscreen (`14-fullscreen.md`), a imagem ocupa a tela.
-- **Zoom:** os mesmos botões e limites da toolbar (50% a 300%), a partir do encaixe; `Ctrl` + roda do mouse amplia em torno do ponteiro. Pinça no Android, como no Reader (`12-android.md`).
+- **Zoom:** os mesmos botões e limites dos outros formatos (50% a 300%), a partir do encaixe; `Ctrl` + roda do mouse amplia em torno do ponteiro. Pinça no Android, como no Reader (`12-android.md`).
 - **Arrastar:** quando a imagem passa do palco, arrastar com o mouse (cursor `grab`/`grabbing`) ou com um dedo move a imagem. Duplo clique ou duplo toque alterna entre o encaixe e 200% no ponto tocado.
 - **Qualidade:** `image-rendering: auto`; a imagem é decodificada fora da thread principal (`decoding="async"`).
 
-## Toolbar
+## Controles
 
-Só o zoom e o fullscreen, como em MD e TXT. O texto da toolbar mostra as dimensões: "{Preview | Fullscreen} · 4032 × 3024 · 100%", em Plex Mono.
-
-## Ícone
-
-Nos Favoritos, o ícone de JPG e PNG é Lucide `image` em vez de `file` (`03-sidebar.md`). Na árvore, nos Recentes e na busca nada muda: lá os documentos não têm ícone por formato.
+Zoom e fullscreen pelos botões flutuantes (05, 5.4), como em MD e TXT. As dimensões ("4032 × 3024") ficam discretas no cabeçalho, no lugar do campo de página, em `--text-caption` `--tx-8`.
 
 ## Estados
 
@@ -25,7 +21,7 @@ Nos Favoritos, o ícone de JPG e PNG é Lucide `image` em vez de `file` (`03-sid
 
 ## Textos (i18n)
 
-`image.tooLarge` e o rótulo das dimensões da toolbar, em pt-BR e en (`11-i18n.md`).
+`image.tooLarge` e o rótulo das dimensões, em pt-BR e en (`11-i18n.md`).
 
 ## Critérios de aceite
 

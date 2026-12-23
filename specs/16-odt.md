@@ -129,7 +129,7 @@ O core resolve o ODT e fornece dados ao Typst embarcado (spec 08). O template é
 
 A composição roda fora da thread da interface. O Reader e a Entrada usam respectivamente `get_document_bytes` e `get_inbox_document_bytes` para obter a representação paginada. O ODT sai do caminho de HTML do Markdown. A ponte entrega o PDF como binário, sem JSON ou base64. Para ODT vazio, a resposta binária vazia sinaliza o estado vazio antes de chamar o pdf.js. Pacote inválido ou falha de composição retorna erro tipado.
 
-O PDF existe só em memória. Não há arquivo temporário, derivado, registro de conversão ou modificação do original. Identidade, nome, formato, ações, links e Propriedades continuam pertencendo ao ODT. O Reader usa o total efetivamente composto para navegar. Os metadados continuam seguindo "Metadados", sem compor o documento durante a indexação.
+O PDF existe só em memória. Não há arquivo temporário, derivado, registro de conversão ou modificação do original. Identidade, nome, formato, ações, links e Informações continuam pertencendo ao ODT. O Reader usa o total efetivamente composto para navegar. Os metadados continuam seguindo "Metadados", sem compor o documento durante a indexação.
 
 Liberar as estruturas de leitura e composição assim que deixarem de ser necessárias. Ao trocar ou fechar o documento, descartar resultados atrasados e liberar a sessão do pdf.js e os recursos associados. Trocas rápidas não podem acumular composições pesadas simultâneas nem exibir uma resposta do documento anterior.
 

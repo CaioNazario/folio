@@ -3,7 +3,7 @@
 ## Estado
 | Chave | Tipo | Inicial | Descrição |
 |---|---|---|---|
-| view | 'home' \| 'doc' | 'doc' | View da área principal. No produto começa em `home`: `doc` só com um documento aberto, `inbox` com a Entrada aberta (`specs/09-entrada.md`) e `recents` com a lista de "Ver tudo" (`04-home.md`) |
+| view | 'home' \| 'doc' | 'doc' | View da área principal. No produto começa em `home`: `doc` só com um documento aberto, `inbox` com a Entrada aberta (`specs/09-entrada.md`) |
 | sel | string | 'v3' | Id do item aberto na timeline |
 | full | boolean | false | Modo fullscreen do palco |
 | convertOpen | boolean | false | Dropdown Converter aberto |
@@ -22,17 +22,18 @@
 - **Importar documento** → `view = 'home'` e fecha os menus. No produto: abre o seletor de arquivos (`specs/09-entrada.md`), e quem leva à Home é o **logo** da sidebar
 - **Arquivo da árvore ligado à timeline** (Trabalho.docx → v1, Trabalho v2.docx → v2, Trabalho v2.pdf → d1, Trabalho v3.docx → v3) → `sel = id`, `view = 'doc'` e fecha os menus
 - **Outros arquivos da árvore** → `sel = nome`. Como não existem na timeline, o leitor mostra o último item. No produto, todo arquivo deve abrir
-- **Recentes** (sidebar e home): os dois primeiros abrem v3 e d1. Os outros mostram o toast "{nome} aberto"
+- **Recentes** (sidebar) e **Continuar lendo** (Home): abrem o documento
 - **Favoritos**: arquivo → mesmo comportamento da árvore (ou o toast "{nome} aberto"); pasta → alterna a pasta
-- **Card de projeto (home)** → alterna a pasta na sidebar
+- **Voltar** (cabeçalho do documento) e **Biblioteca** (sidebar do livro) → `view = 'home'`, com pesquisa, filtros e ordenação como estavam
+- **Autor ou assunto em Informações** → Home filtrada só por aquele valor
 
 ## Menus
 - Converter e Mais são **mutuamente exclusivos**: abrir um fecha o outro
 - Os dois fecham ao selecionar um arquivo, ao ir para a Home e ao alternar o fullscreen
-- O protótipo **não fecha** com clique fora nem com Esc. Implementar os dois
+- Fecham com clique fora e com `Esc`
 
 ## Conversão
-O protótipo criava um item de timeline; o produto segue `specs/08-conversao.md`. Ao clicar no formato X do dropdown:
+Segue `specs/08-conversao.md`. Ao clicar no formato X do dropdown:
 1. O dropdown fecha. Documento protegido por senha: abre o diálogo "Converter documento protegido", com o aviso "O documento convertido não terá senha." e, se o core ainda não tem a senha (PDF, que o pdf.js abriu), o campo de senha. "Converter" segue; fechar desiste
 2. O pedido entra na fila do core, que responde por eventos
 3. Enquanto roda: toast fixo (ver [toast](06-components.md#toast)) "Convertendo {nome} para {formato}…", com a porcentagem quando o core a informa e " · {n} na fila" quando há pedidos esperando, e o botão "Cancelar"
@@ -45,17 +46,17 @@ O protótipo criava um item de timeline; o produto segue `specs/08-conversao.md`
 
 ## Pastas
 - Clique na linha alterna `open[key]`
-- Visual: rotação do chevron, crossfade do ícone de pasta e cor do ícone (ver [03-sidebar](03-sidebar.md))
+- Visual: crossfade do ícone de pasta (ver [03-sidebar](03-sidebar.md))
 
 ## Tema
-- Os 3 segmentos definem `theme`
+- O menu Tema do rodapé define `theme`
 - Tema resolvido = `theme === 'system' ? (sysDark ? 'dark' : 'light') : theme`
 - Escutar `matchMedia('(prefers-color-scheme: dark)')` com 'change' e remover o listener no unmount
 - Aplicar `data-theme` na raiz. No light, também `background:#fff` em html/body
-- Persistência: não existe no protótipo. Recomendado salvar `theme` localmente
+- Persistência: salvo no banco global (`specs/02-persistencia.md`)
 
 ## Fullscreen
-Alterna `full`. Afeta o padding do wrapper (20 → 0), a borda (1px → none), o raio (16 → 0), o padding da área de leitura (8 → 0), o rótulo da toolbar (Preview → Fullscreen), o ícone e o title do botão. No produto, também a janela, a sidebar, o cabeçalho e a toolbar, a gaveta e o encaixe da página (`14-fullscreen.md`).
+Alterna `full`. Afeta a janela, a sidebar, o cabeçalho, os botões flutuantes, a gaveta e o encaixe da página (`14-fullscreen.md`).
 
 ## Toast
 `flash(msg)`: cancela o timer anterior, mostra a mensagem e esconde após 2600ms. Limpar o timer no unmount.

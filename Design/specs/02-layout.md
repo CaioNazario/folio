@@ -1,33 +1,35 @@
 # 02 · Shell / layout
 
-Janela inteira: `display:flex; height:100vh; width:100%; overflow:hidden`. Fundo `--bg`, cor `--tx-2`, Plex Sans 14px. Preview de referência: 1440×900.
+Janela inteira: `display:flex; height:100vh; width:100%; overflow:hidden`. Fundo `--bg`, cor `--tx-2`, fonte da interface (`01-tokens.md`). Preview de referência: 1440×900.
 
 ```
 ┌──────────────┬──────────────────────────────────────────────┐
 │ Sidebar      │ Área principal                               │
-│ min(272px,   │  ├─ Home (view = "home")                     │
-│ 24vw)        │  └─ Documento (view = "doc")                 │
-│ min 196px    │                                              │
-│              │  Toast (absoluto, centro inferior)           │
+│ 300px        │  ├─ Home (view = "home")                     │
+│              │  ├─ Documento (view = "doc")                 │
+│              │  └─ Entrada, Lixeira                         │
+│              │  Aviso (absoluto, centro inferior)           │
 └──────────────┴──────────────────────────────────────────────┘
 ```
 
 ## Sidebar
-- `width: min(272px, 24vw)`, `flex: 0 0 min(272px, 24vw)`, `min-width: 196px`
-- Coluna flex, fundo `--bg`, `border-right: 1px solid --surf-4`
-- Ordem: header (46px fixo) → ações (auto) → área rolável (flex 1, overflow-y auto) → rodapé (auto)
+
+- 300px de largura, fundo `--bg-rail`, um tom diferente da área principal, e borda direita `--line-3`.
+- Ordem: logo e recolher → ações → área rolável → rodapé (`03-sidebar.md`).
+- Com um EPUB aberto, dá lugar à **sidebar do livro** (`17-epub.md`), com a mesma largura, o mesmo fundo e o mesmo recolher.
 
 ## Recolher a sidebar
-Não está no protótipo: deixa o documento, ou a view aberta, com a largura da janela quase toda.
 
-- **Recolher:** botão no header da sidebar, à direita do logo, no estilo "Ícone pequeno" do botão secundário, com o ícone Lucide `panel-left-close` e title "Recolher barra lateral".
-- **Recolhida:** a sidebar dá lugar a uma faixa de 44px (fundo `--bg`, `border-right: 1px solid --surf-4`) com, no topo, numa área de 46px como o header, o botão "Mostrar barra lateral" (ícone `panel-left-open`, mesmo estilo).
-- **Atalho:** `Ctrl+B` alterna as duas, fora de campos de texto.
-- **Movimento:** a coluna estreita até a faixa de 44px e alarga de volta em 320ms, com a curva das pastas (`01-tokens.md`, "Motion"). O conteúdo da sidebar não se espreme: ela mantém a largura dela e é cortada pela coluna, que desliza sobre ela. Ao recolher, a faixa aparece por cima, e a sidebar some quando a animação termina; ao mostrar, a faixa sai e a sidebar já entra visível. A área principal acompanha a largura a cada quadro. Com "reduzir movimento", troca na hora.
+Deixa o documento, ou a view aberta, com a largura da janela toda.
+
+- **Recolher:** botão de ícone no topo da sidebar, ícone Lucide `panel-left`, title "Recolher barra lateral".
+- **Recolhida:** a sidebar some por inteiro. O botão "Mostrar barra lateral", com o mesmo ícone, fica no começo do cabeçalho da view: no do documento está sempre lá; na Home, na Entrada e na Lixeira, só com a sidebar recolhida.
+- **Atalho:** `Ctrl+B` alterna, fora de campos de texto.
+- **Movimento:** a largura anima em 320ms (`01-tokens.md`, "Motion").
 - A sidebar recolhida guarda o que tinha (pastas abertas, rolagem) e volta igual.
 - **Não é lembrada:** toda abertura do app mostra a sidebar, menos numa janela estreita.
-- **Janela estreita:** abaixo de 720px de largura (uma janela lado a lado com outra num gerenciador de janelas, por exemplo), a sidebar recolhe sozinha para a faixa, e a área principal fica com a largura. Voltando a 720px ou mais, ela aparece de novo. No meio-tempo, o botão e o `Ctrl+B` continuam alternando. Não vale no Android, que abaixo de 840px usa a gaveta (`12-android.md`).
-- **Fullscreen:** a sidebar recolhe sozinha, sem a faixa, e fica na gaveta; ao sair, volta como estava (`14-fullscreen.md`).
+- **Janela estreita:** até 860px de largura, a sidebar começa recolhida e, aberta, fica **por cima** do conteúdo, com a sombra dos menus; escolher um documento ou uma view a fecha. Voltando a mais de 860px, ela aparece de novo ao lado. Não vale no Android, que usa a gaveta (`12-android.md`).
+- **Fullscreen:** a sidebar sai e fica na gaveta; ao sair, volta como estava (`14-fullscreen.md`).
 
 ## Área principal
 - `flex: 1; min-width: 0`, coluna flex, `position: relative` (âncora do toast)

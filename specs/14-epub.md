@@ -140,14 +140,16 @@ Globais (valem para todos os livros e todos os workspaces), guardadas no banco g
 | Preferência | Valores | Padrão |
 |---|---|---|
 | `flow` | `paginated` (uma página por vez, ← →) ou `scrolled` (rolagem vertical) | `paginated` |
-| `style` | `book` ("Usar estilo do livro": fonte, margens e espaçamento do livro) ou `custom` ("Personalizar leitura") | `book` |
+| `style` | `book` ("Usar estilo do livro": fonte, margens e espaçamento do livro) ou `custom` ("Personalizar leitura") | `custom` |
 | `font_size` | 80 a 200 (%), em passos de 10 | 100 |
-| `font_family` | `book` (a do livro), `serif` (a serifada da página do Folio, token `--font-serif`) ou `sans` (a fonte do sistema, token `--font-sans`) | `book` |
+| `font_family` | `book` (a do livro), `serif` ("Leitura": a fonte de leitura, token `--font-serif`) ou `sans` ("Interface": a da interface, token `--font-sans`) | `serif` |
 | `line_height` | `compact`, `normal` ou `relaxed` | `normal` |
 | `text_width` | `narrow`, `medium` ou `wide` | `medium` |
+| `page` | `paper` (Papel), `white` (Branca) ou `dark` (Escura): a cor da página (`Design/specs/17-epub.md`, "Cores") | `paper` |
 
-- `font_size`, `font_family`, `line_height` e `text_width` só valem com `style` = `custom`; com `book`, ficam guardados e voltam quando o usuário volta a personalizar. A largura do texto vale nos dois estilos: com `book`, é a `medium`.
+- `font_size`, `font_family`, `line_height` e `text_width` só valem com `style` = `custom`; com `book`, ficam guardados e voltam quando o usuário volta a personalizar. `page` vale nos dois estilos. A largura do texto vale nos dois estilos: com `book`, é a `medium`.
 - A tradução de cada valor para CSS (tamanhos, alturas de linha, larguras) está em `Design/specs/17-epub.md`.
+- O padrão mudou de `book` para a fonte de leitura do Folio. Quem já gravou uma preferência mantém a sua.
 - Um valor gravado que não dá para ler vale como o padrão, como as outras preferências (spec 02).
 
 ## Metadados

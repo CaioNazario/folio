@@ -1,6 +1,6 @@
 # 07 · Reader
 
-O Reader oferece a mesma experiência de leitura para os formatos da 0.1.0: **PDF, TXT, MD e DOCX**. CSV, TSV, XLSX e ODS são tabelas e têm spec própria (spec 12), assim como JPG e PNG (spec 13), EPUB (spec 14), RTF (spec 15) e ODT (spec 16); o palco, a toolbar, os estados e os atalhos desta spec valem para eles no que não for dito lá. PPTX fica para depois.
+O Reader oferece a mesma experiência de leitura para os formatos da 0.1.0: **PDF, TXT, MD e DOCX**. CSV, TSV, XLSX e ODS são tabelas e têm spec própria (spec 12), assim como JPG e PNG (spec 13), EPUB (spec 14), RTF (spec 15) e ODT (spec 16); o palco, os controles, os estados e os atalhos desta spec valem para eles no que não for dito lá. PPTX fica para depois.
 
 Esta spec cobre duas partes: a **exibição** (o que o usuário vê no palco) e os **leitores**, que transformam um arquivo no modelo de documento. Os leitores servem ao Reader, à conversão (spec 08), ao cache de metadados (tabela `document_metadata`, spec 04) e, no futuro, à busca no conteúdo.
 
@@ -124,13 +124,13 @@ arquivo ─▶ core ──┤
 - **Bytes pela ponte:** PDF, DOCX e a representação paginada do ODT chegam como binário puro (`tauri::ipc::Response`), sem JSON nem base64.
 - **Markdown seguro:** o `comrak` roda sem HTML embutido (`render.unsafe = false`) e a saída passa pelo `ammonia`. Um `.md` nunca executa script no app.
 - **Documento protegido por senha** (spec 04): o PDF pede a senha pelo `onPassword` do pdf.js; o DOCX pede a senha no frontend, e o core decifra com `office-crypto` antes de entregar os bytes. A senha vai junto no command e nunca é guardada; o conteúdo decifrado nunca vai para o disco.
-- **Front matter:** só em YAML, entre linhas `---` no início do arquivo. É separado do corpo e não aparece como texto: os campos vão para os metadados (spec 04) e aparecem em Propriedades. Um bloco entre `+++` (TOML) não é reconhecido e aparece como texto comum.
-- **Controles** (aparência em `Design/specs/05-document-view.md`): zoom, página atual e total, navegação entre páginas e tela cheia. Em MD, TXT e RTF, que rolam continuamente, a toolbar mostra só o zoom. Zoom de 50% a 300%, em passos de 10%, igual para todos os documentos durante a sessão.
+- **Front matter:** só em YAML, entre linhas `---` no início do arquivo. É separado do corpo e não aparece como texto: os campos vão para os metadados (spec 04) e aparecem em Informações. Um bloco entre `+++` (TOML) não é reconhecido e aparece como texto comum.
+- **Controles** (aparência em `Design/specs/05-document-view.md`): zoom, página atual e total, navegação entre páginas e tela cheia. Em MD, TXT e RTF, que rolam continuamente, só há o zoom. Zoom de 50% a 300%, em passos de 10%, igual para todos os documentos durante a sessão.
 - **Posição:** o documento abre onde o usuário parou (página no PDF, no DOCX e no ODT, fração da rolagem no MD, no TXT e no RTF), e a exibição informa a posição ao sair (spec 06).
 
 ### PDF
 
-- **Rolagem contínua:** o `PDFViewer` do pdf.js mostra as páginas uma abaixo da outra e só renderiza as que estão perto da tela. A página atual é a que o pdf.js considera visível; a toolbar mostra "página N de T".
+- **Rolagem contínua:** o `PDFViewer` do pdf.js mostra as páginas uma abaixo da outra e só renderiza as que estão perto da tela. A página atual é a que o pdf.js considera visível; o cabeçalho mostra "N de T".
 - **Zoom:** 100% é a página atual ocupando a largura do palco, e o zoom multiplica a partir daí. No fullscreen, 100% é a página inteira cabendo no palco (`Design/specs/14-fullscreen.md`). O ajuste é recalculado quando o palco muda de tamanho (janela, rotação, fullscreen).
 - **Teclas de página:** próxima, anterior, primeira e última página (ver "Atalhos de teclado").
 - **Posição:** a página atual é salva como `Page`. Ao reabrir, o documento vai para ela; se o PDF agora tem menos páginas, vai para a última.
@@ -141,7 +141,7 @@ arquivo ─▶ core ──┤
 
 ### DOCX
 
-- **Páginas em rolagem contínua:** o `docx-preview` (`breakPages`, `ignoreLastRenderedPageBreak: false`, sem comentários) monta uma página por trecho entre quebras: as explícitas, as de seção, a "quebra de página antes" e as marcas que o Word grava ao salvar. As páginas sem texto nem imagem são removidas depois da renderização (S4). A página atual é a que ocupa o terço de cima do palco; a toolbar mostra "página N de T".
+- **Páginas em rolagem contínua:** o `docx-preview` (`breakPages`, `ignoreLastRenderedPageBreak: false`, sem comentários) monta uma página por trecho entre quebras: as explícitas, as de seção, a "quebra de página antes" e as marcas que o Word grava ao salvar. As páginas sem texto nem imagem são removidas depois da renderização (S4). A página atual é a que ocupa o terço de cima do palco; o cabeçalho mostra "N de T".
 - **Zoom, teclas de página e posição:** como no PDF. 100% é a página ocupando a largura do palco, pela largura que o próprio DOCX declara; no fullscreen, a página inteira (`Design/specs/14-fullscreen.md`).
 - **Aparência:** as páginas ficam uma abaixo da outra, com o fundo `--paper` e a sombra da página (`Design/specs/05-document-view.md`, 5.5). Dentro do DOCX as imagens não têm `max-width` (o preflight do Tailwind encolheria a zero as flutuantes), e cada página isola o próprio empilhamento.
 - **Imagem ancorada à página ou à margem:** posicionada na página, não no parágrafo, com o alinhamento ao centro e o `behindDoc` respeitados. Vem de um patch no `docx-preview` (`patches/`, aplicado pelo `patch-package` no `postinstall`); ao atualizar o `docx-preview`, refazer o patch ou conferir se ele ainda é preciso.
@@ -208,9 +208,9 @@ O palco tem um estado para cada situação, todos com os tokens e componentes de
 | DRM | EPUB protegido por DRM (spec 14) | "Este livro está protegido por DRM e não pode ser aberto pelo Folio" e "Mostrar na pasta" |
 | Proteção não suportada | ODS protegido por senha (spec 12) | "Este arquivo está protegido por senha num formato que o Folio ainda não abre" e "Mostrar na pasta" |
 
-### Propriedades
+### Informações
 
-O menu Mais ganha o item **Propriedades** (`Design/specs/05-document-view.md`), que abre um diálogo com tudo o que o Folio sabe do documento, num único command:
+O menu Mais tem o item **Informações** (`Design/specs/05-document-view.md`), que abre uma janela com tudo o que o Folio sabe do documento, num único command:
 
 - **Arquivo:** nome, local (caminho relativo), formato, tamanho, criado e modificado.
 - **Documento:** os metadados do formato (spec 04): título, autor, assunto, palavras-chave, datas internas, páginas e os campos de `extra`. Extraídos na hora se o cache estiver velho. Em documento protegido, "Protegido por senha: metadados não extraídos". Se o conteúdo não pôde ser lido (um PDF truncado, um DOCX com o XML quebrado), "Não foi possível ler os metadados", e o resto do diálogo aparece normalmente.
@@ -402,6 +402,6 @@ Nenhuma engine depende de binário do sistema. pdf.js e docx-preview rodam no we
 - [x] Imagem relativa dentro do workspace aparece no MD; imagem remota não é baixada e vira espaço reservado.
 - [x] Um TXT de 50 MB abre sem travar, com o aviso de corte.
 - [x] Cada estado do palco (carregando, senha, inválido, não encontrado, falha ao exibir, vazio) aparece na situação certa.
-- [x] Propriedades mostra arquivo, metadados e conversões, com os avisos de desatualizado.
+- [x] Informações mostra arquivo, metadados e conversões, com os avisos de desatualizado.
 - [x] Os atalhos de teclado funcionam e não disparam enquanto o foco está num campo de texto.
 - [x] A CSP está definida no `tauri.conf.json` e nenhum documento consegue carregar recurso da rede.

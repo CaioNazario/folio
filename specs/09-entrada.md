@@ -54,14 +54,14 @@ Documentos da Entrada não estão em nenhum índice e não têm id estável. A i
 
 **Pré-visualização:** o core lê o arquivo direto da pasta da Entrada, com as regras de exibição da spec 07 (texto, HTML do Markdown e do RTF, bytes de PDF, DOCX e imagens, PDF em memória para ODT conforme a spec 16, senha de DOCX protegido). Tabelas, planilhas e EPUB não são pré-visualizados: o palco mostra "O Folio ainda não exibe este formato", com "Mostrar na pasta" (specs 12 e 14). O arquivo está fora do workspace, então um Markdown da Entrada não embute imagem local: ela vira o espaço reservado de imagem de fora do workspace, e uma imagem remota mantém o link. Os erros do leitor (`InvalidDocument`, `ReadFailed`, `PasswordRequired`, `WrongPassword`, `UnsupportedProtection`) levam o nome do arquivo no lugar do id. O limite de 128 MiB de leitura (`TooLarge`, spec 07) vale aqui também: a pré-visualização de um arquivo maior mostra o erro, sem ler o arquivo.
 
-Na pré-visualização, o breadcrumb do Reader mostra "Entrada", e "Mover para…" e o menu Mais da Entrada tomam o lugar de Converter e Mais. Os links do documento não fazem nada: o core só os resolve para documentos do workspace. Mover o arquivo pré-visualizado abre o documento já no workspace; mandá-lo para a lixeira volta para a lista.
+Na pré-visualização, "Voltar" leva à Entrada, e "Mover para…" e o menu Mais da Entrada tomam o lugar de Converter e Mais. Os links do documento não fazem nada: o core só os resolve para documentos do workspace. Mover o arquivo pré-visualizado abre o documento já no workspace; mandá-lo para a lixeira volta para a lista.
 
 O Folio não altera, renomeia nem converte arquivos na Entrada: para converter, o documento precisa estar no workspace.
 
 ### Interface
 
 - **Sidebar:** seção "Entrada" entre Favoritos e Projetos, uma linha de navegação (`Design/specs/06-components.md`) com o ícone Lucide `inbox` e a contagem em Mono, no estilo da contagem de Projetos. Clique abre a Entrada na área principal.
-- **Área principal:** uma view nova, com cabeçalho ("Entrada", o caminho da pasta em Mono e "Trocar pasta") e a lista no estilo de "Continuar de onde parou" da Home (`Design/specs/04-home.md`): nome, chip de formato, tamanho e tempo relativo. Cada linha tem "Mover para…" e o menu Mais com as outras ações.
+- **Área principal:** uma view nova, com cabeçalho ("Entrada", o caminho da pasta em texto discreto e "Trocar pasta") e a lista num card (`Design/specs/06-components.md`): nome, marca do formato, tamanho e tempo relativo. Cada linha tem "Mover para…" e o menu Mais com as outras ações.
 - **Vazia:** "Nenhum documento novo em Downloads."
 - **Mover para…:** um dropdown com os projetos e as pastas do workspace, com o último destino usado no topo. A lista vem do core em profundidade, por nome, cada pasta antes das subpastas, e deixa de fora `.folio/`, pastas ocultas e links simbólicos, como a árvore.
 - **Último destino:** guardado no banco do workspace, na tabela `last_destination` (uma linha só: o `RelativePath` da pasta), e atualizado a cada "Mover para…" e a cada importação que traz ao menos um documento (uma seleção só de arquivos ignorados ou já no workspace não o troca). Segue a pasta quando o Folio a renomeia ou move; um destino que não existe mais não aparece no topo.

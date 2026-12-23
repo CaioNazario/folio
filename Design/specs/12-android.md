@@ -31,15 +31,15 @@ Referência: Redmi 12 (HyperOS 2, Android 15), 1080×2460 com densidade 2.75, ou
 
 - A área principal ocupa a largura inteira. A sidebar sai do fluxo e vai para a gaveta.
 - **Barra superior:** 56px, `padding: 0 8px`, gap 4, fundo `--bg`, `border-bottom: 1px solid --line-3`.
-  - À esquerda, o botão "Abrir menu": 44×44, sem borda nem fundo, ícone Lucide `menu` 20px `--tx-1`, hover e toque `--hover-3`, raio 12.
-  - No meio, o título da view (15/600 `--tx-1`, uma linha com ellipsis): "Documentos" na Home, "Entrada" na Entrada, "Lixeira" na Lixeira, o nome do documento na view de documento.
+  - À esquerda, o botão "Abrir menu": 44×44, sem borda nem fundo, ícone Lucide `menu` 20px `--tx-1`, hover e toque `--surf-3`, raio 9.
+  - No meio, o título da view (15/700 `--tx-1`, uma linha com ellipsis): "Documentos" na Home, "Entrada" na Entrada, "Lixeira" na Lixeira, o nome do documento na view de documento.
   - À direita, as ações da view (ver "Telas").
-- A barra superior substitui o cabeçalho de 56px da view de documento (5.1). Na Home e na Entrada ela vem por cima do conteúdo, e o título grande da página continua lá.
+- A barra superior substitui o cabeçalho da view de documento (5.1). Na Home e na Entrada ela vem por cima do conteúdo, e o título grande da página continua lá.
 
 ## Gaveta
 
-- **Conteúdo:** a sidebar inteira de `03-sidebar.md`, na mesma ordem: logo, Importar, busca, Favoritos, Entrada, Projetos, Recentes e rodapé. O botão "Recolher barra lateral" não aparece, porque a gaveta já faz esse papel.
-- **Painel:** largura `min(320px, 85vw)`, altura inteira, fundo `--bg`, `border-right: 1px solid --surf-4`, sombra `--shadow-2` só aberta (fechada, ela vazaria na borda da tela), z-index 35: abaixo do dropdown (40), para o menu de toque longo de uma linha aparecer por cima dela, e do diálogo (50). As margens seguras de cima e de baixo ficam dentro dele.
+- **Conteúdo:** a sidebar inteira de `03-sidebar.md`, na mesma ordem. Com um EPUB aberto, a sidebar do livro (`17-epub.md`). O botão "Recolher barra lateral" não aparece, porque a gaveta já faz esse papel.
+- **Painel:** largura `min(320px, 85vw)`, altura inteira, fundo `--bg-rail`, `border-right: 1px solid --line-3`, sombra `--shadow-2` só aberta (fechada, ela vazaria na borda da tela), z-index 35: abaixo do dropdown (40), para o menu de toque longo de uma linha aparecer por cima dela, e do diálogo (50). As margens seguras de cima e de baixo ficam dentro dele.
 - **Fundo escurecido:** `--bg` com 60% de opacidade, igual ao do diálogo. Tocar nele fecha a gaveta.
 - **Abre** pelo botão "Abrir menu" ou arrastando um dedo para a direita a partir de perto da borda esquerda: o toque começa nos primeiros 48px da tela. A borda em si é o gesto de voltar do Android, e o sistema fica com o toque que começa nela; o Folio só recebe o que começa um pouco para dentro. **Limite conhecido:** com a navegação por gestos do Android, a área do voltar cobre os 48px, e o arraste para abrir não chega ao Folio; ele funciona com a navegação por botões (conferido no Redmi 12, 13/12/2026). Com gestos, a gaveta abre pelo botão "Abrir menu" e fecha arrastando, que não depende da borda. Aceito assim, sem alargar a faixa: mais para dentro, ela tomaria o deslizar do EPUB e a rolagem lateral das tabelas.
 - **Arrastar com o dedo:** o painel acompanha o dedo, sem transição, e o fundo escurecido acompanha a posição. O arraste vira da gaveta quando anda 10px na direção dela (para a direita fechada, para a esquerda aberta) e mais na horizontal que na vertical; um arraste que começa vertical é rolagem e nunca vira gaveta. Ao soltar, um movimento rápido (mais de 0,5px/ms) segue para o lado dele; senão, a gaveta vai para o lado mais perto (abre se passou da metade). Aberta, ela fecha arrastando para a esquerda sobre o painel ou sobre o fundo escurecido.
@@ -73,21 +73,22 @@ O Android 15 desenha o app atrás da barra de status e da barra de navegação (
 
 No layout de gaveta, todo menu (Mais, Converter, menu de contexto, idioma) abre como folha inferior em vez de dropdown ancorado. Os menus continuam os do Radix, com foco, `Esc` e clique fora; o `styles.css` cola o wrapper do popper no rodapé, e os menus ficam modais, para um toque fora não atravessar para a linha de trás:
 
-- Painel com a aparência do dropdown (`06-components.md`): fundo `--pop`, borda 1px `--bar`, sombra `--shadow-2`, padding 5. Raio 18 só nos cantos de cima.
+- Painel com a aparência do dropdown (`06-components.md`): fundo `--surf-2`, borda 1px `--bar`, sombra `--shadow-2`, padding 9. Raio 14 só nos cantos de cima.
 - Largura inteira, colado embaixo, acima de `env(safe-area-inset-bottom)`, altura máxima de 70% da tela com rolagem interna, z-index 40.
 - Fundo escurecido igual ao da gaveta (`--bg` com 60%). Tocar nele fecha a folha.
-- Itens com altura mínima de 48px, `padding: 12px 14px`, 15px. Chips de formato e cores (`--danger` em "Mover para lixeira") como no desktop.
-- No topo, o nome do documento, da pasta ou do arquivo da Entrada a que o menu se refere, em 12px `--tx-8`, `padding: 8px 14px 6px`. O Converter mantém o cabeçalho "Converter para".
+- Itens com altura mínima de 48px, `padding: 12px 14px`, 15px. Cores (`--danger` em "Mover para lixeira") como no desktop.
+- No topo, o nome do documento, da pasta ou do arquivo da Entrada a que o menu se refere, em texto discreto. O Converter mantém o cabeçalho "Converter para".
 - Desliza de baixo em 260ms `cubic-bezier(.32,.72,.34,1)`.
 - Um submenu (Ícone, no menu de pasta) abre como outra folha por cima da primeira. O voltar do sistema fecha o menu inteiro. A grade de ícones fica 4×4 com células de 48×48.
 
 ## Telas
 
 ### Home (04)
-- Barra superior: "Abrir menu" e o título "Documentos". Sem ações à direita.
-- Conteúdo com `padding: 24px 16px 40px` em vez de `72px 40px 60px`, como a Entrada e a lista de Recentes. O título grande "Documentos" e o subtítulo continuam.
-- Ações rápidas e projetos já usam auto-fill (`10-known-issues.md`, item 19). Abaixo de 440px ficam em uma coluna.
-- "Importar arquivos" abre o seletor de arquivos do sistema, que o plugin de diálogo implementa no Android.
+
+- Barra superior: "Abrir menu" e o título "Documentos". Padding `16px 16px 32px` mais a área segura.
+- Pesquisa e filtros continuam no topo; os filtros quebram em mais de uma linha e abrem como folha inferior.
+- "Continuar lendo" em uma coluna. Na grade, capas de pelo menos 146px, com espaço de 16px entre as colunas.
+- Botões, filtros e linhas têm altura de toque de pelo menos 44px. O toque longo abre o menu do documento.
 
 ### Entrada (`specs/09-entrada.md`)
 - Barra superior: "Abrir menu" e o título "Entrada". O conteúdo tem o padding da Home, e o resto segue a tela do desktop, com as linhas em toque longo para o menu.
@@ -96,16 +97,16 @@ No layout de gaveta, todo menu (Mais, Converter, menu de contexto, idioma) abre 
 - Barra superior: "Abrir menu" e o título "Lixeira". O conteúdo tem o padding da Home, e o resto segue a tela do desktop. "Mover para lixeira" volta aos menus (folha inferior) de documento, de pasta e de arquivo da Entrada: a Lixeira do Folio vive dentro do workspace e não depende do sistema (`specs/11-lixeira.md`). "Restaurar" e "Esvaziar lixeira" têm altura mínima de 44px.
 
 ### Visualização de documento (05)
-- Barra superior: "Abrir menu", o nome do documento e o botão "Mais" (44×44, ícone `ellipsis-vertical` 20px `--tx-1`, sem borda nem fundo). O breadcrumb e o badge somem: o caminho continua em Propriedades.
+- Barra superior: "Abrir menu", o nome do documento e o botão "Mais" (44×44, ícone `ellipsis-vertical` 20px `--tx-1`, sem borda nem fundo). O caminho fica em Informações.
 - "Converter" vira o primeiro item do menu Mais, "Converter para…". Ele fecha o Mais e abre a folha do Converter (5.2), com o cabeçalho e a nota de rodapé. Sem formatos disponíveis, o item aparece desabilitado.
 - O palco fica sempre sem padding, borda nem raio, como no fullscreen (5.4).
-- **Fullscreen:** o botão fica na toolbar, com 44×44, e o app entra no modo imersivo (`14-fullscreen.md`).
+- **Fullscreen:** o botão é o flutuante de 05, 5.4, e o app entra no modo imersivo (`14-fullscreen.md`).
 - **A página enche o palco:** em 100%, o documento tem a largura inteira do palco, sem margem, calha nem borda em volta, e o ajuste acompanha o tamanho da janela (rotação, tela dividida). PDF: o pdf.js sem bordas de página (`removePageBorders`), com 4px entre páginas, e um documento mais baixo que o palco fica centralizado na vertical, como no visualizador de arquivos do Android. DOCX: sem a calha de 12px. MD e TXT: a página ocupa o palco inteiro, sem raio nem borda.
-- A toolbar continua, com página e zoom, e os botões de zoom passam a 44×44.
+- O campo de página fica na barra superior, e o zoom, nos botões flutuantes de 44×44.
 - **Pinça:** o gesto de pinça ajusta o zoom do leitor, dentro dos mesmos limites dos botões (50% a 300%). O zoom de página do WebView fica desligado, para a pinça não ampliar a interface inteira.
 
 ### Diálogos (06)
-- A largura já é a da janela menos 32. Abaixo de 440px, as linhas de Propriedades (5.6) empilham: rótulo em cima, valor embaixo.
+- A largura já é a da janela menos 32. Abaixo de 440px, a janela Informações (5.6) fica em uma coluna, com a capa em cima.
 - Com o teclado virtual aberto, o diálogo sobe para o campo não ficar escondido, e a altura máxima passa a ser a da área visível (`visualViewport`).
 
 ### Toast (06)

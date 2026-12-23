@@ -2,11 +2,9 @@
 
 O documento ocupa a tela inteira, sem nada do sistema nem do Folio em volta, como num leitor de livros. Vale para a view de documento (`05-document-view.md`), no desktop e no Android.
 
-Substitui o fullscreen do protótipo, que só tirava o padding, a borda e o raio do palco e deixava a sidebar e o cabeçalho na tela.
-
 ## Entrar e sair
 
-- **Entra** pelo botão fullscreen da toolbar (5.4) ou por `F11`.
+- **Entra** pelo botão flutuante "Tela cheia" (5.4) ou por `F11`.
 - **Sai** pelo botão "Sair do fullscreen" do cabeçalho (com ele à mostra, ver "Cabeçalho por cima"), por `F11`, por `Esc` (sem menu aberto e com a gaveta fechada) e, no Android, pelo voltar do sistema (`12-android.md`, "Voltar do sistema").
 - Trocar para uma view que não é de documento (Home, Entrada, Lixeira) também sai. Abrir outro documento, não.
 - Entrar ou sair fecha os menus abertos.
@@ -19,21 +17,21 @@ Substitui o fullscreen do protótipo, que só tirava o padding, a borda e o raio
 
 ## Layout
 
-- **Sidebar:** recolhe sozinha ao entrar, sem a faixa de 44px de recolhida (`02-layout.md`), e volta ao sair como estava, aberta ou recolhida. No Android, a gaveta fecha.
+- **Sidebar:** sai ao entrar e volta ao sair como estava, aberta ou recolhida. No Android, a gaveta fecha.
 - **Cabeçalho:** some (no Android, a barra superior), e só volta por cima (ver "Cabeçalho por cima").
-- **Toolbar:** não existe no fullscreen. O zoom, a página e o botão fullscreen saem, e nada os traz de volta enquanto ele dura.
-- **Palco:** sem padding, borda e raio; a área de leitura também sem padding. No Android, o app deixa de reservar o espaço da barra de status e da de navegação (`12-android.md`, margens seguras): o documento vai de uma borda à outra da tela. No Android, o palco já é assim fora do fullscreen (`12-android.md`).
-- **Botão fullscreen da toolbar** (fora do fullscreen): no Android, tem 44×44, como os botões de zoom.
+- **Botões flutuantes e campo de página:** não existem no fullscreen. O zoom, a página e o botão fullscreen saem, e nada os traz de volta enquanto ele dura.
+- **Palco:** o documento vai até as bordas, sem margem nem raio. No Android, o app deixa de reservar o espaço da barra de status e da de navegação (`12-android.md`, margens seguras): o documento vai de uma borda à outra da tela. No Android, o palco já é assim fora do fullscreen (`12-android.md`).
+- **Botão "Tela cheia"** (fora do fullscreen): 44×44 em todas as plataformas, como os de zoom.
 
 ## Cabeçalho por cima
 
-- No desktop, o ponteiro na faixa de 56px do topo da tela mostra o cabeçalho **por cima** do documento, sem empurrá-lo; no Android (e com clique, no desktop), um toque nessa faixa. Desliza de cima em 200ms ease-in-out, com a sombra `--shadow-2`, e some por inteiro quando escondido, sombra incluída. No Android, ele mesmo guarda no topo o espaço do recorte da câmera (`safe-area-inset-top`).
+- No desktop, o ponteiro na faixa de 58px do topo da tela mostra o cabeçalho **por cima** do documento, sem empurrá-lo; no Android (e com clique, no desktop), um toque nessa faixa. Desliza de cima em 200ms ease-in-out, com a sombra `--shadow-2`, e some por inteiro quando escondido, sombra incluída. No Android, ele mesmo guarda no topo o espaço do recorte da câmera (`safe-area-inset-top`).
 - Some com um clique ou toque no documento, ou 4s depois de o ponteiro sair dele (ou do toque que o mostrou). Nunca some com um menu aberto nem com o ponteiro sobre ele.
 - O cabeçalho por cima tem, da esquerda para a direita:
   - o botão da gaveta: ícone Lucide `menu`, title "Abrir menu", no estilo do botão "Abrir menu" do Android (`12-android.md`, "Shell"), em qualquer plataforma;
-  - o título do documento (no desktop, também o breadcrumb);
+  - o título do documento;
   - Converter e Mais, como fora do fullscreen;
-  - o botão "Sair do fullscreen", ícone Lucide `minimize`, no estilo do botão fullscreen da toolbar (44×44 no Android).
+  - o botão "Sair do fullscreen", ícone Lucide `minimize`, no estilo do botão de ícone (44×44 no Android).
 - Nada do Folio fica sobre o documento enquanto o cabeçalho está escondido.
 
 ## Gaveta
@@ -63,9 +61,9 @@ Com a view de documento aberta e o foco fora de campos de texto (`specs/07-reade
 
 ## Critérios de aceite
 
-- [ ] Desktop: a janela entra em fullscreen, a sidebar, o cabeçalho e a toolbar somem, nada do Folio fica sobre o documento, e PDF, DOCX e ODT mostram a página inteira na tela.
+- [ ] Desktop: a janela entra em fullscreen, a sidebar, o cabeçalho e os botões flutuantes somem, nada do Folio fica sobre o documento, e PDF, DOCX e ODT mostram a página inteira na tela.
 - [ ] Ao sair (botão, `F11`, `Esc` ou o atalho de fullscreen do gerenciador de janelas), tudo volta como estava, inclusive a sidebar aberta ou recolhida.
-- [ ] O ponteiro (desktop) ou um toque (Android) no topo mostra só o cabeçalho por cima do documento, com o botão da gaveta e o "Sair do fullscreen"; a toolbar nunca aparece. Some com um clique no documento ou 4s depois, nunca com um menu aberto ou com o ponteiro sobre ele.
+- [ ] O ponteiro (desktop) ou um toque (Android) no topo mostra só o cabeçalho por cima do documento, com o botão da gaveta e o "Sair do fullscreen"; os botões flutuantes nunca aparecem. Some com um clique no documento ou 4s depois, nunca com um menu aberto ou com o ponteiro sobre ele.
 - [ ] O botão da gaveta do cabeçalho abre a sidebar como gaveta por cima do documento (no desktop, também `Ctrl+B`); abrir um documento por ela continua no fullscreen; ir para a Home, a Entrada ou a Lixeira sai.
 - [ ] Android: o fullscreen esconde a barra de status e a de navegação; um deslize da borda as mostra por cima, sem mover o documento, e elas somem sozinhas. Continua depois de girar a tela e de voltar de outro app.
 - [ ] Android: o voltar do sistema sai do fullscreen antes de voltar para a Home.

@@ -74,6 +74,7 @@ Os dois bancos abrem do mesmo jeito:
 |---|---|---|
 | `workspaces` | `id` (UUID), `location` (`Location`), `added_at`, `opened_at` | `location` única. Os recentes são os de `opened_at` mais novo. O último aberto é o que abre ao iniciar o app |
 | `preferences` | `key` (texto, PK), `value` (JSON) | Ex.: `inbox.location`, `theme`, `language`. Chave desconhecida é ignorada, não é erro. `language`: `"system"` (padrão), `"pt-BR"` ou `"en"`; `theme`: `"system"`, `"dark"` (padrão, como no design) ou `"light"`; `inbox.location` (spec 09): os bytes exatos do caminho, como lista de números, para que um nome que não é UTF-8 sobreviva. Um valor gravado que não dá para ler vale como o padrão. `epub.reading` (spec 14): as preferências de leitura de EPUB, num objeto. Lidas pelo command `get_preferences` e gravadas por `set_language`, `set_theme` e `set_epub_reading` |
+| `preferences`, fontes | `interfaceFont` e `readingFont` | O nome de uma família instalada; ausente = o padrão do Folio (`Design/specs/01-tokens.md`). Aparado, de 1 a 100 caracteres, sem caracteres de controle, aspas, barra invertida, chaves nem `;`, porque o nome entra no CSS; fora disso, `InvalidFontName`. Commands: `set_interface_font`, `set_reading_font` (nulo volta ao padrão) e `list_fonts`, assíncrono, com as famílias do sistema em ordem alfabética, sem repetidas nem ocultas |
 
 **Banco do workspace (cada uma definida pela spec dona):**
 
