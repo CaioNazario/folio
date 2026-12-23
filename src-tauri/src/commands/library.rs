@@ -3,9 +3,11 @@
 
 use folio_core::documents::{Document, Format};
 use folio_core::favorites::Favorite;
+use folio_core::library::LibraryDocument;
 use folio_core::paths::{RelativePath, tilde_path};
 use folio_core::recents::RecentDocument;
 use folio_core::search::SearchQuery;
+use folio_core::workspace::Workspace;
 use folio_core::workspace::{DirContents, WorkspaceSummary};
 use tauri::State;
 use uuid::Uuid;
@@ -86,4 +88,10 @@ fn user_name(home: &std::path::Path) -> String {
             .map(|n| n.to_string_lossy().into_owned())
             .unwrap_or_default()
     })
+}
+
+/// Reads the metadata of every document: off the main thread.
+#[tauri::command(async)]
+pub fn list_library(state: State<'_, AppState>) -> CommandResult<Vec<LibraryDocument>> {
+    with_workspace(&state, Workspace::list_library)
 }

@@ -19,6 +19,7 @@ macro_rules! command_list {
             $crate::commands::storage::request_storage_access,
             $crate::commands::storage::migrate_to_public_workspace,
             $crate::commands::library::list_dir,
+            $crate::commands::library::list_library,
             $crate::commands::library::search_documents,
             $crate::commands::library::get_favorites,
             $crate::commands::library::toggle_favorite_document,

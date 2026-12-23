@@ -1,9 +1,12 @@
 //! Where the user stopped reading, to continue from there (spec 06,
 //! "Continuar de onde parou").
 
-use rusqlite::OptionalExtension;
+use std::collections::HashMap;
+
+use rusqlite::{OptionalExtension, Row};
 use uuid::Uuid;
 
+use crate::db::columns::uuid_column;
 use crate::documents::Format;
 use crate::workspace::Workspace;
 use crate::{Error, Result};
@@ -123,6 +126,42 @@ impl Workspace {
         Ok(row.and_then(|(format, stored)| ReadingPosition::from_stored(format, stored)))
     }
 }
+
+/// When each recent document was opened and where the user stopped.
+pub(crate) type ReadingStates = HashMap<Uuid, (i64, Option<ReadingPosition>)>;
+
+impl Workspace {
+    /// The reading state of every recent document, in one query.
+    pub(crate) fn reading_states(&self) -> Result<ReadingStates> {
+        let conn = self.conn();
+        let query = || -> rusqlite::Result<ReadingStates> {
+            conn.prepare(LOAD_ALL)?
+                .query_map([], reading_state_row)?
+                .collect()
+        };
+        query().map_err(|e| self.db_error(e))
+    }
+}
+
+fn reading_state_row(row: &Row<'_>) -> rusqlite::Result<(Uuid, (i64, Option<ReadingPosition>))> {
+    let format = row.get(1)?;
+    let value: Option<f64> = row.get(3)?;
+    let part = row.get(4)?;
+    let legacy_scroll = row.get(5)?;
+    let position = value.and_then(|value| {
+        let stored = Stored {
+            value,
+            part,
+            legacy_scroll,
+        };
+        ReadingPosition::from_stored(format, stored)
+    });
+    Ok((uuid_column(row, 0)?, (row.get(2)?, position)))
+}
+
+const LOAD_ALL: &str = "SELECT r.document_id, d.format, r.opened_at, r.position,
+     r.position_part, r.position_is_scroll
+     FROM recent_documents r JOIN documents d ON d.id = r.document_id";
 
 const SAVE: &str =
     "UPDATE recent_documents SET position = ?2, position_part = ?3, position_is_scroll = 0

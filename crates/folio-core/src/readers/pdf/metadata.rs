@@ -1,7 +1,8 @@
 //! The metadata of a PDF: its Info dictionary, header version and page
 //! count (spec 07, "Metadados").
 
-use hayro_interpret::hayro_syntax::object::DateTime;
+use hayro_interpret::hayro_syntax::object::dict::keys;
+use hayro_interpret::hayro_syntax::object::{DateTime, Dict, String as PdfString};
 use hayro_interpret::hayro_syntax::{Pdf, PdfVersion};
 use jiff::civil;
 use jiff::tz::{Offset, TimeZone};
@@ -44,7 +45,20 @@ fn extra_of(pdf: &Pdf) -> Map<String, Value> {
         }
     }
     extra.insert("version".to_string(), Value::String(version(pdf.version())));
+    if let Some(language) = language(pdf) {
+        extra.insert("language".to_string(), Value::String(language));
+    }
     extra
+}
+
+/// The `/Lang` of the catalog, the language of the document.
+fn language(pdf: &Pdf) -> Option<String> {
+    let xref = pdf.xref();
+    let catalog = xref.get::<Dict<'_>>(xref.root_id())?;
+    let raw = catalog.get::<PdfString<'_>>(keys::LANG)?;
+    let text = text_string::decode(raw.as_bytes());
+    let text = text.trim();
+    (!text.is_empty()).then(|| text.to_string())
 }
 
 /// An Info entry as text, trimmed; `None` when blank.

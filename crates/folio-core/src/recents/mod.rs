@@ -3,6 +3,7 @@
 mod position;
 
 pub use position::ReadingPosition;
+pub(crate) use position::ReadingStates;
 
 use rusqlite::{Connection, Row};
 use uuid::Uuid;
@@ -91,7 +92,7 @@ fn recent_row(row: &Row<'_>) -> rusqlite::Result<RecentDocument> {
 }
 
 /// The first component of `path`, when the document is inside a project.
-fn project_name(path: &RelativePath) -> Option<String> {
+pub(crate) fn project_name(path: &RelativePath) -> Option<String> {
     let bytes = path.as_bytes();
     let end = bytes.iter().position(|byte| *byte == b'/')?;
     Some(String::from_utf8_lossy(&bytes[..end]).into_owned())

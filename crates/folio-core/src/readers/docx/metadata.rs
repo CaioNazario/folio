@@ -84,7 +84,11 @@ fn millis(text: &str) -> Option<i64> {
 /// The properties the model has no field for, by the name Properties
 /// shows: `dc:description` is what Word calls comments.
 fn extra(core: &Element) -> Map<String, Value> {
-    let fields = [("comments", "description"), ("revision", "revision")];
+    let fields = [
+        ("comments", "description"),
+        ("language", "language"),
+        ("revision", "revision"),
+    ];
     fields
         .into_iter()
         .filter_map(|(key, name)| Some((key.to_string(), Value::String(property(core, name)?))))
