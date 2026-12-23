@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { DocumentCover } from '@/features/library/components/DocumentCover'
 import { SectionLabel } from '@/components/ui/section-label'
 import { useFormat } from '@/lib/i18n/useFormat'
 import type { RecentItem, SidebarActions } from '../types'
@@ -16,7 +17,7 @@ type RecentsSectionProps = Pick<SidebarActions, 'onOpenDocument' | 'onTogglePin'
   now: Date
 }
 
-// Recents (Design/specs/03-sidebar.md): no icon, relative time on the right.
+// Recents (Design/specs/03-sidebar.md): thumbnail, relative time on the right.
 export function RecentsSection({ recents, loaded, pinnedKeys, now, onOpenDocument, onTogglePin }: RecentsSectionProps) {
   const { t } = useTranslation()
   const format = useFormat()
@@ -42,6 +43,7 @@ export function RecentsSection({ recents, loaded, pinnedKeys, now, onOpenDocumen
             </>
           }
         >
+          <DocumentCover id={item.id} className="h-[34px] w-6 rounded-7" />
           <RowName>{item.name}</RowName>
         </NavRow>
         </DocumentContextMenu>

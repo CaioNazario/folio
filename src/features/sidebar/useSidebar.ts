@@ -6,6 +6,9 @@ import { toFavoriteItem, toRecentItem, toWorkspaceSummary } from './sidebarData'
 import type { FavoriteItem, PinTarget, RecentItem, WorkspaceSummary } from './types'
 import { useTree } from './useTree'
 
+// Stable while unloaded: the library lists again when the recents change.
+const NO_RECENTS: RecentItem[] = []
+
 // Favorites, recents and the footer summary, each with its own reload.
 function useSidebarLists() {
   const report = useReportError()
@@ -15,7 +18,7 @@ function useSidebarLists() {
   const reloadFavorites = useCallback(() => getFavorites().then((list) => setFavorites(list.map(toFavoriteItem))).catch(report), [report])
   const reloadRecents = useCallback(() => getRecentDocuments().then((list) => setRecents(list.map(toRecentItem))).catch(report), [report])
   const reloadSummary = useCallback(() => getWorkspaceSummary().then((summary) => setWorkspace(toWorkspaceSummary(summary))).catch(report), [report])
-  const data = { favorites, recents: recents ?? [], recentsLoaded: recents !== null, workspace }
+  const data = { favorites, recents: recents ?? NO_RECENTS, recentsLoaded: recents !== null, workspace }
   return { data, reloadFavorites, reloadRecents, reloadSummary }
 }
 

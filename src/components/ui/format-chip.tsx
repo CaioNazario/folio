@@ -1,28 +1,12 @@
 import type { Format } from '@/lib/bindings/Format'
-
-// Each format has its own color (Design/specs/06-components.md); the
-// classes are literal so Tailwind generates them.
-const COLORS: Record<Format, string> = {
-  pdf: 'bg-fmt-pdf/15 text-fmt-pdf',
-  docx: 'bg-fmt-docx/15 text-fmt-docx',
-  rtf: 'bg-fmt-rtf/15 text-fmt-rtf',
-  odt: 'bg-fmt-odt/15 text-fmt-odt',
-  xlsx: 'bg-fmt-xlsx/15 text-fmt-xlsx',
-  ods: 'bg-fmt-ods/15 text-fmt-ods',
-  csv: 'bg-fmt-csv/15 text-fmt-csv',
-  epub: 'bg-fmt-epub/15 text-fmt-epub',
-  md: 'bg-fmt-md/15 text-fmt-md',
-  txt: 'bg-fmt-txt/15 text-fmt-txt',
-  jpeg: 'bg-fmt-jpeg/15 text-fmt-jpeg',
-  png: 'bg-fmt-png/15 text-fmt-png',
-}
+import { FORMAT_TEXT, FORMAT_TINT } from './format-colors'
 
 // Format chip (Design/specs/06-components.md): the extension in Mono, in
 // the format's color over a 15% tint of it.
 export function FormatChip({ format }: { format: Format }) {
   return (
     <span
-      className={`w-[34px] shrink-0 rounded-8 px-1 py-0.5 text-center text-micro uppercase tabular-nums ${COLORS[format]}`}
+      className={`w-[34px] shrink-0 rounded-8 px-1 py-0.5 text-center text-micro uppercase tabular-nums ${FORMAT_TINT[format]} ${FORMAT_TEXT[format]}`}
     >
       {format}
     </span>

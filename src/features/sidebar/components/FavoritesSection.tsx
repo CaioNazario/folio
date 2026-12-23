@@ -1,6 +1,6 @@
-import { BookOpen, File, Folder, Image, Sheet, type LucideIcon } from 'lucide-react'
-import type { Format } from '@/lib/bindings/Format'
+import { Folder } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { DocumentCover } from '@/features/library/components/DocumentCover'
 import { SectionLabel } from '@/components/ui/section-label'
 import type { FavoriteItem, FolderRef } from '../types'
 import { DocumentContextMenu } from './DocumentContextMenu'
@@ -16,10 +16,6 @@ type FavoritesSectionProps = {
   onTogglePin: (target: FavoriteItem['target']) => void
 }
 
-const FORMAT_ICONS: Partial<Record<Format, LucideIcon>> = { csv: Sheet, xlsx: Sheet, ods: Sheet, jpeg: Image, png: Image, epub: BookOpen }
-
-const documentIcon = (format: FavoriteItem['format']) => (format && FORMAT_ICONS[format]) || File
-
 // Favorites (Design/specs/03-sidebar.md, 3.3), in insertion order.
 export function FavoritesSection({ favorites, onOpenFile, onToggleFolder, onTogglePin }: FavoritesSectionProps) {
   const { t } = useTranslation()
@@ -29,13 +25,12 @@ export function FavoritesSection({ favorites, onOpenFile, onToggleFolder, onTogg
         {t('sidebar.favorites.title')}
       </SectionLabel>
       {favorites.length === 0 && <EmptyNote>{t('sidebar.favorites.empty')}</EmptyNote>}
-      {favorites.map(({ key, name, target, format }) => {
-        const Icon = target.kind === 'folder' ? Folder : documentIcon(format)
+      {favorites.map(({ key, name, target }) => {
         const open = () => (target.kind === 'folder' ? onToggleFolder({ path: target.path, name }) : onOpenFile(target.id, name))
         const pin = { pinned: true, onToggle: () => onTogglePin(target) }
         const row = (
           <NavRow key={key} label={name} onClick={open} trailing={<PinButton pinned onToggle={pin.onToggle} />}>
-            <Icon size={13} className="shrink-0 text-tx-5" />
+            {target.kind === 'folder' ? <Folder size={13} className="shrink-0 text-tx-5" /> : <DocumentCover id={target.id} className="h-[34px] w-6 rounded-7" />}
             <RowName>{name}</RowName>
           </NavRow>
         )
