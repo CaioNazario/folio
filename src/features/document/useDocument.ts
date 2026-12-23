@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { DocumentRef } from '@/features/sidebar/types'
 import { openDocument, recordOpened } from './api'
-import { failedContent, loadContent, toOpenDocument, workspaceSource } from './documentData'
+import { failedContent, loadContent, releaseContent, toOpenDocument, workspaceSource } from './documentData'
 import type { OpenDocument, StageContent } from './types'
+import { useLatest } from './useLatest'
 
 type Loaded = { key: string; document: OpenDocument | null; content: StageContent }
 
@@ -36,23 +37,30 @@ function afterLoad(id: string, content: StageContent, events: DocumentEvents) {
   if (content.status === 'notFound') events.onNotFound()
 }
 
+// The core holds one session per document id: what an abandoned load opened is
+// released only when that document is not wanted again.
+function releaseUnwanted(id: string, content: StageContent, wantedId: string | undefined) {
+  if (id !== wantedId) releaseContent(content)
+}
+
 // The result of loading `ref` for this attempt, or null while it loads.
 function useLoaded(ref: DocumentRef | null, key: string, password: string | null, events: DocumentEvents): Loaded | null {
   const [loaded, setLoaded] = useState<Loaded | null>(null)
   // pdf.js takes the bytes it is given: content left behind cannot be shown again.
   if (loaded && loaded.key !== key) setLoaded(null)
+  const wanted = useLatest(ref?.id)
   useEffect(() => {
     if (!ref) return
     let current = true
     void load(ref.id, password).then((result) => {
-      if (!current) return
+      if (!current) return releaseUnwanted(ref.id, result.content, wanted.current)
       setLoaded({ key, ...result })
       afterLoad(ref.id, result.content, events)
     })
     return () => {
       current = false
     }
-  }, [ref, key, password, events])
+  }, [ref, key, password, events, wanted])
   return loaded?.key === key ? loaded : null
 }
 

@@ -3,8 +3,8 @@ import type { DocumentView } from '@/lib/bindings/DocumentView'
 import type { EpubBook } from '@/lib/bindings/EpubBook'
 import type { MarkdownContent } from '@/lib/bindings/MarkdownContent'
 import { isBridgeError } from '@/lib/i18n/errors'
-import { openEpub } from '@/features/epub/api'
-import { openTable } from '@/features/table/api'
+import { closeEpub, openEpub } from '@/features/epub/api'
+import { closeTable, openTable } from '@/features/table/api'
 import type { TableInfo } from '@/lib/bindings/TableInfo'
 import { getDocumentBytes, getMarkdownContent, getTextContent } from './api'
 import type { DocumentFormat, OpenDocument, StageContent } from './types'
@@ -76,6 +76,12 @@ export async function loadContent(
   } catch (error) {
     return failedContent(error)
   }
+}
+
+// Releases the core session `loadContent` opened, for content no display will show.
+export function releaseContent(content: StageContent): void {
+  if (content.status === 'epub') closeEpub(content.id).catch(console.error)
+  if (content.status === 'table') closeTable(content.id).catch(console.error)
 }
 
 // An ODT with no content composes an empty PDF, which pdf.js cannot open.
