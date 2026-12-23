@@ -35,12 +35,25 @@ pub fn write_pdf(model: &DocumentModel) -> Result<Vec<u8>, String> {
     export(&document, &options)
 }
 
-/// Exporting fills Typst's global memoization cache with the document's images
-/// and fonts; it is emptied here so none of them outlives the PDF.
 fn export(document: &PagedDocument, options: &PdfOptions) -> Result<Vec<u8>, String> {
-    let pdf = typst_pdf::pdf(document, options);
-    typst::comemo::evict(0);
-    pdf.map_err(|error| format!("{error:?}"))
+    evicting(|| typst_pdf::pdf(document, options)).map_err(|error| format!("{error:?}"))
+}
+
+/// Empties Typst's global memoization cache when dropped, unwinding included.
+struct EvictCache;
+
+impl Drop for EvictCache {
+    fn drop(&mut self) {
+        typst::comemo::evict(0);
+    }
+}
+
+/// Composing and exporting fill that cache with the document's images and
+/// fonts; it is emptied after `work`, even a panicking one, so none of them
+/// outlives the PDF.
+fn evicting<T>(work: impl FnOnce() -> T) -> T {
+    let _guard = EvictCache;
+    work()
 }
 
 fn layout(template: &'static str, inputs: Dict) -> Result<PagedDocument, String> {
@@ -48,8 +61,7 @@ fn layout(template: &'static str, inputs: Dict) -> Result<PagedDocument, String>
         .main_file(template)
         .fonts(typst_assets::fonts())
         .build();
-    engine
-        .compile_with_input(inputs)
+    evicting(|| engine.compile_with_input(inputs))
         .output
         .map_err(|error| format!("{error:?}"))
 }
@@ -73,6 +85,7 @@ fn timestamp(millis: i64) -> Option<Timestamp> {
 
 #[cfg(test)]
 mod tests {
+    use std::panic::{self, AssertUnwindSafe, catch_unwind};
     use std::sync::Arc;
 
     use typst::foundations::{Bytes, IntoValue};
@@ -106,6 +119,29 @@ mod tests {
         drop(document);
 
         assert!(pdf.starts_with(b"%PDF-"));
+        assert_eq!(image.upgrade(), None);
+    }
+
+    #[test]
+    fn panic_while_writing_a_pdf_keeps_no_image_in_memory() {
+        // A size of its own: equal bytes would share a cache entry with the
+        // test above, which runs in parallel.
+        let jpeg = Arc::new(real_jpeg(30, 10));
+        let image = Arc::downgrade(&jpeg);
+        let mut inputs = Dict::new();
+        inputs.insert("image".into(), Bytes::new(WatchedBytes(jpeg)).into_value());
+        let document = layout("#image(sys.inputs.image)", inputs).unwrap();
+
+        let panic = catch_unwind(AssertUnwindSafe(|| {
+            evicting(|| {
+                typst_pdf::pdf(&document, &PdfOptions::default()).unwrap();
+                panic::panic_any("after writing");
+            })
+        }))
+        .unwrap_err();
+        drop(document);
+
+        assert_eq!(panic.downcast_ref(), Some(&"after writing"));
         assert_eq!(image.upgrade(), None);
     }
 
