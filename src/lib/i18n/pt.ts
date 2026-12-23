@@ -221,7 +221,7 @@ export const pt = {
     rename: 'Renomear',
     showInFolder: 'Mostrar na pasta',
     copyFile: 'Copiar arquivo',
-    properties: 'Propriedades',
+    properties: 'Informações',
     trash: 'Mover para lixeira',
     renameDialog: {
       title: 'Renomear',
@@ -234,6 +234,12 @@ export const pt = {
     copied: 'Arquivo copiado',
     moved: 'Movido para {{destination}}',
     propertiesDialog: {
+      publisher: 'Editora',
+      published: 'Publicado',
+      language: 'Idioma',
+      project: 'Projeto',
+      createdInDocument: 'Criado no documento',
+      documentModified: 'Documento modificado',
       close: 'Fechar',
       loadFailed: 'Não foi possível carregar as propriedades',
       file: 'Arquivo',
@@ -343,6 +349,7 @@ export const pt = {
     encodings: { Utf8: 'UTF-8', Utf16Le: 'UTF-16 LE', Utf16Be: 'UTF-16 BE', Windows1252: 'Windows-1252' },
   },
   epub: {
+    sidebar: { library: 'Biblioteca', info: 'Informações do livro', tabs: 'Painel do livro', annotations: 'Anotações', noAnnotations: 'Nenhuma anotação neste livro.' },
     chapterOf: 'Capítulo {{chapter}} de {{total}}',
     toc: 'Sumário',
     untitledChapter: 'Capítulo {{chapter}}',

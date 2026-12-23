@@ -7,6 +7,7 @@ use uuid::Uuid;
 
 use super::view::folder_names;
 use crate::documents::{ConversionLink, Document};
+use crate::library::{subjects_of, title_of};
 use crate::model::Metadata;
 use crate::workspace::Workspace;
 use crate::{Error, Result};
@@ -18,6 +19,10 @@ use crate::{Error, Result};
 pub struct DocumentProperties {
     /// Name, format, size and filesystem dates.
     pub document: Document,
+    /// The title the document declares; else the name without its extension.
+    pub title: String,
+    /// The subject and the keywords, as the library filters them.
+    pub subjects: Vec<String>,
     /// Names of the project and folders it is in, outermost first; empty at
     /// the root.
     pub location: Vec<String>,
@@ -36,7 +41,10 @@ impl Workspace {
     pub fn document_properties(&self, id: Uuid) -> Result<DocumentProperties> {
         let document = self.document(id)?;
         let metadata = self.readable_metadata(&document)?;
+        let declared = metadata.clone().unwrap_or_default();
         Ok(DocumentProperties {
+            title: title_of(&declared, &document.name),
+            subjects: subjects_of(&declared),
             location: folder_names(&document.path),
             document,
             metadata,

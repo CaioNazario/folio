@@ -6,8 +6,10 @@ import { useConvertAction } from '@/features/conversion/useConvertAction'
 import { ConvertPickerDialog } from '@/features/conversion/components/ConvertPickerDialog'
 import { useHomeConvert } from './useHomeConvert'
 import { DocumentView } from '@/features/document/components/DocumentView'
-import { PropertiesDialog } from '@/features/document/components/PropertiesDialog'
-import { useProperties } from '@/features/document/properties/useProperties'
+import { InfoDialog } from '@/features/document/components/InfoDialog'
+import { BookSidebarContext } from '@/features/epub/bookSidebarContext'
+import { useInfoWindow } from './useInfoWindow'
+import { useBookSidebar } from './useBookSidebar'
 import type { DocumentRef } from '@/features/sidebar/types'
 import { useDocument } from '@/features/document/useDocument'
 import { useLinkHandler } from '@/features/document/useLinkHandler'
@@ -23,7 +25,6 @@ import { EmptyTrashDialog } from '@/features/trash/components/EmptyTrashDialog'
 import { TrashArea } from '@/features/trash/components/TrashArea'
 import { NewProjectDialog } from '@/features/projects/components/NewProjectDialog'
 import { useNewProject } from '@/features/projects/useNewProject'
-import type { ConversionLink } from '@/lib/bindings/ConversionLink'
 import type { Document } from '@/lib/bindings/Document'
 import { useSidebar } from '@/features/sidebar/useSidebar'
 import { useMainView } from './useMainView'
@@ -79,11 +80,6 @@ export function Shell() {
   const homeConvert = useHomeConvert(convert)
   const reader = useReaderState()
   const { onLink } = useLinkHandler(openRef?.id ?? null, openDocument)
-  const properties = useProperties()
-  const openLinked = ({ document: linked }: ConversionLink) => {
-    properties.close()
-    openDocument({ id: linked.id, name: linked.name })
-  }
   const importing = useImportFlow(view, reload, sidebar.tree.reveal)
   const newProject = useNewProject(reload)
   const files = useDocumentFiles(view, trash.reloadAll)
@@ -98,13 +94,15 @@ export function Shell() {
     openArrived(arrived)
   })
   const now = new Date()
-  const documentMenu = { onRename: files.onRename, onShowInFolder: files.onShowInFolder, onCopyFile: files.onCopyFile, onProperties: ({ id }: DocumentRef) => properties.open(id), onTrash: files.onTrash }
+  const documentMenu = { onRename: files.onRename, onShowInFolder: files.onShowInFolder, onCopyFile: files.onCopyFile, onProperties: ({ id }: DocumentRef) => info.open(id), onTrash: files.onTrash }
   const actions = { documentMenu, folderMenu: folders.menu, documentDrag: files.drag, onHome: goHome, onImport: importing.pick, onOpenInbox: openInbox, onOpenTrash: view.openTrash, onOpenDocument: openDocument, onTogglePin: sidebar.togglePin }
   const homeActions = { onConvert: homeConvert.picker.start, onNewProject: () => newProject.start(), onOpenDocument: openDocument }
   const inboxActions = useInboxArea(view, trash.reloadAll)
   const inboxRow = inbox.hidden ? null : { count: inboxCount(inbox.listing), active: view.inbox !== null }
   const atHome = !openRef && !view.recents && !view.trash && !view.inbox
   const home = useHomeLibrary(atHome, sidebar)
+  const info = useInfoWindow({ openDocument, goHome, showOnly: home.state.showOnly })
+  const { book, host: bookHost } = useBookSidebar(document !== null && content.status === 'epub', info.open, drawer.close)
   let idle = <HomeArea {...home} documentMenu={documentMenu} actions={homeActions} now={now} />
   if (view.recents) idle = <RecentsPage now={now} onOpenDocument={openDocument} />
   if (view.trash) idle = <TrashArea items={trash.items} actions={trash.actions} now={now} />
@@ -112,18 +110,19 @@ export function Shell() {
   return (
     <ShellContexts drawer={drawer} navigation={{ onBack: view.inbox ? openInbox : goHome, onToggleSidebar: sidebarToggle.toggle }}>
       <div className={cn(SHELL, !reader.fullscreen && SYSTEM_BARS)}>
-      <SidebarSlot fullscreen={reader.fullscreen} toggle={sidebarToggle} data={sidebar.data} tree={sidebar.tree} inbox={inboxRow} trash={trash.row} actions={actions} selectedId={view.selectedId} now={now} />
+      <SidebarSlot book={book} fullscreen={reader.fullscreen} toggle={sidebarToggle} data={sidebar.data} tree={sidebar.tree} inbox={inboxRow} trash={trash.row} actions={actions} selectedId={view.selectedId} now={now} />
+      <BookSidebarContext.Provider value={bookHost}>
       <main className="relative flex min-w-0 flex-1 flex-col">
         {!document && !view.inbox?.preview && <TopBar inbox={view.inbox !== null} recents={view.recents} trash={view.trash} />}
         {document ? (
-          <DocumentView document={document} content={content} reader={reader} actions={{ onCopyFile: forDocument(document, files.onCopyFile), onRename: forDocument(document, files.onRename), onTrash: forDocument(document, files.onTrash), onShowInFolder: forDocument(document, files.onShowInFolder), onConvert: conversion.onConvert, onRetry: retry, onLink, onPassword: submitPassword, onProperties: forDocument(document, ({ id }) => properties.open(id)) }} />
+          <DocumentView document={document} content={content} reader={reader} actions={{ onCopyFile: forDocument(document, files.onCopyFile), onRename: forDocument(document, files.onRename), onTrash: forDocument(document, files.onTrash), onShowInFolder: forDocument(document, files.onShowInFolder), onConvert: conversion.onConvert, onRetry: retry, onLink, onPassword: submitPassword, onProperties: forDocument(document, ({ id }) => info.open(id)) }} />
         ) : (
           idle
         )}
         <ProtectedConvertDialog open={conversion.dialogOpen} knownPassword={password} onConfirm={conversion.confirm} onClose={conversion.close} />
         <ConvertPickerDialog picker={homeConvert.picker} onConvert={homeConvert.choose} />
         <ProtectedConvertDialog open={homeConvert.conversion.dialogOpen} knownPassword={null} onConfirm={homeConvert.conversion.confirm} onClose={homeConvert.conversion.close} />
-        <PropertiesDialog properties={properties.properties} onClose={properties.close} onOpenDocument={openLinked} />
+        <InfoDialog {...info.dialog} />
         <ImportDialog open={importing.asking} onChoose={importing.choose} onClose={importing.close} />
         <NewProjectDialog prompt={newProject} />
         <RenameDocumentDialog prompt={files.rename.prompt} extension={files.rename.extension} />
@@ -132,6 +131,7 @@ export function Shell() {
         <EmptyTrashDialog open={trash.actions.asking} onConfirm={trash.actions.empty} onClose={trash.actions.close} />
         <ToastViewport />
       </main>
+      </BookSidebarContext.Provider>
       </div>
     </ShellContexts>
   )

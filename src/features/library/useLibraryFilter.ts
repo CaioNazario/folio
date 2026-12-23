@@ -1,9 +1,8 @@
-import { useState } from 'react'
 import type { LibraryDocument } from '@/lib/bindings/LibraryDocument'
 import { type Criteria, type Facet, filterDocuments, isFiltering, NO_CRITERIA } from './filter'
+import type { LibraryState } from './useLibraryState'
 
-export function useLibraryFilter(documents: LibraryDocument[]) {
-  const [criteria, setCriteria] = useState<Criteria>(NO_CRITERIA)
+export function useLibraryFilter(documents: LibraryDocument[], { criteria, setCriteria }: LibraryState) {
   const set = (change: Partial<Criteria>) => setCriteria((current) => ({ ...current, ...change }))
   const toggle = (facet: Facet, value: string) =>
     setCriteria((current) => {

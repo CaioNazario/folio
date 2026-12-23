@@ -77,6 +77,8 @@ test('revokes the blob url when the photo is closed', async () => {
 
 const photoProperties: DocumentProperties = {
   document: PHOTO,
+  title: PHOTO.name,
+  subjects: [],
   location: [],
   metadata: { title: null, author: null, subject: null, keywords: [], createdAt: PHOTO.createdAt, modifiedAt: null, pages: null, extra: { width: 4032, height: 3024, camera: 'Canon EOS R5' } },
   convertedFrom: null,

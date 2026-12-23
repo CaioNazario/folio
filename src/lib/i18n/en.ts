@@ -220,7 +220,7 @@ export const en = {
     rename: 'Rename',
     showInFolder: 'Show in folder',
     copyFile: 'Copy file',
-    properties: 'Properties',
+    properties: 'Information',
     trash: 'Move to trash',
     renameDialog: {
       title: 'Rename',
@@ -233,6 +233,12 @@ export const en = {
     copied: 'File copied',
     moved: 'Moved to {{destination}}',
     propertiesDialog: {
+      publisher: 'Publisher',
+      published: 'Published',
+      language: 'Language',
+      project: 'Project',
+      createdInDocument: 'Created in document',
+      documentModified: 'Document modified',
       close: 'Close',
       loadFailed: 'Could not load the properties',
       file: 'File',
@@ -342,6 +348,7 @@ export const en = {
     encodings: { Utf8: 'UTF-8', Utf16Le: 'UTF-16 LE', Utf16Be: 'UTF-16 BE', Windows1252: 'Windows-1252' },
   },
   epub: {
+    sidebar: { library: 'Library', info: 'Book information', tabs: 'Book panel', annotations: 'Annotations', noAnnotations: 'No annotations in this book.' },
     chapterOf: 'Chapter {{chapter}} of {{total}}',
     toc: 'Table of contents',
     untitledChapter: 'Chapter {{chapter}}',

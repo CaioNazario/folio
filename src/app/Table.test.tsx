@@ -197,6 +197,8 @@ test('closes the table when leaving the document', async () => {
 
 const sheetProperties: DocumentProperties = {
   document: SHEET,
+  title: SHEET.name,
+  subjects: [],
   location: [],
   metadata: { title: null, author: null, subject: null, keywords: [], createdAt: null, modifiedAt: null, pages: null, extra: { columns: 2, separator: 'Semicolon', encoding: 'Windows1252', header: true, rows: 1234 } },
   convertedFrom: null,

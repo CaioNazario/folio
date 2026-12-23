@@ -1,6 +1,5 @@
 import type { TFunction } from 'i18next'
 import type { Document } from '@/lib/bindings/Document'
-import type { DocumentProperties } from '@/lib/bindings/DocumentProperties'
 import type { Metadata } from '@/lib/bindings/Metadata'
 import type { JsonValue } from '@/lib/bindings/serde_json/JsonValue'
 import type { useFormat } from '@/lib/i18n/useFormat'
@@ -15,15 +14,15 @@ type Formatter = ReturnType<typeof useFormat>
 const KNOWN_EXTRA = ['creator', 'producer', 'version', 'comments', 'revision', 'camera', 'columns', 'separator', 'encoding', 'header', 'rows', 'sheets', 'publisher', 'language', 'description', 'chapters', 'layout'] as const
 type KnownExtra = (typeof KNOWN_EXTRA)[number]
 
-function row(label: string, value: string | null): PropertyRow | null {
+export function row(label: string, value: string | null): PropertyRow | null {
   return value ? { label, value } : null
 }
 
-function present(rows: (PropertyRow | null)[]): PropertyRow[] {
+export function present(rows: (PropertyRow | null)[]): PropertyRow[] {
   return rows.filter((item): item is PropertyRow => item !== null)
 }
 
-function fullDate(format: Formatter, ms: number | null, utc = false): string | null {
+export function fullDate(format: Formatter, ms: number | null, utc = false): string | null {
   if (ms === null) return null
   return utc ? format.fullDateTimeUtc(new Date(ms)) : format.fullDateTime(new Date(ms))
 }
@@ -36,17 +35,6 @@ function dimensions(extra: Metadata['extra'], format: Formatter): string | null 
 }
 
 const IMAGE_SIZE_KEYS = ['width', 'height']
-
-export function fileRows({ document, location }: DocumentProperties, t: TFunction, format: Formatter): PropertyRow[] {
-  return present([
-    row(t('document.propertiesDialog.name'), document.name),
-    row(t('document.propertiesDialog.location'), location.length > 0 ? location.join(' / ') : t('document.propertiesDialog.root')),
-    row(t('document.propertiesDialog.format'), t(`document.formats.${document.format}`)),
-    row(t('document.propertiesDialog.size'), format.size(document.size)),
-    row(t('document.propertiesDialog.created'), fullDate(format, document.createdAt)),
-    row(t('document.propertiesDialog.modified'), fullDate(format, document.modifiedAt)),
-  ])
-}
 
 // `photo`: an image, whose date is shown without a time zone conversion.
 export function metadataRows(metadata: Metadata, t: TFunction, format: Formatter, photo = false): PropertyRow[] {

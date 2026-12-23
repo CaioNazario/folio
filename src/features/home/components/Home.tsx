@@ -8,11 +8,12 @@ import { SearchBar } from '@/features/library/components/SearchBar'
 import { continueReading } from '@/features/library/order'
 import type { Library } from '@/features/library/useLibrary'
 import { useLibraryFilter } from '@/features/library/useLibraryFilter'
+import type { LibraryState } from '@/features/library/useLibraryState'
 import type { RowPin } from '@/features/sidebar/components/PinMenuItem'
 import type { LibraryDocument } from '@/lib/bindings/LibraryDocument'
 import type { HomeActions } from '../types'
 
-type HomeProps = { library: Library; pinOf: (id: string) => RowPin; actions: HomeActions; now: Date }
+type HomeProps = { library: Library; state: LibraryState; pinOf: (id: string) => RowPin; actions: HomeActions; now: Date }
 
 function HomeHeader({ onConvert, onNewProject }: Pick<HomeActions, 'onConvert' | 'onNewProject'>) {
   const { t } = useTranslation()
@@ -50,16 +51,16 @@ function LibraryNotice({ library }: Pick<HomeProps, 'library'>) {
 }
 
 // The search, the filters and the documents they leave.
-function LibraryContent({ documents, pinOf, actions, now }: Omit<HomeProps, 'library'> & { documents: LibraryDocument[] }) {
+function LibraryContent({ documents, state, pinOf, actions, now }: Omit<HomeProps, 'library'> & { documents: LibraryDocument[] }) {
   const { t } = useTranslation()
-  const filter = useLibraryFilter(documents)
+  const filter = useLibraryFilter(documents, state)
   const title = filter.filtering ? t('library.results', { count: filter.found.length }) : t('library.all')
   return (
     <>
       <SearchBar filter={filter} />
       <FilterBar filter={filter} />
       {!filter.filtering && <ContinueReading documents={continueReading(documents)} now={now} onOpenDocument={actions.onOpenDocument} />}
-      <AllDocuments documents={filter.found} title={title} pinOf={pinOf} onOpenDocument={actions.onOpenDocument} />
+      <AllDocuments state={state} documents={filter.found} title={title} pinOf={pinOf} onOpenDocument={actions.onOpenDocument} />
       {filter.found.length === 0 && (
         <div className="flex flex-col items-center gap-3 px-5 py-[70px] text-center text-ui text-tx-8">
           <p className="m-0">{t('library.noResults')}</p>
@@ -71,14 +72,14 @@ function LibraryContent({ documents, pinOf, actions, now }: Omit<HomeProps, 'lib
 }
 
 // Home, "Documentos": the library, shown when no document is open.
-export function Home({ library, pinOf, actions, now }: HomeProps) {
+export function Home({ library, state, pinOf, actions, now }: HomeProps) {
   const documents = library.documents ?? []
   return (
     <div className="min-h-0 flex-1 overflow-y-auto">
       <div className="mx-auto w-full max-w-[1180px] px-[34px] pt-[26px] pb-[50px] drawer:px-4 drawer:pt-4 drawer:pb-10">
         <HomeHeader onConvert={actions.onConvert} onNewProject={actions.onNewProject} />
         <LibraryNotice library={library} />
-        {documents.length > 0 && <LibraryContent documents={documents} pinOf={pinOf} actions={actions} now={now} />}
+        {documents.length > 0 && <LibraryContent state={state} documents={documents} pinOf={pinOf} actions={actions} now={now} />}
       </div>
     </div>
   )

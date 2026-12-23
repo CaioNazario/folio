@@ -4,8 +4,10 @@ import type { Reading } from '@/features/document/types'
 import type { ReaderState } from '@/features/document/useReaderState'
 import type { EpubBook } from '@/lib/bindings/EpubBook'
 import { closeEpub } from './api'
+import { BookSidebarPortal } from './BookSidebarPortal'
 import { EpubPage } from './EpubPage'
 import { EpubToolbar } from './EpubToolbar'
+import { useBookInfo } from './useBookInfo'
 import { useEpubReader } from './useEpubReader'
 
 type EpubDisplayProps = {
@@ -27,6 +29,7 @@ function useCloseOnExit(id: string) {
 export function EpubDisplay({ id, book, reader, reading, onLink, headerSlot }: EpubDisplayProps) {
   const epub = useEpubReader({ id, book, zoom: reader.zoom, reading, onLink })
   useCloseOnExit(id)
+  const info = useBookInfo(id)
   const paginated = epub.settings.reading.flow === 'paginated' && epub.page === null
   const page = paginated && epub.loaded?.data ? { current: epub.view.page + 1, total: epub.view.pages } : null
   const allFixed = book.chapters.every(({ layout }) => layout === 'Fixed')
@@ -49,7 +52,8 @@ export function EpubDisplay({ id, book, reader, reading, onLink, headerSlot }: E
           />,
           headerSlot,
         )}
-      <EpubPage epub={epub} book={book} fullscreen={reader.fullscreen} zoom={reader.zoom} />
+      <BookSidebarPortal id={id} info={info} toc={book.toc} chapter={epub.session.chapter} onGo={epub.navigation.go} />
+      <EpubPage language={typeof info?.metadata?.extra.language === 'string' ? info.metadata.extra.language : ''} epub={epub} book={book} fullscreen={reader.fullscreen} zoom={reader.zoom} />
     </>
   )
 }

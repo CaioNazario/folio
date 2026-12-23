@@ -1,11 +1,13 @@
 import type { RowPin } from '@/features/sidebar/components/PinMenuItem'
 import type { DocumentRef } from '@/features/sidebar/types'
 import type { LibraryDocument } from '@/lib/bindings/LibraryDocument'
+import type { LibraryState } from '../useLibraryState'
 import { useLibraryView } from '../useLibraryView'
 import { DocumentItem } from './DocumentItem'
 import { LibraryToolbar } from './LibraryToolbar'
 
 type AllDocumentsProps = {
+  state: LibraryState
   documents: LibraryDocument[]
   title: string
   pinOf: (id: string) => RowPin
@@ -17,8 +19,8 @@ const CONTAINERS = {
   list: 'flex flex-col',
 }
 
-export function AllDocuments({ documents, title, pinOf, onOpenDocument }: AllDocumentsProps) {
-  const view = useLibraryView(documents)
+export function AllDocuments({ documents, title, pinOf, onOpenDocument, state }: AllDocumentsProps) {
+  const view = useLibraryView(documents, state)
   return (
     <section aria-labelledby="library-all">
       <LibraryToolbar title={title} sort={view.sort} onSort={view.setSort} layout={view.layout} onToggleLayout={view.toggleLayout} />

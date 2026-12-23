@@ -85,7 +85,7 @@ impl Workspace {
     }
 }
 
-fn title_of(metadata: &Metadata, name: &str) -> String {
+pub(crate) fn title_of(metadata: &Metadata, name: &str) -> String {
     let declared = metadata.title.as_deref().map(str::trim);
     if let Some(title) = declared.filter(|title| !title.is_empty()) {
         return title.to_string();
@@ -96,7 +96,7 @@ fn title_of(metadata: &Metadata, name: &str) -> String {
 
 /// The subject and the keywords, trimmed, without blanks or repeats
 /// (ignoring case).
-fn subjects_of(metadata: &Metadata) -> Vec<String> {
+pub(crate) fn subjects_of(metadata: &Metadata) -> Vec<String> {
     let mut seen = HashSet::new();
     metadata
         .subject

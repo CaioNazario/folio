@@ -23,7 +23,7 @@ const README: Document = { id: 'd-readme', path: [1], name: 'Leia-me.txt', forma
 const EMPTY_METADATA: Metadata = { title: null, author: null, subject: null, keywords: [], createdAt: null, modifiedAt: null, pages: null, extra: {} }
 
 function properties(overrides: Partial<DocumentProperties> = {}): DocumentProperties {
-  return { document: README, location: [], metadata: EMPTY_METADATA, convertedFrom: null, derivatives: [], ...overrides }
+  return { document: README, title: README.name, subjects: [], location: [], metadata: EMPTY_METADATA, convertedFrom: null, derivatives: [], ...overrides }
 }
 
 function link(document: Partial<Document>, changes: Partial<ConversionLink> = {}): ConversionLink {

@@ -20,12 +20,12 @@ function pageLook(dark: boolean, fullscreen: boolean): string {
   return cn('overflow-hidden', dark ? 'bg-surf-2' : 'bg-paper', frame, 'drawer:size-full drawer:rounded-none drawer:border-0')
 }
 
-type EpubPageProps = { epub: EpubReader; book: EpubBook; fullscreen: boolean; zoom: number }
+type EpubPageProps = { epub: EpubReader; book: EpubBook; fullscreen: boolean; zoom: number; language: string }
 
 // The page of the book: the Folio's frame, with the chapter's shadow host in a
 // container that clips what the book draws outside it (`contain: layout paint`,
 // specs/14-epub.md, S11).
-export function EpubPage({ epub, book, fullscreen, zoom }: EpubPageProps) {
+export function EpubPage({ epub, book, fullscreen, zoom, language }: EpubPageProps) {
   const { t } = useTranslation()
   const { settings, session, loaded, geometry, navigation, mount, frame, page } = epub
   const { page: onPage, stage: onStage, host: onHost } = mount
@@ -60,7 +60,8 @@ export function EpubPage({ epub, book, fullscreen, zoom }: EpubPageProps) {
           className={cn('epub-stage', paginated || fixed ? 'overflow-hidden' : 'size-full overflow-y-auto', (failed || waiting) && 'hidden')}
         >
           {!paginated && !fixed && <ChapterButton direction="previous" {...buttons} onClick={navigation.previous} />}
-          <div ref={onHost} className="epub-host" />
+          {/* The book's language, so hyphenation follows it. */}
+          <div ref={onHost} lang={language} className="epub-host" />
           {!paginated && !fixed && <ChapterButton direction="next" {...buttons} onClick={navigation.next} />}
         </div>
         {failed && !waiting && (

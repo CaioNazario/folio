@@ -29,10 +29,12 @@ ${BOOK} a, ${BOOK} a * { color: var(--accent) !important; }`
 // Folio's own paragraph spacing instead of the book's.
 function customRules({ style, font_family, line_height }: EpubReading): string {
   if (style !== 'custom') return ''
+  const justify = `${BOOK} p, ${BOOK} li { text-align: justify !important; hyphens: auto; -webkit-hyphens: auto; }`
   const family = FONT_FAMILY[font_family]
   const familyRule = family ? ` font-family: ${family} !important;` : ''
   return `${BOOK}, ${BOOK} * { line-height: ${LINE_HEIGHT[line_height]} !important;${familyRule} }
-${BOOK} p { margin: 0 0 0.8em 0 !important; text-indent: 0 !important; }`
+${BOOK} p { margin: 0 0 0.8em 0 !important; text-indent: 0 !important; }
+${justify}`
 }
 
 function baseRules({ geometry, reading, zoom }: SheetOptions): string {

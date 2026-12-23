@@ -4,7 +4,7 @@ import type { LibraryFilter } from './useLibraryFilter'
 
 export type FacetOption = { value: string; label: string; count: number }
 
-function languageName(code: string, locale: string): string {
+export function languageName(code: string, locale: string): string {
   try {
     return new Intl.DisplayNames([locale], { type: 'language' }).of(code) ?? code
   } catch {

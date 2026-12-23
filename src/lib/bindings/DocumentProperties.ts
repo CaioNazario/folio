@@ -12,6 +12,14 @@ export type DocumentProperties = {
  */
 document: Document, 
 /**
+ * The title the document declares; else the name without its extension.
+ */
+title: string, 
+/**
+ * The subject and the keywords, as the library filters them.
+ */
+subjects: Array<string>, 
+/**
  * Names of the project and folders it is in, outermost first; empty at
  * the root.
  */
