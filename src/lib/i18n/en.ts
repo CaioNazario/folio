@@ -1,4 +1,5 @@
 import type { Resources } from './pt'
+import { enLibrary } from './enLibrary'
 
 // English resources, checked against the Portuguese shape.
 export const en = {
@@ -45,21 +46,7 @@ export const en = {
       summary: '{{files}} · {{size}}',
     },
   },
-  library: {
-    convert: 'Convert',
-    continue: 'Continue reading',
-    all: 'All documents',
-    sort: { recent: 'Recent', title: 'Title', author: 'Author' },
-    sortBy: 'Sort: {{sort}}',
-    showList: 'Show as list',
-    showGrid: 'Show as grid',
-    more: 'More actions for {{title}}',
-    noAuthor: 'No author',
-    loading: 'Loading documents…',
-    empty: 'No documents yet. Import one to start.',
-    failed: 'Could not list the documents.',
-    retry: 'Try again',
-  },
+  library: enLibrary,
   home: {
     title: 'Documents',
     subtitle: 'Read and convert locally on this device.',

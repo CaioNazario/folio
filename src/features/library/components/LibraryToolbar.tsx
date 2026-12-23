@@ -5,7 +5,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { SORTS, type Sort } from '../order'
 import type { Layout } from '../useLibraryView'
 
-type LibraryToolbarProps = { sort: Sort; onSort: (sort: Sort) => void; layout: Layout; onToggleLayout: () => void }
+type LibraryToolbarProps = { title: string; sort: Sort; onSort: (sort: Sort) => void; layout: Layout; onToggleLayout: () => void }
 
 function SortMenu({ sort, onSort }: Pick<LibraryToolbarProps, 'sort' | 'onSort'>) {
   const { t } = useTranslation()
@@ -29,14 +29,14 @@ function SortMenu({ sort, onSort }: Pick<LibraryToolbarProps, 'sort' | 'onSort'>
   )
 }
 
-export function LibraryToolbar({ sort, onSort, layout, onToggleLayout }: LibraryToolbarProps) {
+export function LibraryToolbar({ title, sort, onSort, layout, onToggleLayout }: LibraryToolbarProps) {
   const { t } = useTranslation()
   const label = layout === 'grid' ? t('library.showList') : t('library.showGrid')
   const Icon = layout === 'grid' ? List : LayoutGrid
   return (
     <div className="mt-7 mb-[13px] flex items-center gap-2">
       <h2 id="library-all" className="m-0 min-w-0 flex-1 truncate text-heading font-semibold text-tx-1">
-        {t('library.all')}
+        <span role="status">{title}</span>
       </h2>
       <SortMenu sort={sort} onSort={onSort} />
       <Button variant="icon" aria-label={label} title={label} onClick={onToggleLayout}>

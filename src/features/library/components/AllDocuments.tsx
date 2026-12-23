@@ -7,6 +7,7 @@ import { LibraryToolbar } from './LibraryToolbar'
 
 type AllDocumentsProps = {
   documents: LibraryDocument[]
+  title: string
   pinOf: (id: string) => RowPin
   onOpenDocument: (document: DocumentRef) => void
 }
@@ -16,11 +17,11 @@ const CONTAINERS = {
   list: 'flex flex-col',
 }
 
-export function AllDocuments({ documents, pinOf, onOpenDocument }: AllDocumentsProps) {
+export function AllDocuments({ documents, title, pinOf, onOpenDocument }: AllDocumentsProps) {
   const view = useLibraryView(documents)
   return (
     <section aria-labelledby="library-all">
-      <LibraryToolbar sort={view.sort} onSort={view.setSort} layout={view.layout} onToggleLayout={view.toggleLayout} />
+      <LibraryToolbar title={title} sort={view.sort} onSort={view.setSort} layout={view.layout} onToggleLayout={view.toggleLayout} />
       <div className={CONTAINERS[view.layout]}>
         {view.sorted.map((doc) => (
           <DocumentItem key={doc.id} doc={doc} layout={view.layout} pin={pinOf(doc.id)} onOpenDocument={onOpenDocument} />

@@ -1,4 +1,5 @@
 import type { ErrorMessages } from './errors'
+import { ptLibrary } from './ptLibrary'
 
 // Portuguese resources: the reference shape for every other language
 // (Design/specs/11-i18n.md).
@@ -46,21 +47,7 @@ export const pt = {
       summary: '{{files}} · {{size}}',
     },
   },
-  library: {
-    convert: 'Converter',
-    continue: 'Continuar lendo',
-    all: 'Todos os documentos',
-    sort: { recent: 'Recentes', title: 'Título', author: 'Autor' },
-    sortBy: 'Ordenar: {{sort}}',
-    showList: 'Ver em lista',
-    showGrid: 'Ver em grade',
-    more: 'Mais ações de {{title}}',
-    noAuthor: 'Sem autor',
-    loading: 'Carregando documentos…',
-    empty: 'Nenhum documento ainda. Importe um para começar.',
-    failed: 'Não foi possível listar os documentos.',
-    retry: 'Tentar de novo',
-  },
+  library: ptLibrary,
   home: {
     title: 'Documentos',
     subtitle: 'Leia e converta localmente neste dispositivo.',
