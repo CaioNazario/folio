@@ -4,6 +4,7 @@
 //! no text lost or reordered, and the structure the original has (headings,
 //! lists, emphasis) reaches every destination that can carry it.
 
+use std::ffi::OsStr;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -17,6 +18,7 @@ use folio_core::paths::RelativePath;
 use folio_core::readers::{read_docx, read_md, read_pdf, read_txt};
 use folio_core::services::Services;
 use folio_core::workspace::{FolioDirStore, Workspace};
+use folio_core::writers::write_pdf;
 
 /// A workspace in a temp home, with one fixture copied into it.
 struct Env {
@@ -95,21 +97,25 @@ fn convert(source: Format, target: Format) -> (DocumentModel, DocumentModel) {
 /// Converts the sample of `source` to `target`; returns the bytes of the
 /// original and of the derivative.
 fn convert_bytes(source: Format, target: Format) -> (Vec<u8>, Vec<u8>) {
-    let env = env();
     let fixture = source_fixture(source);
     let original = fs::read(&fixture).unwrap();
-    let name = fixture.file_name().unwrap();
-    fs::write(env.workspace.root().join(name), &original).unwrap();
-    let path = RelativePath::from_bytes(name.as_encoded_bytes().to_vec()).unwrap();
-    let id = env.workspace.index_file(&path).unwrap().unwrap().id;
-    let derivative = env.workspace.convert(id, target, None).unwrap();
-    let written = fs::read(derivative.path.resolve(env.workspace.root())).unwrap();
+    let written = converted(fixture.file_name().unwrap(), &original, target);
     assert_eq!(
         fs::read(&fixture).unwrap(),
         original,
         "the original changed"
     );
     (original, written)
+}
+
+/// Converts a document called `name` in a new workspace to `target`.
+fn converted(name: &OsStr, original: &[u8], target: Format) -> Vec<u8> {
+    let env = env();
+    fs::write(env.workspace.root().join(name), original).unwrap();
+    let path = RelativePath::from_bytes(name.as_encoded_bytes().to_vec()).unwrap();
+    let id = env.workspace.index_file(&path).unwrap().unwrap().id;
+    let derivative = env.workspace.convert(id, target, None).unwrap();
+    fs::read(derivative.path.resolve(env.workspace.root())).unwrap()
 }
 
 /// The words of a model, in order: runs of letters and digits.
@@ -279,4 +285,27 @@ fn pdf_to_docx_keeps_body_and_heading_typography() {
         styles.contains(&format!(r#"<w:sz w:val="{heading_size}"/>"#)),
         "{styles}"
     );
+}
+
+#[test]
+fn pdf_code_converts_to_fenced_block_in_md() {
+    let code = "fn main() {\n    let total = 1 + 2;\n\n    println!(\"{total}\");\n}";
+    let prose = "Este programa soma dois números, guarda o resultado numa variável e a \
+        mostra na tela. O texto que explica o código é maior do que o próprio código, \
+        como acontece na maior parte dos livros e das apostilas de programação.";
+    let paragraph = Block::Paragraph(vec![Inline::Text(prose.to_string())]);
+    let block = Block::Code {
+        language: None,
+        text: code.to_string(),
+    };
+    let model = DocumentModel {
+        blocks: vec![paragraph.clone(), block, paragraph],
+        ..DocumentModel::default()
+    };
+    let pdf = write_pdf(&model).unwrap();
+
+    let md = converted(OsStr::new("codigo.pdf"), &pdf, Format::Md);
+
+    let md = String::from_utf8(md).unwrap();
+    assert!(md.contains(&format!("\n```\n{code}\n```\n")), "{md}");
 }

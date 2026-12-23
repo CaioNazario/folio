@@ -26,6 +26,13 @@ pub struct Glyph {
     pub end: f64,
     pub size: f64,
     pub face: FontFace,
+    /// The identity of the font program; `None` for a Type3 font.
+    pub font: Option<u128>,
+    /// How far the glyph moves the pen, in thousandths of the font size;
+    /// `None` when the font does not say.
+    pub advance: Option<f64>,
+    /// Whether the font is monospaced, known once the whole document is read.
+    pub mono: bool,
 }
 
 /// What one page draws: its glyphs and its images, in content order.
@@ -135,26 +142,38 @@ fn placed(glyph: &PositionedGlyph<'_>, transform: Affine, fonts: &Fonts<'_>) -> 
     let to_page = transform * glyph.transform();
     let origin = to_page * Point::ORIGIN;
     let [a, b, c, d, _, _] = to_page.as_coeffs();
+    let advance = advance(glyph);
+    // A glyph of unknown width still needs an end to tell words apart.
+    let pen = Point::new(advance.unwrap_or(500.0), 0.0);
+    let (face, font) = font_of(glyph, fonts);
     Some(Glyph {
         text,
         x: origin.x,
         y: origin.y,
-        end: (to_page * Point::new(advance(glyph), 0.0)).x,
+        end: (to_page * pen).x,
         size: (a * d - b * c).abs().sqrt() * 1000.0,
-        face: match &**glyph {
-            Drawn::Outline(outline) => fonts.face(outline),
-            Drawn::Type3(_) => FontFace::default(),
-        },
+        face,
+        font,
+        advance,
+        mono: false,
     })
 }
 
+/// The face of the font of `glyph` and the identity of its program.
+fn font_of(glyph: &Drawn<'_>, fonts: &Fonts<'_>) -> (FontFace, Option<u128>) {
+    match glyph {
+        Drawn::Outline(outline) => (fonts.face(outline), Some(outline.identifier().font_key())),
+        Drawn::Type3(_) => (FontFace::default(), None),
+    }
+}
+
 /// How far `glyph` moves the pen, in glyph space.
-fn advance(glyph: &Drawn<'_>) -> f64 {
+fn advance(glyph: &Drawn<'_>) -> Option<f64> {
     let width = match glyph {
         Drawn::Outline(outline) => outline.advance_width(),
         Drawn::Type3(type3) => type3.advance_width().map(|w| w * 1000.0),
     };
-    f64::from(width.unwrap_or(500.0))
+    width.map(f64::from)
 }
 
 fn text_of(unicode: BfString) -> String {

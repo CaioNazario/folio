@@ -58,6 +58,7 @@ pub fn plain_text(blocks: &[Block]) -> String {
             Block::Heading { content, .. } | Block::Paragraph(content) => {
                 words.push(inline_text(content))
             }
+            Block::Code { text, .. } => words.push(text.clone()),
             Block::List { items, .. } => words.extend(items.iter().map(|item| plain_text(item))),
             _ => {}
         }

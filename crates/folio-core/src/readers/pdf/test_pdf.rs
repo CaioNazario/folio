@@ -9,6 +9,8 @@ pub enum Font {
     Regular,
     Bold,
     Italic,
+    /// Courier, the monospaced standard font.
+    Mono,
 }
 
 impl Font {
@@ -17,6 +19,7 @@ impl Font {
             Font::Regular => "F1",
             Font::Bold => "F2",
             Font::Italic => "F3",
+            Font::Mono => "F4",
         }
     }
 }
@@ -55,6 +58,11 @@ impl Text {
             font: Font::Italic,
             ..self
         }
+    }
+
+    pub fn mono(mut self) -> Self {
+        self.font = Font::Mono;
+        self
     }
 
     pub fn size(self, size: f64) -> Self {
@@ -310,6 +318,20 @@ pub fn content(texts: &[Text]) -> Vec<u8> {
     stream
 }
 
+/// The dictionaries of the fonts of [`Font`], in the order of their names.
+fn standard_fonts() -> Vec<String> {
+    let names = [
+        "Helvetica",
+        "Helvetica-Bold",
+        "Helvetica-Oblique",
+        "Courier",
+    ];
+    let dict = |name| {
+        format!("<< /Type /Font /Subtype /Type1 /BaseFont /{name} /Encoding /WinAnsiEncoding >>")
+    };
+    names.map(dict).to_vec()
+}
+
 /// `text` in WinAnsi, escaped for a literal string.
 fn literal(text: &str) -> Vec<u8> {
     let (bytes, _, _) = encoding_rs::WINDOWS_1252.encode(text);
@@ -381,11 +403,7 @@ impl Writer {
 
     fn fonts(&mut self) -> usize {
         if self.font_dicts.is_empty() {
-            self.font_dicts = ["Helvetica", "Helvetica-Bold", "Helvetica-Oblique"]
-                .map(|name| {
-                    format!("<< /Type /Font /Subtype /Type1 /BaseFont /{name} /Encoding /WinAnsiEncoding >>")
-                })
-                .to_vec();
+            self.font_dicts = standard_fonts();
         }
         let dicts = std::mem::take(&mut self.font_dicts);
         let ids: Vec<String> = dicts

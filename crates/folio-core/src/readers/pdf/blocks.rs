@@ -1,5 +1,6 @@
 //! Lines grouped into the blocks of the document model.
 
+use super::code::{self, code_block, is_code};
 use super::fonts::Style;
 use super::glyphs::PageContent;
 use super::headings::{Headings, key};
@@ -7,6 +8,7 @@ use super::images::PageImage;
 use super::inlines::{Piece, inlines_of, push, unbold_whole};
 use super::lines::{Line, lines_of};
 use super::lists::{Item, Marker, Part, group, marker_of, strip_marker};
+use super::mono::mark_mono;
 use super::typography::typography_of;
 use crate::model::{Block, Typography};
 use std::iter::{self, Peekable};
@@ -21,6 +23,8 @@ const PARAGRAPH_GAP: f64 = 1.8;
 struct Group {
     lines: Vec<Line>,
     marker: Option<Marker>,
+    /// A code block: it has no marker and its first line is code.
+    code: bool,
 }
 
 impl Group {
@@ -31,7 +35,8 @@ impl Group {
 
 /// The blocks of the lines of each page, in order, with a page break
 /// between pages, and the typography of the document.
-pub fn blocks_of(pages: Vec<PageContent>) -> (Vec<Block>, Typography) {
+pub fn blocks_of(mut pages: Vec<PageContent>) -> (Vec<Block>, Typography) {
+    mark_mono(&mut pages);
     let (lines, images): (Vec<_>, Vec<_>) = pages
         .into_iter()
         .map(|page| (lines_of(page.glyphs), page.images))
@@ -85,16 +90,27 @@ fn groups_of(lines: Vec<Line>) -> Vec<Group> {
     for line in lines {
         let marker = marker_at_start(&line);
         match groups.last_mut() {
-            Some(group) if marker.is_none() && continues(&group.lines, &line) => {
-                group.lines.push(line);
-            }
-            _ => groups.push(Group {
-                lines: vec![line],
-                marker,
-            }),
+            Some(group) if marker.is_none() && takes(group, &line) => group.lines.push(line),
+            _ => groups.push(group_from(line, marker)),
         }
     }
     groups
+}
+
+fn group_from(line: Line, marker: Option<Marker>) -> Group {
+    Group {
+        code: marker.is_none() && is_code(&line),
+        lines: vec![line],
+        marker,
+    }
+}
+
+/// Whether `line` goes into `group`; code and prose never share one.
+fn takes(group: &Group, line: &Line) -> bool {
+    if group.code {
+        return code::continues(&group.lines, line);
+    }
+    !is_code(line) && continues(&group.lines, line)
 }
 
 fn marker_at_start(line: &Line) -> Option<Marker> {
@@ -110,8 +126,11 @@ fn continues(group: &[Line], line: &Line) -> bool {
     })
 }
 
-/// The heading, paragraph or list item of `group`.
+/// The code block, heading, paragraph or list item of `group`.
 fn part_of(group: Group, headings: &Headings) -> Part {
+    if group.code {
+        return Part::Block(code_block(&group.lines));
+    }
     let pieces = joined(&group.lines);
     if let Some(marker) = group.marker {
         let item = Block::Paragraph(inlines_of(strip_marker(pieces)));

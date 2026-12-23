@@ -3,6 +3,7 @@
 //! their position and font (spec 07, "Leitores").
 
 mod blocks;
+mod code;
 mod family;
 mod fonts;
 mod glyphs;
@@ -12,6 +13,7 @@ mod inlines;
 mod lines;
 mod lists;
 mod metadata;
+mod mono;
 mod open;
 #[cfg(test)]
 mod test_crypt;
