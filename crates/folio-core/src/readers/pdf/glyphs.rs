@@ -25,6 +25,10 @@ pub struct Glyph {
     pub y: f64,
     pub end: f64,
     pub size: f64,
+    /// The measure of horizontal gaps: the mean of the horizontal and
+    /// vertical scales. The horizontal one alone would not do, because
+    /// hayro stretches each letter of a font it substitutes.
+    pub em: f64,
     pub face: FontFace,
     /// The identity of the font program; `None` for a Type3 font.
     pub font: Option<u128>,
@@ -141,7 +145,6 @@ fn placed(glyph: &PositionedGlyph<'_>, transform: Affine, fonts: &Fonts<'_>) -> 
     // Glyph space has 1000 units per em.
     let to_page = transform * glyph.transform();
     let origin = to_page * Point::ORIGIN;
-    let [a, b, c, d, _, _] = to_page.as_coeffs();
     let advance = advance(glyph);
     // A glyph of unknown width still needs an end to tell words apart.
     let pen = Point::new(advance.unwrap_or(500.0), 0.0);
@@ -151,12 +154,27 @@ fn placed(glyph: &PositionedGlyph<'_>, transform: Affine, fonts: &Fonts<'_>) -> 
         x: origin.x,
         y: origin.y,
         end: (to_page * pen).x,
-        size: (a * d - b * c).abs().sqrt() * 1000.0,
+        size: height_of(to_page),
+        em: to_page.determinant().abs().sqrt() * 1000.0,
         face,
         font,
         advance,
         mono: false,
     })
+}
+
+/// The font size on the page: the height of the em above the baseline,
+/// whatever the horizontal scaling or the slant.
+fn height_of(to_page: Affine) -> f64 {
+    let [a, b, c, d, _, _] = to_page.as_coeffs();
+    let baseline = a.hypot(b);
+    if baseline == 0.0 {
+        return 0.0;
+    }
+    let height = (a * d - b * c).abs() / baseline * 1000.0;
+    // To thousandths of a point: the division can land one float step
+    // below the size and tip it over a rounding edge of the size keys.
+    (height * 1000.0).round() / 1000.0
 }
 
 /// The face of the font of `glyph` and the identity of its program.
@@ -180,5 +198,80 @@ fn text_of(unicode: BfString) -> String {
     match unicode {
         BfString::Char(c) => c.to_string(),
         BfString::String(s) => s,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::height_of;
+    use crate::model::{Block, Inline};
+    use crate::readers::pdf::headings::key;
+    use crate::readers::pdf::read_pdf;
+    use crate::readers::pdf::test_pdf::{Text, pdf, text};
+    use hayro_interpret::kurbo::Affine;
+
+    fn blocks(page: Vec<Text>) -> Vec<Block> {
+        read_pdf(&pdf(&[page]), None).unwrap().blocks
+    }
+
+    fn para(text: &str) -> Block {
+        Block::Paragraph(vec![Inline::Text(text.to_string())])
+    }
+
+    #[test]
+    fn read_pdf_keeps_paragraph_of_horizontally_scaled_text_together() {
+        let page = vec![
+            text("Aos dez dias", 72.0, 700.0).scaled(157.0),
+            text("do mês de março.", 72.0, 686.0).scaled(81.0),
+        ];
+
+        assert_eq!(blocks(page), [para("Aos dez dias do mês de março.")]);
+    }
+
+    #[test]
+    fn read_pdf_sizes_slanted_text_as_upright() {
+        let page = vec![
+            text("Aos dez dias", 72.0, 700.0),
+            text("do mês de março.", 72.0, 686.0).slanted(0.333),
+        ];
+
+        assert_eq!(blocks(page), [para("Aos dez dias do mês de março.")]);
+    }
+
+    #[test]
+    fn read_pdf_keeps_words_of_condensed_text_apart() {
+        // Each word placed 1.5 pt after the end of the one before.
+        let page = vec![
+            text("Aos", 72.0, 700.0).scaled(50.0),
+            text("dez", 83.838, 700.0).scaled(50.0),
+            text("dias", 95.01, 700.0).scaled(50.0),
+        ];
+
+        assert_eq!(blocks(page), [para("Aos dez dias")]);
+    }
+
+    #[test]
+    fn read_pdf_keeps_letters_of_expanded_text_together() {
+        // Each letter placed 1.88 pt after the end of the one before.
+        let page = vec![
+            text("A", 72.0, 700.0).scaled(157.0),
+            text("t", 86.446, 700.0).scaled(157.0),
+            text("a", 93.564, 700.0).scaled(157.0),
+        ];
+
+        assert_eq!(blocks(page), [para("Ata")]);
+    }
+
+    #[test]
+    fn height_of_text_does_not_depend_on_its_horizontal_scale() {
+        // Quarter points from 6 to 30, under `Tz` and per-letter stretching.
+        for size in (24..=120).map(|quarters| f64::from(quarters) / 4.0) {
+            for scale in (60..=160).map(|percent| f64::from(percent) / 100.0) {
+                let em = size / 1000.0;
+                let to_page = Affine::new([em * scale, 0.0, 0.0, em, 0.0, 0.0]);
+
+                assert_eq!(key(height_of(to_page)), key(size), "{size} pt at {scale}");
+            }
+        }
     }
 }

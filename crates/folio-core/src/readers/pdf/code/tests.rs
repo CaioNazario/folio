@@ -147,6 +147,7 @@ fn drawn(text: &str, x: f64, y: f64) -> Vec<Glyph> {
             y,
             end: x + 6.0,
             size: 10.0,
+            em: 10.0,
             face: FontFace::default(),
             font: Some(1),
             advance: Some(600.0),

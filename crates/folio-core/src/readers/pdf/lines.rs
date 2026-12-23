@@ -3,7 +3,7 @@
 use super::glyphs::Glyph;
 use super::inlines::{Piece, push};
 
-/// A gap wider than this share of the font size separates two words.
+/// A gap wider than this share of the em separates two words.
 const WORD_GAP: f64 = 0.15;
 /// A baseline that moves more than this share of the font size starts a
 /// new line.
@@ -72,5 +72,5 @@ fn is_new_line(previous: Option<&Glyph>, glyph: &Glyph) -> bool {
 }
 
 fn is_word_gap(previous: &Glyph, glyph: &Glyph) -> bool {
-    glyph.x - previous.end > previous.size * WORD_GAP && !glyph.text.starts_with(' ')
+    glyph.x - previous.end > previous.em * WORD_GAP && !glyph.text.starts_with(' ')
 }

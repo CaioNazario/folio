@@ -114,9 +114,9 @@ fn distances(line: &Line) -> impl Iterator<Item = f64> {
 }
 
 /// The distance from `glyph` to the next one from which there is a gap
-/// between them: half a column too many, or the font size without widths.
+/// between them: half a column too many, or one em without widths.
 fn widest_step(glyph: &Glyph) -> f64 {
-    declared(glyph.advance).map_or(glyph.size, |_| page_width(glyph) * 1.5)
+    declared(glyph.advance).map_or(glyph.em, |_| page_width(glyph) * 1.5)
 }
 
 /// The width on the page of a character of `line`, from its first monospaced

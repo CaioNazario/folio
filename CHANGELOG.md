@@ -18,6 +18,7 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 - Markdown files made by a conversion now fence every code block; a block without a language used to be indented instead.
 - A conversion that crashes is now reported as failed, and the conversions waiting behind it go on; the queue used to stop until the app was restarted.
 - Images and fonts of a document are released from memory also when writing its PDF crashes.
+- PDF conversions no longer split a paragraph or a code block, or take a line for a heading, because its letters are condensed, expanded or in a font the file does not embed.
 
 ## [0.7.0] - 2026-12-21
 

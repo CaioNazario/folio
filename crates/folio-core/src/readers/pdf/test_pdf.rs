@@ -32,6 +32,10 @@ pub struct Text {
     pub x: f64,
     pub y: f64,
     pub text: String,
+    /// The horizontal scaling (`Tz`), in percent.
+    pub scale: f64,
+    /// How far right `Tm` leans each point of height, as synthetic italic.
+    pub slant: f64,
 }
 
 /// Regular 12 pt text at (`x`, `y`).
@@ -42,6 +46,8 @@ pub fn text(text: &str, x: f64, y: f64) -> Text {
         x,
         y,
         text: text.to_string(),
+        scale: 100.0,
+        slant: 0.0,
     }
 }
 
@@ -67,6 +73,14 @@ impl Text {
 
     pub fn size(self, size: f64) -> Self {
         Self { size, ..self }
+    }
+
+    pub fn scaled(self, scale: f64) -> Self {
+        Self { scale, ..self }
+    }
+
+    pub fn slanted(self, slant: f64) -> Self {
+        Self { slant, ..self }
     }
 }
 
@@ -304,9 +318,11 @@ pub fn content(texts: &[Text]) -> Vec<u8> {
     for t in texts {
         stream.extend(
             format!(
-                "BT /{} {} Tf {} {} Td (",
+                "BT /{} {} Tf {} Tz 1 0 {} 1 {} {} Tm (",
                 t.font.resource(),
                 t.size,
+                t.scale,
+                t.slant,
                 t.x,
                 t.y
             )

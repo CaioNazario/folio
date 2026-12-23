@@ -122,6 +122,7 @@ mod tests {
             y: 0.0,
             end: 0.0,
             size: 10.0,
+            em: 10.0,
             face: FontFace::default(),
             font: Some(1),
             advance: Some(advance),
