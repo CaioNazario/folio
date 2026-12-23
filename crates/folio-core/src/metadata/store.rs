@@ -2,6 +2,7 @@
 //! while the file keeps the size and mtime it had when extracted.
 
 use rusqlite::{Connection, OptionalExtension, Row, params};
+use serde_json::{Map, Value};
 use uuid::Uuid;
 
 use crate::documents::file_facts::FileFacts;
@@ -27,7 +28,7 @@ fn metadata_row(row: &Row<'_>) -> rusqlite::Result<Metadata> {
         created_at: row.get(4)?,
         modified_at: row.get(5)?,
         pages: row.get(6)?,
-        extra: from_json(row.get(7)?),
+        ..with_estimate(from_json(row.get(7)?))
     })
 }
 
@@ -49,7 +50,7 @@ pub fn save(
             metadata.created_at,
             metadata.modified_at,
             metadata.pages,
-            to_json(&metadata.extra),
+            to_json(&stored_extra(metadata)),
             facts.size as i64,
             facts.modified_at,
         ],
@@ -60,6 +61,27 @@ pub fn save(
 const SAVE: &str = "INSERT OR REPLACE INTO document_metadata (document_id, title, author,
      subject, keywords, doc_created_at, doc_modified_at, pages, extra, extracted_size,
      extracted_modified_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)";
+
+/// The key under which `extra` keeps [`Metadata::pages_estimated`] in the
+/// cache, so it needs no column of its own.
+const PAGES_ESTIMATED: &str = "folio:pagesEstimated";
+
+fn with_estimate(mut extra: Map<String, Value>) -> Metadata {
+    let pages_estimated = extra.remove(PAGES_ESTIMATED).and_then(|v| v.as_bool());
+    Metadata {
+        extra,
+        pages_estimated,
+        ..Metadata::default()
+    }
+}
+
+fn stored_extra(metadata: &Metadata) -> Map<String, Value> {
+    let mut extra = metadata.extra.clone();
+    if let Some(estimated) = metadata.pages_estimated {
+        extra.insert(PAGES_ESTIMATED.to_string(), estimated.into());
+    }
+    extra
+}
 
 /// Serializing strings and JSON values cannot fail.
 fn to_json(value: &impl serde::Serialize) -> String {

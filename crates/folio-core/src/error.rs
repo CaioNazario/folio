@@ -125,6 +125,8 @@ pub enum Error {
     MoveIntoItself,
     #[error("invalid name: {0}")]
     InvalidName(#[from] crate::workspace::InvalidName),
+    #[error("invalid font name")]
+    InvalidFontName,
     #[error("invalid workspace path: {0}")]
     InvalidPath(#[from] crate::paths::InvalidRelativePath),
     #[error("database was opened by a newer Folio: {0}")]

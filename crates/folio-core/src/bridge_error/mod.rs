@@ -121,6 +121,7 @@ pub enum BridgeError {
     InvalidName {
         reason: InvalidName,
     },
+    InvalidFontName,
     InvalidPath {
         reason: InvalidRelativePath,
     },

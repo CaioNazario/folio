@@ -257,6 +257,14 @@
   --shadow-2: 0 14px 34px rgba(76, 79, 105, 0.16);
 }
 
+/* Not inline: the font preferences put a family in front of these, on the root
+   element, and the utilities and the EPUB's shadow root follow. */
+@theme static {
+  --font-sans: var(--font-interface, 'Cantarell'), 'Cantarell', 'Adwaita Sans', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --font-serif: var(--font-reading, 'Literata Variable'), 'Literata Variable', Georgia, serif;
+}
+
 /*
  * Tokens expostos ao Tailwind. A paleta padrão do Tailwind é desligada
  * (--color-*: initial): toda cor de classe vem de um token do Folio.
@@ -376,9 +384,6 @@
   --text-heading: 16px;
   --text-display: 28px;
 
-  --font-sans: 'Cantarell', 'Adwaita Sans', system-ui, sans-serif;
-  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
-  --font-serif: 'Literata Variable', Georgia, serif;
 
   --radius-7: 7px;
   --radius-8: 8px;

@@ -12,7 +12,10 @@ fn page_count_comes_from_document_statistic() {
 fn odt_without_meta_xml_has_only_pages() {
     assert_eq!(
         read_odt_metadata(&odt("<text:p>a</text:p>")).unwrap(),
-        pages(1)
+        Metadata {
+            pages_estimated: Some(true),
+            ..pages(1)
+        }
     );
 }
 

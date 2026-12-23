@@ -4,7 +4,8 @@ import type { EpubReading } from '@/lib/bindings/EpubReading'
 import type { Preferences } from '@/lib/bindings/Preferences'
 import { applyLanguagePreference } from '@/lib/i18n'
 import { errorMessage, isBridgeError } from '@/lib/i18n/errors'
-import { saveEpubReading, saveLanguage, saveTheme } from './api'
+import { saveEpubReading, saveInterfaceFont, saveLanguage, saveReadingFont, saveTheme } from './api'
+import { applyFont, type FontRole } from './fonts'
 import type { PreferencesContextValue } from './preferences-context'
 import { applyTheme, resolveTheme } from './theme'
 import { useSystemDark } from './useSystemDark'
@@ -12,6 +13,13 @@ import { useSystemDark } from './useSystemDark'
 function useReport() {
   const { show } = useToast()
   return (error: unknown) => (isBridgeError(error) ? show(errorMessage(error), { tone: 'error' }) : console.error(error))
+}
+
+// Applied before the render, so a reader lays its pages out with the new family.
+function chooseFont(role: FontRole, name: string | null): [Partial<Preferences>, Promise<void>] {
+  applyFont(role, name)
+  if (role === 'interface') return [{ interface_font: name }, saveInterfaceFont(name)]
+  return [{ reading_font: name }, saveReadingFont(name)]
 }
 
 // Applies a change at once and saves it; a failed save shows the backend
@@ -32,5 +40,6 @@ export function usePreferencesState(initial: Preferences): PreferencesContextVal
     change({ language }, saveLanguage(language))
   }
   const setEpubReading = (reading: EpubReading) => change({ epub_reading: reading }, saveEpubReading(reading))
-  return { ...preferences, setTheme, setLanguage, setEpubReading }
+  const setFont = (role: FontRole, name: string | null) => change(...chooseFont(role, name))
+  return { ...preferences, setTheme, setLanguage, setEpubReading, setFont }
 }

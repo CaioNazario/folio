@@ -96,6 +96,7 @@ fn kind_only(error: &Error) -> Option<BridgeError> {
         Error::MoveIntoItself => BridgeError::MoveIntoItself,
         Error::Unreadable => BridgeError::Unreadable,
         Error::OutsideWorkspace => BridgeError::OutsideWorkspace,
+        Error::InvalidFontName => BridgeError::InvalidFontName,
         Error::PathNotChosen(_) => BridgeError::PathNotChosen,
         _ => return None,
     };

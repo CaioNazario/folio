@@ -88,13 +88,13 @@ impl EpubReading {
 }
 
 impl Default for EpubReading {
-    /// The book's own style, paginated, at 100%.
+    /// The Folio's reading font, paginated, at 100%.
     fn default() -> Self {
         Self {
             flow: Flow::Paginated,
-            style: ReadingStyle::Book,
+            style: ReadingStyle::Custom,
             font_size: 100,
-            font_family: FontFamily::Book,
+            font_family: FontFamily::Serif,
             line_height: LineHeight::Normal,
             text_width: TextWidth::Medium,
         }
@@ -118,9 +118,9 @@ mod tests {
 
     const DEFAULT: EpubReading = EpubReading {
         flow: Flow::Paginated,
-        style: ReadingStyle::Book,
+        style: ReadingStyle::Custom,
         font_size: 100,
-        font_family: FontFamily::Book,
+        font_family: FontFamily::Serif,
         line_height: LineHeight::Normal,
         text_width: TextWidth::Medium,
     };

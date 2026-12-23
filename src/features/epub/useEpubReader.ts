@@ -58,6 +58,7 @@ export function useEpubReader(options: ReaderOptions) {
     fixed: page !== null,
     ...shadow,
     geometry,
+    typeface: settings.typeface,
     scroller: elements.stage,
     want: session.want,
     report: (fraction) => reading.onPosition({ kind: 'Chapter', chapter: shadow.mounted?.chapter ?? session.chapter, fraction }),

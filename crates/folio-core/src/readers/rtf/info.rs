@@ -102,6 +102,7 @@ impl Info {
             }
         }
         Metadata {
+            pages_estimated: None,
             title,
             author,
             subject,

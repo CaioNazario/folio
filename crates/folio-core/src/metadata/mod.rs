@@ -61,7 +61,7 @@ impl Workspace {
         let full = doc.path.resolve(self.root());
         let facts = FileFacts::read(&full)?;
         let cached = store::load(&self.conn(), doc.id, &facts).map_err(|e| self.db_error(e))?;
-        if let Some(cached) = cached {
+        if let Some(cached) = cached.filter(|cached| !lacks_estimate(doc.format, cached)) {
             return Ok(cached);
         }
         let metadata = read_metadata(&full, doc.format, doc.id, MAX_DOCUMENT_BYTES)?;
@@ -75,6 +75,13 @@ impl Workspace {
 /// stale empty entry hides what it extracts.
 fn has_extractor(format: Format) -> bool {
     !matches!(format, Format::Txt)
+}
+
+/// An entry cached before DOCX and ODT told estimated pages apart.
+fn lacks_estimate(format: Format, cached: &Metadata) -> bool {
+    matches!(format, Format::Docx | Format::Odt)
+        && cached.pages.is_some()
+        && cached.pages_estimated.is_none()
 }
 
 /// The metadata of the file at `path`, read whole only up to `limit` bytes:

@@ -156,6 +156,17 @@ export const pt = {
     trashed: '{{name}} foi para a lixeira',
   },
   preferences: {
+    fonts: {
+      label: 'Fontes',
+      interface: 'Interface',
+      reading: 'Leitura',
+      defaultFont: 'Padrão ({{name}})',
+      search: 'Buscar fonte',
+      back: 'Voltar',
+      loading: 'Carregando fontes…',
+      empty: 'Nenhuma fonte encontrada',
+      sample: 'O rato roeu a roupa do rei de Roma. 0123456789',
+    },
     theme: {
       light: 'Tema claro',
       dark: 'Tema escuro',
@@ -382,8 +393,8 @@ export const pt = {
       more: 'Mais',
       font: 'Fonte',
       fontBook: 'Do livro',
-      serif: 'Serifada',
-      sans: 'Sem serifa',
+      serif: 'Leitura',
+      sans: 'Interface',
       spacing: 'Espaçamento',
       compact: 'Compacto',
       normal: 'Normal',
@@ -455,6 +466,7 @@ export const pt = {
     InvalidPosition: 'A posição de leitura não corresponde a este documento',
     DocumentChanged: 'O arquivo mudou enquanto estava aberto.',
     MoveIntoItself: 'Não é possível mover uma pasta para dentro dela mesma',
+    InvalidFontName: 'Este nome de fonte não pode ser usado',
     InvalidName: {
       Empty: 'O nome não pode ficar vazio',
       ContainsSlash: 'O nome não pode conter /',

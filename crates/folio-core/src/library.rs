@@ -117,6 +117,8 @@ fn language_of(metadata: &Metadata) -> Option<String> {
 fn progress_of(position: ReadingPosition, metadata: &Metadata) -> Option<f64> {
     match position {
         ReadingPosition::Scroll { fraction } => Some(fraction),
+        // Pages counted by the Folio are not the ones the reader pages by.
+        ReadingPosition::Page { .. } if metadata.pages_estimated == Some(true) => None,
         ReadingPosition::Page { page } => ratio(f64::from(page), metadata.pages?),
         ReadingPosition::Chapter { chapter, fraction } => {
             let total = metadata.extra.get("chapters")?.as_u64()?;

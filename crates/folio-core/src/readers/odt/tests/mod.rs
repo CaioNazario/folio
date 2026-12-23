@@ -103,6 +103,7 @@ fn is_read_failed(result: Result<impl std::fmt::Debug, ReadError>) -> bool {
 fn pages(pages: u32) -> Metadata {
     Metadata {
         pages: Some(pages),
+        pages_estimated: Some(false),
         ..Metadata::default()
     }
 }

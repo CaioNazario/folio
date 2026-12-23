@@ -27,6 +27,8 @@ type ViewOptions = {
   mounted: Mounted | null
   geometry: Geometry
   layout: number
+  /** The chosen font families: another one breaks the pages elsewhere. */
+  typeface: string
   scroller: HTMLElement | null
   want: Want
   report: (fraction: number) => void
@@ -102,7 +104,7 @@ function scrolledMove(scroller: HTMLElement | null, move: PageMove): Edge | null
 export function useChapterView(options: ViewOptions): ChapterView {
   const [view, setView] = useState({ page: 0, pages: 1 })
   const apply = useApply(options, useCallback((next: typeof view) => setView((now) => (now.page === next.page && now.pages === next.pages ? now : next)), []))
-  useLayoutEffect(apply, [apply, options.mounted, options.geometry, options.layout, options.paginated, options.fixed])
+  useLayoutEffect(apply, [apply, options.mounted, options.geometry, options.layout, options.paginated, options.fixed, options.typeface])
   const move = (value: PageTarget): Edge | null => {
     // Only a paginated chapter has numbered pages.
     if (typeof value !== 'number' && options.fixed) return fixedMove(value)

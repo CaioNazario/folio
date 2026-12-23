@@ -155,6 +155,17 @@ export const en = {
     trashed: '{{name}} moved to the trash',
   },
   preferences: {
+    fonts: {
+      label: 'Fonts',
+      interface: 'Interface',
+      reading: 'Reading',
+      defaultFont: 'Default ({{name}})',
+      search: 'Search fonts',
+      back: 'Back',
+      loading: 'Loading fonts…',
+      empty: 'No fonts found',
+      sample: 'The quick brown fox jumps over the lazy dog. 0123456789',
+    },
     theme: {
       light: 'Light theme',
       dark: 'Dark theme',
@@ -381,8 +392,8 @@ export const en = {
       more: 'More',
       font: 'Font',
       fontBook: "Book's own",
-      serif: 'Serif',
-      sans: 'Sans serif',
+      serif: 'Reading',
+      sans: 'Interface',
       spacing: 'Spacing',
       compact: 'Compact',
       normal: 'Normal',
@@ -454,6 +465,7 @@ export const en = {
     InvalidPosition: 'The reading position does not match this document',
     DocumentChanged: 'The file changed while it was open.',
     MoveIntoItself: 'A folder cannot be moved into itself',
+    InvalidFontName: 'This font name cannot be used',
     InvalidName: {
       Empty: 'The name cannot be empty',
       ContainsSlash: 'The name cannot contain /',

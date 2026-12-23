@@ -23,6 +23,7 @@ pub fn read_pdf_metadata(bytes: &[u8]) -> Result<Metadata, ReadError> {
 pub fn metadata_of(pdf: &Pdf) -> Metadata {
     let info = pdf.metadata();
     Metadata {
+        pages_estimated: None,
         title: text(&info.title),
         author: text(&info.author),
         subject: text(&info.subject),

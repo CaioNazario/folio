@@ -8,6 +8,14 @@ import type { Theme } from "./Theme";
  */
 export type Preferences = { language: Language, theme: Theme, 
 /**
+ * Font family of the interface; `None` is the Folio's own.
+ */
+interface_font: string | null, 
+/**
+ * Font family for reading; `None` is the Folio's own.
+ */
+reading_font: string | null, 
+/**
  * How EPUB books are read (spec 14).
  */
 epub_reading: EpubReading, };

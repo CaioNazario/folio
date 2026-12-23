@@ -24,12 +24,10 @@ pub fn metadata_of(package: &mut Package, document: &Element) -> Result<Metadata
     let core = package.optional_xml("docProps/core.xml")?;
     let app = package.optional_xml("docProps/app.xml")?;
     let metadata = core.as_ref().map(core_metadata).unwrap_or_default();
-    let pages = app
-        .as_ref()
-        .and_then(saved_pages)
-        .unwrap_or_else(|| pages_of(document));
+    let saved = app.as_ref().and_then(saved_pages);
     Ok(Metadata {
-        pages: Some(pages),
+        pages: Some(saved.unwrap_or_else(|| pages_of(document))),
+        pages_estimated: Some(saved.is_none()),
         ..metadata
     })
 }
@@ -217,6 +215,7 @@ mod tests {
 
         let expected = Metadata {
             pages: Some(1),
+            pages_estimated: Some(true),
             ..Metadata::default()
         };
         assert_eq!(metadata, expected);

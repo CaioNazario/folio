@@ -139,6 +139,7 @@ fn page_with_resources(
 pub fn read_odt_metadata(bytes: &[u8]) -> Result<Metadata, ReadError> {
     let mut package = Package::open(bytes)?;
     let mut metadata = metadata_of(&mut package)?;
+    metadata.pages_estimated = Some(metadata.pages.is_none());
     if metadata.pages.is_none() {
         // A body that cannot be read costs the estimate, not the properties.
         metadata.pages = Some(estimated_pages(&mut package).unwrap_or(1));

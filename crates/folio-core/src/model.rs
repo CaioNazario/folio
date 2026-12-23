@@ -52,6 +52,12 @@ pub struct Metadata {
     pub pages: Option<u32>,
     /// What is specific to the format.
     pub extra: Map<String, Value>,
+    /// DOCX and ODT: whether `pages` was counted by the Folio instead of
+    /// saved in the file. `None` in formats that never estimate, and in
+    /// entries cached before the distinction existed.
+    #[serde(skip)]
+    #[ts(skip)]
+    pub pages_estimated: Option<bool>,
 }
 
 /// A block-level element.

@@ -1,11 +1,12 @@
 //! The app's preferences kept in the global database (spec 02):
-//! interface language, theme and the reading of EPUB.
+//! interface language, theme, fonts and the reading of EPUB.
 
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 use ts_rs::TS;
 
+use crate::Error;
 use crate::Result;
 use crate::db::GlobalDb;
 use crate::epub::EpubReading;
@@ -37,17 +38,23 @@ impl Default for Preferences {
         Self {
             language: Language::System,
             theme: Theme::Dark,
+            interface_font: None,
+            reading_font: None,
             epub_reading: EpubReading::default(),
         }
     }
 }
 
 /// Every preference the UI reads at startup.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, TS)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[ts(export)]
 pub struct Preferences {
     pub language: Language,
     pub theme: Theme,
+    /// Font family of the interface; `None` is the Folio's own.
+    pub interface_font: Option<String>,
+    /// Font family for reading; `None` is the Folio's own.
+    pub reading_font: Option<String>,
     /// How EPUB books are read (spec 14).
     pub epub_reading: EpubReading,
 }
@@ -59,6 +66,8 @@ impl GlobalDb {
         Ok(Preferences {
             language: self.stored(LANGUAGE)?.unwrap_or(defaults.language),
             theme: self.stored(THEME)?.unwrap_or(defaults.theme),
+            interface_font: self.font(INTERFACE_FONT)?,
+            reading_font: self.font(READING_FONT)?,
             epub_reading: self.epub_reading()?,
         })
     }
@@ -73,6 +82,27 @@ impl GlobalDb {
         self.set_preference(THEME, &json!(theme))
     }
 
+    /// Stores the font family of the interface; `None` is the Folio's own.
+    pub fn set_interface_font(&self, font: Option<&str>) -> Result<()> {
+        self.set_font(INTERFACE_FONT, font)
+    }
+
+    /// Stores the font family for reading; `None` is the Folio's own.
+    pub fn set_reading_font(&self, font: Option<&str>) -> Result<()> {
+        self.set_font(READING_FONT, font)
+    }
+
+    fn set_font(&self, key: &str, font: Option<&str>) -> Result<()> {
+        let font = font.map(validate_font).transpose()?;
+        self.set_preference(key, &json!(font))
+    }
+
+    /// The stored family, checked again: it ends up in CSS.
+    fn font(&self, key: &str) -> Result<Option<String>> {
+        let stored: Option<String> = self.stored(key)?;
+        Ok(stored.and_then(|name| validate_font(&name).ok()))
+    }
+
     /// The preference `key`, when it is stored and readable.
     fn stored<T: DeserializeOwned>(&self, key: &str) -> Result<Option<T>> {
         let value = self.preference(key)?;
@@ -82,6 +112,22 @@ impl GlobalDb {
 
 const LANGUAGE: &str = "language";
 const THEME: &str = "theme";
+const INTERFACE_FONT: &str = "interfaceFont";
+const READING_FONT: &str = "readingFont";
+
+const MAX_FONT_NAME: usize = 100;
+
+/// A font family name, trimmed. It is written into CSS between quotes, so
+/// nothing that could end them or the declaration gets through.
+pub(crate) fn validate_font(typed: &str) -> Result<String> {
+    let name = typed.trim();
+    let forbidden = |c: char| c.is_control() || "\"'\\{};".contains(c);
+    let too_long = name.chars().count() > MAX_FONT_NAME;
+    if name.is_empty() || too_long || name.contains(forbidden) {
+        return Err(Error::InvalidFontName);
+    }
+    Ok(name.to_string())
+}
 
 #[cfg(test)]
 mod tests {
@@ -109,6 +155,8 @@ mod tests {
             Preferences {
                 language: Language::System,
                 theme: Theme::Dark,
+                interface_font: None,
+                reading_font: None,
                 epub_reading: EpubReading::default(),
             }
         );

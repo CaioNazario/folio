@@ -103,6 +103,7 @@ fn docx_fixture_metadata_comes_from_core_properties() {
     extra.insert("comments".to_string(), "Notas do semestre".into());
     extra.insert("revision".to_string(), "3".into());
     let expected = Metadata {
+        pages_estimated: Some(true),
         title: Some("Relatório de leitura".to_string()),
         author: Some("Ana Souza".to_string()),
         subject: Some("Leitura".to_string()),

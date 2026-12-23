@@ -174,7 +174,7 @@ test('reading_options_switch_flow_and_keep_the_position', async () => {
 })
 
 test('custom_reading_controls_appear_only_with_personalize_and_save_through_set_epub_reading', async () => {
-  const { calls, user } = await openBook({ book: reflowable() })
+  const { calls, user } = await openBook({ book: reflowable(), reading: { style: 'book', font_family: 'book' } })
   await toolbar('Capítulo 1 de 3 · página 1 de 3 · 100%')
 
   await openOptions(user)

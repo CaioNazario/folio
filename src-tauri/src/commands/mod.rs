@@ -8,6 +8,9 @@ macro_rules! command_list {
     () => {
         tauri::generate_handler![
             $crate::commands::preferences::get_preferences,
+            $crate::commands::preferences::set_interface_font,
+            $crate::commands::preferences::set_reading_font,
+            $crate::commands::preferences::list_fonts,
             $crate::commands::preferences::set_language,
             $crate::commands::preferences::set_theme,
             $crate::commands::workspace::get_default_workspace_dir,
