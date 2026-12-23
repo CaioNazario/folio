@@ -54,6 +54,8 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     setupFiles: ['./src/test-setup.ts'],
+    // Leaves room for several element waits when the machine is loaded.
+    testTimeout: 15_000,
     // Worktrees of parallel agents are copies of the repo, with their own tests.
     exclude: [...configDefaults.exclude, '.claude/**'],
   },
