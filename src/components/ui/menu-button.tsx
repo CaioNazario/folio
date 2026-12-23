@@ -17,7 +17,7 @@ export function MenuButton({ always = false }: { always?: boolean }) {
       title={t('shell.openMenu')}
       aria-expanded={drawer.open}
       onClick={drawer.show}
-      className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-12 text-tx-1 hover:bg-hover-3 active:bg-hover-3 [&_svg]:size-5"
+      className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-9 text-tx-1 hover:bg-hover-3 active:bg-hover-3 [&_svg]:size-5"
     >
       <Menu aria-hidden="true" />
     </button>

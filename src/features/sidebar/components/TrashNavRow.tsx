@@ -13,7 +13,7 @@ export function TrashNavRow({ trash, onOpen }: TrashNavRowProps) {
   const { t } = useTranslation()
   const format = useFormat()
   const shown = trash.count !== null && trash.count > 0
-  const count = shown ? <span className="font-mono text-caption text-tx-1">{format.number(trash.count ?? 0)}</span> : null
+  const count = shown ? <span className="tabular-nums text-caption text-tx-1">{format.number(trash.count ?? 0)}</span> : null
   return (
     <NavRow label={t('sidebar.trash')} onClick={onOpen} current={trash.active} trailing={count} className={trash.active ? 'mt-1 bg-surf-4' : 'mt-1'}>
       <Trash2 size={13} className="shrink-0 text-tx-5" />

@@ -7,7 +7,7 @@ import { FolderBrowser } from './FolderBrowser'
 
 type ConvertPickerDialogProps = { picker: ConvertPicker; onConvert: (format: Format) => void }
 
-const OPTION = 'w-full cursor-pointer rounded-12 px-[9px] py-[7px] text-left text-ui text-tx-1 hover:bg-hover-3'
+const OPTION = 'w-full cursor-pointer rounded-10 px-[9px] py-[7px] text-left text-ui text-tx-1 hover:bg-hover-3'
 
 // "Converter arquivo" (Design/specs/04-home.md): the document, found folder
 // by folder, then the formats it converts to, as in the Reader's menu.

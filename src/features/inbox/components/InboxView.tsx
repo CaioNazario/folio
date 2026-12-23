@@ -21,7 +21,7 @@ export function InboxView({ inbox, actions, now }: InboxViewProps) {
             </button>
           )}
         </div>
-        {inbox.dir && <p className="mt-1.5 mb-0 truncate font-mono text-meta text-tx-7">{inbox.dir}</p>}
+        {inbox.dir && <p className="mt-1.5 mb-0 truncate tabular-nums text-meta text-tx-7">{inbox.dir}</p>}
         <InboxBody listing={inbox.listing} actions={actions} now={now} onChooseDir={inbox.changeDir} />
       </Page>
     </div>

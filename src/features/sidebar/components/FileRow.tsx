@@ -20,7 +20,7 @@ export function FileRow({ document, selected, pinned, onOpen, onTogglePin }: Fil
       <span
         aria-hidden="true"
         className={cn(
-          'absolute inset-[0_0_0_-8px] rounded-12',
+          'absolute inset-[0_0_0_-8px] rounded-8',
           selected ? 'border-l-2 border-nav-accent bg-surf-4' : 'group-hover:bg-hover group-active:bg-hover',
         )}
       />
@@ -29,7 +29,7 @@ export function FileRow({ document, selected, pinned, onOpen, onTogglePin }: Fil
         aria-label={document.name}
         aria-current={selected ? 'page' : undefined}
         onClick={onOpen}
-        className="absolute inset-[0_0_0_-8px] cursor-pointer rounded-12 outline-none focus-visible:bg-hover"
+        className="absolute inset-[0_0_0_-8px] cursor-pointer rounded-8 outline-none focus-visible:bg-hover"
       />
       <span className="pointer-events-none relative flex min-w-0 flex-1">
         <RowName>{document.name}</RowName>

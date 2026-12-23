@@ -8,15 +8,15 @@ import type { useFormat } from '@/lib/i18n/useFormat'
 // The rows of the Properties dialog (Design/specs/05-document-view.md, 5.6).
 // A row without a value is left out.
 
-export type PropertyRow = { label: string; value: string; mono: boolean }
+export type PropertyRow = { label: string; value: string }
 
 type Formatter = ReturnType<typeof useFormat>
 
 const KNOWN_EXTRA = ['creator', 'producer', 'version', 'comments', 'revision', 'camera', 'columns', 'separator', 'encoding', 'header', 'rows', 'sheets', 'publisher', 'language', 'description', 'chapters', 'layout'] as const
 type KnownExtra = (typeof KNOWN_EXTRA)[number]
 
-function row(label: string, value: string | null, mono = false): PropertyRow | null {
-  return value ? { label, value, mono } : null
+function row(label: string, value: string | null): PropertyRow | null {
+  return value ? { label, value } : null
 }
 
 function present(rows: (PropertyRow | null)[]): PropertyRow[] {
@@ -42,9 +42,9 @@ export function fileRows({ document, location }: DocumentProperties, t: TFunctio
     row(t('document.propertiesDialog.name'), document.name),
     row(t('document.propertiesDialog.location'), location.length > 0 ? location.join(' / ') : t('document.propertiesDialog.root')),
     row(t('document.propertiesDialog.format'), t(`document.formats.${document.format}`)),
-    row(t('document.propertiesDialog.size'), format.size(document.size), true),
-    row(t('document.propertiesDialog.created'), fullDate(format, document.createdAt), true),
-    row(t('document.propertiesDialog.modified'), fullDate(format, document.modifiedAt), true),
+    row(t('document.propertiesDialog.size'), format.size(document.size)),
+    row(t('document.propertiesDialog.created'), fullDate(format, document.createdAt)),
+    row(t('document.propertiesDialog.modified'), fullDate(format, document.modifiedAt)),
   ])
 }
 
@@ -56,10 +56,10 @@ export function metadataRows(metadata: Metadata, t: TFunction, format: Formatter
     row(t('document.propertiesDialog.author'), metadata.author),
     row(t('document.propertiesDialog.subject'), metadata.subject),
     row(t('document.propertiesDialog.keywords'), metadata.keywords.join(', ')),
-    row(t('document.propertiesDialog.created'), fullDate(format, metadata.createdAt, photo), true),
-    row(t('document.propertiesDialog.modified'), fullDate(format, metadata.modifiedAt), true),
-    row(t('document.propertiesDialog.dimensions'), dimensions(metadata.extra, format), true),
-    row(t('document.propertiesDialog.pages'), pages, true),
+    row(t('document.propertiesDialog.created'), fullDate(format, metadata.createdAt, photo)),
+    row(t('document.propertiesDialog.modified'), fullDate(format, metadata.modifiedAt)),
+    row(t('document.propertiesDialog.dimensions'), dimensions(metadata.extra, format)),
+    row(t('document.propertiesDialog.pages'), pages),
     ...Object.entries(metadata.extra)
       .filter(([key]) => !IMAGE_SIZE_KEYS.includes(key))
       .map(([key, value]) => row(extraLabel(key, t), extraValue(key, value, t, format))),

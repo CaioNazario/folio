@@ -28,7 +28,7 @@ export function SearchResults({ search, selectedId, onOpenDocument }: SearchResu
             type="button"
             aria-pressed={search.formats.includes(format)}
             onClick={() => search.toggleFormat(format)}
-            className={cn('cursor-pointer rounded-10 border px-2 py-0.5 font-mono text-micro uppercase', search.formats.includes(format) ? 'border-nav-accent text-tx-1' : 'border-line-6 text-tx-8 hover:text-tx-1')}
+            className={cn('cursor-pointer rounded-9 border px-2 py-0.5 tabular-nums text-micro uppercase', search.formats.includes(format) ? 'border-nav-accent text-tx-1' : 'border-line-6 text-tx-8 hover:text-tx-1')}
           >
             {format}
           </button>
@@ -44,7 +44,7 @@ export function SearchResults({ search, selectedId, onOpenDocument }: SearchResu
             <FormatChip format={document.format} />
             <span className="flex min-w-0 flex-1 flex-col">
               <RowName>{document.name}</RowName>
-              {locationOf(document.path) && <span className="truncate font-mono text-micro text-tx-8">{locationOf(document.path)}</span>}
+              {locationOf(document.path) && <span className="truncate tabular-nums text-micro text-tx-8">{locationOf(document.path)}</span>}
             </span>
           </NavRow>
         </DocumentContextMenu>

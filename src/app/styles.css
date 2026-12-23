@@ -39,7 +39,7 @@
    Depth comes from the surface a step above the page, a hairline border and
    a soft shadow, not from a thick border. */
 @utility card {
-  border-radius: var(--radius-18);
+  border-radius: var(--radius-14);
   border: 1px solid var(--card-line);
   background: var(--surf-2);
   box-shadow: var(--shadow-card);
@@ -361,17 +361,18 @@
   --text-heading: 16px;
   --text-display: 28px;
 
-  --font-sans: system-ui, sans-serif;
+  --font-sans: 'Cantarell', 'Adwaita Sans', system-ui, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
-  --font-serif: Georgia, 'Times New Roman', serif;
+  --font-serif: 'Literata Variable', Georgia, serif;
 
   --radius-7: 7px;
   --radius-8: 8px;
+  --radius-9: 9px;
   --radius-10: 10px;
   --radius-12: 12px;
+  --radius-13: 13px;
   --radius-14: 14px;
-  --radius-16: 16px;
-  --radius-18: 18px;
+  --radius-17: 17px;
 
   --shadow-page: var(--shadow-1);
   --shadow-pop: var(--shadow-2);
@@ -395,7 +396,7 @@ html:root {
     color: var(--tx-2);
     font-family: var(--font-sans);
     font-size: var(--text-body);
-    font-weight: 450;
+    font-weight: 400;
     -webkit-font-smoothing: antialiased;
   }
 

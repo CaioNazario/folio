@@ -33,7 +33,7 @@ export function GridRow({ index, number, tableHeader, cells, layout, columns, to
   const numberStyle = { width: numberWidth, height: rowHeight, lineHeight: `${rowHeight}px`, fontSize: 11 * scale }
   return (
     <div role="row" aria-rowindex={index + 2} className="absolute left-0 flex" style={{ top, height: rowHeight }}>
-      <div role="rowheader" aria-label={tableHeader ? t('table.tableHeaderRow', { row: format.number(number) }) : undefined} style={numberStyle} className={`${CELL} sticky left-0 z-[1] bg-surf-2 px-[10px] text-right font-mono ${tableHeader ? 'font-semibold text-tx-1' : 'text-tx-8'}`}>
+      <div role="rowheader" aria-label={tableHeader ? t('table.tableHeaderRow', { row: format.number(number) }) : undefined} style={numberStyle} className={`${CELL} sticky left-0 z-[1] bg-surf-2 px-[10px] text-right tabular-nums ${tableHeader ? 'font-semibold text-tx-1' : 'text-tx-8'}`}>
         {tableHeader && <span aria-hidden className="absolute inset-y-0 left-0 w-0.5 bg-nav-accent" />}
         {format.number(number)}
       </div>

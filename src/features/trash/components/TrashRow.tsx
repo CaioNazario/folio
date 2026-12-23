@@ -19,7 +19,7 @@ export function TrashRow({ item, now, onRestore }: TrashRowProps) {
       {format && <FormatChip format={format} />}
       <span className="min-w-0 truncate text-ui text-tx-2">{item.name}</span>
       <span className="min-w-0 truncate text-meta text-tx-8">{origin}</span>
-      <span className="ml-auto font-mono text-caption whitespace-nowrap text-tx-10">{t('trash.deletesIn', { count: daysLeft(item, now) })}</span>
+      <span className="ml-auto tabular-nums text-caption whitespace-nowrap text-tx-10">{t('trash.deletesIn', { count: daysLeft(item, now) })}</span>
       <Button onClick={() => onRestore(item)} aria-label={t('trash.restoreItem', { name: item.name })} className="drawer:min-h-11">
         {t('trash.restore')}
       </Button>

@@ -7,7 +7,7 @@ export const PAGE_TYPOGRAPHY = [
   '[&_:is(ul,ol)]:mt-0 [&_:is(ul,ol)]:mb-[calc(1.8cqw*var(--zoom))] [&_:is(ul,ol)]:pl-[1.4em] [&_ul]:list-disc [&_ol]:list-decimal [&_li]:text-[calc(2.55cqw*var(--zoom))] [&_li]:leading-[1.62]',
   '[&_blockquote]:mx-0 [&_blockquote]:border-l-2 [&_blockquote]:border-paper-rule [&_blockquote]:pl-[1em] [&_blockquote]:text-paper-mut2 [&_blockquote]:italic',
   '[&_hr]:my-[calc(2.3cqw*var(--zoom))] [&_hr]:h-px [&_hr]:border-none [&_hr]:bg-paper-rule',
-  '[&_code]:font-mono [&_code]:text-[0.9em] [&_pre]:overflow-x-auto [&_pre]:rounded-7 [&_pre]:bg-paper-alt [&_pre]:p-[1em] [&_pre]:text-[calc(2.2cqw*var(--zoom))]',
+  '[&_code]:font-mono [&_code]:text-[0.9em] [&_pre]:overflow-x-auto [&_pre]:rounded-8 [&_pre]:bg-paper-alt [&_pre]:p-[1em] [&_pre]:text-[calc(2.2cqw*var(--zoom))]',
   '[&_table]:mb-[calc(1.8cqw*var(--zoom))] [&_table]:border-collapse [&_:is(td,th)]:border [&_:is(td,th)]:border-paper-rule [&_:is(td,th)]:px-[0.6em] [&_:is(td,th)]:py-[0.3em] [&_:is(td,th)]:text-[calc(2.3cqw*var(--zoom))]',
   '[&_a]:text-paper-tx [&_a]:underline [&_img]:max-w-full',
 ].join(' ')

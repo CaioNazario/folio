@@ -27,7 +27,7 @@ export function InboxList({ items, actions, now }: InboxListProps) {
             <span className="min-w-0 truncate text-ui text-tx-2">{item.name}</span>
             {!item.valid && <span className="text-meta whitespace-nowrap text-tx-8">{t('inbox.invalid')}</span>}
             <span className="text-meta whitespace-nowrap text-tx-8">{format.size(item.size)}</span>
-            <span className="ml-auto font-mono text-caption whitespace-nowrap text-tx-10">
+            <span className="ml-auto tabular-nums text-caption whitespace-nowrap text-tx-10">
               {format.relativeTime(item.modifiedAt, now)}
             </span>
           </button>

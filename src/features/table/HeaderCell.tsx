@@ -56,7 +56,7 @@ function StyledHeaderCell(props: HeaderCellProps & { metadata: HeaderCellMetadat
   const display = useCellDisplay(cell, style)
   const look = cellLook(style, metadata.kind, rowHeight, scale)
   return (
-    <Shell {...props} title={display.title} fontSize={look.fontSize} className={cn('font-mono', look.className)}>
+    <Shell {...props} title={display.title} fontSize={look.fontSize} className={cn('tabular-nums', look.className)}>
       <CellContent display={display} truncated={metadata.truncated} />
     </Shell>
   )

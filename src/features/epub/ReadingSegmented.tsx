@@ -9,7 +9,7 @@ type ReadingSegmentedProps<T extends string> = { label: string; choices: Choice<
 // each choice is a radio; the label is its accessible name.
 export function ReadingSegmented<T extends string>({ label, choices, value, onChange }: ReadingSegmentedProps<T>) {
   return (
-    <div role="radiogroup" aria-label={label} className="flex gap-0.5 rounded-14 border border-line-6 bg-surf-2 p-0.5">
+    <div role="radiogroup" aria-label={label} className="flex gap-0.5 rounded-10 border border-line-6 bg-surf-2 p-0.5">
       {choices.map(({ value: choice, label: text, Icon, style }) => (
         <button
           key={choice}
@@ -19,7 +19,7 @@ export function ReadingSegmented<T extends string>({ label, choices, value, onCh
           style={style}
           onClick={() => onChange(choice)}
           className={cn(
-            'flex min-h-6 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-10 px-2 py-0.5 text-meta drawer:min-h-10 drawer:text-body transition-colors duration-150 ease-in-out outline-none focus-visible:bg-surf-4',
+            'flex min-h-6 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-8 px-2 py-0.5 text-meta drawer:min-h-10 drawer:text-body transition-colors duration-150 ease-in-out outline-none focus-visible:bg-surf-4',
             value === choice ? 'bg-surf-4 text-nav-accent' : 'text-tx-10',
           )}
         >

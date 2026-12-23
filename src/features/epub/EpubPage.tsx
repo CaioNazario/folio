@@ -16,7 +16,7 @@ const LOADING_DELAY_MS = 300
 
 // The Folio's page frame around a reflowable chapter (Design/specs/17-epub.md, "Página").
 function pageLook(dark: boolean, fullscreen: boolean): string {
-  const frame = fullscreen ? 'size-full' : 'h-[97%] w-[97%] rounded-7 border border-paper-edge shadow-page'
+  const frame = fullscreen ? 'size-full' : 'h-[97%] w-[97%] rounded-12 border border-paper-edge shadow-page'
   return cn('overflow-hidden', dark ? 'bg-surf-2' : 'bg-paper', frame, 'drawer:size-full drawer:rounded-none drawer:border-0')
 }
 

@@ -22,7 +22,7 @@ const COLORS: Record<Format, string> = {
 export function FormatChip({ format }: { format: Format }) {
   return (
     <span
-      className={`w-[34px] shrink-0 rounded-7 px-1 py-0.5 text-center font-mono text-micro font-medium uppercase ${COLORS[format]}`}
+      className={`w-[34px] shrink-0 rounded-8 px-1 py-0.5 text-center text-micro uppercase tabular-nums ${COLORS[format]}`}
     >
       {format}
     </span>

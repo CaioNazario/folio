@@ -22,7 +22,7 @@ export function PinButton({ pinned, onToggle }: PinButtonProps) {
         onToggle()
       }}
       className={cn(
-        'ml-auto flex shrink-0 cursor-pointer rounded-8 p-0.5 outline-none transition-[opacity,color] duration-150 ease-in-out hover:text-link hover:opacity-100 focus-visible:opacity-100',
+        'ml-auto flex shrink-0 cursor-pointer rounded-9 p-0.5 outline-none transition-[opacity,color] duration-150 ease-in-out hover:text-link hover:opacity-100 focus-visible:opacity-100',
         pinned ? 'text-nav-accent opacity-100 drawer:pointer-events-none' : 'text-tx-8 opacity-0 group-hover:opacity-85 drawer:hidden',
       )}
     >

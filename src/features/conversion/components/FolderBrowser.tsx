@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button'
 import { FormatChip } from '@/components/ui/format-chip'
 import type { ConvertPicker } from '../useConvertPicker'
 
-const ROW = 'flex w-full cursor-pointer items-center gap-2 rounded-12 px-[9px] py-[7px] text-left text-ui text-tx-1 hover:bg-hover-3 disabled:cursor-default disabled:text-tx-8 disabled:hover:bg-transparent'
+const ROW = 'flex w-full cursor-pointer items-center gap-2 rounded-8 px-[9px] py-[7px] text-left text-ui text-tx-1 hover:bg-hover-3 disabled:cursor-default disabled:text-tx-8 disabled:hover:bg-transparent'
 
 // Where the documents are (Design/specs/04-home.md, "Converter arquivo"): the
 // path from the workspace root, then the folders and documents of the

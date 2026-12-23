@@ -20,7 +20,7 @@ export function ImportDialog({ open, onChoose, onClose }: ImportDialogProps) {
       <button
         type="button"
         onClick={() => onChoose(destination)}
-        className="w-full cursor-pointer truncate rounded-12 px-[9px] py-[7px] text-left text-ui text-tx-1 hover:bg-hover-3"
+        className="w-full cursor-pointer truncate rounded-10 px-[9px] py-[7px] text-left text-ui text-tx-1 hover:bg-hover-3"
       >
         {destination.label}
       </button>

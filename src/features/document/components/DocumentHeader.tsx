@@ -42,7 +42,7 @@ export function DocumentHeader({ document, actions, openMenu, onOpenMenu, contro
     >
       <MenuButton always={overlay} />
       <div className="min-w-0">
-        <nav aria-label={t('document.breadcrumb')} className="flex gap-[7px] truncate font-mono text-micro text-tx-6 drawer:hidden">
+        <nav aria-label={t('document.breadcrumb')} className="flex gap-[7px] truncate tabular-nums text-micro text-tx-6 drawer:hidden">
           {document.folders.map((folder, index) => (
             <span key={`${index}:${folder}`} className="flex gap-[7px]">
               {folder}
@@ -54,7 +54,7 @@ export function DocumentHeader({ document, actions, openMenu, onOpenMenu, contro
         <div className="mt-0.5 flex min-w-0 items-center gap-[9px] drawer:mt-0">
           <h1 className="m-0 truncate text-heading font-semibold tracking-[-0.005em] text-tx-1">{document.name}</h1>
           {document.derived && (
-            <span className="shrink-0 rounded-8 bg-surf-4 px-[5px] py-0.5 font-mono text-micro text-tx-1 drawer:hidden">
+            <span className="shrink-0 rounded-8 bg-surf-4 px-[5px] py-0.5 tabular-nums text-micro text-tx-1 drawer:hidden">
               {t('document.derived')}
             </span>
           )}
