@@ -10,7 +10,7 @@ import { baseScaleValue } from './scaleValue'
 
 // The pdf.js viewer behind the PDF display (specs/07-reader.md, "PDF").
 
-type Viewer = { eventBus: EventBus; linkService: PDFLinkService; viewer: PDFViewer }
+type Viewer = { eventBus: EventBus; linkService: PDFLinkService; viewer: PDFViewer; observing: AbortController }
 
 function createViewer(container: HTMLDivElement): Viewer {
   const eventBus = new EventBus()
@@ -19,9 +19,13 @@ function createViewer(container: HTMLDivElement): Viewer {
   // may be an element it left there in an earlier session.
   const pages = container.querySelector<HTMLDivElement>('.pdfViewer') ?? undefined
   // Without borders, pdf.js fits 'page-width' to the whole stage width.
-  const viewer = new PDFViewer({ container, viewer: pages, eventBus, linkService, removePageBorders: fillsStage() })
+  const observing = new AbortController()
+  const layout = { container, viewer: pages, removePageBorders: fillsStage() }
+  // A variable, not a literal: pdf.js reads `abortSignal`, but its types omit it.
+  const options = { ...layout, eventBus, linkService, abortSignal: observing.signal }
+  const viewer = new PDFViewer(options)
   linkService.setViewer(viewer)
-  return { eventBus, linkService, viewer }
+  return { eventBus, linkService, viewer, observing }
 }
 
 // 100% is the current page filling the stage width, or the whole page in
@@ -76,12 +80,24 @@ function loadDocument(bytes: ArrayBuffer, { linkService, viewer }: Viewer, event
   return task
 }
 
+// pdf.js drops its page cache on close without destroying the pages, leaving
+// their canvases at full size until the garbage collector runs.
+function destroyPages(viewer: PDFViewer) {
+  const pages: Set<{ destroy: () => void }> = viewer.getCachedPageViews()
+  pages.forEach((page) => page.destroy())
+}
+
 // Emptying the viewer also removes the hidden element pdf.js puts in the
 // container, so the next session there starts from a clean container.
-function closeViewer({ viewer, linkService }: Viewer, task: { destroy: () => Promise<void> }, stops: (() => void)[]) {
+function closeViewer(parts: Viewer, task: { destroy: () => Promise<void> }, stops: (() => void)[]) {
   stops.forEach((stop) => stop())
-  viewer.setDocument(null)
-  linkService.setDocument(null)
+  destroyPages(parts.viewer)
+  parts.viewer.setDocument(null)
+  parts.linkService.setDocument(null)
+  // Only after the text layers are gone: pdf.js ties its shared text
+  // selection listener to this signal, and re-adds it for the next document
+  // only once no old text layer is registered.
+  parts.observing.abort()
   void task.destroy()
 }
 

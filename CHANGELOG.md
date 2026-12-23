@@ -7,6 +7,7 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 ### Fixed
 
 - Reopening a PDF or ODT document, for example after going back to the Home, shows it again instead of turning the whole window black.
+- Closing a PDF or ODT document now releases the memory of its drawn pages right away.
 
 ## [0.7.0] - 2026-12-21
 
