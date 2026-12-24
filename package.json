@@ -23,7 +23,7 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "docx-preview": "0.4.1",
-    "i18next": "^27.2.10",
+    "i18next": "^27.2.16",
     "lucide-react": "^1.91.0",
     "pdfjs-dist": "^6.5.438",
     "radix-ui": "^1.8.2",
