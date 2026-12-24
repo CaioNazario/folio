@@ -3,9 +3,11 @@
 use uuid::Uuid;
 
 use super::language::language_of;
+use super::outline;
+use crate::readers::OutlineEntry;
 
 use crate::model::{Block, DocumentModel, Inline};
-use crate::writers::{Book, BookChapter};
+use crate::writers::{Book, BookChapter, Contents};
 
 /// What a book takes from outside the document model.
 pub struct Facts {
@@ -16,15 +18,37 @@ pub struct Facts {
     pub modified_at: i64,
 }
 
+/// The book of a PDF and its table of contents, both following the `outline`
+/// of the PDF when it has one.
+pub fn book_of_pdf(
+    model: DocumentModel,
+    outline: &[OutlineEntry],
+    facts: Facts,
+) -> (Book, Contents) {
+    if outline.is_empty() {
+        return (book_of(model, facts), Contents::default());
+    }
+    let mut book = book_around(&model, facts);
+    let (chapters, contents) = outline::divide(model.blocks, outline, &book.title);
+    book.chapters = chapters;
+    (book, contents)
+}
+
 pub fn book_of(model: DocumentModel, facts: Facts) -> Book {
-    let title = title_of(&model, &facts);
+    let mut book = book_around(&model, facts);
+    book.chapters = chapters_of(model.blocks, &book.title);
+    book
+}
+
+/// The book of `model` before its blocks are divided into chapters.
+fn book_around(model: &DocumentModel, facts: Facts) -> Book {
     Book {
         identifier: facts.identifier,
         language: language_of(&model.blocks).to_string(),
         modified_at: facts.modified_at,
-        metadata: model.metadata,
-        chapters: chapters_of(model.blocks, &title),
-        title,
+        metadata: model.metadata.clone(),
+        chapters: Vec::new(),
+        title: title_of(model, &facts),
     }
 }
 
@@ -107,7 +131,7 @@ fn chapter_title(block: &Block, level: u8) -> Option<String> {
     }
 }
 
-fn plain(content: &[Inline]) -> String {
+pub(super) fn plain(content: &[Inline]) -> String {
     content.iter().map(plain_inline).collect()
 }
 

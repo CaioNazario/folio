@@ -2,6 +2,7 @@
 
 mod book;
 mod language;
+mod outline;
 #[cfg(test)]
 mod tests;
 
@@ -16,7 +17,7 @@ use super::{Control, Stage, derivative_name};
 use crate::documents::{Document, Format};
 use crate::integrity::publish_new_file;
 use crate::workspace::Workspace;
-use crate::writers::write_epub;
+use crate::writers::write_epub_with;
 use crate::{Error, Result};
 
 impl Workspace {
@@ -33,12 +34,13 @@ impl Workspace {
         let read = read_book(&bytes, password, control).map_err(|e| Error::read(original.id, e))?;
         control.report(Stage::Writing, None);
         let facts = self.facts_of(original, identifier);
-        let book = book::declaring(book::book_of(read.model, facts), read.language);
+        let (book, contents) = book::book_of_pdf(read.model, &read.outline, facts);
+        let book = book::declaring(book, read.language);
         let full = original.path.resolve(self.root());
         let dir = full.parent().unwrap_or(self.root());
         let name = derivative_name(original, Format::Epub);
         let published = publish_new_file(self.tmp_dir(), dir, &name, |file| {
-            write_epub(book, file)?;
+            write_epub_with(book, contents, file)?;
             // The last check: failing here discards the temp file.
             unless_cancelled(control)
         });

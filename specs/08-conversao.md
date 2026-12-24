@@ -321,7 +321,7 @@ Para ler um livro técnico como livro: o texto se ajusta à tela, o sumário nav
 - **Sem outline:** abre um capítulo cada título do maior nível que aparece mais de uma vez. Sem nenhum, o livro é um capítulo só, com o título do livro.
 - **Antes do primeiro capítulo** (capa, créditos, sumário impresso) fica um capítulo com o título do livro.
 - **Capítulo grande:** um que passa de 500 KB de XHTML é partido nas entradas do nível seguinte e, sem elas, entre dois blocos. Isso só muda os arquivos; o sumário é o mesmo.
-- **Sumário:** o outline inteiro, aninhado, cada entrada no seu título. Entrada cujo título não se acha na página aponta para o começo da página.
+- **Sumário:** o outline inteiro, aninhado, cada entrada no seu título. O título é achado pelo texto, sem contar maiúsculas, espaços, ligaduras, a numeração da seção e o "Capítulo N:" da entrada, na página que ela aponta ou nas duas seguintes (alguns programas apontam o índice uma ou duas páginas antes), e pode ocupar até três linhas soltas. Entrada cujo título não se acha aponta para o começo da página.
 
 **Páginas:**
 
