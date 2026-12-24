@@ -28,23 +28,23 @@ pub struct MonoFonts(HashSet<u128>);
 /// The advance of each different character each font draws.
 type Widths = BTreeMap<u128, BTreeMap<char, f64>>;
 
-/// The family of each font that tells it.
-type Families = BTreeMap<u128, Rc<str>>;
+/// The plain name of each font that tells it.
+type Names = BTreeMap<u128, Rc<str>>;
 
 impl MonoFonts {
     /// The monospaced fonts among those that drew `glyphs`, which are the
     /// glyphs of the whole document. Invisible text tells nothing.
     pub fn of<'g>(glyphs: impl Iterator<Item = &'g Glyph>) -> Self {
-        let mut families = Families::new();
+        let mut names = Names::new();
         let visible = glyphs
             .filter(|glyph| !glyph.invisible)
-            .inspect(|glyph| families.extend(glyph.font.zip(glyph.face.family.clone())));
+            .inspect(|glyph| names.extend(glyph.font.zip(glyph.face.name.clone())));
         let widths = widths_of(visible);
-        let decided = decided_advances(&widths, &families);
+        let decided = decided_advances(&widths, &names);
         let mono = widths.iter().filter(|(font, widths)| {
-            let family = families.get(font).and_then(|family| decided.get(family));
+            let namesakes = names.get(font).and_then(|name| decided.get(name));
             own_advance(widths).is_some()
-                || family.is_some_and(|advances| is_as_wide_as(widths, advances))
+                || namesakes.is_some_and(|advances| is_as_wide_as(widths, advances))
         });
         Self(mono.map(|(&font, _)| font).collect())
     }
@@ -102,15 +102,15 @@ fn own_advance(widths: &BTreeMap<char, f64>) -> Option<f64> {
     one_advance.then_some(common)
 }
 
-/// The advances of the fonts decided on their own, by family. Each one is
-/// listed once, so that many fonts of a family cost no more than a few.
-fn decided_advances(widths: &Widths, families: &Families) -> BTreeMap<Rc<str>, Vec<f64>> {
+/// The advances of the fonts decided on their own, by name. Each one is
+/// listed once, so that many fonts of a name cost no more than a few.
+fn decided_advances(widths: &Widths, names: &Names) -> BTreeMap<Rc<str>, Vec<f64>> {
     let mut decided: BTreeMap<Rc<str>, Vec<f64>> = BTreeMap::new();
     let own = widths
         .iter()
-        .filter_map(|(font, widths)| families.get(font).cloned().zip(own_advance(widths)));
-    for (family, advance) in own {
-        let advances = decided.entry(family).or_default();
+        .filter_map(|(font, widths)| names.get(font).cloned().zip(own_advance(widths)));
+    for (name, advance) in own {
+        let advances = decided.entry(name).or_default();
         if !advances.iter().any(|&other| same_advance(other, advance)) {
             advances.push(advance);
         }
@@ -119,8 +119,12 @@ fn decided_advances(widths: &Widths, families: &Families) -> BTreeMap<Rc<str>, V
 }
 
 /// Whether a font with too little to tell on its own, as a variant used for
-/// a keyword or two, draws all it draws as wide as one of its family.
+/// a keyword or two, draws all it draws as wide as one of its name. It
+/// must draw a letter: digits have a single width in almost every font.
 fn is_as_wide_as(widths: &BTreeMap<char, f64>, advances: &[f64]) -> bool {
+    if !widths.keys().any(char::is_ascii_alphabetic) {
+        return false;
+    }
     let is_every = |advance: f64| widths.values().all(|&w| same_advance(w, advance));
     advances.iter().any(|&advance| is_every(advance))
 }
@@ -247,11 +251,21 @@ mod tests {
         assert!(!is_mono(&drawn));
     }
 
-    /// A font of `family` that draws `text`, every character `advance` wide.
-    fn font_of(font: u128, family: &str, text: &str, advance: f64) -> Vec<Glyph> {
+    /// A font named `name`, without a family, that draws `text`, every
+    /// character `advance` wide.
+    fn named_font(font: u128, name: &str, text: &str, advance: f64) -> Vec<Glyph> {
         let mut drawn = glyphs(text, advance);
         for glyph in &mut drawn {
             glyph.font = Some(font);
+            glyph.face.name = Some(name.into());
+        }
+        drawn
+    }
+
+    /// A font of `family`, named after it, that draws `text`.
+    fn font_of(font: u128, family: &str, text: &str, advance: f64) -> Vec<Glyph> {
+        let mut drawn = named_font(font, family, text, advance);
+        for glyph in &mut drawn {
             glyph.face.family = Some(family.into());
         }
         drawn
@@ -282,6 +296,38 @@ mod tests {
     fn font_of_digits_as_wide_as_the_code_font_is_not_monospaced() {
         // The digits of a proportional font may be as wide as code.
         assert!(!beside_code_font("Times", "2024", 500.0));
+    }
+
+    #[test]
+    fn rarely_used_variant_of_a_font_without_family_is_monospaced() {
+        // LaTeX's `LMMono10`: the italic only draws one keyword.
+        let mut drawn = named_font(1, "LMMono10", "let x = run();", 525.0);
+        let italic = named_font(2, "LMMono10", "for", 525.0);
+        drawn.extend(italic.clone());
+        assert!(MonoFonts::of(drawn.iter()).contains(&italic[0]));
+    }
+
+    #[test]
+    fn font_of_another_name_in_the_same_family_is_not_monospaced() {
+        // `FontFamily (Computer Modern)` joins the code and the prose fonts.
+        let mut drawn = named_font(1, "CMTT8", "let x = run();", 500.0);
+        let prose = named_font(2, "CMR8", "2024", 500.0);
+        let digit = drawn.len();
+        drawn.extend(prose);
+        for glyph in &mut drawn {
+            glyph.face.family = Some("Computer Modern".into());
+        }
+        assert!(!MonoFonts::of(drawn.iter()).contains(&drawn[digit]));
+    }
+
+    #[test]
+    fn font_of_digits_with_the_name_of_the_code_font_is_not_monospaced() {
+        // `MS-Gothic` and `MS-PMincho` are both `MS` once the style is cut.
+        let mut drawn = named_font(1, "MS", "let x = run();", 500.0);
+        let prose = named_font(2, "MS", "2024", 500.0);
+        let digit = drawn.len();
+        drawn.extend(prose);
+        assert!(!MonoFonts::of(drawn.iter()).contains(&drawn[digit]));
     }
 
     #[test]

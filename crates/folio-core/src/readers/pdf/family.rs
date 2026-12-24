@@ -3,8 +3,14 @@
 
 /// The family `base_font` names, or `None` when it cannot be told.
 pub fn family_of(base_font: &str) -> Option<String> {
-    let name = without_postscript(without_style(without_subset(base_font)));
+    let name = plain_name(base_font);
     is_word_like(name).then(|| split_camel_case(name))
+}
+
+/// The name of `base_font` without the subset tag, the style and the
+/// PostScript suffix, as `LMMono10` in `ABCDEF+LMMono10-Italic`.
+pub fn plain_name(base_font: &str) -> &str {
+    without_postscript(without_style(without_subset(base_font)))
 }
 
 /// Whether `name` looks like words: letters only, starting with a capital
@@ -104,5 +110,16 @@ mod tests {
     fn normalizes_family_returns_none_for_unknown_name() {
         assert_eq!(family("ABCDEF+CMR10"), None);
         assert_eq!(family(""), None);
+    }
+
+    #[test]
+    fn font_name_drops_subset_style_and_postscript_suffix() {
+        let names = [
+            "ABCDEF+LMMono10-Italic",
+            "CourierNewPS-BoldMT",
+            "CourierNewPSMT",
+        ]
+        .map(plain_name);
+        assert_eq!(names, ["LMMono10", "CourierNew", "CourierNew"]);
     }
 }

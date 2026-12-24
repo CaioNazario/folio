@@ -2,7 +2,7 @@
 //! a glyph the identity of its font program, which is matched against the
 //! fonts of the page resources (spec 07, spike S1).
 
-use super::family::family_of;
+use super::family::{family_of, plain_name};
 use super::text_string;
 use hayro_font::{CharCode, Font, FontCache, FontGlyph, OutlineGlyph};
 use hayro_interpret::InterpreterSettings;
@@ -34,6 +34,8 @@ pub struct Style {
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct FontFace {
     pub family: Option<Rc<str>>,
+    /// The `BaseFont` name without subset tag, style and suffix.
+    pub name: Option<Rc<str>>,
     pub style: Style,
 }
 
@@ -107,6 +109,7 @@ impl<'a> Loader<'_, 'a> {
         let font = self.cache.font(dict, resolvers.0, resolvers.1)?;
         let face = FontFace {
             family: family_of_font(dict).map(Rc::from),
+            name: name_of_font(dict).map(Rc::from),
             style: style_of(dict),
         };
         Some((font, face))
@@ -128,6 +131,19 @@ fn form_resources<'a>(resources: &Resources<'a>) -> Vec<Resources<'a>> {
         .filter_map(|stream| stream.dict().get::<Dict<'a>>(b"Resources"))
         .map(Resources::new)
         .collect()
+}
+
+/// The plain name of a font, from its `BaseFont` alone: a `FontFamily`
+/// may be empty or shared by code and prose fonts.
+fn name_of_font(font: &Dict<'_>) -> Option<String> {
+    known_name(&font.get::<Name<'_>>(b"BaseFont")?)
+}
+
+/// A name that isn't UTF-8 (GBK, Shift-JIS) is unknown: `as_str` would
+/// give all of them the same placeholder.
+fn known_name(base_font: &Name<'_>) -> Option<String> {
+    let name = plain_name(std::str::from_utf8(base_font).ok()?);
+    (!name.is_empty()).then(|| name.to_owned())
 }
 
 /// The family of a font: the descriptor's `FontFamily`, or the one its
@@ -178,5 +194,17 @@ impl Descriptor {
             angle: descriptor.get::<f32>(b"ItalicAngle"),
             stem: descriptor.get::<f32>(b"StemV"),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn font_name_that_is_not_utf8_is_unknown() {
+        // A GBK name, as Chinese PDFs write it.
+        let base_font = Name::new(b"\xcb\xce\xcc\xe5").unwrap();
+        assert_eq!(known_name(&base_font), None);
     }
 }
