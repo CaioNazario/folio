@@ -26,8 +26,12 @@ impl Line {
         self.glyphs[0].y
     }
 
+    /// The size of its first glyph that is not a space: a space may be set
+    /// in another size.
     pub fn size(&self) -> f64 {
-        self.glyphs[0].size
+        let mut glyphs = self.glyphs.iter();
+        let written = glyphs.find(|glyph| !glyph.text.trim().is_empty());
+        written.unwrap_or(&self.glyphs[0]).size
     }
 
     pub fn glyphs(&self) -> &[Glyph] {

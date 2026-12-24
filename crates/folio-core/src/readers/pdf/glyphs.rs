@@ -37,6 +37,9 @@ pub struct Glyph {
     pub advance: Option<f64>,
     /// Whether the font is monospaced, known once the whole document is read.
     pub mono: bool,
+    /// Whether the page draws it invisible (`3 Tr`), as the text layer of a
+    /// scanned page is.
+    pub invisible: bool,
 }
 
 /// What one page draws: its glyphs and its images, in content order.
@@ -100,6 +103,10 @@ impl<'a> Device<'a> for Collector<'a> {
             .glyphs()
             .iter()
             .filter_map(|glyph| placed(glyph, props.transform, &self.fonts))
+            .map(|glyph| Glyph {
+                invisible: matches!(mode, DrawMode::Invisible),
+                ..glyph
+            })
             .collect();
         // Text filled and stroked (`2 Tr`, simulated bold) is drawn twice.
         if matches!(mode, DrawMode::Stroke(_)) && self.glyphs.ends_with(&placed) {
@@ -165,6 +172,7 @@ fn placed(glyph: &PositionedGlyph<'_>, transform: Affine, fonts: &Fonts<'_>) -> 
         font,
         advance,
         mono: false,
+        invisible: false,
     })
 }
 

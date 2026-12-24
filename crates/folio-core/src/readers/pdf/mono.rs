@@ -4,6 +4,7 @@
 use super::glyphs::{Glyph, PageContent};
 
 use std::collections::{BTreeMap, HashSet};
+use std::rc::Rc;
 
 /// A glyph this far from the common advance, in thousandths of the font
 /// size, still has the same width: font programs round their widths.
@@ -27,14 +28,25 @@ pub struct MonoFonts(HashSet<u128>);
 /// The advance of each different character each font draws.
 type Widths = BTreeMap<u128, BTreeMap<char, f64>>;
 
+/// The family of each font that tells it.
+type Families = BTreeMap<u128, Rc<str>>;
+
 impl MonoFonts {
     /// The monospaced fonts among those that drew `glyphs`, which are the
-    /// glyphs of the whole document.
+    /// glyphs of the whole document. Invisible text tells nothing.
     pub fn of<'g>(glyphs: impl Iterator<Item = &'g Glyph>) -> Self {
-        let mono = widths_of(glyphs)
-            .into_iter()
-            .filter(|(_, widths)| has_enough_letters(widths) && has_one_advance(widths));
-        Self(mono.map(|(font, _)| font).collect())
+        let mut families = Families::new();
+        let visible = glyphs
+            .filter(|glyph| !glyph.invisible)
+            .inspect(|glyph| families.extend(glyph.font.zip(glyph.face.family.clone())));
+        let widths = widths_of(visible);
+        let decided = decided_advances(&widths, &families);
+        let mono = widths.iter().filter(|(font, widths)| {
+            let family = families.get(font).and_then(|family| decided.get(family));
+            own_advance(widths).is_some()
+                || family.is_some_and(|advances| is_as_wide_as(widths, advances))
+        });
+        Self(mono.map(|(&font, _)| font).collect())
     }
 
     /// Whether the font of `glyph` is monospaced.
@@ -78,13 +90,39 @@ fn has_enough_letters(widths: &BTreeMap<char, f64>) -> bool {
     letters.count() >= LETTERS_TO_TELL
 }
 
-fn has_one_advance(widths: &BTreeMap<char, f64>) -> bool {
+/// The advance that tells on its own that a font is monospaced.
+fn own_advance(widths: &BTreeMap<char, f64>) -> Option<f64> {
+    if !has_enough_letters(widths) {
+        return None;
+    }
     let near = |a: f64| widths.values().filter(|&&b| same_advance(a, b)).count();
-    let common = widths.values().copied().max_by_key(|&a| near(a));
-    common.is_some_and(|common| {
-        near(common) * 100 >= widths.len() * SAME_ADVANCE_PERCENT
-            && narrow_letters_have(widths, common)
-    })
+    let common = widths.values().copied().max_by_key(|&a| near(a))?;
+    let one_advance = near(common) * 100 >= widths.len() * SAME_ADVANCE_PERCENT
+        && narrow_letters_have(widths, common);
+    one_advance.then_some(common)
+}
+
+/// The advances of the fonts decided on their own, by family. Each one is
+/// listed once, so that many fonts of a family cost no more than a few.
+fn decided_advances(widths: &Widths, families: &Families) -> BTreeMap<Rc<str>, Vec<f64>> {
+    let mut decided: BTreeMap<Rc<str>, Vec<f64>> = BTreeMap::new();
+    let own = widths
+        .iter()
+        .filter_map(|(font, widths)| families.get(font).cloned().zip(own_advance(widths)));
+    for (family, advance) in own {
+        let advances = decided.entry(family).or_default();
+        if !advances.iter().any(|&other| same_advance(other, advance)) {
+            advances.push(advance);
+        }
+    }
+    decided
+}
+
+/// Whether a font with too little to tell on its own, as a variant used for
+/// a keyword or two, draws all it draws as wide as one of its family.
+fn is_as_wide_as(widths: &BTreeMap<char, f64>, advances: &[f64]) -> bool {
+    let is_every = |advance: f64| widths.values().all(|&w| same_advance(w, advance));
+    advances.iter().any(|&advance| is_every(advance))
 }
 
 fn same_advance(a: f64, b: f64) -> bool {
@@ -101,12 +139,28 @@ fn narrow_letters_have(widths: &BTreeMap<char, f64>, advance: f64) -> bool {
 }
 
 /// Marks the glyphs of monospaced fonts, told apart by what each font
-/// draws in the whole document.
+/// draws in the whole document. A document mostly in monospaced fonts is
+/// typewritten, so none is marked: there they are the font of the prose.
 pub fn mark_mono(pages: &mut [PageContent]) {
-    let fonts = MonoFonts::of(pages.iter().flat_map(|page| &page.glyphs));
-    for glyph in pages.iter_mut().flat_map(|page| &mut page.glyphs) {
-        glyph.mono = fonts.contains(glyph);
+    let glyphs = || pages.iter().flat_map(|page| &page.glyphs);
+    let fonts = MonoFonts::of(glyphs());
+    if is_mostly_mono(glyphs(), &fonts) {
+        return;
     }
+    for glyph in pages.iter_mut().flat_map(|page| &mut page.glyphs) {
+        glyph.mono = !glyph.invisible && fonts.contains(glyph);
+    }
+}
+
+/// Whether more than half of the visible glyphs are in monospaced `fonts`.
+fn is_mostly_mono<'g>(glyphs: impl Iterator<Item = &'g Glyph>, fonts: &MonoFonts) -> bool {
+    let visible = glyphs.filter(|glyph| !glyph.invisible && !glyph.text.trim().is_empty());
+    let (mut mono, mut all) = (0_usize, 0_usize);
+    for glyph in visible {
+        mono += usize::from(fonts.contains(glyph));
+        all += 1;
+    }
+    mono * 2 > all
 }
 
 #[cfg(test)]
@@ -127,6 +181,7 @@ mod tests {
             font: Some(1),
             advance: Some(advance),
             mono: false,
+            invisible: false,
         }
     }
 
@@ -190,5 +245,67 @@ mod tests {
         let mut drawn = vec![glyph('x', 500.0)];
         drawn.extend(glyphs("let x = run();", 600.0));
         assert!(!is_mono(&drawn));
+    }
+
+    /// A font of `family` that draws `text`, every character `advance` wide.
+    fn font_of(font: u128, family: &str, text: &str, advance: f64) -> Vec<Glyph> {
+        let mut drawn = glyphs(text, advance);
+        for glyph in &mut drawn {
+            glyph.font = Some(font);
+            glyph.face.family = Some(family.into());
+        }
+        drawn
+    }
+
+    /// Whether a font of `family` that only draws `text` is monospaced
+    /// beside a Courier code font as wide as it.
+    fn beside_code_font(family: &str, text: &str, advance: f64) -> bool {
+        let mut drawn = font_of(1, "Courier", "let x = run();", advance);
+        let other = font_of(2, family, text, advance);
+        drawn.extend(other.clone());
+        MonoFonts::of(drawn.iter()).contains(&other[0])
+    }
+
+    #[test]
+    fn rarely_used_font_as_wide_as_the_code_font_is_monospaced() {
+        // A bold variant that only draws one keyword.
+        assert!(beside_code_font("Courier", "and", 600.0));
+    }
+
+    #[test]
+    fn rarely_used_font_of_another_family_is_not_monospaced() {
+        // Times-Italic draws `2`, `7` and `n` as wide as Inconsolata does.
+        assert!(!beside_code_font("Times", "27n", 500.0));
+    }
+
+    #[test]
+    fn font_of_digits_as_wide_as_the_code_font_is_not_monospaced() {
+        // The digits of a proportional font may be as wide as code.
+        assert!(!beside_code_font("Times", "2024", 500.0));
+    }
+
+    #[test]
+    fn invisible_glyphs_are_no_evidence_of_a_monospaced_font() {
+        let mut drawn = glyphs("let x = run();", 600.0);
+        drawn.iter_mut().for_each(|glyph| glyph.invisible = true);
+        assert!(!is_mono(&drawn));
+    }
+
+    #[test]
+    fn invisible_glyphs_do_not_make_a_document_mostly_monospaced() {
+        let mut drawn = glyphs("let x = run();", 600.0);
+        // A layer in the code font, longer than the prose.
+        let mut layer = glyphs(&"let x = run();".repeat(4), 600.0);
+        layer.iter_mut().for_each(|glyph| glyph.invisible = true);
+        let mut prose = glyphs("A rotina soma as parcelas.", 500.0);
+        prose.iter_mut().for_each(|glyph| glyph.font = Some(2));
+        prose.iter_mut().for_each(|glyph| glyph.advance = None);
+        drawn.extend(layer.into_iter().chain(prose));
+        let mut pages = [PageContent {
+            glyphs: drawn,
+            ..PageContent::default()
+        }];
+        mark_mono(&mut pages);
+        assert!(pages[0].glyphs[0].mono);
     }
 }

@@ -19,9 +19,16 @@ const MAX_SPACES: usize = 500;
 /// of the font is used.
 const MIN_SAMPLES: usize = 3;
 
-/// Whether `line` is code: its first visible glyph is monospaced.
+/// Whether `line` is code: its first visible glyph is monospaced, and no
+/// ASCII letter or digit of it is in another font, as the page number of an
+/// index entry is.
 pub fn is_code(line: &Line) -> bool {
-    first_visible(line).is_some_and(|glyph| glyph.mono)
+    first_visible(line).is_some_and(|glyph| glyph.mono) && !line.glyphs().iter().any(is_prose)
+}
+
+/// Whether `glyph` writes an ASCII letter or digit in a proportional font.
+fn is_prose(glyph: &Glyph) -> bool {
+    !glyph.mono && glyph.text.chars().any(|c| c.is_ascii_alphanumeric())
 }
 
 /// Whether `line` goes on the code block of `lines`: a line of spaces, or

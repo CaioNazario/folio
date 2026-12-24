@@ -67,7 +67,7 @@ fn page_blocks(lines: Vec<Line>, images: Vec<PageImage>, headings: &Headings) ->
     let mut images = images.into_iter().peekable();
     let mut parts: Vec<Part> = drawn_by(&mut images, 0).collect();
     let mut drawn = 0;
-    for group in groups_of(lines) {
+    for group in groups_of(lines, headings) {
         drawn += group.glyph_count();
         parts.push(part_of(group, headings));
         parts.extend(drawn_by(&mut images, drawn));
@@ -85,32 +85,42 @@ fn drawn_by(
 }
 
 /// `lines` split where a block ends; a marker always starts a new one.
-fn groups_of(lines: Vec<Line>) -> Vec<Group> {
+/// Only prose has markers.
+fn groups_of(lines: Vec<Line>, headings: &Headings) -> Vec<Group> {
     let mut groups: Vec<Group> = Vec::new();
     for line in lines {
-        let marker = marker_at_start(&line);
+        // A code line that starts like a list item is still code.
+        let code = is_code_line(&line, headings);
+        let marker = marker_at_start(&line).filter(|_| !code);
         match groups.last_mut() {
-            Some(group) if marker.is_none() && takes(group, &line) => group.lines.push(line),
-            _ => groups.push(group_from(line, marker)),
+            Some(group) if marker.is_none() && takes(group, &line, headings) => {
+                group.lines.push(line);
+            }
+            _ => groups.push(group_from(line, marker, code)),
         }
     }
     groups
 }
 
-fn group_from(line: Line, marker: Option<Marker>) -> Group {
+fn group_from(line: Line, marker: Option<Marker>, code: bool) -> Group {
     Group {
-        code: marker.is_none() && is_code(&line),
+        code,
         lines: vec![line],
         marker,
     }
 }
 
 /// Whether `line` goes into `group`; code and prose never share one.
-fn takes(group: &Group, line: &Line) -> bool {
+fn takes(group: &Group, line: &Line, headings: &Headings) -> bool {
     if group.code {
         return code::continues(&group.lines, line);
     }
-    !is_code(line) && continues(&group.lines, line)
+    !is_code_line(line, headings) && continues(&group.lines, line)
+}
+
+/// Whether `line` is read as code: a line of heading size stays a heading.
+fn is_code_line(line: &Line, headings: &Headings) -> bool {
+    is_code(line) && headings.level(line.size()).is_none()
 }
 
 fn marker_at_start(line: &Line) -> Option<Marker> {

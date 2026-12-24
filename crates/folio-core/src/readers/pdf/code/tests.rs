@@ -152,6 +152,7 @@ fn drawn(text: &str, x: f64, y: f64) -> Vec<Glyph> {
             font: Some(1),
             advance: Some(600.0),
             mono: true,
+            invisible: false,
         }
     };
     text.chars().enumerate().map(glyph).collect()
@@ -366,4 +367,113 @@ fn code_block_keeps_space_after_combining_mark_of_unknown_width() {
         text_of_block(vec![line])
     });
     assert_eq!(texts, ["e\u{301} b", "e\u{301} b"]);
+}
+
+#[test]
+fn read_pdf_does_not_take_index_entry_as_code() {
+    let entry = vec![
+        code("ReadLine", 72.0, 660.0),
+        text("27", 72.0 + 9.0 * COLUMN, 660.0),
+    ];
+    assert_eq!(
+        blocks_around(entry),
+        [para(BEFORE), para("ReadLine 27"), para(AFTER)]
+    );
+}
+
+#[test]
+fn read_pdf_keeps_monospaced_heading_as_heading() {
+    let title = vec![code("Instalar a biblioteca", 72.0, 660.0).size(20.0)];
+    let heading = Block::Heading {
+        level: 1,
+        content: vec![Inline::Text("Instalar a biblioteca".to_string())],
+    };
+    assert_eq!(blocks_around(title), [para(BEFORE), heading, para(AFTER)]);
+}
+
+#[test]
+fn read_pdf_does_not_take_code_line_as_list_item() {
+    let lines = vec![
+        code("nomes aceitos:", 72.0, 660.0),
+        code("- nome", 72.0, 646.0),
+        code("1. passo", 72.0, 632.0),
+    ];
+    assert_code(lines, "nomes aceitos:\n- nome\n1. passo");
+}
+
+#[test]
+fn read_pdf_of_wholly_monospaced_document_has_no_code() {
+    // A typewritten contract: only its short footer is in another font.
+    let page = vec![
+        code("Contrato de aluguel entre as partes,", 72.0, 660.0),
+        code("que assinam as duas vias deste termo.", 72.0, 646.0),
+        text("Anexo A", 72.0, 400.0),
+    ];
+    let blocks = read_pdf(&pdf(&[page]), None).unwrap().blocks;
+    let body = "Contrato de aluguel entre as partes, que assinam as duas vias deste termo.";
+    assert_eq!(blocks, [para(body), para("Anexo A")]);
+}
+
+#[test]
+fn read_pdf_ignores_invisible_text_when_looking_for_code() {
+    // The text layer of a scan: invisible, in one monospaced font.
+    let layer = vec![
+        code("Texto reconhecido na", 72.0, 660.0).rendered(3),
+        code("imagem digitalizada.", 72.0, 646.0).rendered(3),
+    ];
+    let body = "Texto reconhecido na imagem digitalizada.";
+    assert_eq!(
+        blocks_around(layer),
+        [para(BEFORE), para(body), para(AFTER)]
+    );
+}
+
+#[test]
+fn read_pdf_keeps_invisible_line_between_code_lines() {
+    let lines = vec![
+        code("open();", 72.0, 660.0),
+        text("nota oculta", 72.0, 646.0).rendered(3),
+        code("close();", 72.0, 632.0),
+    ];
+    let block = |text: &str| Block::Code {
+        language: None,
+        text: text.to_string(),
+    };
+    let expected = [
+        para(BEFORE),
+        block("open();"),
+        para("nota oculta"),
+        block("close();"),
+        para(AFTER),
+    ];
+    assert_eq!(blocks_around(lines), expected);
+}
+
+/// The blocks of 9 pt prose around `line`, which follows a space of `space` pt.
+fn blocks_after_space(space: f64, line: Text) -> Vec<Block> {
+    let page = vec![
+        text(BEFORE, 72.0, 700.0).size(9.0),
+        text(" ", 72.0, 660.0).size(space),
+        line,
+        text(AFTER, 72.0, 480.0).size(9.0),
+    ];
+    read_pdf(&pdf(&[page]), None).unwrap().blocks
+}
+
+#[test]
+fn read_pdf_measures_heading_by_its_first_visible_glyph() {
+    // Code after a larger space is no heading.
+    let small = blocks_after_space(12.0, code("let total = 1;", 90.0, 660.0).size(9.0));
+    let block = Block::Code {
+        language: None,
+        text: "let total = 1;".to_string(),
+    };
+    assert_eq!(small, [para(BEFORE), block, para(AFTER)]);
+    // A title after a smaller space is still a heading.
+    let large = blocks_after_space(2.0, code("Instalar", 90.0, 660.0).size(20.0));
+    let heading = Block::Heading {
+        level: 1,
+        content: vec![Inline::Text(" Instalar".to_string())],
+    };
+    assert_eq!(large, [para(BEFORE), heading, para(AFTER)]);
 }
