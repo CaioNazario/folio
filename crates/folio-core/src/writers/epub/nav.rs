@@ -54,16 +54,40 @@ fn href(item: &TocItem, chapter: &Entry, marks: &[ChapterMarks]) -> Option<Strin
     Some(format!("{file}{fragment}"))
 }
 
+/// The list of the pages of the original, empty without pages.
+pub fn page_list(chapters: &[Entry], marks: &[ChapterMarks]) -> String {
+    let chapters = chapters.iter().zip(marks);
+    let items: String = chapters
+        .flat_map(|(chapter, marks)| page_items(chapter, marks))
+        .collect();
+    if items.is_empty() {
+        return items;
+    }
+    format!(r#"<nav epub:type="page-list" hidden="hidden"><ol>{items}</ol></nav>"#)
+}
+
+fn page_items<'a>(
+    chapter: &'a Entry,
+    marks: &'a ChapterMarks,
+) -> impl Iterator<Item = String> + 'a {
+    let file = chapter.href.as_deref().unwrap_or_default();
+    marks.pages().iter().map(move |page| {
+        let (id, label) = (&page.id, xml(&page.label));
+        format!(r#"<li><a href="{file}#{id}">{label}</a></li>"#)
+    })
+}
+
 /// The XHTML of `nav.xhtml`, titled after the book.
-pub fn document(title: &str, entries: &[Entry]) -> String {
+pub fn document(title: &str, entries: &[Entry], pages: &str) -> String {
     format!(
         concat!(
             r#"<?xml version="1.0" encoding="UTF-8"?>"#,
             r#"<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops">"#,
-            r#"<head><title>{}</title></head><body><nav epub:type="toc"><ol>{}</ol></nav></body></html>"#,
+            r#"<head><title>{}</title></head><body><nav epub:type="toc"><ol>{}</ol></nav>{}</body></html>"#,
         ),
         xml(title),
-        List::of(entries)
+        List::of(entries),
+        pages
     )
 }
 

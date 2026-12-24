@@ -2,7 +2,7 @@
 
 use std::collections::{HashMap, HashSet};
 
-use super::Mark;
+use super::{Mark, PageStart};
 
 /// The marks that fall inside one chapter.
 pub struct ChapterMarks<'a> {
@@ -10,6 +10,16 @@ pub struct ChapterMarks<'a> {
     placed: Vec<Placed>,
     /// From the id the caller gave a mark to its id in the file.
     ids: HashMap<&'a str, String>,
+    /// In the order of the blocks they come before.
+    pages: Vec<PlacedPage>,
+}
+
+/// The start of a page where it goes in the chapter.
+pub struct PlacedPage {
+    pub before: usize,
+    /// The id in the file.
+    pub id: String,
+    pub label: String,
 }
 
 /// A mark where it goes in the chapter.
@@ -23,14 +33,19 @@ impl<'a> ChapterMarks<'a> {
     /// The marks of chapter `chapter`, which has `blocks` blocks, among
     /// `marks`, sorted by chapter and block. A mark out of that order may be
     /// lost; no link leads to a lost one.
-    pub fn of(marks: &'a [Mark], chapter: usize, blocks: usize) -> Self {
+    /// The pages of `pages` in the chapter get their ids after the marks.
+    pub fn of(marks: &'a [Mark], pages: &[PageStart], chapter: usize, blocks: usize) -> Self {
         let mut found = ChapterMarks {
             placed: Vec::new(),
             ids: HashMap::new(),
+            pages: Vec::new(),
         };
         let mut names = Names::default();
         for mark in of_chapter(marks, chapter) {
             found.place(mark, blocks, &mut names);
+        }
+        for page in pages_of_chapter(pages, chapter) {
+            found.place_page(page, blocks, &mut names);
         }
         found
     }
@@ -43,6 +58,23 @@ impl<'a> ChapterMarks<'a> {
     /// Every mark, in the order of the blocks.
     pub fn placed(&self) -> &[Placed] {
         &self.placed
+    }
+
+    /// Every page, in the order of the blocks.
+    pub fn pages(&self) -> &[PlacedPage] {
+        &self.pages
+    }
+
+    fn place_page(&mut self, page: &PageStart, blocks: usize, names: &mut Names) {
+        let last = self.pages.last().map_or(0, |placed| placed.before);
+        if page.before < last || page.before >= blocks {
+            return;
+        }
+        self.pages.push(PlacedPage {
+            before: page.before,
+            id: names.unused(ncname(&format!("page-{}", page.label))),
+            label: page.label.clone(),
+        });
     }
 
     fn place(&mut self, mark: &'a Mark, blocks: usize, names: &mut Names) {
@@ -64,6 +96,13 @@ fn of_chapter(marks: &[Mark], chapter: usize) -> impl Iterator<Item = &Mark> {
     let start = marks.partition_point(|mark| mark.chapter < chapter);
     let rest = marks.iter().skip(start);
     rest.take_while(move |mark| mark.chapter == chapter)
+}
+
+/// The run of `pages` of chapter `chapter`.
+fn pages_of_chapter(pages: &[PageStart], chapter: usize) -> impl Iterator<Item = &PageStart> {
+    let start = pages.partition_point(|page| page.chapter < chapter);
+    let rest = pages.iter().skip(start);
+    rest.take_while(move |page| page.chapter == chapter)
 }
 
 /// The ids already given in a chapter.

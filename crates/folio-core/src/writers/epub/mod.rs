@@ -10,6 +10,9 @@ mod marks;
 mod nav;
 mod opf;
 mod package;
+mod pages;
+#[cfg(test)]
+mod pages_tests;
 mod style;
 #[cfg(test)]
 mod tests;
@@ -27,6 +30,7 @@ use opf::Item;
 use package::Package;
 
 pub use contents::{Contents, Mark, TocItem};
+pub use pages::{PageStart, write_paged_epub};
 
 const CONTAINER: &str = concat!(
     r#"<?xml version="1.0" encoding="UTF-8"?>"#,
@@ -63,9 +67,15 @@ pub fn write_epub(book: Book, out: impl Write + Seek) -> io::Result<()> {
 }
 
 /// [`write_epub`], with the table of contents and the marks of `contents`.
-pub fn write_epub_with(
+pub fn write_epub_with(book: Book, contents: Contents, out: impl Write + Seek) -> io::Result<()> {
+    write_paged_epub(book, contents, Vec::new(), out)
+}
+
+/// Writes the files of the package, one chapter at a time.
+fn write_chapters(
     mut book: Book,
     contents: Contents,
+    pages: &[PageStart],
     out: impl Write + Seek,
 ) -> io::Result<()> {
     let mut package = Package::new(out)?;
@@ -73,7 +83,7 @@ pub fn write_epub_with(
     package.add("EPUB/style.css", style::CSS.as_bytes())?;
     let mut chapters = Chapters::default();
     for (number, chapter) in std::mem::take(&mut book.chapters).into_iter().enumerate() {
-        let marks = ChapterMarks::of(&contents.marks, number, chapter.blocks.len());
+        let marks = ChapterMarks::of(&contents.marks, pages, number, chapter.blocks.len());
         chapters.write(chapter, marks, &book.title, &book.language, &mut package)?;
     }
     finish(&book, chapters, &contents, package)
@@ -87,10 +97,9 @@ fn finish<W: Write + Seek>(
     mut package: Package<W>,
 ) -> io::Result<()> {
     let toc = nav::entries(&contents.toc, &chapters.entries, &chapters.marks);
-    package.add(
-        "EPUB/nav.xhtml",
-        nav::document(&book.title, &toc).as_bytes(),
-    )?;
+    let pages = nav::page_list(&chapters.entries, &chapters.marks);
+    let nav = nav::document(&book.title, &toc, &pages);
+    package.add("EPUB/nav.xhtml", nav.as_bytes())?;
     let mut items = chapters.items;
     items.extend([
         Item::nav(),

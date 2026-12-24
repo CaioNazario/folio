@@ -12,6 +12,7 @@ mod glyphs;
 mod headings;
 mod images;
 mod inlines;
+mod labels;
 mod lines;
 mod lists;
 mod metadata;

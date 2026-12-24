@@ -49,7 +49,7 @@ fn add_names<'a>(node: &Dict<'a>, names: &mut Names<'a>) {
 }
 
 /// A link of an array, when it can stand for a dictionary.
-fn as_dict<'a>(item: MaybeRef<Object<'a>>) -> Option<MaybeRef<Dict<'a>>> {
+pub fn as_dict<'a>(item: MaybeRef<Object<'a>>) -> Option<MaybeRef<Dict<'a>>> {
     match item {
         MaybeRef::Ref(reference) => Some(MaybeRef::Ref(reference)),
         MaybeRef::NotRef(value) => value.into_dict().map(MaybeRef::NotRef),

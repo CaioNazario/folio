@@ -6,7 +6,7 @@ use hayro_interpret::hayro_syntax::object::{Dict, String as PdfString};
 
 use super::super::ReadError;
 use super::outline::{self, OutlineEntry};
-use super::{blocks, glyphs, metadata, open, text_string};
+use super::{blocks, glyphs, labels, metadata, open, text_string};
 use crate::model::DocumentModel;
 
 /// A PDF read to be turned into a book.
@@ -15,6 +15,8 @@ pub struct PdfBook {
     pub outline: Vec<OutlineEntry>,
     /// The `/Lang` of the catalog, when it looks like a BCP 47 tag.
     pub language: Option<String>,
+    /// What each page is called, one per page.
+    pub labels: Vec<String>,
 }
 
 /// [`super::read_pdf_with`], also reading the outline and the language;
@@ -29,6 +31,7 @@ pub fn read_pdf_book(
         model: model_of(&pdf, on_page)?,
         outline: outline::outline_of(&pdf),
         language: language_of(&pdf),
+        labels: labels::labels_of(&pdf),
     })
 }
 

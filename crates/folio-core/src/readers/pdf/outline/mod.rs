@@ -8,8 +8,8 @@ use destination::Destinations;
 use links::Links;
 
 mod destination;
-mod links;
-mod names;
+pub(super) mod links;
+pub(super) mod names;
 
 #[cfg(test)]
 mod tests;

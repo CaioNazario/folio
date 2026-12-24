@@ -1,7 +1,7 @@
 //! The XHTML of a chapter, written block by block as each is consumed.
 
 use super::BookChapter;
-use super::marks::{ChapterMarks, Placed};
+use super::marks::{ChapterMarks, Placed, PlacedPage};
 use super::text::xml;
 use crate::model::{Block, Inline};
 use crate::writers::image_extension;
@@ -30,15 +30,24 @@ pub fn document(
     let xhtml = format!(
         concat!(
             r#"<?xml version="1.0" encoding="UTF-8"?>"#,
-            r#"<html xmlns="http://www.w3.org/1999/xhtml" lang="{language}" xml:lang="{language}">"#,
+            r#"<html xmlns="http://www.w3.org/1999/xhtml"{ops} lang="{language}" xml:lang="{language}">"#,
             r#"<head><title>{title}</title><link rel="stylesheet" type="text/css" href="style.css"/></head>"#,
             "<body>{body}</body></html>",
         ),
+        ops = ops_namespace(marks),
         language = xml(language),
         title = xml(&chapter.title),
         body = body.out,
     );
     (xhtml, body.images)
+}
+
+/// The namespace of `epub:type`, declared by a chapter with page breaks.
+fn ops_namespace(marks: &ChapterMarks) -> &'static str {
+    match marks.pages() {
+        [] => "",
+        _ => r#" xmlns:epub="http://www.idpf.org/2007/ops""#,
+    }
 }
 
 /// What goes inside `<body>`.
@@ -58,13 +67,25 @@ impl Body {
     /// at the chapter's end.
     fn chapter(&mut self, blocks: Vec<Block>, marks: &ChapterMarks) {
         let mut rest = marks.placed();
+        let mut pages = marks.pages().iter().peekable();
         for (index, block) in blocks.into_iter().enumerate() {
+            while let Some(page) = pages.next_if(|page| page.before <= index) {
+                self.page(page);
+            }
             let here = rest.iter().take_while(|mark| mark.before <= index).count();
             let (now, later) = rest.split_at(here);
             rest = later;
             self.marked(block, now);
         }
         self.anchors(rest);
+    }
+
+    fn page(&mut self, page: &PlacedPage) {
+        let (id, label) = (&page.id, xml(&page.label));
+        let element = format!(
+            r#"<div epub:type="pagebreak" role="doc-pagebreak" id="{id}" aria-label="{label}"></div>"#
+        );
+        self.out.push_str(&element);
     }
 
     /// `block` after its marks. A heading or a paragraph holds the first
