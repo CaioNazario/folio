@@ -1,0 +1,83 @@
+//! The EPUB writer: an EPUB 3 reflowable package (spec 08, "PDF → EPUB").
+
+#[cfg(test)]
+mod blocks_tests;
+mod chapters;
+mod nav;
+mod opf;
+mod package;
+mod style;
+#[cfg(test)]
+mod tests;
+mod text;
+mod xhtml;
+
+use std::io::{self, Seek, Write};
+
+use uuid::Uuid;
+
+use crate::model::{Block, Metadata};
+use chapters::Chapters;
+use opf::Item;
+use package::Package;
+
+const CONTAINER: &str = concat!(
+    r#"<?xml version="1.0" encoding="UTF-8"?>"#,
+    r#"<container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container">"#,
+    r#"<rootfiles><rootfile full-path="EPUB/package.opf" "#,
+    r#"media-type="application/oebps-package+xml"/></rootfiles></container>"#,
+);
+
+/// What an EPUB is written from.
+pub struct Book {
+    pub identifier: Uuid,
+    /// Never blank: the caller falls back to the file name.
+    pub title: String,
+    /// BCP 47.
+    pub language: String,
+    /// In ms UTC, `dcterms:modified`.
+    pub modified_at: i64,
+    /// Author, subject, keywords and creation date.
+    pub metadata: Metadata,
+    pub chapters: Vec<BookChapter>,
+}
+
+/// A chapter of a [`Book`]: one XHTML file.
+pub struct BookChapter {
+    pub title: String,
+    pub blocks: Vec<Block>,
+}
+
+/// Writes `book` as an EPUB into `out`. Each chapter is written and freed
+/// before the next; the navigation and the package document, which list
+/// them all, come last.
+pub fn write_epub(mut book: Book, out: impl Write + Seek) -> io::Result<()> {
+    let mut package = Package::new(out)?;
+    package.add("META-INF/container.xml", CONTAINER.as_bytes())?;
+    package.add("EPUB/style.css", style::CSS.as_bytes())?;
+    let mut chapters = Chapters::default();
+    for chapter in std::mem::take(&mut book.chapters) {
+        chapters.write(chapter, &book.title, &book.language, &mut package)?;
+    }
+    finish(&book, chapters, package)
+}
+
+/// Writes the navigation and the package document, and closes the package.
+fn finish<W: Write + Seek>(
+    book: &Book,
+    chapters: Chapters,
+    mut package: Package<W>,
+) -> io::Result<()> {
+    package.add(
+        "EPUB/nav.xhtml",
+        nav::document(&book.title, &chapters.entries).as_bytes(),
+    )?;
+    let mut items = chapters.items;
+    items.extend([
+        Item::nav(),
+        Item::resource("style.css".to_string(), "text/css"),
+    ]);
+    let opf = opf::package_document(book, &items);
+    package.add("EPUB/package.opf", opf.as_bytes())?;
+    package.finish()
+}

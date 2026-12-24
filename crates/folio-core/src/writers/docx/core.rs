@@ -1,10 +1,10 @@
 //! `docProps/core.xml`: the document's own metadata (spec 08, "Escritores").
 
-use jiff::Timestamp;
 use quick_xml::escape::escape;
 
 use super::package::Part;
 use crate::model::Metadata;
+use crate::writers::w3cdtf;
 
 const NAMESPACES: &str = concat!(
     r#"xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" "#,
@@ -57,11 +57,6 @@ fn dates(metadata: &Metadata) -> Vec<String> {
         .filter_map(|(name, millis)| Some((name, w3cdtf(millis?)?)));
     set.map(|(name, date)| format!(r#"<{name} xsi:type="dcterms:W3CDTF">{date}</{name}>"#))
         .collect()
-}
-
-fn w3cdtf(millis: i64) -> Option<String> {
-    let instant = Timestamp::from_millisecond(millis).ok()?;
-    Some(instant.strftime("%Y-%m-%dT%H:%M:%SZ").to_string())
 }
 
 #[cfg(test)]
