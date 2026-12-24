@@ -153,14 +153,18 @@ fn is_new_line(previous: Option<&Glyph>, glyph: &Glyph) -> bool {
 }
 
 fn is_word_gap(previous: &Glyph, glyph: &Glyph) -> bool {
-    glyph.x - previous.end > previous.em * WORD_GAP && !glyph.text.starts_with(' ')
+    let went_back = previous.x - glyph.end > previous.em;
+    let went_on = glyph.x - previous.end > previous.em * WORD_GAP;
+    (went_back || went_on) && !glyph.text.starts_with(' ')
 }
 
 #[cfg(test)]
 mod tests {
     use crate::model::{Block, Inline};
-    use crate::readers::pdf::read_pdf;
-    use crate::readers::pdf::test_pdf::{Text, Writer, pdf, pdf_with_latex_fonts, text};
+    use crate::readers::pdf::test_pdf::{
+        Text, Writer, pdf, pdf_with_info, pdf_with_latex_fonts, text,
+    };
+    use crate::readers::pdf::{read_pdf, read_pdf_book};
 
     fn blocks(page: Vec<Text>) -> Vec<Block> {
         read_pdf(&pdf(&[page]), None).unwrap().blocks
@@ -206,6 +210,44 @@ mod tests {
         ];
 
         assert_eq!(blocks(page), [para("b a")]);
+    }
+
+    #[test]
+    fn read_pdf_separates_text_drawn_back_to_the_left() {
+        // The page number is drawn first, on the right.
+        let page = vec![text("3", 400.0, 700.0), text("Bad Code", 72.0, 700.0)];
+
+        assert_eq!(blocks(page), [para("3 Bad Code")]);
+    }
+
+    #[test]
+    fn read_pdf_does_not_double_a_space_drawn_after_going_back() {
+        let page = vec![text("3", 400.0, 700.0), text(" Bad Code", 72.0, 700.0)];
+
+        assert_eq!(blocks(page), [para("3 Bad Code")]);
+    }
+
+    #[test]
+    fn book_leaves_out_a_running_head_whose_number_is_drawn_first() {
+        // The head is on every other page, as on the odd pages of a book.
+        let body = ["Alfa.", "", "Beta.", "", "Gama."];
+        let page = |(index, body): (usize, &&str)| match *body {
+            "" => vec![text("Delta.", 72.0, 500.0)],
+            body => vec![
+                text(&(index + 1).to_string(), 400.0, 750.0),
+                text("Bad Code", 72.0, 750.0),
+                text(body, 72.0, 500.0),
+            ],
+        };
+        let pages: Vec<_> = body.iter().enumerate().map(page).collect();
+        let bytes = pdf_with_info(&pages, "/Title (Bad Code)");
+
+        let book = read_pdf_book(&bytes, None, &mut |_, _| true).unwrap();
+
+        let mut found = book.model.blocks;
+        found.retain(|block| *block != Block::PageBreak);
+        let expected = ["Alfa.", "Delta.", "Beta.", "Delta.", "Gama."].map(para);
+        assert_eq!(found, expected);
     }
 
     #[test]
