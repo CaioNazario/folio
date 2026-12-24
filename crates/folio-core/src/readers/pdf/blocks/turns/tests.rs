@@ -348,3 +348,33 @@ fn read_pdf_keeps_pages_apart() {
     ];
     assert_eq!(model.blocks, expected);
 }
+
+#[test]
+fn code_word_after_a_title_is_not_joined_across_pages() {
+    let prose = |y: f64| text(FULL, 72.0, y);
+    let pages = [
+        vec![prose(TOP), text(FULL, 72.0, BOTTOM).size(20.0)],
+        vec![text("total_geral", 72.0, TOP).mono(), prose(650.0)],
+    ];
+
+    let word = Block::Paragraph(vec![Inline::Code("total_geral".to_string())]);
+    assert!(book(&pages).contains(&word));
+}
+
+#[test]
+fn printed_contents_after_a_joined_code_word_stay_apart() {
+    let entry = "e a sua historia . . . . . . . . . 3";
+    let pages = [
+        vec![text(FULL, 72.0, BOTTOM)],
+        vec![
+            text("total_geral", 72.0, TOP).mono(),
+            text(entry, 72.0, 686.0),
+        ],
+    ];
+
+    let joined = Block::Paragraph(vec![
+        Inline::Text(format!("{FULL} ")),
+        Inline::Code("total_geral".to_string()),
+    ]);
+    assert_eq!(book(&pages), [Block::PageBreak, joined, para(entry)]);
+}

@@ -9,10 +9,19 @@ use super::code::{first_visible, is_code};
 use super::glyphs::Glyph;
 use super::headings::key;
 use super::lines::Line;
+use super::running::has_dot_leader;
 
 /// A line that fills this share of the text width is full: the sentence
 /// may go on below it.
 const FULL_LINE: f64 = 0.8;
+/// Baselines farther apart than this share of the font size (1.5 times
+/// the usual leading of 1.2) are far apart: only a full line goes on below.
+pub const PARAGRAPH_GAP: f64 = 1.8;
+/// The narrowest column of a book, in font sizes: a title stays below it.
+pub const COLUMN: f64 = 15.0;
+/// Glyphs farther apart than this, in font sizes, are not words of a
+/// sentence.
+const WIDEST_BLANK: f64 = 2.0;
 /// A distance this far over the leading of the prose is still the leading.
 const LEADING_SLACK: f64 = 1.08;
 /// A line of prose that ends in one of these closes its sentence or
@@ -29,7 +38,7 @@ const EDGE_PERCENT: usize = 2;
 /// The leading, in font sizes, of a size with no two lines to measure.
 const USUAL_LEADING: f64 = 1.2;
 /// Lines this many font sizes apart or more say nothing about the leading.
-const WIDEST_LEADING: f64 = 2.0;
+const WIDEST_LEADING: f64 = 2.5;
 
 /// A line farther than this over the leading is set apart from the one
 /// above.
@@ -61,9 +70,10 @@ pub struct ProseMeasures {
 impl ProseMeasures {
     /// The measures of the document whose pages have these lines.
     pub fn of(pages: &[Vec<Line>]) -> Self {
+        let right_edge = right_edge(pages);
         Self {
-            right_edge: right_edge(pages),
-            leadings: leadings(pages),
+            right_edge,
+            leadings: leadings(pages, right_edge),
         }
     }
 
@@ -92,14 +102,20 @@ impl ProseMeasures {
         set_apart || set_in && paragraph.lines.last().is_some_and(closes_sentence)
     }
 
+    /// Whether `line` is as close below `paragraph`, whose last line is
+    /// full, as the lines of its size usually are.
+    pub fn keeps_leading(&self, paragraph: &Paragraph, line: &Line) -> bool {
+        let apart = self.leading(paragraph.size) * PARAGRAPH_SKIP;
+        let last = paragraph.lines.last();
+        let full = last.is_some_and(|last| fills_column(last, paragraph.margin, self.right_edge));
+        follows_last(paragraph, line, apart) && full
+    }
+
     /// Whether the last line of `paragraph` is prose that fills its width.
     pub fn runs_on(&self, paragraph: &Paragraph) -> bool {
-        let width = self.right_edge as f64 - paragraph.margin;
-        let full = paragraph.margin + width * FULL_LINE;
-        let last = paragraph.lines.last().filter(|line| !is_code(line));
+        let last = paragraph.lines.last();
         last.is_some_and(|line| {
-            let fills = last_visible(line).is_some_and(|glyph| glyph.end >= full);
-            fills && !closes_sentence(line)
+            is_full(line, paragraph.margin, self.right_edge) && !closes_sentence(line)
         })
     }
 
@@ -107,6 +123,39 @@ impl ProseMeasures {
         let measured = self.leadings.get(&key(size));
         measured.map_or(size * USUAL_LEADING, |&tenths| tenths as f64 / 10.0)
     }
+}
+
+/// Whether `line`, of the text that starts at `margin`, is prose that
+/// reaches near the `right_edge`.
+fn is_full(line: &Line, margin: f64, right_edge: i64) -> bool {
+    let full = margin + (right_edge as f64 - margin) * FULL_LINE;
+    !is_code(line) && last_visible(line).is_some_and(|glyph| glyph.end >= full)
+}
+
+/// Whether `line` is full and as wide as a column, sure enough to tell that
+/// a line set far below it goes on: a short document has no width to tell by.
+fn fills_column(line: &Line, margin: f64, right_edge: i64) -> bool {
+    let wide = |glyph: &Glyph| glyph.end - margin >= line.size() * COLUMN;
+    let full = is_full(line, margin, right_edge) && last_visible(line).is_some_and(wide);
+    full && !is_contents(Some(line)) && !has_wide_blank(line)
+}
+
+/// Whether two neighbour words of `line` stand far apart, as a title and its
+/// page number do in contents printed without dots.
+fn has_wide_blank(line: &Line) -> bool {
+    let visible = line.glyphs().iter().filter(|g| !g.text.trim().is_empty());
+    let after = visible.clone().skip(1);
+    let widest = line.size() * WIDEST_BLANK;
+    visible
+        .zip(after)
+        .any(|(before, next)| next.x - before.end > widest)
+}
+
+/// Whether `line` is an entry of a printed table of contents.
+pub fn is_contents(line: Option<&Line>) -> bool {
+    let pieces = line.map(Line::pieces).unwrap_or_default();
+    let text: String = pieces.iter().map(|piece| piece.text.as_str()).collect();
+    has_dot_leader(&text)
 }
 
 /// Whether the paragraph that `line` starts below `above` is set in: right
@@ -185,10 +234,10 @@ fn right_edge(pages: &[Vec<Line>]) -> i64 {
 }
 
 /// The most common distance between two lines of prose of each size.
-fn leadings(pages: &[Vec<Line>]) -> BTreeMap<i64, i64> {
+fn leadings(pages: &[Vec<Line>], right_edge: i64) -> BTreeMap<i64, i64> {
     let mut samples: BTreeMap<(i64, i64), usize> = BTreeMap::new();
     for pair in pages.iter().flat_map(|page| page.windows(2)) {
-        if let Some(sample) = leading_sample(&pair[0], &pair[1]) {
+        if let Some(sample) = leading_sample(&pair[0], &pair[1], right_edge) {
             *samples.entry(sample).or_default() += 1;
         }
     }
@@ -196,12 +245,13 @@ fn leadings(pages: &[Vec<Line>]) -> BTreeMap<i64, i64> {
 }
 
 /// The size and distance of two lines of prose that follow each other.
-fn leading_sample(above: &Line, below: &Line) -> Option<(i64, i64)> {
+fn leading_sample(above: &Line, below: &Line, right_edge: i64) -> Option<(i64, i64)> {
     let size = above.size();
     let gap = below.y() - above.y();
     let follows = key(size) == key(below.size()) && gap > 0.0 && gap < size * WIDEST_LEADING;
+    let close = gap <= size * PARAGRAPH_GAP || fills_column(above, start_of(above), right_edge);
     let prose = is_written_prose(above) && is_written_prose(below);
-    (follows && prose).then(|| (key(size), key(gap)))
+    (follows && close && prose).then(|| (key(size), key(gap)))
 }
 
 /// The distance most samples of each size have; the smallest of a tie.

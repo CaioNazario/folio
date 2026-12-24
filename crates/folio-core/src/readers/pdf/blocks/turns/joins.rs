@@ -2,15 +2,13 @@
 //! before.
 
 use super::super::super::code::first_visible;
-use super::super::super::continuation::{ProseMeasures, closes_sentence, last_visible, start_of};
+use super::super::super::continuation::{
+    COLUMN, ProseMeasures, closes_sentence, is_contents, last_visible, start_of,
+};
 use super::super::super::headings::{Headings, key};
-use super::super::super::lines::Line;
-use super::super::super::running::has_dot_leader;
 use super::super::{Group, takes};
 use super::place::Shift;
 
-/// The narrowest column of a book, in font sizes: a title stays below it.
-const COLUMN: f64 = 15.0;
 /// A line this many points off the text of an item is still on it.
 const ITEM_SLACK: f64 = 1.0;
 
@@ -86,13 +84,6 @@ impl Rules<'_> {
 
 fn is_open(held: &Group) -> bool {
     held.lines.last().is_some_and(|line| !closes_sentence(line))
-}
-
-/// Whether `line` is an entry of a printed table of contents.
-fn is_contents(line: Option<&Line>) -> bool {
-    let pieces = line.map(Line::pieces).unwrap_or_default();
-    let text: String = pieces.iter().map(|piece| piece.text.as_str()).collect();
-    has_dot_leader(&text)
 }
 
 /// Whether `next`, moved `dx` across, starts where the text of the item

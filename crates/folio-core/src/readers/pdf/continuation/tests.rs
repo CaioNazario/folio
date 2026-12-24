@@ -261,3 +261,110 @@ fn read_pdf_does_not_take_a_paragraph_set_in_from_a_heading_as_indented() {
 
     assert_eq!(blocks(page), [heading, paragraph]);
 }
+
+/// A page with these lines, each so many points below the one above.
+fn spaced(lines: &[(&str, f64)]) -> Vec<Text> {
+    let mut y = 760.0;
+    let placed = lines.iter().map(|&(line, gap)| {
+        y -= gap;
+        text(line, 72.0, y)
+    });
+    placed.collect()
+}
+
+#[test]
+fn read_pdf_joins_the_lines_of_a_widely_spaced_paragraph() {
+    // 1.82 font sizes between the lines.
+    let page = spaced(&[(OPEN, 0.0), (OPEN, 21.84), (OPEN, 21.84), (CLOSED, 21.84)]);
+    let paragraph = para(&format!("{OPEN} {OPEN} {OPEN} {CLOSED}"));
+
+    assert_eq!(blocks(page), [paragraph]);
+}
+
+#[test]
+fn read_pdf_joins_the_lines_of_double_spaced_text() {
+    // 2.3 font sizes between the lines.
+    let page = spaced(&[(OPEN, 0.0), (OPEN, 27.6), (OPEN, 27.6), (CLOSED, 27.6)]);
+    let paragraph = para(&format!("{OPEN} {OPEN} {OPEN} {CLOSED}"));
+
+    assert_eq!(blocks(page), [paragraph]);
+}
+
+#[test]
+fn read_pdf_splits_widely_spaced_paragraphs_at_a_wider_gap() {
+    // A full line ends the first paragraph, 3 font sizes above the next.
+    let page = spaced(&[
+        (OPEN, 0.0),
+        (OPEN, 21.84),
+        (OPEN, 21.84),
+        (OPEN, 36.0),
+        (OPEN, 21.84),
+        (CLOSED, 21.84),
+    ]);
+    let first = para(&format!("{OPEN} {OPEN} {OPEN}"));
+    let second = para(&format!("{OPEN} {OPEN} {CLOSED}"));
+
+    assert_eq!(blocks(page), [first, second]);
+}
+
+#[test]
+fn read_pdf_keeps_short_lines_set_far_apart() {
+    let lines = ["Ata da reuniao.", "Lista de presentes.", "Pauta do dia."];
+    let full = format!("{OPEN} {CLOSED}");
+    // 2.2 font sizes around each paragraph of one line, one of them full;
+    // the paragraph at the end has the leading of the text.
+    let page = spaced(&[
+        (lines[0], 0.0),
+        (lines[1], 26.4),
+        (lines[2], 26.4),
+        (CLOSED, 26.4),
+        (lines[0], 26.4),
+        (lines[1], 26.4),
+        (OPEN, 26.4),
+        (OPEN, 14.4),
+        (CLOSED, 14.4),
+    ]);
+    let last = para(&format!("{OPEN} {full}"));
+    let short = [lines[0], lines[1], lines[2], CLOSED, lines[0], lines[1]];
+    let mut expected: Vec<Block> = short.into_iter().map(para).collect();
+    expected.push(last);
+
+    assert_eq!(blocks(page), expected);
+}
+
+#[test]
+fn read_pdf_keeps_printed_contents_lines_set_far_apart() {
+    let entries = [1, 2, 3]
+        .map(|page| format!("Capitulo um e a sua historia na casa . . . . . . . . {page}"));
+    let lines = entries.each_ref().map(|entry| (entry.as_str(), 21.84));
+
+    let expected = entries.each_ref().map(|entry| para(entry));
+    assert_eq!(blocks(spaced(&lines)), expected);
+}
+
+#[test]
+fn read_pdf_keeps_code_set_far_apart_split() {
+    // Code has its own limit: these two lines are 3.5 font sizes apart.
+    let mut page = spaced(&[(OPEN, 0.0), (OPEN, 26.4), (CLOSED, 26.4)]);
+    let code = "for parcela in parcelas { total += parcela.valor_em_centavos(); }";
+    page.push(text(code, 72.0, 640.0).mono());
+    page.push(text(code, 72.0, 598.0).mono());
+
+    let found = blocks(page);
+
+    let listings = found.iter().filter(|b| matches!(b, Block::Code { .. }));
+    assert_eq!(listings.count(), 2, "{found:?}");
+}
+
+#[test]
+fn read_pdf_keeps_apart_widely_spaced_lines_with_a_wide_blank() {
+    // Contents printed without dots: the page number far from its title.
+    let title = "Capitulo um e a sua historia na casa";
+    let page: Vec<Text> = [760.0, 738.16, 716.32]
+        .into_iter()
+        .flat_map(|y| [text(title, 72.0, y), text("12", 440.0, y)])
+        .collect();
+
+    let entry = para(&format!("{title} 12"));
+    assert_eq!(blocks(page), [entry.clone(), entry.clone(), entry]);
+}

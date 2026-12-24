@@ -1,7 +1,7 @@
 //! Lines grouped into the blocks of the document model.
 
 use super::code::{self, code_block, first_visible, is_code};
-use super::continuation::{Paragraph, ProseMeasures, start_of, starts_indented};
+use super::continuation::{PARAGRAPH_GAP, Paragraph, ProseMeasures, start_of, starts_indented};
 use super::fonts::Style;
 use super::glyphs::PageContent;
 use super::headings::{Headings, key};
@@ -18,10 +18,6 @@ use std::vec;
 mod turns;
 
 use turns::{Margins, Pages, Rules};
-
-/// Baselines farther apart than this share of the font size (1.5 times
-/// the usual leading of 1.2) start a new paragraph.
-const PARAGRAPH_GAP: f64 = 1.8;
 
 /// Lines that make one block, or one list item when the first line
 /// starts with a marker.
@@ -164,7 +160,7 @@ fn takes(
     let paragraph = group.paragraph();
     let body = headings.level(group.size).is_none();
     if !is_code_line(line, headings) {
-        return continues(group, line) && !(body && prose.opens_paragraph(&paragraph, line));
+        return continues(group, line, prose) && !(body && prose.opens_paragraph(&paragraph, line));
     }
     body && prose.wraps(&paragraph, line, next)
 }
@@ -179,13 +175,14 @@ fn marker_at_start(line: &Line) -> Option<Marker> {
 }
 
 /// Whether `line` goes on the block of `group`: the size of its first
-/// line, and close below its last one.
-fn continues(group: &Group, line: &Line) -> bool {
+/// line, and close below its last one, or at the leading of the text.
+fn continues(group: &Group, line: &Line, prose: &ProseMeasures) -> bool {
     let Some(last) = group.lines.last() else {
         return false;
     };
     let (gap, size) = (line.y() - last.y(), group.size);
-    key(line.size()) == key(size) && gap > 0.0 && gap <= size * PARAGRAPH_GAP
+    let close = gap <= size * PARAGRAPH_GAP || prose.keeps_leading(&group.paragraph(), line);
+    key(line.size()) == key(size) && gap > 0.0 && close
 }
 
 /// The code block, heading, paragraph or list item of `group`.
