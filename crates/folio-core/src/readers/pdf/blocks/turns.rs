@@ -15,7 +15,7 @@ pub(super) use margins::Margins;
 
 use super::super::hyphens::Vocabulary;
 use super::super::images::PageImage;
-use super::super::lists::{Part, group};
+use super::super::lists::{Numbering, Part, group};
 use super::{Group, drawn_by, part_of};
 use crate::model::Block;
 use place::Shift;
@@ -90,7 +90,11 @@ impl<'a> Pages<'a> {
 
     pub fn finish(mut self) -> Vec<Block> {
         self.release();
-        group(self.parts)
+        // Only a book has a vocabulary.
+        let numbering = self
+            .vocabulary
+            .map_or(Numbering::ByFirstItem, |_| Numbering::AsPrinted);
+        group(self.parts, numbering)
     }
 
     /// Moves into the held group what goes on with it at the start of

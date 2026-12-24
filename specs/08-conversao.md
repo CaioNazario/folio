@@ -342,6 +342,8 @@ Para ler um livro técnico como livro: o texto se ajusta à tela, o sumário nav
 - **Hífen condicional** (`U+00AD`) que a página desenha vira hífen: os leitores o escondem.
 - **Virada de página:** um parágrafo que não fecha a frase continua na página seguinte, se ela começa com texto do mesmo tamanho e com minúscula, ou se a última linha é cheia (chega a 80% da largura do texto e tem pelo menos 15 corpos). O item de lista também, se o texto seguinte começa alinhado com o dele. Título, linha de sumário impresso e imagem entre as duas partes impedem a junção. Dois blocos de código em páginas seguidas, um no fim e outro no começo, viram um só, com o recuo de cada linha contado da mesma margem, mesmo quando a margem muda entre páginas pares e ímpares.
 
+**Listas:** o número que se lê é o da página. Itens seguidos se partem onde um número vem depois de um marcador, ou o contrário; cada parte é uma lista do seu tipo, e a aninhada fica no item de cima. Uma parte numerada só vira lista ordenada quando conta 1, 2, 3…; senão (começa no 5, pula um número, continua depois de um bloco de código), cada item é um parágrafo com o número como está impresso ("5. Texto", "2) Texto"), seguido do que está aninhado nele.
+
 **Notas de rodapé:** a chamada (algarismo menor e acima da linha) e a nota (parágrafo no pé da mesma página, em corpo menor, que começa com o mesmo número) formam um par. A chamada vira link (`epub:type="noteref"`) e a nota vai para o fim do capítulo (`epub:type="footnote"`), com o link de volta. Sem par, nada muda de lugar: a nota fica como parágrafo onde está, e a chamada, como texto.
 
 **Links:** o texto sob a área de um link do PDF (`/Link`) vira link.

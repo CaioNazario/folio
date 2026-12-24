@@ -9,7 +9,7 @@ use super::hyphens::{Vocabulary, joined};
 use super::images::PageImage;
 use super::inlines::{inlines_of, push, unbold_whole, uncode_whole};
 use super::lines::{Line, lines_of};
-use super::lists::{Item, Marker, Part, marker_of, strip_marker, text_start};
+use super::lists::{Item, Marker, Part, marker_of, text_start};
 use super::typography::typography_of;
 use crate::model::{Block, Typography};
 use std::iter::{self, Peekable};
@@ -192,11 +192,10 @@ fn part_of(group: Group, headings: &Headings, vocabulary: Option<&Vocabulary>) -
     }
     let pieces = joined(&group.lines, vocabulary);
     if let Some(marker) = group.marker {
-        let item = Block::Paragraph(inlines_of(strip_marker(pieces)));
         return Part::Item(Item {
-            ordered: marker.ordered,
             indent: group.lines[0].x(),
-            blocks: vec![item],
+            number: marker.number,
+            pieces,
         });
     }
     match headings.level(group.size) {
