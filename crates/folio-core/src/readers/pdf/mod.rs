@@ -4,6 +4,7 @@
 
 mod blocks;
 mod code;
+mod continuation;
 mod family;
 mod fonts;
 mod glyphs;

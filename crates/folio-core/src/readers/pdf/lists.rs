@@ -2,6 +2,7 @@
 //! grouped into lists.
 
 use super::inlines::Piece;
+use super::lines::Line;
 use crate::model::Block;
 
 /// Glyphs that mark an item of an unordered list, before a space.
@@ -53,6 +54,17 @@ fn number_len(text: &str) -> Option<usize> {
     let digits = text.chars().take_while(char::is_ascii_digit).count();
     let closed = matches!(text[digits..].chars().next(), Some('.' | ')'));
     ((1..=MAX_DIGITS).contains(&digits) && closed).then_some(digits + 1)
+}
+
+/// Where the text of the item `line` starts, after its marker.
+pub fn text_start(line: &Line) -> f64 {
+    let pieces = line.pieces();
+    let marker = pieces
+        .first()
+        .and_then(|p| p.text.split_whitespace().next());
+    let skipped = marker.map_or(0, |marker| marker.chars().count());
+    let mut written = line.glyphs().iter().filter(|g| !g.text.trim().is_empty());
+    written.nth(skipped).map_or(line.x(), |glyph| glyph.x)
 }
 
 /// `pieces` without the item marker at their start.

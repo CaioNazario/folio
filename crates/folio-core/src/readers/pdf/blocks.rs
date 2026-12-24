@@ -1,13 +1,14 @@
 //! Lines grouped into the blocks of the document model.
 
 use super::code::{self, code_block, first_visible, is_code};
+use super::continuation::{Paragraph, ProseMeasures, start_of};
 use super::fonts::Style;
 use super::glyphs::PageContent;
 use super::headings::{Headings, key};
 use super::images::PageImage;
 use super::inlines::{Piece, inlines_of, push, unbold_whole, uncode_whole};
 use super::lines::{Line, lines_of};
-use super::lists::{Item, Marker, Part, group, marker_of, strip_marker};
+use super::lists::{Item, Marker, Part, group, marker_of, strip_marker, text_start};
 use super::mono::mark_mono;
 use super::typography::typography_of;
 use crate::model::{Block, Typography};
@@ -25,6 +26,12 @@ struct Group {
     marker: Option<Marker>,
     /// A code block: it has no marker and its first line is code.
     code: bool,
+    /// Where a line of the paragraph may start: its leftmost line, or the
+    /// text of its item.
+    margin: f64,
+    /// The font size of its first line, kept since reading it scans the
+    /// whole line.
+    size: f64,
 }
 
 impl Group {
@@ -43,12 +50,13 @@ pub fn blocks_of(mut pages: Vec<PageContent>) -> (Vec<Block>, Typography) {
         .unzip();
     let headings = Headings::of(&lines);
     let typography = typography_of(&lines, &headings);
+    let prose = ProseMeasures::of(&lines);
     let mut blocks = Vec::new();
     for (i, (lines, images)) in lines.into_iter().zip(images).enumerate() {
         if i > 0 {
             blocks.push(Block::PageBreak);
         }
-        blocks.extend(page_blocks(lines, images, &headings));
+        blocks.extend(page_blocks(lines, images, &headings, &prose));
     }
     (blocks, typography)
 }
@@ -63,11 +71,16 @@ fn image_block(image: PageImage) -> Block {
 
 /// The blocks of the `lines` and `images` of one page, in content order:
 /// an image comes after the block whose text the page drew before it.
-fn page_blocks(lines: Vec<Line>, images: Vec<PageImage>, headings: &Headings) -> Vec<Block> {
+fn page_blocks(
+    lines: Vec<Line>,
+    images: Vec<PageImage>,
+    headings: &Headings,
+    prose: &ProseMeasures,
+) -> Vec<Block> {
     let mut images = images.into_iter().peekable();
     let mut parts: Vec<Part> = drawn_by(&mut images, 0).collect();
     let mut drawn = 0;
-    for group in groups_of(lines, headings) {
+    for group in groups_of(lines, headings, prose) {
         drawn += group.glyph_count();
         parts.push(part_of(group, headings));
         parts.extend(drawn_by(&mut images, drawn));
@@ -86,15 +99,17 @@ fn drawn_by(
 
 /// `lines` split where a block ends; a marker always starts a new one.
 /// Only prose has markers.
-fn groups_of(lines: Vec<Line>, headings: &Headings) -> Vec<Group> {
+fn groups_of(lines: Vec<Line>, headings: &Headings, prose: &ProseMeasures) -> Vec<Group> {
     let mut groups: Vec<Group> = Vec::new();
-    for line in lines {
+    let mut lines = lines.into_iter().peekable();
+    while let Some(line) = lines.next() {
+        let next = lines.peek();
         // A code line that starts like a list item is still code.
         let code = is_code_line(&line, headings);
         let marker = marker_at_start(&line).filter(|_| !code);
         match groups.last_mut() {
-            Some(group) if marker.is_none() && takes(group, &line, headings) => {
-                group.lines.push(line);
+            Some(group) if marker.is_none() && takes(group, &line, next, headings, prose) => {
+                add(group, line);
             }
             _ => groups.push(group_from(line, marker, code)),
         }
@@ -103,19 +118,47 @@ fn groups_of(lines: Vec<Line>, headings: &Headings) -> Vec<Group> {
 }
 
 fn group_from(line: Line, marker: Option<Marker>, code: bool) -> Group {
+    let margin = marker
+        .as_ref()
+        .map_or(start_of(&line), |_| text_start(&line));
     Group {
         code,
+        size: line.size(),
         lines: vec![line],
         marker,
+        margin,
     }
 }
 
-/// Whether `line` goes into `group`; code and prose never share one.
-fn takes(group: &Group, line: &Line, headings: &Headings) -> bool {
+fn add(group: &mut Group, line: Line) {
+    if group.marker.is_none() {
+        group.margin = group.margin.min(start_of(&line));
+    }
+    group.lines.push(line);
+}
+
+/// Whether `line` goes into `group`; code and prose never share one, but
+/// for a code line that only carries on a sentence.
+fn takes(
+    group: &Group,
+    line: &Line,
+    next: Option<&Line>,
+    headings: &Headings,
+    prose: &ProseMeasures,
+) -> bool {
     if group.code {
         return code::continues(&group.lines, line);
     }
-    !is_code_line(line, headings) && continues(&group.lines, line)
+    if !is_code_line(line, headings) {
+        return continues(group, line);
+    }
+    let paragraph = Paragraph {
+        lines: &group.lines,
+        margin: group.margin,
+        size: group.size,
+        item: group.marker.is_some(),
+    };
+    headings.level(paragraph.size).is_none() && prose.wraps(&paragraph, line, next)
 }
 
 /// Whether `line` is read as code: a line of heading size stays a heading.
@@ -127,13 +170,14 @@ fn marker_at_start(line: &Line) -> Option<Marker> {
     marker_of(&line.pieces().first()?.text)
 }
 
-/// Whether `line` goes on the block of `group`: same size, and close
-/// below its last line.
-fn continues(group: &[Line], line: &Line) -> bool {
-    group.last().is_some_and(|last| {
-        let gap = line.y() - last.y();
-        key(line.size()) == key(last.size()) && gap > 0.0 && gap <= last.size() * PARAGRAPH_GAP
-    })
+/// Whether `line` goes on the block of `group`: the size of its first
+/// line, and close below its last one.
+fn continues(group: &Group, line: &Line) -> bool {
+    let Some(last) = group.lines.last() else {
+        return false;
+    };
+    let (gap, size) = (line.y() - last.y(), group.size);
+    key(line.size()) == key(size) && gap > 0.0 && gap <= size * PARAGRAPH_GAP
 }
 
 /// The code block, heading, paragraph or list item of `group`.
@@ -150,7 +194,7 @@ fn part_of(group: Group, headings: &Headings) -> Part {
             blocks: vec![item],
         });
     }
-    match headings.level(group.lines[0].size()) {
+    match headings.level(group.size) {
         Some(level) => Part::Block(Block::Heading {
             level,
             content: inlines_of(uncode_whole(unbold_whole(pieces))),

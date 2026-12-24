@@ -7,7 +7,7 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 ### Added
 
 - PDF conversions recognize code set in a monospaced font and keep it as a code block, with its indentation, alignment and blank lines, instead of joining its lines into a paragraph.
-- PDF conversions mark code in the middle of a sentence as inline code, with its bold and italic.
+- PDF conversions mark code in the middle of a sentence as inline code, with its bold and italic, also when it takes a whole line of the paragraph.
 
 ### Fixed
 
@@ -21,6 +21,7 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 - Images and fonts of a document are released from memory also when writing its PDF crashes.
 - PDF conversions no longer split a paragraph or a code block, or take a line for a heading, because its letters are condensed, expanded or in a font the file does not embed.
 - PDF conversions no longer write twice the text a PDF fills and outlines to look bold.
+- PDF conversions no longer split a list item or a footnote whose bullet or number is set in another size than its text.
 
 ## [0.7.0] - 2026-12-21
 

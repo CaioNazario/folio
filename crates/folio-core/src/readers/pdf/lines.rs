@@ -1,8 +1,11 @@
 //! Glyphs joined into lines of text, with a space where words stand apart.
 
-use super::code::as_code;
+use std::collections::BTreeMap;
+
+use super::code::{as_code, first_visible, is_code};
 use super::fonts::Style;
 use super::glyphs::Glyph;
+use super::headings::key;
 use super::inlines::{Piece, push};
 
 /// A gap wider than this share of the em separates two words.
@@ -28,12 +31,32 @@ impl Line {
         self.glyphs[0].y
     }
 
-    /// The size of its first glyph that is not a space: a space may be set
-    /// in another size.
+    /// The size of its first visible glyph in a line of code, or when that
+    /// is a letter outside the code font. Otherwise, in a line with such a
+    /// letter, the size most letters and digits outside the code font have,
+    /// since bullets, icons, note numbers and code may be set in another
+    /// one. A space may be set in another too, so it never counts.
     pub fn size(&self) -> f64 {
-        let mut glyphs = self.glyphs.iter();
-        let written = glyphs.find(|glyph| !glyph.text.trim().is_empty());
-        written.unwrap_or(&self.glyphs[0]).size
+        let first = first_visible(self);
+        let glyph = self.glyph_of_the_prose().filter(|_| !is_code(self));
+        glyph.or(first).unwrap_or(&self.glyphs[0]).size
+    }
+
+    /// The glyph that gives the size of the prose, in a line that has any.
+    fn glyph_of_the_prose(&self) -> Option<&Glyph> {
+        let leading = first_visible(self).filter(|glyph| is_prose_letter(glyph));
+        let lettered = || self.glyphs.iter().any(is_prose_letter);
+        leading.or_else(|| lettered().then(|| self.of_the_prose_size()).flatten())
+    }
+
+    /// A glyph of the size most prose glyphs have; of a tie, the biggest.
+    fn of_the_prose_size(&self) -> Option<&Glyph> {
+        let mut sizes: BTreeMap<i64, (usize, &Glyph)> = BTreeMap::new();
+        for glyph in self.glyphs.iter().filter(|glyph| is_prose(glyph)) {
+            sizes.entry(key(glyph.size)).or_insert((0, glyph)).0 += 1;
+        }
+        let most = sizes.into_values().max_by_key(|&(count, _)| count);
+        most.map(|(_, glyph)| glyph)
     }
 
     pub fn glyphs(&self) -> &[Glyph] {
@@ -70,6 +93,17 @@ fn piece_of(glyph: &Glyph) -> (Style, String) {
         return (style, as_code(&glyph.text).collect());
     }
     (style, glyph.text.to_string())
+}
+
+/// Whether `glyph` is a letter or digit, of any alphabet, outside the code
+/// font.
+fn is_prose(glyph: &Glyph) -> bool {
+    !glyph.mono && glyph.text.chars().any(char::is_alphanumeric)
+}
+
+/// Whether `glyph` is a letter, of any alphabet, outside the code font.
+fn is_prose_letter(glyph: &Glyph) -> bool {
+    !glyph.mono && glyph.text.chars().any(char::is_alphabetic)
 }
 
 /// `glyphs` split into lines where the baseline moves.
