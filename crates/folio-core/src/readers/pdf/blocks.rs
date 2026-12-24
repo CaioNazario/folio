@@ -9,11 +9,15 @@ use super::hyphens::{Vocabulary, joined};
 use super::images::PageImage;
 use super::inlines::{inlines_of, push, unbold_whole, uncode_whole};
 use super::lines::{Line, lines_of};
-use super::lists::{Item, Marker, Part, group, marker_of, strip_marker, text_start};
+use super::lists::{Item, Marker, Part, marker_of, strip_marker, text_start};
 use super::typography::typography_of;
 use crate::model::{Block, Typography};
 use std::iter::{self, Peekable};
 use std::vec;
+
+mod turns;
+
+use turns::{Margins, Pages, Rules};
 
 /// Baselines farther apart than this share of the font size (1.5 times
 /// the usual leading of 1.2) start a new paragraph.
@@ -66,14 +70,15 @@ pub fn blocks_of(
     let headings = Headings::of(&lines);
     let typography = typography_of(&lines, &headings);
     let prose = ProseMeasures::of(&lines);
-    let mut blocks = Vec::new();
+    let rules = Rules {
+        headings: &headings,
+        prose: &prose,
+    };
+    let mut book = Pages::new(rules, vocabulary, Margins::of(&lines));
     for (i, (lines, images)) in lines.into_iter().zip(images).enumerate() {
-        if i > 0 {
-            blocks.push(Block::PageBreak);
-        }
-        blocks.extend(page_blocks(lines, images, &headings, &prose, vocabulary));
+        book.add(i, groups_of(lines, &headings, &prose), images);
     }
-    (blocks, typography)
+    (book.finish(), typography)
 }
 
 fn image_block(image: PageImage) -> Block {
@@ -82,26 +87,6 @@ fn image_block(image: PageImage) -> Block {
         mime: image.mime.to_string(),
         alt: String::new(),
     }
-}
-
-/// The blocks of the `lines` and `images` of one page, in content order:
-/// an image comes after the block whose text the page drew before it.
-fn page_blocks(
-    lines: Vec<Line>,
-    images: Vec<PageImage>,
-    headings: &Headings,
-    prose: &ProseMeasures,
-    vocabulary: Option<&Vocabulary>,
-) -> Vec<Block> {
-    let mut images = images.into_iter().peekable();
-    let mut parts: Vec<Part> = drawn_by(&mut images, 0).collect();
-    let mut drawn = 0;
-    for group in groups_of(lines, headings, prose) {
-        drawn += group.glyph_count();
-        parts.push(part_of(group, headings, vocabulary));
-        parts.extend(drawn_by(&mut images, drawn));
-    }
-    group(parts)
 }
 
 /// The next of `images` that the page drew by its `glyphs`-th glyph.

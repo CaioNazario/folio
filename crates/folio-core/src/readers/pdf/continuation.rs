@@ -93,7 +93,7 @@ impl ProseMeasures {
     }
 
     /// Whether the last line of `paragraph` is prose that fills its width.
-    fn runs_on(&self, paragraph: &Paragraph) -> bool {
+    pub fn runs_on(&self, paragraph: &Paragraph) -> bool {
         let width = self.right_edge as f64 - paragraph.margin;
         let full = paragraph.margin + width * FULL_LINE;
         let last = paragraph.lines.last().filter(|line| !is_code(line));
@@ -103,7 +103,7 @@ impl ProseMeasures {
         })
     }
 
-    fn leading(&self, size: f64) -> f64 {
+    pub fn leading(&self, size: f64) -> f64 {
         let measured = self.leadings.get(&key(size));
         measured.map_or(size * USUAL_LEADING, |&tenths| tenths as f64 / 10.0)
     }
@@ -127,7 +127,7 @@ fn aligned_with_lone_line(paragraph: &Paragraph, line: &Line) -> bool {
 /// Whether `line` closes a sentence, quotes and brackets aside:
 /// punctuation in the code font is part of the code, which may be split
 /// right after it.
-fn closes_sentence(line: &Line) -> bool {
+pub fn closes_sentence(line: &Line) -> bool {
     let closer = |c: char| c.is_whitespace() || CLOSERS.contains(&c);
     let mut glyphs = line.glyphs().iter().rev();
     let last = glyphs.find(|glyph| !glyph.text.chars().all(closer));
@@ -161,7 +161,7 @@ fn follows_last(paragraph: &Paragraph, line: &Line, leading: f64) -> bool {
     last.is_some_and(|last| follows(last, line, leading))
 }
 
-fn last_visible(line: &Line) -> Option<&Glyph> {
+pub fn last_visible(line: &Line) -> Option<&Glyph> {
     let mut glyphs = line.glyphs().iter().rev();
     glyphs.find(|glyph| !glyph.text.trim().is_empty())
 }

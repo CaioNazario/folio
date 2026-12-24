@@ -65,6 +65,15 @@ impl Line {
         &self.glyphs
     }
 
+    /// Moves the whole line by `dx` across and `dy` down the page.
+    pub fn shift(&mut self, dx: f64, dy: f64) {
+        for glyph in &mut self.glyphs {
+            glyph.x += dx;
+            glyph.end += dx;
+            glyph.y += dy;
+        }
+    }
+
     pub fn into_glyphs(self) -> Vec<Glyph> {
         self.glyphs
     }

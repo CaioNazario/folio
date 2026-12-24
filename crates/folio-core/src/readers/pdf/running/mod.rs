@@ -9,6 +9,8 @@ mod rules;
 mod tests;
 mod titles;
 
+pub use rules::has_dot_leader;
+
 use std::collections::HashSet;
 use std::ops::Range;
 

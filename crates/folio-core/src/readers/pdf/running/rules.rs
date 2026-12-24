@@ -86,7 +86,7 @@ pub fn shares(keys: &[String], others: &[String]) -> bool {
 }
 
 /// Whether `text` has a row of dots, spaced or not.
-fn has_dot_leader(text: &str) -> bool {
+pub fn has_dot_leader(text: &str) -> bool {
     let mut dots = 0;
     text.chars().filter(|c| !c.is_whitespace()).any(|c| {
         dots = if c == '.' { dots + 1 } else { 0 };
