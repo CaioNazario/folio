@@ -1,6 +1,7 @@
 //! The XHTML of a chapter, written block by block as each is consumed.
 
 use super::BookChapter;
+use super::marks::{ChapterMarks, Placed};
 use super::text::xml;
 use crate::model::{Block, Inline};
 use crate::writers::image_extension;
@@ -17,6 +18,7 @@ pub struct Image {
 /// book has `images_before` images in the chapters before this one.
 pub fn document(
     chapter: BookChapter,
+    marks: &ChapterMarks,
     language: &str,
     images_before: usize,
 ) -> (String, Vec<Image>) {
@@ -24,7 +26,7 @@ pub fn document(
         images_before,
         ..Body::default()
     };
-    body.blocks(chapter.blocks);
+    body.chapter(chapter.blocks, marks);
     let xhtml = format!(
         concat!(
             r#"<?xml version="1.0" encoding="UTF-8"?>"#,
@@ -45,11 +47,43 @@ struct Body {
     out: String,
     /// Inside an `<a>`, which cannot hold another.
     linked: bool,
+    /// The id of the next element opened.
+    id: Option<String>,
     images: Vec<Image>,
     images_before: usize,
 }
 
 impl Body {
+    /// The blocks of a chapter, each after its marks; the last marks may be
+    /// at the chapter's end.
+    fn chapter(&mut self, blocks: Vec<Block>, marks: &ChapterMarks) {
+        let mut rest = marks.placed();
+        for (index, block) in blocks.into_iter().enumerate() {
+            let here = rest.iter().take_while(|mark| mark.before <= index).count();
+            let (now, later) = rest.split_at(here);
+            rest = later;
+            self.marked(block, now);
+        }
+        self.anchors(rest);
+    }
+
+    /// `block` after its marks. A heading or a paragraph holds the first
+    /// one as its own id.
+    fn marked(&mut self, block: Block, marks: &[Placed]) {
+        let holds_id = matches!(block, Block::Heading { .. } | Block::Paragraph(_));
+        let own = marks.first().filter(|_| holds_id);
+        self.anchors(&marks[usize::from(own.is_some())..]);
+        self.id = own.map(|mark| mark.id.clone());
+        self.block(block);
+    }
+
+    fn anchors(&mut self, marks: &[Placed]) {
+        for mark in marks {
+            let anchor = format!(r#"<div id="{}"></div>"#, mark.id);
+            self.out.push_str(&anchor);
+        }
+    }
+
     fn blocks(&mut self, blocks: Vec<Block>) {
         for block in blocks {
             self.block(block);
@@ -99,7 +133,9 @@ impl Body {
 
     /// What `content` writes, inside the element `tag`.
     fn wrapped(&mut self, tag: &str, content: impl FnOnce(&mut Self)) {
-        self.out.push_str(&format!("<{tag}>"));
+        let id = self.id.take().map(|id| format!(r#" id="{id}""#));
+        let id = id.unwrap_or_default();
+        self.out.push_str(&format!("<{tag}{id}>"));
         content(self);
         self.out.push_str(&format!("</{tag}>"));
     }

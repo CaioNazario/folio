@@ -3,6 +3,7 @@
 
 use std::io::{self, Seek, Write};
 
+use super::marks::ChapterMarks;
 use super::opf::Item;
 use super::package::Package;
 use super::{BookChapter, nav, xhtml};
@@ -10,18 +11,20 @@ use super::{BookChapter, nav, xhtml};
 /// What the chapters written so far leave for the manifest and the table of
 /// contents.
 #[derive(Default)]
-pub struct Chapters {
+pub struct Chapters<'a> {
     pub items: Vec<Item>,
     pub entries: Vec<nav::Entry>,
+    pub marks: Vec<ChapterMarks<'a>>,
     images: usize,
 }
 
-impl Chapters {
+impl<'a> Chapters<'a> {
     /// Writes `chapter`, after its images. One without a title is named
     /// after the book.
     pub fn write<W: Write + Seek>(
         &mut self,
         mut chapter: BookChapter,
+        marks: ChapterMarks<'a>,
         book_title: &str,
         language: &str,
         package: &mut Package<W>,
@@ -30,7 +33,8 @@ impl Chapters {
             chapter.title = book_title.to_string();
         }
         let href = self.enter(&chapter.title);
-        let (xhtml, images) = xhtml::document(chapter, language, self.images);
+        let (xhtml, images) = xhtml::document(chapter, &marks, language, self.images);
+        self.marks.push(marks);
         self.write_images(images, package)?;
         package.add(&format!("EPUB/{href}"), xhtml.as_bytes())?;
         self.items.push(Item::chapter(href));
@@ -41,8 +45,9 @@ impl Chapters {
     fn enter(&mut self, title: &str) -> String {
         let href = format!("chapter-{:03}.xhtml", self.entries.len() + 1);
         self.entries.push(nav::Entry {
-            href: href.clone(),
+            href: Some(href.clone()),
             label: title.to_string(),
+            level: 1,
         });
         href
     }

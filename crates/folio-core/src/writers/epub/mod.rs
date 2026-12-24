@@ -3,6 +3,10 @@
 #[cfg(test)]
 mod blocks_tests;
 mod chapters;
+mod contents;
+#[cfg(test)]
+mod contents_tests;
+mod marks;
 mod nav;
 mod opf;
 mod package;
@@ -18,8 +22,11 @@ use uuid::Uuid;
 
 use crate::model::{Block, Metadata};
 use chapters::Chapters;
+use marks::ChapterMarks;
 use opf::Item;
 use package::Package;
+
+pub use contents::{Contents, Mark, TocItem};
 
 const CONTAINER: &str = concat!(
     r#"<?xml version="1.0" encoding="UTF-8"?>"#,
@@ -51,26 +58,38 @@ pub struct BookChapter {
 /// Writes `book` as an EPUB into `out`. Each chapter is written and freed
 /// before the next; the navigation and the package document, which list
 /// them all, come last.
-pub fn write_epub(mut book: Book, out: impl Write + Seek) -> io::Result<()> {
+pub fn write_epub(book: Book, out: impl Write + Seek) -> io::Result<()> {
+    write_epub_with(book, Contents::default(), out)
+}
+
+/// [`write_epub`], with the table of contents and the marks of `contents`.
+pub fn write_epub_with(
+    mut book: Book,
+    contents: Contents,
+    out: impl Write + Seek,
+) -> io::Result<()> {
     let mut package = Package::new(out)?;
     package.add("META-INF/container.xml", CONTAINER.as_bytes())?;
     package.add("EPUB/style.css", style::CSS.as_bytes())?;
     let mut chapters = Chapters::default();
-    for chapter in std::mem::take(&mut book.chapters) {
-        chapters.write(chapter, &book.title, &book.language, &mut package)?;
+    for (number, chapter) in std::mem::take(&mut book.chapters).into_iter().enumerate() {
+        let marks = ChapterMarks::of(&contents.marks, number, chapter.blocks.len());
+        chapters.write(chapter, marks, &book.title, &book.language, &mut package)?;
     }
-    finish(&book, chapters, package)
+    finish(&book, chapters, &contents, package)
 }
 
 /// Writes the navigation and the package document, and closes the package.
 fn finish<W: Write + Seek>(
     book: &Book,
     chapters: Chapters,
+    contents: &Contents,
     mut package: Package<W>,
 ) -> io::Result<()> {
+    let toc = nav::entries(&contents.toc, &chapters.entries, &chapters.marks);
     package.add(
         "EPUB/nav.xhtml",
-        nav::document(&book.title, &chapters.entries).as_bytes(),
+        nav::document(&book.title, &toc).as_bytes(),
     )?;
     let mut items = chapters.items;
     items.extend([

@@ -2,7 +2,7 @@
 //! the reader's own choices show (spec 08, "PDF → EPUB").
 
 pub const CSS: &str = "\
-pre, code { font-family: monospace; }
+pre, code { font-family: monospace; font-variant-ligatures: none; }
 pre {
   white-space: pre-wrap;
   overflow-wrap: anywhere;

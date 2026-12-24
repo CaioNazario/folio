@@ -12,7 +12,7 @@ mod txt;
 
 pub(crate) use csv::{SheetCell, used_area, write_sheet_csv};
 pub use docx::write_docx;
-pub use epub::{Book, BookChapter, write_epub};
+pub use epub::{Book, BookChapter, Contents, Mark, TocItem, write_epub, write_epub_with};
 pub(crate) use image::{
     ImageFacts, ImageWriteError, PageImage, image_facts, jpeg_to_png, png_to_jpeg, write_page_jpeg,
     write_page_png,
