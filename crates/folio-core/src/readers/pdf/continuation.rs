@@ -1,5 +1,7 @@
 //! Lines wholly in a monospaced font that only carry on a sentence of the
 //! prose, told apart from code blocks (spec 07, "Código no PDF").
+//!
+//! Also tells where a line of prose starts a paragraph of its own.
 
 use std::collections::BTreeMap;
 
@@ -16,6 +18,8 @@ const LEADING_SLACK: f64 = 1.08;
 /// A line of prose that ends in one of these closes its sentence or
 /// announces the code.
 const SENTENCE_ENDS: [char; 4] = ['.', ':', '!', '?'];
+/// What may come after the punctuation that closes a sentence.
+const CLOSERS: [char; 7] = ['”', '’', '"', '\'', '»', ')', ']'];
 /// A line that starts this many points off the margin is still on it.
 const MARGIN_SLACK: f64 = 1.0;
 /// At least this many lines reach the right edge...
@@ -27,7 +31,13 @@ const USUAL_LEADING: f64 = 1.2;
 /// Lines this many font sizes apart or more say nothing about the leading.
 const WIDEST_LEADING: f64 = 2.0;
 
-/// The paragraph a code line may carry on.
+/// A line farther than this over the leading is set apart from the one
+/// above.
+const PARAGRAPH_SKIP: f64 = 1.15;
+/// A first line starts this many font sizes right of the margin.
+const INDENT: std::ops::RangeInclusive<f64> = 0.8..=3.0;
+
+/// The paragraph a line may carry on.
 pub struct Paragraph<'a> {
     pub lines: &'a [Line],
     /// Where its lines start, in points.
@@ -36,6 +46,8 @@ pub struct Paragraph<'a> {
     pub size: f64,
     /// A list item: its margin is where its text starts.
     pub item: bool,
+    /// Its first line was set in from the paragraph above.
+    pub indented: bool,
 }
 
 /// Where the prose of a document ends and how far apart its lines are.
@@ -66,13 +78,29 @@ impl ProseMeasures {
             && on_margin(paragraph, line)
     }
 
+    /// Whether the line of prose `line` starts a paragraph of its own
+    /// right below `paragraph`.
+    pub fn opens_paragraph(&self, paragraph: &Paragraph, line: &Line) -> bool {
+        let offset = start_of(line) - paragraph.margin;
+        let apart = self.leading(paragraph.size) * PARAGRAPH_SKIP;
+        let set_apart = !follows_last(paragraph, line, apart) && !self.runs_on(paragraph);
+        if paragraph.item {
+            return set_apart && offset < -MARGIN_SLACK;
+        }
+        let next_indented = paragraph.indented && aligned_with_lone_line(paragraph, line);
+        let set_in = INDENT.contains(&(offset / paragraph.size)) || next_indented;
+        set_apart || set_in && paragraph.lines.last().is_some_and(closes_sentence)
+    }
+
     /// Whether the last line of `paragraph` is prose that fills its width.
     fn runs_on(&self, paragraph: &Paragraph) -> bool {
         let width = self.right_edge as f64 - paragraph.margin;
         let full = paragraph.margin + width * FULL_LINE;
         let last = paragraph.lines.last().filter(|line| !is_code(line));
-        let glyph = last.and_then(last_visible);
-        glyph.is_some_and(|glyph| glyph.end >= full && !closes_sentence(glyph))
+        last.is_some_and(|line| {
+            let fills = last_visible(line).is_some_and(|glyph| glyph.end >= full);
+            fills && !closes_sentence(line)
+        })
     }
 
     fn leading(&self, size: f64) -> f64 {
@@ -81,10 +109,31 @@ impl ProseMeasures {
     }
 }
 
-/// Whether `glyph` closes a sentence: punctuation in the code font is part
-/// of the code, which may be split right after it.
-fn closes_sentence(glyph: &Glyph) -> bool {
-    !glyph.mono && glyph.text.ends_with(SENTENCE_ENDS)
+/// Whether the paragraph that `line` starts below `above` is set in: right
+/// of its margin, or under another indented paragraph of one line.
+pub fn starts_indented(above: &Paragraph, line: &Line) -> bool {
+    let offset = start_of(line) - above.margin;
+    let next_indented = above.indented && aligned_with_lone_line(above, line);
+    offset >= above.size * INDENT.start() || next_indented
+}
+
+fn aligned_with_lone_line(paragraph: &Paragraph, line: &Line) -> bool {
+    let [only] = paragraph.lines else {
+        return false;
+    };
+    (start_of(line) - start_of(only)).abs() <= MARGIN_SLACK
+}
+
+/// Whether `line` closes a sentence, quotes and brackets aside:
+/// punctuation in the code font is part of the code, which may be split
+/// right after it.
+fn closes_sentence(line: &Line) -> bool {
+    let closer = |c: char| c.is_whitespace() || CLOSERS.contains(&c);
+    let mut glyphs = line.glyphs().iter().rev();
+    let last = glyphs.find(|glyph| !glyph.text.chars().all(closer));
+    last.is_some_and(|glyph| {
+        !glyph.mono && glyph.text.trim_end_matches(closer).ends_with(SENTENCE_ENDS)
+    })
 }
 
 /// Whether `line` starts on the margin of `paragraph`. Left of it is
@@ -170,32 +219,4 @@ fn most_common(samples: BTreeMap<(i64, i64), usize>) -> BTreeMap<i64, i64> {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::readers::pdf::glyphs_of;
-    use crate::readers::pdf::lines::lines_of;
-    use crate::readers::pdf::test_pdf::{pdf, text};
-
-    /// A page with the same short header over one line of ragged text.
-    fn page(body: &str) -> Vec<Line> {
-        let texts = vec![text("Capítulo", 72.0, 760.0), text(body, 72.0, 700.0)];
-        lines_of(glyphs_of(&pdf(&[texts])))
-    }
-
-    #[test]
-    fn right_edge_of_ragged_text_ignores_a_repeated_header() {
-        let bodies = [
-            "O programa soma os valores de cada parcela",
-            "e guarda o total numa variável que depois",
-            "será mostrada a quem pediu a conta inteira,",
-            "com os centavos arredondados",
-        ];
-        let pages: Vec<Vec<Line>> = bodies.iter().map(|body| page(body)).collect();
-        let mut ends: Vec<f64> = pages
-            .iter()
-            .filter_map(|p| Some(last_visible(&p[1])?.end))
-            .collect();
-        ends.sort_by(|a, b| b.total_cmp(a));
-        assert_eq!(right_edge(&pages), ends[2].round() as i64);
-    }
-}
+mod tests;

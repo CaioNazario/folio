@@ -1,7 +1,7 @@
 //! Lines grouped into the blocks of the document model.
 
 use super::code::{self, code_block, first_visible, is_code};
-use super::continuation::{Paragraph, ProseMeasures, start_of};
+use super::continuation::{Paragraph, ProseMeasures, start_of, starts_indented};
 use super::fonts::Style;
 use super::glyphs::PageContent;
 use super::headings::{Headings, key};
@@ -32,11 +32,23 @@ struct Group {
     /// The font size of its first line, kept since reading it scans the
     /// whole line.
     size: f64,
+    /// Its first line was set in from the paragraph above.
+    indented: bool,
 }
 
 impl Group {
     fn glyph_count(&self) -> usize {
         self.lines.iter().map(Line::glyph_count).sum()
+    }
+
+    fn paragraph(&self) -> Paragraph<'_> {
+        Paragraph {
+            lines: &self.lines,
+            margin: self.margin,
+            size: self.size,
+            item: self.marker.is_some(),
+            indented: self.indented,
+        }
     }
 }
 
@@ -111,13 +123,23 @@ fn groups_of(lines: Vec<Line>, headings: &Headings, prose: &ProseMeasures) -> Ve
             Some(group) if marker.is_none() && takes(group, &line, next, headings, prose) => {
                 add(group, line);
             }
-            _ => groups.push(group_from(line, marker, code)),
+            _ => {
+                let above = groups.last().filter(|group| is_body(group, headings));
+                groups.push(group_from(line, marker, code, above));
+            }
         }
     }
     groups
 }
 
-fn group_from(line: Line, marker: Option<Marker>, code: bool) -> Group {
+/// Whether `group` is prose that is not a heading.
+fn is_body(group: &Group, headings: &Headings) -> bool {
+    !group.code && headings.level(group.size).is_none()
+}
+
+/// The group that `line` starts below the `above` one, a group of prose.
+fn group_from(line: Line, marker: Option<Marker>, code: bool, above: Option<&Group>) -> Group {
+    let indented = above.is_some_and(|group| starts_indented(&group.paragraph(), &line));
     let margin = marker
         .as_ref()
         .map_or(start_of(&line), |_| text_start(&line));
@@ -127,6 +149,7 @@ fn group_from(line: Line, marker: Option<Marker>, code: bool) -> Group {
         lines: vec![line],
         marker,
         margin,
+        indented,
     }
 }
 
@@ -149,16 +172,12 @@ fn takes(
     if group.code {
         return code::continues(&group.lines, line);
     }
+    let paragraph = group.paragraph();
+    let body = headings.level(group.size).is_none();
     if !is_code_line(line, headings) {
-        return continues(group, line);
+        return continues(group, line) && !(body && prose.opens_paragraph(&paragraph, line));
     }
-    let paragraph = Paragraph {
-        lines: &group.lines,
-        margin: group.margin,
-        size: group.size,
-        item: group.marker.is_some(),
-    };
-    headings.level(paragraph.size).is_none() && prose.wraps(&paragraph, line, next)
+    body && prose.wraps(&paragraph, line, next)
 }
 
 /// Whether `line` is read as code: a line of heading size stays a heading.

@@ -24,6 +24,7 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 - PDF conversions no longer split a list item or a footnote whose bullet or number is set in another size than its text.
 - PDF conversions no longer break words where a PDF writes a letter over a space that does not show on the page.
 - PDF conversions no longer set whole pages in bold when a PDF declares thick strokes for a font whose name says it is regular.
+- PDF conversions no longer join paragraphs that the PDF tells apart only by the indent of the first line or by a slightly wider gap.
 
 ## [0.7.0] - 2026-12-21
 
