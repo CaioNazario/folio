@@ -1,11 +1,11 @@
 //! Lines grouped into the blocks of the document model.
 
-use super::code::{self, code_block, is_code};
+use super::code::{self, code_block, first_visible, is_code};
 use super::fonts::Style;
 use super::glyphs::PageContent;
 use super::headings::{Headings, key};
 use super::images::PageImage;
-use super::inlines::{Piece, inlines_of, push, unbold_whole};
+use super::inlines::{Piece, inlines_of, push, unbold_whole, uncode_whole};
 use super::lines::{Line, lines_of};
 use super::lists::{Item, Marker, Part, group, marker_of, strip_marker};
 use super::mono::mark_mono;
@@ -139,7 +139,7 @@ fn continues(group: &[Line], line: &Line) -> bool {
 /// The code block, heading, paragraph or list item of `group`.
 fn part_of(group: Group, headings: &Headings) -> Part {
     if group.code {
-        return Part::Block(code_block(&group.lines));
+        return Part::Block(code_of(&group.lines));
     }
     let pieces = joined(&group.lines);
     if let Some(marker) = group.marker {
@@ -153,26 +153,54 @@ fn part_of(group: Group, headings: &Headings) -> Part {
     match headings.level(group.lines[0].size()) {
         Some(level) => Part::Block(Block::Heading {
             level,
-            content: inlines_of(unbold_whole(pieces)),
+            content: inlines_of(uncode_whole(unbold_whole(pieces))),
         }),
         None => Part::Block(Block::Paragraph(inlines_of(pieces))),
     }
 }
 
-/// The pieces of `lines`, joined by a plain space, or by nothing after a
-/// line that ends in a hyphen or already in a space.
+/// The code block of `lines`; a lone word, as a figure label or a file
+/// name, is a paragraph with inline code instead.
+fn code_of(lines: &[Line]) -> Block {
+    match code_block(lines) {
+        Block::Code { text, .. } if !text.contains([' ', '\n']) => lone_word(lines, &text),
+        block => block,
+    }
+}
+
+/// A paragraph with `word` as inline code, in the emphasis it is drawn in.
+fn lone_word(lines: &[Line], word: &str) -> Block {
+    let drawn = lines.iter().find_map(first_visible);
+    let style = Style {
+        code: true,
+        ..drawn.map(|glyph| glyph.face.style).unwrap_or_default()
+    };
+    let mut pieces = Vec::new();
+    push(&mut pieces, style, word);
+    Block::Paragraph(inlines_of(pieces))
+}
+
+/// The pieces of `lines`, joined by a plain space where one is missing.
 fn joined(lines: &[Line]) -> Vec<Piece> {
     let mut pieces: Vec<Piece> = Vec::new();
     for line in lines {
-        if pieces
-            .last()
-            .is_some_and(|last| !last.text.ends_with(['-', ' ']))
-        {
+        let next = line.pieces();
+        if pieces.last().is_some_and(|last| wants_space(last, &next)) {
             push(&mut pieces, Style::default(), " ");
         }
-        for piece in line.pieces() {
+        for piece in next {
             push(&mut pieces, piece.style, &piece.text);
         }
     }
     pieces
+}
+
+/// Whether a space goes between `last` and the `next` line: none after a
+/// space, nor after a hyphen, unless it ends code and prose follows.
+fn wants_space(last: &Piece, next: &[Piece]) -> bool {
+    if last.text.ends_with(' ') {
+        return false;
+    }
+    let code_ends = last.style.code && !next.first().is_some_and(|piece| piece.style.code);
+    !last.text.ends_with('-') || code_ends
 }

@@ -46,7 +46,7 @@ pub fn continues(lines: &[Line], line: &Line) -> bool {
         })
 }
 
-fn first_visible(line: &Line) -> Option<&Glyph> {
+pub fn first_visible(line: &Line) -> Option<&Glyph> {
     line.glyphs().iter().find(|glyph| is_visible(glyph))
 }
 
@@ -159,7 +159,7 @@ fn line_text(line: &Line, margin: f64, width: f64) -> String {
         let spaces = within_line(gap, padded);
         padded += spaces;
         text.push_str(&" ".repeat(spaces));
-        push_drawn(&mut text, &glyph.text);
+        text.extend(as_code(&glyph.text));
         (end, spaced) = (end_of(glyph, end, width), false);
     }
     text
@@ -175,9 +175,10 @@ fn within_line(spaces: usize, padded: usize) -> usize {
     spaces
 }
 
-/// Appends the text of a glyph; a soft hyphen the page draws is a hyphen.
-fn push_drawn(text: &mut String, drawn: &str) {
-    text.extend(drawn.chars().map(|c| if c == '\u{ad}' { '-' } else { c }));
+/// The text of a glyph drawn as code: a soft hyphen the page draws is a
+/// hyphen.
+pub fn as_code(drawn: &str) -> impl Iterator<Item = char> {
+    drawn.chars().map(|c| if c == '\u{ad}' { '-' } else { c })
 }
 
 /// How many steps of `width` fit in `gap`, never less than none. A broken

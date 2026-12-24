@@ -375,10 +375,11 @@ fn read_pdf_does_not_take_index_entry_as_code() {
         code("ReadLine", 72.0, 660.0),
         text("27", 72.0 + 9.0 * COLUMN, 660.0),
     ];
-    assert_eq!(
-        blocks_around(entry),
-        [para(BEFORE), para("ReadLine 27"), para(AFTER)]
-    );
+    let index = Block::Paragraph(vec![
+        Inline::Code("ReadLine".to_string()),
+        Inline::Text(" 27".to_string()),
+    ]);
+    assert_eq!(blocks_around(entry), [para(BEFORE), index, para(AFTER)]);
 }
 
 #[test]
@@ -431,9 +432,9 @@ fn read_pdf_ignores_invisible_text_when_looking_for_code() {
 #[test]
 fn read_pdf_keeps_invisible_line_between_code_lines() {
     let lines = vec![
-        code("open();", 72.0, 660.0),
+        code("open(a, b);", 72.0, 660.0),
         text("nota oculta", 72.0, 646.0).rendered(3),
-        code("close();", 72.0, 632.0),
+        code("close(a, b);", 72.0, 632.0),
     ];
     let block = |text: &str| Block::Code {
         language: None,
@@ -441,9 +442,9 @@ fn read_pdf_keeps_invisible_line_between_code_lines() {
     };
     let expected = [
         para(BEFORE),
-        block("open();"),
+        block("open(a, b);"),
         para("nota oculta"),
-        block("close();"),
+        block("close(a, b);"),
         para(AFTER),
     ];
     assert_eq!(blocks_around(lines), expected);

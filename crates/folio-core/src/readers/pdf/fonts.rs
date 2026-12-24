@@ -22,11 +22,13 @@ const FORCE_BOLD_FLAG: u32 = 1 << 18;
 const BOLD_NAMES: [&str; 5] = ["bold", "black", "heavy", "semibold", "demi"];
 const ITALIC_NAMES: [&str; 2] = ["italic", "oblique"];
 
-/// The emphasis of a glyph.
+/// The emphasis of a glyph, and whether it is code.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct Style {
     pub bold: bool,
     pub italic: bool,
+    /// Never set by the font: monospaced fonts are told by their widths.
+    pub code: bool,
 }
 
 /// The family and emphasis of the font that drew a glyph; the family is
@@ -174,6 +176,7 @@ fn style_of(font: &Dict<'_>) -> Style {
         italic: descriptor.flags & ITALIC_FLAG != 0
             || descriptor.angle.is_some_and(|a| a != 0.0)
             || named(&ITALIC_NAMES),
+        code: false,
     }
 }
 

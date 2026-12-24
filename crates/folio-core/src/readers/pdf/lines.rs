@@ -1,5 +1,7 @@
 //! Glyphs joined into lines of text, with a space where words stand apart.
 
+use super::code::as_code;
+use super::fonts::Style;
 use super::glyphs::Glyph;
 use super::inlines::{Piece, push};
 
@@ -51,10 +53,23 @@ impl Line {
             if gap && !pieces.last().is_some_and(|p: &Piece| p.text.ends_with(' ')) {
                 push(&mut pieces, self.glyphs[i - 1].face.style, " ");
             }
-            push(&mut pieces, glyph.face.style, &glyph.text);
+            let (style, text) = piece_of(&self.glyphs[i]);
+            push(&mut pieces, style, &text);
         }
         pieces
     }
+}
+
+/// The style and text of a glyph; one in a monospaced font is code.
+fn piece_of(glyph: &Glyph) -> (Style, String) {
+    let style = Style {
+        code: glyph.mono,
+        ..glyph.face.style
+    };
+    if glyph.mono {
+        return (style, as_code(&glyph.text).collect());
+    }
+    (style, glyph.text.to_string())
 }
 
 /// `glyphs` split into lines where the baseline moves.

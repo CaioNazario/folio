@@ -3,7 +3,7 @@
 
 use super::test_crypt::Security;
 
-/// The standard fonts every page declares, as `/F1`, `/F2` and `/F3`.
+/// The standard fonts every page declares, as `/F1` to `/F5`.
 #[derive(Debug, Clone, Copy)]
 pub enum Font {
     Regular,
@@ -11,6 +11,7 @@ pub enum Font {
     Italic,
     /// Courier, the monospaced standard font.
     Mono,
+    MonoBold,
 }
 
 impl Font {
@@ -20,6 +21,7 @@ impl Font {
             Font::Bold => "F2",
             Font::Italic => "F3",
             Font::Mono => "F4",
+            Font::MonoBold => "F5",
         }
     }
 }
@@ -71,6 +73,11 @@ impl Text {
 
     pub fn mono(mut self) -> Self {
         self.font = Font::Mono;
+        self
+    }
+
+    pub fn mono_bold(mut self) -> Self {
+        self.font = Font::MonoBold;
         self
     }
 
@@ -349,6 +356,7 @@ fn standard_fonts() -> Vec<String> {
         "Helvetica-Bold",
         "Helvetica-Oblique",
         "Courier",
+        "Courier-Bold",
     ];
     let dict = |name| {
         format!("<< /Type /Font /Subtype /Type1 /BaseFont /{name} /Encoding /WinAnsiEncoding >>")
