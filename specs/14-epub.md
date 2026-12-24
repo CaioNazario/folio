@@ -2,7 +2,7 @@
 
 Livros digitais **EPUB 2 e EPUB 3**, nos dois tipos de layout: **reflowable** (o texto se ajusta à tela) e **fixed-layout** (cada página tem um tamanho fixo, como num livro ilustrado ou num quadrinho). Esta spec cobre o reconhecimento, o DRM, as fontes ofuscadas, a leitura do pacote, a sanitização dos capítulos, o sumário, a posição, as preferências de leitura, os metadados, os limites e os commands. A aparência está em `Design/specs/17-epub.md`.
 
-Só leitura: a conversão de EPUB fica para depois; o menu Converter não aparece para este formato.
+A conversão a partir de EPUB fica para depois: o menu Converter não aparece para este formato. Como destino, o EPUB sai de um PDF (spec 08, "PDF → EPUB").
 
 ## Spikes
 

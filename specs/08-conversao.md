@@ -205,8 +205,9 @@ Os formatos que entraram depois da 0.1.0 (specs 12, 13 e 16) não passam pelo mo
 | 6 | PDF → JPG, PDF → PNG | Renderizador de páginas (spike S13) | Texto e vetores viram pixels |
 | 7 | XLSX → PDF | A detalhar antes de implementar | Fórmulas (fica o valor calculado) |
 | 8 | ODS → XLSX | Leitor de ODS completo + escritor de XLSX, a detalhar antes de implementar | Só o que o XLSX não tem equivalente |
+| 9 | PDF → EPUB | Leitor de PDF (spec 07) + estrutura de livro + escritor de EPUB | A aparência da página (posição, fontes, cores), ver "PDF → EPUB" |
 
-A ordem de implementação é a da tabela. Ficam fora, no `ideias.md`: ODT → DOCX (pelo modelo perderia o layout, que o DOCX guarda) e CSV → XLSX (falta decidir o tipo das células).
+A ordem de implementação é a da tabela, com o par 9 antes do 7 e do 8. Ficam fora, no `ideias.md`: ODT → DOCX (pelo modelo perderia o layout, que o DOCX guarda) e CSV → XLSX (falta decidir o tipo das células).
 
 ### Saída em pasta
 
@@ -291,6 +292,79 @@ A detalhar antes de implementar. Pelo princípio, o PDF preserva o que consegue 
 
 A detalhar antes de implementar. O XLSX guarda quase tudo que o ODS tem: fórmulas, formatação de números e células, células mescladas, larguras, alturas, abas ocultas. O `calamine` só entrega valores e fórmulas; o par exige um leitor de ODS completo e um escritor de XLSX. Só se perde o que o XLSX não tem equivalente, listado na seção quando ela for detalhada.
 
+### 9 · PDF → EPUB
+
+Para ler um livro técnico como livro: o texto se ajusta à tela, o sumário navega e o código mantém o recuo. O destino é um EPUB 3 reflowable, que abre no Folio (spec 14) e em qualquer leitor. O par é para **livros digitais de uma coluna**; um PDF digitalizado é recusado.
+
+**Nada some em silêncio.** Cada coisa que a página do PDF tem vai para um lugar definido do EPUB:
+
+| No PDF | No EPUB |
+|---|---|
+| Texto, títulos, listas, ênfase, código | XHTML, pela estrutura que o leitor de PDF deduz (spec 07) |
+| Sumário (outline) | Sumário navegável e divisão em capítulos |
+| Número da página impressa | Lista de páginas e marcas de página |
+| Cabeçalho e rodapé repetidos | Saem do meio do texto (ver "Páginas") |
+| Hífen de fim de linha | Resolvido pelo vocabulário do livro (ver "Texto corrido") |
+| Nota de rodapé | Nota ligada à chamada |
+| Tabela, fórmula, desenho | Imagem da região, com o texto dela preservado |
+| Imagem raster | A mesma imagem |
+| Caractere sem leitura confiável | `�`, e o aviso no fim diz quantos são e em que páginas |
+
+**Perda:** a aparência da página (posição, quebras de linha, fontes, cores, entre elas o realce de sintaxe). O EPUB é lido com a fonte e a página que o leitor escolhe.
+
+**Recusa.** Uma página é **digitalizada** quando nenhum texto dela aparece (não tem texto, ou só tem o texto invisível que um OCR deixa) e uma imagem cobre pelo menos metade da área visível. Com mais da metade das páginas assim, a conversão falha com `ScannedPdf` antes de gravar qualquer coisa. Página digitalizada solta num livro digital (a capa, uma foto) entra como imagem.
+
+**Capítulos:**
+
+- **Com outline:** cada entrada do primeiro nível abre um capítulo, um arquivo XHTML. O outline manda no nível do título: a linha que tem o texto da entrada, na página que ela aponta, vira título com o nível da entrada, mesmo desenhada no tamanho do corpo; o tamanho da letra (spec 07) só decide os títulos que o outline não cita.
+- **Sem outline:** abre um capítulo cada título do maior nível que aparece mais de uma vez. Sem nenhum, o livro é um capítulo só, com o título do livro.
+- **Antes do primeiro capítulo** (capa, créditos, sumário impresso) fica um capítulo com o título do livro.
+- **Capítulo grande:** um que passa de 500 KB de XHTML é partido nas entradas do nível seguinte e, sem elas, entre dois blocos. Isso só muda os arquivos; o sumário é o mesmo.
+- **Sumário:** o outline inteiro, aninhado, cada entrada no seu título. Entrada cujo título não se acha na página aponta para o começo da página.
+
+**Páginas:**
+
+- **Rótulo de cada página:** o `PageLabels` do PDF (`iv`, `12`); sem ele, o número impresso, quando a diferença entre ele e a posição da página é a mesma na maioria das páginas numeradas; sem os dois, a posição no PDF.
+- **Marcas:** cada página vira uma marca (`epub:type="pagebreak"`) e uma entrada na lista de páginas (`page-list`). Quando um parágrafo ou um código atravessa a virada, a marca fica antes dele.
+- **Cabeçalho e rodapé:** a linha no topo ou no pé da página, separada do texto, sai do fluxo quando só tem o rótulo da página, ou quando se repete (sem contar algarismos) em três páginas ou mais na mesma altura. O texto dela que não é o título do livro nem de um capítulo ou seção fica uma vez, onde apareceu primeiro.
+- **Fora da página:** texto fora da área visível (marcas de corte da gráfica) não entra.
+
+**Texto corrido:**
+
+- **Hífen de fim de linha:** a palavra é unida sem o hífen quando a forma unida aparece em outro lugar do livro, e com ele quando só a forma com hífen aparece. Sem nenhuma das duas, une sem hífen se o livro hifeniza (tem alguma palavra do primeiro caso); senão, mantém o hífen. Não vale para código.
+- **Virada de página:** um parágrafo cuja última linha é cheia e não fecha a frase continua na página seguinte, se ela não começa com título, item ou recuo. Dois blocos de código em páginas seguidas, um no fim e outro no começo, viram um só, com o recuo de cada linha contado da mesma margem.
+
+**Notas de rodapé:** a chamada (algarismo menor e acima da linha) e a nota (parágrafo no pé da mesma página, em corpo menor, que começa com o mesmo número) formam um par. A chamada vira link (`epub:type="noteref"`) e a nota vai para o fim do capítulo (`epub:type="footnote"`), com o link de volta. Sem par, nada muda de lugar: a nota fica como parágrafo onde está, e a chamada, como texto.
+
+**Regiões como imagem.** O que o leitor não reconstrói com segurança entra como imagem do trecho da página, a 200 dpi, com o texto junto:
+
+- **Desenho vetorial** de figura (diagrama, gráfico), com os rótulos que estão dentro dele. Moldura, fundo e fio de código, nota ou tabela não são desenho.
+- **Tabela:** linhas seguidas com três ou mais trechos alinhados nas mesmas colunas, ou uma grade desenhada.
+- **Fórmula** em linha própria, com sobrescrito, fração ou símbolo empilhado. Fórmula no meio da frase continua como texto.
+- **O texto da região** fica no texto alternativo da imagem e num trecho recolhido abaixo dela (`<details>`), onde dá para ler, copiar e buscar.
+- **Legenda** ("Figure 5.1", "Tabela 2") em linha própria junto da região ou da imagem vira a legenda dela (`<figcaption>`).
+
+**Caractere sem leitura confiável:** glifo sem Unicode, com o U+FFFD, um caractere de controle ou um da área de uso privado. Vira `�` no texto. Marcador de lista e enfeite sem Unicode, sozinho no começo da linha, não conta: é só um marcador. O fim da conversão traz a contagem e as páginas, pelo rótulo, e a interface avisa.
+
+**Pacote:**
+
+- **Arquivos:** `mimetype` (primeiro e sem compressão), `META-INF/container.xml`, `EPUB/package.opf`, `EPUB/nav.xhtml` (sumário e lista de páginas), `EPUB/style.css`, `EPUB/chapter-001.xhtml`… e `EPUB/images/`. EPUB 3, sem NCX.
+- **Metadados:** título (sem ele, o nome do arquivo), autor, palavras-chave (`dc:subject`), assunto (`dc:description`), data de criação (`dc:date`) e `dcterms:modified` com a hora da conversão. O identificador sai do conteúdo do PDF (`urn:uuid:`, do SHA-1 dele): o mesmo PDF gera sempre o mesmo.
+- **Idioma:** o `/Lang` do PDF; sem ele, o idioma, entre português, inglês, espanhol, francês, alemão e italiano, cujas palavras mais comuns predominam no texto; na dúvida, `und`.
+- **Capa:** a primeira página, em JPEG, com 1600 px de altura (`cover-image`).
+- **Folha de estilo:** só estrutura, sem fonte nem cor de texto: código em `monospace`, com os espaços e as quebras preservados, sem justificar nem hifenizar, e com a linha longa quebrada em vez de cortada; borda fina no bloco de código, para ele aparecer em qualquer cor de página.
+- **Imagens:** o JPEG entra como está e as outras em PNG (spec 07). Uma imagem com mais de 10 MB, que o Folio não mostraria (spec 14), é gravada em JPEG de qualidade 90, reduzida se preciso até caber.
+
+**Limites e memória:**
+
+- O EPUB descompactado não passa de 128 MiB, o limite que o Folio abre. Quando a próxima imagem não caberia, ela e as seguintes são reduzidas para 1600 px no lado maior, em JPEG; se nem assim couber, a conversão falha com `DerivativeTooLarge`.
+- Cada capítulo e cada imagem vão para o temporário assim que ficam prontos, e a memória deles é liberada. O pacote inteiro nunca fica na memória.
+- **Progresso:** as páginas lidas e, depois, os capítulos gravados. O cancelamento é conferido entre páginas e entre capítulos.
+
+**Limites conhecidos:** duas colunas saem na ordem em que o PDF as desenha; listagem com número de linha em outra fonte sai como texto; os de "Código no PDF" (spec 07).
+
+**Como verificar.** Além dos testes com PDFs gerados, os livros do corpus (fora do repositório) são convertidos e comparados com o EPUB oficial, quando existe: pelo menos 90% dos parágrafos e 95% das linhas de código iguais, com o recuo. Em todos, toda palavra do PDF está no EPUB, a não ser as de cabeçalho e rodapé repetidos, e o `epubcheck` não acusa erro.
+
 ## Fluxo
 
 1. O usuário escolhe Converter → formato de destino, no documento aberto, ou acha o documento pelo card "Converter arquivo" da Home (`Design/specs/04-home.md`). Só aparecem as conversões disponíveis para aquele documento (`Design/specs/05-document-view.md`). Documento inválido (spec 04) não oferece conversão.
@@ -310,7 +384,7 @@ A detalhar antes de implementar. O XLSX guarda quase tudo que o ODS tem: fórmul
 
 - **Em segundo plano:** a conversão roda numa thread do core e nunca trava a interface. O usuário pode continuar lendo e navegando.
 - **Fila, uma por vez:** pedir outra conversão enquanto uma roda coloca a nova na fila. Uma de cada vez mantém o uso de memória previsível (o modelo de um documento grande, com imagens, ocupa memória) e simplifica a ordem dos sufixos de colisão.
-- **Progresso:** o core informa a etapa (lendo, escrevendo) e, quando dá para medir, a fração: na 0.1.0, as páginas lidas de um PDF, a única leitura longa, e as páginas gravadas na conversão de PDF para imagens. Os outros escritores não têm fração: o Typst compila o PDF de uma vez, e os demais são rápidos. Os eventos da fila (`Queued`, `Started`, `Progress`, `Finished`, `Failed`, `Cancelled`, por id do pedido) saem por um canal que o `src-tauri` repassa à interface. O `Finished` traz o documento derivado e, quando a saída é uma pasta (ver "Saída em pasta"), a pasta; nesse caso o documento é o primeiro arquivo dela. A interface mostra um toast que não some sozinho enquanto a conversão roda: "Convertendo {nome} para {formato}… 40%", com "Cancelar". Itens na fila aparecem como "Na fila".
+- **Progresso:** o core informa a etapa (lendo, escrevendo) e, quando dá para medir, a fração: na 0.1.0, as páginas lidas de um PDF, a única leitura longa, e as páginas gravadas na conversão de PDF para imagens. Os outros escritores não têm fração: o Typst compila o PDF de uma vez, e os demais são rápidos. Os eventos da fila (`Queued`, `Started`, `Progress`, `Finished`, `Failed`, `Cancelled`, por id do pedido) saem por um canal que o `src-tauri` repassa à interface. O `Finished` traz o documento derivado e, quando a saída é uma pasta (ver "Saída em pasta"), a pasta; nesse caso o documento é o primeiro arquivo dela. No PDF → EPUB, traz também quantos caracteres não tiveram leitura confiável e em que páginas; o toast do fim então fica fixo e diz isso: "{nome do derivado} criado · {N} caracteres não puderam ser lidos (páginas 3, 7 e 12)", com no máximo cinco páginas e "e mais N" no resto. A interface mostra um toast que não some sozinho enquanto a conversão roda: "Convertendo {nome} para {formato}… 40%", com "Cancelar". Itens na fila aparecem como "Na fila".
 - **Cancelar:** o core confere o pedido de cancelamento entre as páginas de um PDF lido e logo antes de publicar o derivado. Cancelada, a conversão descarta o temporário, não registra relação e não abre nada; o toast confirma "Conversão cancelada". Um item na fila sai dela sem começar.
 - **Erro inesperado:** um panic durante uma conversão conta como falha daquele pedido (`WriteFailed`, com o motivo só no log). O evento `Failed` sai como em qualquer outra falha, a memória volta ao sistema e a fila segue para o próximo pedido.
 - Fechar o app com conversão em andamento a interrompe; o temporário é limpo na próxima abertura (spec 01).
@@ -393,6 +467,8 @@ Além dos da spec 04 (`InvalidDocument`, `PasswordRequired`, `WrongPassword`) e 
 |---|---|
 | `ConversionUnavailable` | Pedido de uma conversão que não está disponível: fora das 12 da 0.1.0 e dos pares novos já implementados |
 | `WriteFailed` | O escritor não conseguiu gerar o destino (ex.: erro de compilação do Typst); o motivo técnico vai para o log |
+| `ScannedPdf` | PDF → EPUB de um PDF digitalizado: "Este PDF é digitalizado: as páginas são imagens, sem texto para montar um livro" |
+| `DerivativeTooLarge` | PDF → EPUB de um PDF cujo EPUB passaria de 128 MiB descompactado, mesmo com as imagens reduzidas |
 | `TooLarge` | O original passa do limite de 128 MiB de leitura (spec 07, "Arquivos grandes"); a conversão nem começa |
 | `ConversionCancelled` | O usuário cancelou; a interface mostra só o toast de cancelamento, sem tom de erro |
 
@@ -418,3 +494,16 @@ Erros de disco (cheio, sem permissão) seguem a spec 01.
 - [x] Os metadados de imagem passam de um formato para o outro pelo mapeamento, com o EXIF e o perfil de cor inteiros quando o destino os guarda.
 - [x] Um XLSX com abas ocultas vira uma pasta com um CSV por aba, inclusive as ocultas, com os valores sem perda.
 - [x] Um PDF de 30 páginas vira uma pasta com 30 imagens a 300 dpi, em ordem.
+- [ ] PDF → EPUB aparece no menu Converter de um PDF, e o EPUB gerado abre no Folio e passa no `epubcheck` sem erro.
+- [ ] Um PDF digitalizado, com ou sem texto de OCR, é recusado com uma mensagem própria, sem deixar arquivo.
+- [ ] Com outline, os capítulos e o sumário do EPUB são os do outline, e cada entrada leva ao seu título; sem outline, saem dos títulos.
+- [ ] A lista de páginas do EPUB tem o rótulo impresso de cada página, e número de página, cabeçalho e rodapé repetidos não aparecem no meio do texto.
+- [ ] Uma palavra hifenizada no fim da linha volta inteira, e uma palavra que tem hífen o mantém.
+- [ ] Um parágrafo e um bloco de código que atravessam a virada de página saem inteiros, com o recuo do código.
+- [ ] A chamada de uma nota de rodapé leva à nota, e a nota volta à chamada; sem par, o texto fica onde está.
+- [ ] Tabela, fórmula em linha própria e desenho viram imagem, com o texto deles no EPUB.
+- [ ] Um caractere sem leitura confiável vira `�`, e o fim da conversão diz quantos são e em que páginas.
+- [ ] Todo o texto do PDF chega ao EPUB, na mesma ordem, a não ser cabeçalho e rodapé repetidos.
+- [ ] O EPUB gerado respeita os limites que o Folio abre (128 MiB descompactado, 10 MB por imagem), também com um PDF cheio de imagens.
+- [ ] Converter o mesmo livro cinco vezes seguidas, inclusive com cancelamento e falha no meio, não aumenta a memória em repouso depois da segunda vez.
+- [ ] Cancelar entre capítulos descarta o temporário, sem arquivo final nem relação no índice.

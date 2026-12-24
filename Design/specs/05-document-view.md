@@ -29,8 +29,9 @@ Posição: absoluta, `top: 38px; right: 66px`, largura 196, z-index 40. Estilo b
 | DOCX | Documento do Word |
 | MD | Markdown |
 | TXT | Texto simples |
+| EPUB | Livro EPUB |
 
-PNG e JPG entram no menu como destinos pelos pares da spec 08.
+PNG, JPG e EPUB entram no menu como destinos pelos pares da spec 08.
 
 - Nota de rodapé: `margin: 5px 9px 4px; padding-top: 7px; border-top: 1px solid --bar`, 11px `--tx-9`, line-height 1.45. Texto: "O original é preservado. O novo arquivo é criado ao lado dele." (a menção à timeline do protótipo sai: versionamento está fora da 0.1.0)
 - Só aparecem os formatos para os quais o documento aberto pode ser convertido (`specs/08-conversao.md`); sem nenhum, o botão Converter fica desabilitado

@@ -41,7 +41,7 @@ Botão "Opções de leitura" na toolbar (estilo do botão de fullscreen, ícone 
    - **Largura do texto:** grupo segmentado "Estreita", "Média" e "Larga".
 4. Com o capítulo atual em fixed-layout, o dropdown mostra só "Esta página tem layout fixo: as opções de leitura não se aplicam", 12px `--tx-8`.
 
-**Como "Personalizar leitura" se aplica:** uma folha injetada depois da do livro, com `!important`, põe a família e a altura de linha escolhidas em todo o texto do capítulo, e o tamanho escolhido como tamanho base (16px × o tamanho) na raiz do capítulo. Os títulos e os tamanhos do livro em `em` e `rem` acompanham a proporção; um livro que fixa tamanhos em `px` não muda de tamanho. As margens e o espaçamento entre parágrafos do livro são trocados pelos do Folio: parágrafos sem recuo extra, 0,8em entre eles, sem as margens laterais do livro.
+**Como "Personalizar leitura" se aplica:** uma folha injetada depois da do livro, com `!important`, põe a família e a altura de linha escolhidas em todo o texto do capítulo, e o tamanho escolhido como tamanho base (16px × o tamanho) na raiz do capítulo. Os títulos e os tamanhos do livro em `em` e `rem` acompanham a proporção; um livro que fixa tamanhos em `px` não muda de tamanho. As margens e o espaçamento entre parágrafos do livro são trocados pelos do Folio: parágrafos sem recuo extra, 0,8em entre eles, sem as margens laterais do livro. O código (`pre`, `code`, `kbd` e `samp`) fica de fora da troca de família, da justificação e da hifenização: sai sempre em `--font-mono`, com os espaços e as quebras do livro, e um bloco (`pre`) sem borda própria ganha uma de 1px na cor do texto a 20%, para aparecer também na página Escura.
 
 ## Toolbar
 
@@ -110,3 +110,4 @@ Nos Favoritos, o ícone do EPUB é Lucide `book-open` em vez de `file` (`03-side
 - [x] O CSS do livro não muda nada fora do palco; nenhum script do livro executa.
 - [x] Livro com DRM e capítulo quebrado mostram o estado certo.
 - [ ] Validado no WebKitGTK (`npm run tauri dev`) com o corpus do S11 e no WebView do Android.
+- [ ] Com "Personalizar leitura", o código do livro continua em fonte de largura fixa, com o recuo, sem justificar nem hifenizar, nas três cores de página.
