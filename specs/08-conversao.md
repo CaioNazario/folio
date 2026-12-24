@@ -306,6 +306,7 @@ Para ler um livro técnico como livro: o texto se ajusta à tela, o sumário nav
 | Cabeçalho e rodapé repetidos | Saem do meio do texto (ver "Páginas") |
 | Hífen de fim de linha | Resolvido pelo vocabulário do livro (ver "Texto corrido") |
 | Nota de rodapé | Nota ligada à chamada |
+| Link para um site ou para outro ponto do livro | Link para o mesmo endereço, ou para o mesmo ponto do EPUB |
 | Tabela, fórmula, desenho | Imagem da região, com o texto dela preservado |
 | Imagem raster | A mesma imagem |
 | Caractere sem leitura confiável | `�`, e o aviso no fim diz quantos são e em que páginas |
@@ -335,6 +336,12 @@ Para ler um livro técnico como livro: o texto se ajusta à tela, o sumário nav
 - **Virada de página:** um parágrafo cuja última linha é cheia e não fecha a frase continua na página seguinte, se ela não começa com título, item ou recuo. Dois blocos de código em páginas seguidas, um no fim e outro no começo, viram um só, com o recuo de cada linha contado da mesma margem.
 
 **Notas de rodapé:** a chamada (algarismo menor e acima da linha) e a nota (parágrafo no pé da mesma página, em corpo menor, que começa com o mesmo número) formam um par. A chamada vira link (`epub:type="noteref"`) e a nota vai para o fim do capítulo (`epub:type="footnote"`), com o link de volta. Sem par, nada muda de lugar: a nota fica como parágrafo onde está, e a chamada, como texto.
+
+**Links:** o texto sob a área de um link do PDF (`/Link`) vira link.
+
+- **Para fora** (`/URI`): o mesmo endereço, só `http`, `https` e `mailto`. Outro esquema fica só o texto.
+- **Para dentro** (`/Dest` ou `/GoTo`): o título que está no destino, se houver um até uma linha abaixo dele; senão, a marca da página de destino. Destino que não existe fica só o texto.
+- Um link partido em duas linhas é um link só. A chamada de uma nota que formou par usa o link da nota.
 
 **Regiões como imagem.** O que o leitor não reconstrói com segurança entra como imagem do trecho da página, a 200 dpi, com o texto junto:
 
@@ -495,6 +502,7 @@ Erros de disco (cheio, sem permissão) seguem a spec 01.
 - [x] Um XLSX com abas ocultas vira uma pasta com um CSV por aba, inclusive as ocultas, com os valores sem perda.
 - [x] Um PDF de 30 páginas vira uma pasta com 30 imagens a 300 dpi, em ordem.
 - [ ] PDF → EPUB aparece no menu Converter de um PDF, e o EPUB gerado abre no Folio e passa no `epubcheck` sem erro.
+- [ ] Um link do PDF para um site abre o mesmo endereço no EPUB, e um link interno leva ao título ou à página de destino.
 - [ ] Um PDF digitalizado, com ou sem texto de OCR, é recusado com uma mensagem própria, sem deixar arquivo.
 - [ ] Com outline, os capítulos e o sumário do EPUB são os do outline, e cada entrada leva ao seu título; sem outline, saem dos títulos.
 - [ ] A lista de páginas do EPUB tem o rótulo impresso de cada página, e número de página, cabeçalho e rodapé repetidos não aparecem no meio do texto.
