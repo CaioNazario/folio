@@ -9,7 +9,6 @@ use super::images::PageImage;
 use super::inlines::{Piece, inlines_of, push, unbold_whole, uncode_whole};
 use super::lines::{Line, lines_of};
 use super::lists::{Item, Marker, Part, group, marker_of, strip_marker, text_start};
-use super::mono::mark_mono;
 use super::typography::typography_of;
 use crate::model::{Block, Typography};
 use std::iter::{self, Peekable};
@@ -54,8 +53,7 @@ impl Group {
 
 /// The blocks of the lines of each page, in order, with a page break
 /// between pages, and the typography of the document.
-pub fn blocks_of(mut pages: Vec<PageContent>) -> (Vec<Block>, Typography) {
-    mark_mono(&mut pages);
+pub fn blocks_of(pages: Vec<PageContent>) -> (Vec<Block>, Typography) {
     let (lines, images): (Vec<_>, Vec<_>) = pages
         .into_iter()
         .map(|page| (lines_of(page.glyphs), page.images))

@@ -34,6 +34,7 @@ mod size_limit;
 pub mod tables;
 #[cfg(test)]
 mod testing;
+mod title_keys;
 pub mod workspace;
 pub mod writers;
 

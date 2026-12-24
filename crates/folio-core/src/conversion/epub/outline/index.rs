@@ -3,8 +3,8 @@
 use std::collections::{HashMap, HashSet, VecDeque};
 
 use super::super::book::plain;
-use super::keys::{Keys, beginnings};
 use crate::model::Block;
+use crate::title_keys::{Keys, beginnings};
 
 /// The most blocks a split title is made of.
 const LONGEST_RUN: usize = 3;

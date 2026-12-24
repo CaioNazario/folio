@@ -5,8 +5,10 @@ use hayro_interpret::hayro_syntax::Pdf;
 use hayro_interpret::hayro_syntax::object::{Dict, String as PdfString};
 
 use super::super::ReadError;
+use super::glyphs::PageContent;
+use super::mono::mark_mono;
 use super::outline::{self, OutlineEntry};
-use super::{blocks, glyphs, labels, metadata, open, text_string};
+use super::{blocks, glyphs, labels, metadata, open, running, text_string};
 use crate::model::DocumentModel;
 
 /// A PDF read to be turned into a book.
@@ -27,11 +29,20 @@ pub fn read_pdf_book(
     on_page: &mut dyn FnMut(usize, usize) -> bool,
 ) -> Result<PdfBook, ReadError> {
     let pdf = open::open(bytes, password)?;
+    let mut pages = pages_of(&pdf, on_page)?;
+    let outline = outline::outline_of(&pdf);
+    let mut labels = labels::labels_of(&pdf);
+    let survey = running::Survey::of(&pages);
+    if !labels::declares_labels(&pdf) {
+        survey.label_by_printed_numbers(&mut labels);
+    }
+    let title = metadata::metadata_of(&pdf).title;
+    survey.leave_out(&mut pages, &labels, &outline, title.as_deref());
     Ok(PdfBook {
-        model: model_of(&pdf, on_page)?,
-        outline: outline::outline_of(&pdf),
+        model: model_from(&pdf, pages),
+        outline,
         language: language_of(&pdf),
-        labels: labels::labels_of(&pdf),
+        labels,
     })
 }
 
@@ -61,13 +72,26 @@ pub fn model_of(
     pdf: &Pdf,
     on_page: &mut dyn FnMut(usize, usize) -> bool,
 ) -> Result<DocumentModel, ReadError> {
-    let pages = glyphs::pages(pdf, on_page).ok_or(ReadError::Cancelled)?;
+    Ok(model_from(pdf, pages_of(pdf, on_page)?))
+}
+
+/// The pages of `pdf`, with their monospaced fonts marked.
+fn pages_of(
+    pdf: &Pdf,
+    on_page: &mut dyn FnMut(usize, usize) -> bool,
+) -> Result<Vec<PageContent>, ReadError> {
+    let mut pages = glyphs::pages(pdf, on_page).ok_or(ReadError::Cancelled)?;
+    mark_mono(&mut pages);
+    Ok(pages)
+}
+
+fn model_from(pdf: &Pdf, pages: Vec<PageContent>) -> DocumentModel {
     let (blocks, typography) = blocks::blocks_of(pages);
-    Ok(DocumentModel {
+    DocumentModel {
         metadata: metadata::metadata_of(pdf),
         blocks,
         typography,
-    })
+    }
 }
 
 #[cfg(test)]

@@ -35,6 +35,11 @@ pub fn labels_of(pdf: &Pdf) -> Vec<String> {
     pages.map(|page| label_of(page, &ranges)).collect()
 }
 
+/// Whether the catalog of `pdf` says what its pages are called.
+pub fn declares_labels(pdf: &Pdf) -> bool {
+    !ranges_of(pdf).is_empty()
+}
+
 /// The label of `page`, or its position when the ranges give it none.
 fn label_of(page: usize, ranges: &Ranges) -> String {
     let range = ranges.range(..=page).next_back();

@@ -5,7 +5,6 @@ mod assemble;
 mod convert_tests;
 mod find;
 mod index;
-mod keys;
 #[cfg(test)]
 mod tests;
 mod titles;

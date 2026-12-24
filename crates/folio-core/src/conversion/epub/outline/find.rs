@@ -4,9 +4,9 @@ use std::collections::{BTreeSet, HashMap};
 use std::ops::Range;
 
 use super::index::{Found, Index, Rule};
-use super::keys::accepted_of_entry;
 use crate::model::Block;
 use crate::readers::OutlineEntry;
+use crate::title_keys::accepted_of_entry;
 
 /// How many pages after its destination a title is still looked for in.
 const AHEAD: usize = 2;

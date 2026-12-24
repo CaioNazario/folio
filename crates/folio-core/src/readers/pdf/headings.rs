@@ -18,24 +18,16 @@ pub struct Headings {
 impl Headings {
     /// The heading sizes of the document whose pages have these lines.
     pub fn of(pages: &[Vec<Line>]) -> Self {
-        let lines = || pages.iter().flatten();
-        let Some(body) = body_size(lines()) else {
-            return Self { sizes: Vec::new() };
-        };
-        let threshold = body as f64 * HEADING_SCALE;
-        let mut sizes: Vec<i64> = lines()
-            .map(|line| key(line.size()))
-            .filter(|size| *size as f64 >= threshold)
-            .collect();
-        sizes.sort_unstable_by(|a, b| b.cmp(a));
-        sizes.dedup();
-        Self { sizes }
+        let mut counts = SizeCounts::default();
+        pages.iter().for_each(|lines| counts.add(lines));
+        counts.headings()
     }
 
     /// The heading level of text in `size`, or `None` for body text.
     /// Sizes past the sixth share the sixth level.
     pub fn level(&self, size: f64) -> Option<u8> {
-        let index = self.sizes.iter().position(|s| *s == key(size))?;
+        let size = key(size);
+        let index = self.sizes.binary_search_by(|s| size.cmp(s)).ok()?;
         u8::try_from(index.min(MAX_LEVEL - 1) + 1).ok()
     }
 }
@@ -45,14 +37,25 @@ pub fn key(size: f64) -> i64 {
     (size * 10.0).round() as i64
 }
 
-/// The size most glyphs of `lines` have, as a [`key`].
-fn body_size<'l>(lines: impl Iterator<Item = &'l Line>) -> Option<i64> {
-    let mut glyphs: BTreeMap<i64, usize> = BTreeMap::new();
-    for line in lines {
-        *glyphs.entry(key(line.size())).or_default() += line.glyph_count();
+/// How many glyphs of a document have each size, counted page by page.
+#[derive(Default)]
+pub struct SizeCounts(BTreeMap<i64, usize>);
+
+impl SizeCounts {
+    pub fn add(&mut self, lines: &[Line]) {
+        for line in lines {
+            *self.0.entry(key(line.size())).or_default() += line.glyph_count();
+        }
     }
-    glyphs
-        .into_iter()
-        .max_by_key(|(_, count)| *count)
-        .map(|(size, _)| size)
+
+    /// The sizes well above the one most glyphs have.
+    pub fn headings(&self) -> Headings {
+        let body = self.0.iter().max_by_key(|(_, count)| **count);
+        let threshold = body.map(|(size, _)| *size as f64 * HEADING_SCALE);
+        let sizes = self.0.keys().rev().copied();
+        let is_heading = |size: &i64| threshold.is_some_and(|least| *size as f64 >= least);
+        Headings {
+            sizes: sizes.filter(is_heading).collect(),
+        }
+    }
 }

@@ -327,7 +327,12 @@ Para ler um livro técnico como livro: o texto se ajusta à tela, o sumário nav
 
 - **Rótulo de cada página:** o `PageLabels` do PDF (`iv`, `12`); sem ele, o número impresso, quando a diferença entre ele e a posição da página é a mesma na maioria das páginas numeradas; sem os dois, a posição no PDF.
 - **Marcas:** cada página vira uma marca (`epub:type="pagebreak"`) e uma entrada na lista de páginas (`page-list`). Quando um parágrafo ou um código atravessa a virada, a marca fica antes dele.
-- **Cabeçalho e rodapé:** a linha no topo ou no pé da página, separada do texto, sai do fluxo quando só tem o rótulo da página, ou quando se repete (sem contar algarismos) em três páginas ou mais na mesma altura. O texto dela que não é o título do livro nem de um capítulo ou seção fica uma vez, onde apareceu primeiro.
+- **Cabeçalho e rodapé:** a linha mais alta e a mais baixa de cada página saem do fluxo num destes casos:
+  - começa ou termina com o rótulo da própria página, na mesma altura que em pelo menos três páginas;
+  - é o título de um capítulo ou seção que já começou, na mesma altura que em pelo menos três páginas; fica na página que o outline aponta para esse título e nas duas seguintes;
+  - é igual, sem contar algarismos, em três de cinco páginas seguidas, na mesma altura.
+
+  Repetir-se longe não basta: um "Exercícios" em cada capítulo é título. Linha de código e linha de sumário impresso (com fileira de pontos) nunca saem. O texto que não termina com um título do livro fica uma vez, onde apareceu primeiro, sem o rótulo.
 - **Fora da página:** texto fora da área visível (marcas de corte da gráfica) não entra.
 
 **Texto corrido:**

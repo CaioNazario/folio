@@ -60,15 +60,25 @@ impl PageContent {
     /// being those of [`lines_of`]. Each image stays between the glyphs it
     /// was drawn between.
     pub fn remove_lines(&mut self, mut goes: impl FnMut(&Line) -> bool) {
+        self.cut_lines(|line| {
+            let all = 0..line.glyph_count();
+            goes(line).then_some(all).into_iter().collect()
+        });
+    }
+
+    /// [`Self::remove_lines`] for parts of lines: `cut` picks the runs of
+    /// glyphs of each line to take out, in order and apart from each other.
+    pub fn cut_lines(&mut self, mut cut: impl FnMut(&Line) -> Vec<Range<usize>>) {
         let (mut drawn, mut gone) = (0, Vec::new());
-        for line in lines_of(mem::take(&mut self.glyphs)) {
+        let count = self.glyphs.len();
+        let lines = lines_of(mem::take(&mut self.glyphs));
+        self.glyphs.reserve_exact(count);
+        for line in lines {
             let start = drawn;
             drawn += line.glyph_count();
-            if goes(&line) {
-                gone.push(start..drawn);
-                continue;
-            }
-            self.glyphs.extend(line.into_glyphs());
+            let cuts = cut(&line);
+            self.glyphs.extend(without(line.into_glyphs(), &cuts));
+            gone.extend(cuts.iter().map(|c| start + c.start..start + c.end));
         }
         self.count_images_without(&gone);
     }
@@ -81,6 +91,15 @@ impl PageContent {
             image.after -= gone.iter().map(before).sum::<usize>();
         }
     }
+}
+
+/// `glyphs` without those at the indexes of `cuts`.
+fn without(glyphs: Vec<Glyph>, cuts: &[Range<usize>]) -> impl Iterator<Item = Glyph> {
+    let kept = move |(index, glyph)| {
+        let cut = cuts.iter().any(|cut| cut.contains(&index));
+        (!cut).then_some(glyph)
+    };
+    glyphs.into_iter().enumerate().filter_map(kept)
 }
 
 /// The content of every page of `pdf`. After each page, `on_page(read,

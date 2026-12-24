@@ -19,6 +19,7 @@ mod metadata;
 mod mono;
 mod open;
 mod outline;
+mod running;
 #[cfg(test)]
 mod test_crypt;
 #[cfg(test)]
