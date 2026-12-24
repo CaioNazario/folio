@@ -24,13 +24,24 @@ pub fn assemble(
     (chapters_at(blocks, openings), contents)
 }
 
-/// The places the entries of the first level the outline has open a chapter
-/// at, in the order of the book; two at one place open one chapter.
+/// The places a chapter opens at, in the order of the book: those of the
+/// entries of the first level the outline has, of the ones right under a part
+/// and, when the outline has more than one, of the ones named as a numbered
+/// chapter. Two at one place open one chapter.
 fn openings(outline: &[OutlineEntry], places: &[usize]) -> Vec<Opening> {
-    let top = outline.iter().map(|entry| entry.level).min();
+    let top = outline.iter().map(|entry| entry.level).min().unwrap_or(0);
+    let numbered = outline.iter().filter(|entry| is_chapter(&entry.title));
+    let by_name = numbered.count() > 1;
+    let mut in_part = false;
     let entries = outline.iter().zip(places);
-    let first = entries.filter(|(entry, _)| Some(entry.level) == top);
-    let opening = first.map(|(entry, place)| Opening {
+    let chosen = entries.filter(|(entry, _)| {
+        if entry.level == top {
+            in_part = is_part(&entry.title);
+            return true;
+        }
+        (in_part && entry.level - top == 1) || (by_name && is_chapter(&entry.title))
+    });
+    let opening = chosen.map(|(entry, place)| Opening {
         at: *place,
         title: entry.title.clone(),
     });
@@ -38,6 +49,38 @@ fn openings(outline: &[OutlineEntry], places: &[usize]) -> Vec<Opening> {
     openings.sort_by_key(|opening| opening.at);
     openings.dedup_by_key(|opening| opening.at);
     openings
+}
+
+fn is_part(title: &str) -> bool {
+    is_numbered(title, &["part", "parte", "partie", "teil"])
+}
+
+fn is_chapter(title: &str) -> bool {
+    let names = [
+        "chapter",
+        "capítulo",
+        "capitulo",
+        "chapitre",
+        "kapitel",
+        "capitolo",
+    ];
+    is_numbered(title, &names)
+}
+
+/// Whether `title` is one of `names` followed by an arabic or roman number.
+fn is_numbered(title: &str, names: &[&str]) -> bool {
+    let title = title.to_lowercase();
+    let mut words = title.split_whitespace();
+    let named = words.next().is_some_and(|word| names.contains(&word));
+    named && words.next().is_some_and(starts_with_number)
+}
+
+fn starts_with_number(word: &str) -> bool {
+    let number = word.split(|c: char| !c.is_alphanumeric()).next();
+    let number = number.unwrap_or_default();
+    let arabic = number.chars().all(|c| c.is_ascii_digit());
+    let roman = number.chars().all(|c| "ivxlc".contains(c));
+    !number.is_empty() && (arabic || roman)
 }
 
 /// Opens the chapter of what comes before the first entry, named after the

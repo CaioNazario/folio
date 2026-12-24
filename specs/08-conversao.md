@@ -317,7 +317,7 @@ Para ler um livro técnico como livro: o texto se ajusta à tela, o sumário nav
 
 **Capítulos:**
 
-- **Com outline:** cada entrada do primeiro nível abre um capítulo, um arquivo XHTML. O outline manda no nível do título: a linha que tem o texto da entrada, na página que ela aponta, vira título com o nível da entrada, mesmo desenhada no tamanho do corpo; o tamanho da letra (spec 07) só decide os títulos que o outline não cita.
+- **Com outline:** cada entrada do primeiro nível abre um capítulo, um arquivo XHTML. Num livro dividido em partes, abrem também as entradas logo abaixo de uma parte ("Parte I", "Part 2") e, quando há mais de uma, as chamadas "Capítulo N", em qualquer nível: cada capítulo do livro começa num arquivo. O outline manda no nível do título: a linha que tem o texto da entrada, na página que ela aponta, vira título com o nível da entrada, mesmo desenhada no tamanho do corpo; o tamanho da letra (spec 07) só decide os títulos que o outline não cita.
 - **Sem outline:** abre um capítulo cada título do maior nível que aparece mais de uma vez. Sem nenhum, o livro é um capítulo só, com o título do livro.
 - **Antes do primeiro capítulo** (capa, créditos, sumário impresso) fica um capítulo com o título do livro.
 - **Capítulo grande:** um que passa de 500 KB de XHTML é partido nas entradas do nível seguinte e, sem elas, entre dois blocos. Isso só muda os arquivos; o sumário é o mesmo.

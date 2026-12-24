@@ -320,3 +320,123 @@ fn book_of_a_pdf_without_outline_is_as_before() {
     assert_eq!(toc(&contents), []);
     assert!(contents.marks.is_empty());
 }
+
+#[test]
+fn chapters_inside_a_part_open_their_own() {
+    let page = |text: &str| vec![para(text), Block::PageBreak];
+    let blocks = ["a", "b", "c", "d", "e", "f", "g", "h"].map(page).concat();
+    let outline = [
+        entry("Part I: Money", 1, 0),
+        entry("Multiplication", 2, 1),
+        entry("PARTE 2", 1, 2),
+        entry("Equality", 2, 3),
+        entry("Partie iv. xUnit", 1, 4),
+        entry("Franc", 2, 5),
+        entry("Teil 3", 1, 6),
+        entry("Money", 2, 7),
+    ];
+
+    let (book, _) = divided(blocks, &outline);
+
+    let titles: Vec<&str> = chapters(&book).into_iter().map(|c| c.0).collect();
+    assert_eq!(titles, outline.map(|entry| entry.title));
+}
+
+#[test]
+fn entry_named_as_a_numbered_chapter_opens_one_at_any_level() {
+    let page = |text: &str| vec![para(text), Block::PageBreak];
+    let blocks = ["a", "b", "c", "d", "e", "f", "g"].map(page).concat();
+    let outline = [
+        entry("Um", 1, 0),
+        entry("Chapter 1: Names", 2, 1),
+        entry("CAPÍTULO II", 3, 2),
+        entry("Capitulo 3 - Testes", 2, 3),
+        entry("Chapitre 4.", 4, 4),
+        entry("kapitel 5", 2, 5),
+        entry("Capitolo VI", 3, 6),
+    ];
+
+    let (book, _) = divided(blocks, &outline);
+
+    let titles: Vec<&str> = chapters(&book).into_iter().map(|c| c.0).collect();
+    assert_eq!(titles, outline.map(|entry| entry.title));
+}
+
+#[test]
+fn single_numbered_chapter_below_the_first_level_opens_none() {
+    let blocks = vec![para("a"), Block::PageBreak, para("b")];
+    let outline = [entry("Um", 1, 0), entry("Chapter 1: Names", 2, 1)];
+
+    let (book, _) = divided(blocks, &outline);
+
+    let titles: Vec<&str> = chapters(&book).into_iter().map(|c| c.0).collect();
+    assert_eq!(titles, ["Um"]);
+}
+
+#[test]
+fn sections_of_a_chapter_do_not_open_one() {
+    let page = |text: &str| vec![para(text), Block::PageBreak];
+    let blocks = ["a", "b", "c", "d", "e", "f", "g"].map(page).concat();
+    let outline = [
+        entry("Part 1", 1, 0),
+        entry("Money", 2, 1),
+        entry("Setup", 3, 2),
+        entry("Fundamentos", 1, 3),
+        entry("Chapter 1", 2, 4),
+        entry("Names", 3, 5),
+        entry("Chapter 2", 2, 6),
+    ];
+
+    let (book, _) = divided(blocks, &outline);
+
+    let titles: Vec<&str> = chapters(&book).into_iter().map(|c| c.0).collect();
+    let opening = ["Part 1", "Money", "Fundamentos", "Chapter 1", "Chapter 2"];
+    assert_eq!(titles, opening);
+}
+
+#[test]
+fn title_that_only_starts_with_the_word_part_is_no_part() {
+    let page = |text: &str| vec![para(text), Block::PageBreak];
+    let blocks = ["a", "b", "c", "d"].map(page).concat();
+    let outline = [
+        entry("Part-time work", 1, 0),
+        entry("Hours", 2, 1),
+        entry("Partes do livro", 1, 2),
+        entry("Capa", 2, 3),
+    ];
+
+    let (book, _) = divided(blocks, &outline);
+
+    let titles: Vec<&str> = chapters(&book).into_iter().map(|c| c.0).collect();
+    assert_eq!(titles, ["Part-time work", "Partes do livro"]);
+}
+
+#[test]
+fn part_and_chapter_on_the_same_block_open_one() {
+    let blocks = vec![para("a"), Block::PageBreak, para("b")];
+    let outline = [entry("Part 1", 1, 0), entry("Money", 2, 0)];
+
+    let (book, _) = divided(blocks.clone(), &outline);
+
+    assert_eq!(chapters(&book), [("Part 1", &blocks[..])]);
+}
+
+#[test]
+fn toc_stays_nested_when_chapters_inside_parts_open() {
+    let page = |text: &str| vec![para(text), Block::PageBreak];
+    let blocks = ["a", "b", "c"].map(page).concat();
+    let outline = [
+        entry("Part 1", 1, 0),
+        entry("Money", 2, 1),
+        entry("Setup", 3, 2),
+    ];
+
+    let (_, contents) = divided(blocks, &outline);
+
+    let entries = [
+        ("Part 1", 1, 0, None),
+        ("Money", 2, 1, None),
+        ("Setup", 3, 1, Some(2)),
+    ];
+    assert_eq!(toc(&contents), entries);
+}
