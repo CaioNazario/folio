@@ -10,6 +10,7 @@ mod family;
 mod fonts;
 mod glyphs;
 mod headings;
+mod hyphens;
 mod images;
 mod inlines;
 mod labels;

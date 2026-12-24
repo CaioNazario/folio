@@ -6,6 +6,7 @@ use hayro_interpret::hayro_syntax::object::{Dict, String as PdfString};
 
 use super::super::ReadError;
 use super::glyphs::PageContent;
+use super::hyphens::{self, Vocabulary};
 use super::mono::mark_mono;
 use super::outline::{self, OutlineEntry};
 use super::{blocks, glyphs, labels, metadata, open, running, text_string};
@@ -32,18 +33,31 @@ pub fn read_pdf_book(
     let mut pages = pages_of(&pdf, on_page)?;
     let outline = outline::outline_of(&pdf);
     let mut labels = labels::labels_of(&pdf);
-    let survey = running::Survey::of(&pages);
-    if !labels::declares_labels(&pdf) {
-        survey.label_by_printed_numbers(&mut labels);
-    }
-    let title = metadata::metadata_of(&pdf).title;
-    survey.leave_out(&mut pages, &labels, &outline, title.as_deref());
+    leave_out_running(&pdf, &mut pages, &mut labels, &outline);
+    hyphens::show_soft_hyphens(&mut pages);
+    let vocabulary = Vocabulary::of(&pages);
     Ok(PdfBook {
-        model: model_from(&pdf, pages),
+        model: model_from(&pdf, pages, Some(&vocabulary)),
         outline,
         language: language_of(&pdf),
         labels,
     })
+}
+
+/// Takes the running heads and feet out of `pages`; `labels` take the
+/// numbers printed in them when the PDF declares none.
+fn leave_out_running(
+    pdf: &Pdf,
+    pages: &mut [PageContent],
+    labels: &mut [String],
+    outline: &[OutlineEntry],
+) {
+    let survey = running::Survey::of(pages);
+    if !labels::declares_labels(pdf) {
+        survey.label_by_printed_numbers(labels);
+    }
+    let title = metadata::metadata_of(pdf).title;
+    survey.leave_out(pages, labels, outline, title.as_deref());
 }
 
 /// The `/Lang` of the catalog.
@@ -72,7 +86,7 @@ pub fn model_of(
     pdf: &Pdf,
     on_page: &mut dyn FnMut(usize, usize) -> bool,
 ) -> Result<DocumentModel, ReadError> {
-    Ok(model_from(pdf, pages_of(pdf, on_page)?))
+    Ok(model_from(pdf, pages_of(pdf, on_page)?, None))
 }
 
 /// The pages of `pdf`, with their monospaced fonts marked.
@@ -85,8 +99,12 @@ fn pages_of(
     Ok(pages)
 }
 
-fn model_from(pdf: &Pdf, pages: Vec<PageContent>) -> DocumentModel {
-    let (blocks, typography) = blocks::blocks_of(pages);
+fn model_from(
+    pdf: &Pdf,
+    pages: Vec<PageContent>,
+    vocabulary: Option<&Vocabulary>,
+) -> DocumentModel {
+    let (blocks, typography) = blocks::blocks_of(pages, vocabulary);
     DocumentModel {
         metadata: metadata::metadata_of(pdf),
         blocks,

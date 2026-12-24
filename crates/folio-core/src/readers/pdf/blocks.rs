@@ -5,8 +5,9 @@ use super::continuation::{Paragraph, ProseMeasures, start_of, starts_indented};
 use super::fonts::Style;
 use super::glyphs::PageContent;
 use super::headings::{Headings, key};
+use super::hyphens::{Vocabulary, joined};
 use super::images::PageImage;
-use super::inlines::{Piece, inlines_of, push, unbold_whole, uncode_whole};
+use super::inlines::{inlines_of, push, unbold_whole, uncode_whole};
 use super::lines::{Line, lines_of};
 use super::lists::{Item, Marker, Part, group, marker_of, strip_marker, text_start};
 use super::typography::typography_of;
@@ -52,8 +53,12 @@ impl Group {
 }
 
 /// The blocks of the lines of each page, in order, with a page break
-/// between pages, and the typography of the document.
-pub fn blocks_of(pages: Vec<PageContent>) -> (Vec<Block>, Typography) {
+/// between pages, and the typography of the document. With a `vocabulary`,
+/// the words cut at the end of a line are joined back.
+pub fn blocks_of(
+    pages: Vec<PageContent>,
+    vocabulary: Option<&Vocabulary>,
+) -> (Vec<Block>, Typography) {
     let (lines, images): (Vec<_>, Vec<_>) = pages
         .into_iter()
         .map(|page| (lines_of(page.glyphs), page.images))
@@ -66,7 +71,7 @@ pub fn blocks_of(pages: Vec<PageContent>) -> (Vec<Block>, Typography) {
         if i > 0 {
             blocks.push(Block::PageBreak);
         }
-        blocks.extend(page_blocks(lines, images, &headings, &prose));
+        blocks.extend(page_blocks(lines, images, &headings, &prose, vocabulary));
     }
     (blocks, typography)
 }
@@ -86,13 +91,14 @@ fn page_blocks(
     images: Vec<PageImage>,
     headings: &Headings,
     prose: &ProseMeasures,
+    vocabulary: Option<&Vocabulary>,
 ) -> Vec<Block> {
     let mut images = images.into_iter().peekable();
     let mut parts: Vec<Part> = drawn_by(&mut images, 0).collect();
     let mut drawn = 0;
     for group in groups_of(lines, headings, prose) {
         drawn += group.glyph_count();
-        parts.push(part_of(group, headings));
+        parts.push(part_of(group, headings, vocabulary));
         parts.extend(drawn_by(&mut images, drawn));
     }
     group(parts)
@@ -198,11 +204,11 @@ fn continues(group: &Group, line: &Line) -> bool {
 }
 
 /// The code block, heading, paragraph or list item of `group`.
-fn part_of(group: Group, headings: &Headings) -> Part {
+fn part_of(group: Group, headings: &Headings, vocabulary: Option<&Vocabulary>) -> Part {
     if group.code {
         return Part::Block(code_of(&group.lines));
     }
-    let pieces = joined(&group.lines);
+    let pieces = joined(&group.lines, vocabulary);
     if let Some(marker) = group.marker {
         let item = Block::Paragraph(inlines_of(strip_marker(pieces)));
         return Part::Item(Item {
@@ -239,29 +245,4 @@ fn lone_word(lines: &[Line], word: &str) -> Block {
     let mut pieces = Vec::new();
     push(&mut pieces, style, word);
     Block::Paragraph(inlines_of(pieces))
-}
-
-/// The pieces of `lines`, joined by a plain space where one is missing.
-fn joined(lines: &[Line]) -> Vec<Piece> {
-    let mut pieces: Vec<Piece> = Vec::new();
-    for line in lines {
-        let next = line.pieces();
-        if pieces.last().is_some_and(|last| wants_space(last, &next)) {
-            push(&mut pieces, Style::default(), " ");
-        }
-        for piece in next {
-            push(&mut pieces, piece.style, &piece.text);
-        }
-    }
-    pieces
-}
-
-/// Whether a space goes between `last` and the `next` line: none after a
-/// space, nor after a hyphen, unless it ends code and prose follows.
-fn wants_space(last: &Piece, next: &[Piece]) -> bool {
-    if last.text.ends_with(' ') {
-        return false;
-    }
-    let code_ends = last.style.code && !next.first().is_some_and(|piece| piece.style.code);
-    !last.text.ends_with('-') || code_ends
 }

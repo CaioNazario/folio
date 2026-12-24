@@ -337,7 +337,9 @@ Para ler um livro técnico como livro: o texto se ajusta à tela, o sumário nav
 
 **Texto corrido:**
 
-- **Hífen de fim de linha:** a palavra é unida sem o hífen quando a forma unida aparece em outro lugar do livro, e com ele quando só a forma com hífen aparece. Sem nenhuma das duas, une sem hífen se o livro hifeniza (tem alguma palavra do primeiro caso); senão, mantém o hífen. Não vale para código.
+- **Hífen de fim de linha:** decidido pelas palavras do próprio livro, sem contar código. Antes de maiúscula ou algarismo, o hífen fica. Se o livro escreve a palavra com hífen mais vezes que unida, fica; se a escreve unida, une. Se não a escreve de nenhuma das duas formas, o hífen fica quando o livro não hifeniza (há menos palavras cortadas do que compostas nas quebras), quando a palavra já tem outro hífen ou quando as duas partes são palavras do livro; senão, une. Uma palavra composta que o livro escreve uma vez só, no fim da linha, pode sair sem o hífen. Não vale para código.
+- **Endereço partido em duas linhas:** une sem espaço, com o hífen que tiver.
+- **Hífen condicional** (`U+00AD`) que a página desenha vira hífen: os leitores o escondem.
 - **Virada de página:** um parágrafo cuja última linha é cheia e não fecha a frase continua na página seguinte, se ela não começa com título, item ou recuo. Dois blocos de código em páginas seguidas, um no fim e outro no começo, viram um só, com o recuo de cada linha contado da mesma margem.
 
 **Notas de rodapé:** a chamada (algarismo menor e acima da linha) e a nota (parágrafo no pé da mesma página, em corpo menor, que começa com o mesmo número) formam um par. A chamada vira link (`epub:type="noteref"`) e a nota vai para o fim do capítulo (`epub:type="footnote"`), com o link de volta. Sem par, nada muda de lugar: a nota fica como parágrafo onde está, e a chamada, como texto.
