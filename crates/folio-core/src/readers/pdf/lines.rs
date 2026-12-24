@@ -65,6 +65,10 @@ impl Line {
         &self.glyphs
     }
 
+    pub fn into_glyphs(self) -> Vec<Glyph> {
+        self.glyphs
+    }
+
     pub fn glyph_count(&self) -> usize {
         self.glyphs.len()
     }

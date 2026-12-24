@@ -1,5 +1,10 @@
 //! The glyphs of each page, as hayro draws them, in content order.
 
+mod visible;
+
+use std::mem;
+use std::ops::Range;
+
 use hayro_interpret::font::{Glyph as Drawn, GlyphRun, PositionedGlyph};
 use hayro_interpret::hayro_cmap::BfString;
 use hayro_interpret::hayro_syntax::Pdf;
@@ -7,11 +12,12 @@ use hayro_interpret::hayro_syntax::page::Page;
 
 use super::fonts::{FontFace, Fonts};
 use super::images::{self, PageImage};
+use super::lines::{Line, lines_of};
 use hayro_font::FontCache;
 use hayro_interpret::kurbo::{Affine, BezPath, Point, Rect};
 use hayro_interpret::{
     BlendMode, ClipPath, Context, Device, DrawMode, DrawProps, Image, ImageDrawProps,
-    InterpreterCache, InterpreterSettings, SoftMask, TransformExt, interpret_page,
+    InterpreterCache, InterpreterSettings, RasterImage, SoftMask, TransformExt, interpret_page,
 };
 
 /// A glyph with the text it stands for, placed on the page: `x` and `y`
@@ -49,6 +55,34 @@ pub struct PageContent {
     pub images: Vec<PageImage>,
 }
 
+impl PageContent {
+    /// Takes out the glyphs of every line that `goes` picks, the lines
+    /// being those of [`lines_of`]. Each image stays between the glyphs it
+    /// was drawn between.
+    pub fn remove_lines(&mut self, mut goes: impl FnMut(&Line) -> bool) {
+        let (mut drawn, mut gone) = (0, Vec::new());
+        for line in lines_of(mem::take(&mut self.glyphs)) {
+            let start = drawn;
+            drawn += line.glyph_count();
+            if goes(&line) {
+                gone.push(start..drawn);
+                continue;
+            }
+            self.glyphs.extend(line.into_glyphs());
+        }
+        self.count_images_without(&gone);
+    }
+
+    /// Takes off the count of each image the `gone` glyphs drawn before it.
+    fn count_images_without(&mut self, gone: &[Range<usize>]) {
+        for image in &mut self.images {
+            let before =
+                |range: &Range<usize>| range.end.min(image.after).saturating_sub(range.start);
+            image.after -= gone.iter().map(before).sum::<usize>();
+        }
+    }
+}
+
 /// The content of every page of `pdf`. After each page, `on_page(read,
 /// total)` says whether to go on; `None` when it stopped.
 pub fn pages(pdf: &Pdf, on_page: &mut dyn FnMut(usize, usize) -> bool) -> Option<Vec<PageContent>> {
@@ -81,12 +115,15 @@ fn content_of<'a>(
         glyphs: Vec::new(),
         images: Vec::new(),
         fonts: Fonts::of(page.resources(), fonts, settings),
+        area,
     };
     interpret_page(page, &mut context, &mut collector);
-    PageContent {
+    let mut content = PageContent {
         glyphs: collector.glyphs,
         images: collector.images,
-    }
+    };
+    content.remove_lines(|line| !visible::shows_line(area, line));
+    content
 }
 
 /// A device that keeps the glyphs and the raster images, and ignores
@@ -95,6 +132,8 @@ struct Collector<'a> {
     glyphs: Vec<Glyph>,
     images: Vec<PageImage>,
     fonts: Fonts<'a>,
+    /// The visible part of the page.
+    area: Rect,
 }
 
 impl<'a> Device<'a> for Collector<'a> {
@@ -128,14 +167,10 @@ impl<'a> Device<'a> for Collector<'a> {
     }
     fn draw_image(&mut self, image: Image<'a, '_>, props: ImageDrawProps<'a>) {
         let Image::Raster(raster) = image else { return };
-        // The transform maps the pixel grid of the image onto the page.
-        let pixels = Rect::new(
-            0.0,
-            0.0,
-            f64::from(raster.width()),
-            f64::from(raster.height()),
-        );
-        let bounds = props.transform.transform_rect_bbox(pixels);
+        let bounds = bounds_of(&raster, props.transform);
+        if !visible::shows(self.area, bounds) {
+            return;
+        }
         let encoded = images::encode(&raster);
         let found = encoded.map(|(bytes, mime)| PageImage {
             after: self.glyphs.len(),
@@ -149,6 +184,13 @@ impl<'a> Device<'a> for Collector<'a> {
     }
     fn pop_clip(&mut self) {}
     fn pop_transparency_group(&mut self) {}
+}
+
+/// Where `raster` lands on the page: `transform` maps its pixel grid there.
+fn bounds_of(raster: &RasterImage<'_>, transform: Affine) -> Rect {
+    let (width, height) = (raster.width(), raster.height());
+    let pixels = Rect::new(0.0, 0.0, f64::from(width), f64::from(height));
+    transform.transform_rect_bbox(pixels)
 }
 
 /// `glyph` on the page through `transform`, or `None` when it has no text.
