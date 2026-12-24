@@ -99,7 +99,8 @@ impl ProseMeasures {
         }
         let next_indented = paragraph.indented && aligned_with_lone_line(paragraph, line);
         let set_in = INDENT.contains(&(offset / paragraph.size)) || next_indented;
-        set_apart || set_in && paragraph.lines.last().is_some_and(closes_sentence)
+        let opens = set_in || starts_term(paragraph, line);
+        set_apart || opens && paragraph.lines.last().is_some_and(closes_sentence)
     }
 
     /// Whether `line` is as close below `paragraph`, whose last line is
@@ -171,6 +172,24 @@ fn aligned_with_lone_line(paragraph: &Paragraph, line: &Line) -> bool {
         return false;
     };
     (start_of(line) - start_of(only)).abs() <= MARGIN_SLACK
+}
+
+/// Whether `line` starts on the margin with a term in bold, as the first
+/// line of `paragraph` does, below a line that does not end in bold: the next
+/// entry of a glossary.
+fn starts_term(paragraph: &Paragraph, line: &Line) -> bool {
+    let on_margin = (start_of(line) - paragraph.margin).abs() <= MARGIN_SLACK;
+    let first = paragraph.lines.first();
+    let ends_bold = paragraph.lines.last().is_some_and(ends_in_bold);
+    on_margin && !ends_bold && starts_bold(line) && first.is_some_and(starts_bold)
+}
+
+fn starts_bold(line: &Line) -> bool {
+    first_visible(line).is_some_and(|glyph| glyph.face.style.bold)
+}
+
+fn ends_in_bold(line: &Line) -> bool {
+    last_visible(line).is_some_and(|glyph| glyph.face.style.bold)
 }
 
 /// Whether `line` closes a sentence, quotes and brackets aside:

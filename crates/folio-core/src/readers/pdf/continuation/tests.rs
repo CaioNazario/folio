@@ -368,3 +368,85 @@ fn read_pdf_keeps_apart_widely_spaced_lines_with_a_wide_blank() {
     let entry = para(&format!("{title} 12"));
     assert_eq!(blocks(page), [entry.clone(), entry.clone(), entry]);
 }
+
+/// The line at `y` of a glossary entry: its `term` in bold and `rest`.
+fn entry(term: &str, rest: &str, y: f64) -> [Text; 2] {
+    [text(term, 72.0, y).bold(), text(rest, 130.0, y)]
+}
+
+/// The paragraph of an entry: its `term` in bold and `rest`.
+fn defined(term: &str, rest: &str) -> Block {
+    Block::Paragraph(vec![
+        Inline::Bold(vec![Inline::Text(format!("{term} "))]),
+        Inline::Text(rest.to_string()),
+    ])
+}
+
+const BUG: &str = "An error in a program.";
+const COMPILE: &str = "To translate a program.";
+
+#[test]
+fn read_pdf_opens_a_paragraph_at_each_bold_term() {
+    let page = [entry("bug", BUG, 700.0), entry("compile", COMPILE, 686.0)].concat();
+    let expected = [defined("bug", BUG), defined("compile", COMPILE)];
+
+    assert_eq!(blocks(page), expected);
+}
+
+#[test]
+fn read_pdf_opens_a_paragraph_at_a_bold_term_below_a_hanging_line() {
+    let hanging = "found while it runs.";
+    let mut page = entry("bug", "An error in a program that is", 700.0).to_vec();
+    page.push(text(hanging, 90.0, 686.0));
+    page.extend(entry("compile", COMPILE, 672.0));
+    let bug = format!("An error in a program that is {hanging}");
+    let expected = [defined("bug", &bug), defined("compile", COMPILE)];
+
+    assert_eq!(blocks(page), expected);
+}
+
+#[test]
+fn read_pdf_keeps_a_paragraph_with_bold_at_the_start_of_a_line() {
+    let mut page = vec![text(CLOSED, 72.0, 700.0)];
+    page.extend(entry("Atenção:", COMPILE, 686.0));
+
+    let expected = Block::Paragraph(vec![
+        Inline::Text(format!("{CLOSED} ")),
+        Inline::Bold(vec![Inline::Text("Atenção: ".to_string())]),
+        Inline::Text(COMPILE.to_string()),
+    ]);
+    assert_eq!(blocks(page), [expected]);
+}
+
+#[test]
+fn read_pdf_keeps_a_bold_term_in_the_middle_of_a_sentence() {
+    let open = "A program is turned into another by the";
+    let mut page = entry("compile", open, 700.0).to_vec();
+    page.extend(entry("compiler", "of its language.", 686.0));
+
+    let expected = Block::Paragraph(vec![
+        Inline::Bold(vec![Inline::Text("compile ".to_string())]),
+        Inline::Text(format!("{open} ")),
+        Inline::Bold(vec![Inline::Text("compiler ".to_string())]),
+        Inline::Text("of its language.".to_string()),
+    ]);
+    assert_eq!(blocks(page), [expected]);
+}
+
+#[test]
+fn read_pdf_keeps_a_paragraph_wholly_in_bold() {
+    let lines = [
+        CLOSED,
+        "Cada linha deste aviso segue em negrito",
+        "até o fim.",
+    ];
+    let page = (lines.iter().zip([700.0, 686.0, 672.0]))
+        .map(|(line, y)| text(line, 72.0, y).bold())
+        .collect();
+
+    let bold = lines.map(|line| Inline::Bold(vec![Inline::Text(line.to_string())]));
+    let [first, second, third] = bold;
+    let space = Inline::Text(" ".to_string());
+    let whole = vec![first, space.clone(), second, space, third];
+    assert_eq!(blocks(page), [Block::Paragraph(whole)]);
+}
