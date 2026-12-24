@@ -380,7 +380,7 @@ fn literal(text: &str) -> Vec<u8> {
 /// A PDF file being written, object by object.
 #[derive(Default)]
 pub struct Writer {
-    objects: Vec<Vec<u8>>,
+    pub objects: Vec<Vec<u8>>,
     trailer: String,
     /// Encrypts the streams when set.
     security: Option<Security>,

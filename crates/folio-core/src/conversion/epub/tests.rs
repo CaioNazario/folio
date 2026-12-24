@@ -10,7 +10,7 @@ use crate::conversion::Stage;
 use crate::conversion::tests::cancelling_at;
 use crate::documents::Format;
 use crate::documents::test_docs::write_doc;
-use crate::readers::test_pdf::{pdf, text};
+use crate::readers::test_pdf::{Writer, content, pdf, text};
 use crate::workspace::Workspace;
 use crate::workspace::test_env::TestEnv;
 
@@ -79,4 +79,47 @@ fn cancelled_pdf_to_epub_leaves_nothing() {
     assert!(matches!(result, Err(Error::ConversionCancelled(id)) if id == original));
     assert!(!workspace.root().join("Aula.epub").exists());
     assert_eq!(std::fs::read_dir(workspace.tmp_dir()).unwrap().count(), 0);
+}
+
+/// A PDF of English prose whose catalog declares `language`.
+fn declaring(language: &str) -> Vec<u8> {
+    let mut writer = Writer::default();
+    let words = "The text of the book is in the language that it was written in";
+    let page = content(&[text(words, 72.0, 700.0)]);
+    writer.document(&[page], "", "<< >>");
+    let catalog = format!("<< /Type /Catalog /Pages 2 0 R /Lang ({language}) >>");
+    writer.objects[0] = catalog.into_bytes();
+    writer.finish()
+}
+
+/// The `dc:language` of the book converted from a PDF declaring `language`.
+fn converted_language(language: &str) -> String {
+    let env = TestEnv::new();
+    let workspace = env.open_workspace();
+    let original = indexed(&workspace, "Aula.pdf", &declaring(language));
+    workspace.convert(original, Format::Epub, None).unwrap();
+    let package = package_of(&workspace, "Aula.epub");
+    let (_, rest) = package.split_once("<dc:language>").unwrap();
+    rest.split_once('<').unwrap().0.to_string()
+}
+
+#[test]
+fn book_takes_the_language_the_pdf_declares() {
+    assert_eq!(converted_language("de-CH-1996"), "de-CH-1996");
+}
+
+#[test]
+fn book_ignores_a_declared_language_that_is_not_a_tag() {
+    for declared in [
+        "",
+        "e",
+        "english",
+        "pt_BR",
+        "pt-",
+        "pt-abcdefghi",
+        "p1",
+        "pt-B R",
+    ] {
+        assert_eq!(converted_language(declared), "en", "{declared:?}");
+    }
 }

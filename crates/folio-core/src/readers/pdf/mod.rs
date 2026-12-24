@@ -3,6 +3,7 @@
 //! their position and font (spec 07, "Leitores").
 
 mod blocks;
+mod book;
 mod code;
 mod continuation;
 mod family;
@@ -16,6 +17,7 @@ mod lists;
 mod metadata;
 mod mono;
 mod open;
+mod outline;
 #[cfg(test)]
 mod test_crypt;
 #[cfg(test)]
@@ -23,10 +25,12 @@ pub(crate) mod test_pdf;
 mod text_string;
 mod typography;
 
+pub use book::{PdfBook, read_pdf_book};
 pub(crate) use metadata::metadata_of;
 pub use metadata::read_pdf_metadata;
 pub use open::needs_password;
 pub(crate) use open::open_owned;
+pub use outline::OutlineEntry;
 
 use super::ReadError;
 use crate::model::DocumentModel;
@@ -43,14 +47,7 @@ pub fn read_pdf_with(
     password: Option<&str>,
     on_page: &mut dyn FnMut(usize, usize) -> bool,
 ) -> Result<DocumentModel, ReadError> {
-    let pdf = open::open(bytes, password)?;
-    let pages = glyphs::pages(&pdf, on_page).ok_or(ReadError::Cancelled)?;
-    let (blocks, typography) = blocks::blocks_of(pages);
-    Ok(DocumentModel {
-        metadata: metadata::metadata_of(&pdf),
-        blocks,
-        typography,
-    })
+    book::model_of(&open::open(bytes, password)?, on_page)
 }
 
 /// The glyphs of every page of `bytes`, in content order, for tests that

@@ -28,6 +28,13 @@ pub fn book_of(model: DocumentModel, facts: Facts) -> Book {
     }
 }
 
+/// `book` in the language its original declares, which wins over the one
+/// detected in the text.
+pub fn declaring(mut book: Book, language: Option<String>) -> Book {
+    book.language = language.unwrap_or(book.language);
+    book
+}
+
 /// The PDF's title; without one, the file name.
 fn title_of(model: &DocumentModel, facts: &Facts) -> String {
     let title = model.metadata.title.as_ref();

@@ -4,7 +4,8 @@ use super::{Control, Stage};
 use crate::documents::Format;
 use crate::model::DocumentModel;
 use crate::readers::{
-    ImageLookup, ReadError, read_docx, read_md_with, read_odt, read_pdf_with, read_txt,
+    ImageLookup, PdfBook, ReadError, read_docx, read_md_with, read_odt, read_pdf_book,
+    read_pdf_with, read_txt,
 };
 
 /// The model of a file in `format`; `password` opens a protected one. A PDF
@@ -32,9 +33,23 @@ pub fn read_model(
         Format::Md => Ok(read_md_with(bytes, images)),
         Format::Docx => read_docx(bytes, password),
         Format::Odt => read_odt(bytes),
-        Format::Pdf => read_pdf_with(bytes, password, &mut |read, total| {
-            control.report(Stage::Reading, Some(read as f64 / total as f64));
-            !control.is_cancelled()
-        }),
+        Format::Pdf => read_pdf_with(bytes, password, &mut reading(control)),
+    }
+}
+
+/// [`read_model`] of a PDF, with what only a book takes from it.
+pub fn read_book(
+    bytes: &[u8],
+    password: Option<&str>,
+    control: &Control,
+) -> Result<PdfBook, ReadError> {
+    read_pdf_book(bytes, password, &mut reading(control))
+}
+
+/// Reports each page read, and stops the reading once cancelled.
+fn reading(control: &Control) -> impl FnMut(usize, usize) -> bool {
+    |read, total| {
+        control.report(Stage::Reading, Some(read as f64 / total as f64));
+        !control.is_cancelled()
     }
 }

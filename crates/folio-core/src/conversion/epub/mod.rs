@@ -11,6 +11,7 @@ use std::path::{Path, PathBuf};
 use sha1::{Digest, Sha1};
 use uuid::Uuid;
 
+use super::read::read_book;
 use super::{Control, Stage, derivative_name};
 use crate::documents::{Document, Format};
 use crate::integrity::publish_new_file;
@@ -29,9 +30,10 @@ impl Workspace {
         control: &Control,
     ) -> Result<PathBuf> {
         let identifier = identifier_of(&bytes);
-        let model = self.model_of(original, bytes, password, control)?;
+        let read = read_book(&bytes, password, control).map_err(|e| Error::read(original.id, e))?;
         control.report(Stage::Writing, None);
-        let book = book::book_of(model, self.facts_of(original, identifier));
+        let facts = self.facts_of(original, identifier);
+        let book = book::declaring(book::book_of(read.model, facts), read.language);
         let full = original.path.resolve(self.root());
         let dir = full.parent().unwrap_or(self.root());
         let name = derivative_name(original, Format::Epub);
