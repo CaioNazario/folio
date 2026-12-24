@@ -2,6 +2,7 @@
 //! new file next to the original (spec 08, "Fluxo").
 
 mod control;
+mod epub;
 mod folder;
 mod image;
 mod md_assets;
@@ -138,6 +139,9 @@ impl Workspace {
             (Format::Jpeg | Format::Png, _) => {
                 return file(self.publish_image(original, bytes, target, control));
             }
+            (Format::Pdf, Format::Epub) => {
+                return file(self.publish_pdf_epub(original, bytes, password, control));
+            }
             (Format::Pdf, Format::Png | Format::Jpeg) | (Format::Xlsx, Format::Csv) => {
                 return self.written_folder(original, bytes, target, password, control);
             }
@@ -219,4 +223,4 @@ fn derivative_name(original: &Document, target: Format) -> OsString {
 }
 
 #[cfg(test)]
-mod tests;
+pub(super) mod tests;

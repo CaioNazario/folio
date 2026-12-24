@@ -6,6 +6,7 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 
 ### Added
 
+- PDF documents convert to EPUB: a reflowable book that opens in Folio and in any reader, with a chapter at each main title, the code blocks, lists and images of the PDF, and its title, author and language.
 - PDF conversions recognize code set in a monospaced font and keep it as a code block, with its indentation, alignment and blank lines, instead of joining its lines into a paragraph.
 - PDF conversions mark code in the middle of a sentence as inline code, with its bold and italic, also when it takes a whole line of the paragraph.
 

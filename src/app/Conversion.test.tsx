@@ -214,3 +214,34 @@ test('a pdf offers PNG and JPG in the Converter menu', async () => {
   await user.click(screen.getByRole('menuitem', { name: /PNG/ }))
   expect(calls).toContainEqual({ cmd: 'convert_document', args: { id: 'd-pdf', target: 'png', password: null } })
 })
+
+test('a pdf converted to EPUB confirms with a toast and opens the book', async () => {
+  const article = { ...DERIVATIVE, id: 'd-pdf', name: 'Article.pdf', format: 'pdf' as const }
+  const book = { ...DERIVATIVE, id: 'd-epub', name: 'Article.epub', format: 'epub' as const }
+  const view = (document: Document) => ({ document, folders: [], derived: document === book, conversionTargets: document === book ? [] : ['epub'], position: null })
+  const calls = mockCommands(
+    workspaceCommands({
+      convert_document: () => 1,
+      list_dir: () => ({ folders: [], documents: [article] }),
+      open_document: (args: unknown) => view((args as { id: string }).id === book.id ? book : article),
+      get_document_bytes: () => new ArrayBuffer(0),
+      open_epub: () => ({ chapters: [], toc: [], position: null }),
+      close_epub: () => null,
+    }),
+  )
+  const user = userEvent.setup()
+  render(<App preferences={DEFAULT_PREFERENCES} />)
+  const sidebar = within(await screen.findByRole('complementary', { name: pt.shell.sidebar }))
+  await user.click(await sidebar.findByRole('button', { name: 'Article.pdf' }))
+  await user.click(await screen.findByRole('button', { name: pt.document.convert }))
+  await user.click(screen.getByRole('menuitem', { name: /EPUB/ }))
+  await send({ kind: 'queued', job: 1, document: 'd-pdf', target: 'epub' })
+  await send({ kind: 'started', job: 1 })
+  expect(screen.getByText(/Convertendo Article\.pdf para Livro EPUB/)).toBeInTheDocument()
+  await send({ kind: 'finished', job: 1, document: book, folder: null })
+
+  expect(calls).toContainEqual({ cmd: 'convert_document', args: { id: 'd-pdf', target: 'epub', password: null } })
+  expect(screen.getByText('Article.epub criado · Article.pdf preservado')).toBeInTheDocument()
+  expect(await screen.findByRole('heading', { name: 'Article.epub' })).toBeInTheDocument()
+  expect(calls.some((call) => call.cmd === 'open_epub')).toBe(true)
+})

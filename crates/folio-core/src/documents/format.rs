@@ -56,7 +56,7 @@ impl Format {
                 .filter(|format| *format != self)
                 .collect();
             if self == Self::Pdf {
-                targets.extend([Self::Png, Self::Jpeg]);
+                targets.extend([Self::Png, Self::Jpeg, Self::Epub]);
             }
             return targets;
         }
@@ -360,6 +360,11 @@ mod tests {
     #[test]
     fn jpg_converts_to_png() {
         assert!(Format::Jpeg.conversion_targets().contains(&Format::Png));
+    }
+
+    #[test]
+    fn pdf_converts_to_epub() {
+        assert!(Format::Pdf.conversion_targets().contains(&Format::Epub));
     }
 
     #[test]
