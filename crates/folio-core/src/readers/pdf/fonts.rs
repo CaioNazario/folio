@@ -159,10 +159,14 @@ fn family_of_font(font: &Dict<'_>) -> Option<String> {
 }
 
 /// Whether the name leaves the weight to the stem width. A name made of
-/// words, as `MinionPro`, says it by itself; one like `CMBX10` does not.
-/// Nor does "Medium", which may be the bold of its family (`Kp-Medium`).
+/// words, as `MinionPro`, says it by itself; one like `CMBX10` does not,
+/// unless it states a plain style (`LMRoman10-Regular`). Nor does
+/// "Medium", which may be the bold of its family (`Kp-Medium`).
 fn stem_decides(base_font: &str) -> bool {
-    base_font.to_lowercase().contains("medi") || family_of(base_font).is_none()
+    let name = base_font.to_lowercase();
+    let states_plain_style =
+        name.contains("regular") || ITALIC_NAMES.iter().any(|word| name.contains(word));
+    name.contains("medi") || (!states_plain_style && family_of(base_font).is_none())
 }
 
 /// What a font dictionary says about its weight and slant: the font
@@ -265,5 +269,37 @@ mod tests {
         // A GBK name, as Chinese PDFs write it.
         let base_font = Name::new(b"\xcb\xce\xcc\xe5").unwrap();
         assert_eq!(known_name(&base_font), None);
+    }
+
+    #[test]
+    fn read_pdf_does_not_take_wide_stem_of_a_font_named_regular_as_bold() {
+        let pdf = pdf_with_named_font("LMRoman10-Regular", 151);
+
+        let model = read_pdf(&pdf, None).unwrap();
+
+        assert_eq!(
+            model.blocks,
+            [Block::Paragraph(vec![Inline::Text("Texto".to_string())])]
+        );
+    }
+
+    #[test]
+    fn read_pdf_does_not_take_wide_stem_of_a_font_named_italic_as_bold() {
+        let pdf = pdf_with_named_font("LMRoman10-Italic", 150);
+
+        let model = read_pdf(&pdf, None).unwrap();
+
+        let italic = Inline::Italic(vec![Inline::Text("Texto".to_string())]);
+        assert_eq!(model.blocks, [Block::Paragraph(vec![italic])]);
+    }
+
+    #[test]
+    fn read_pdf_reads_bold_of_an_unnamed_font_from_stem_width() {
+        let pdf = pdf_with_named_font("SFBX1200", 151);
+
+        let model = read_pdf(&pdf, None).unwrap();
+
+        let bold = Inline::Bold(vec![Inline::Text("Texto".to_string())]);
+        assert_eq!(model.blocks, [Block::Paragraph(vec![bold])]);
     }
 }
