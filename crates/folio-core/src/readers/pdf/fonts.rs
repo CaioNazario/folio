@@ -13,7 +13,7 @@ use hayro_interpret::hayro_syntax::page::Resources;
 
 /// A font weight from this one up is bold.
 const BOLD_WEIGHT: f32 = 600.0;
-/// Without a weight, a vertical stem this wide or wider is bold: 114 in
+/// Without a weight, a vertical stem this wide or wider may be bold: 114 in
 /// pdflatex's CMBX10 against 69 in CMR10, 139 in Times-Bold against 85.
 const BOLD_STEM: f32 = 110.0;
 /// Font descriptor flags (PDF 32000, 9.8.2).
@@ -158,19 +158,25 @@ fn family_of_font(font: &Dict<'_>) -> Option<String> {
     family_of(font.get::<Name<'_>>(b"BaseFont")?.as_str())
 }
 
+/// Whether the name leaves the weight to the stem width. A name made of
+/// words, as `MinionPro`, says it by itself; one like `CMBX10` does not.
+/// Nor does "Medium", which may be the bold of its family (`Kp-Medium`).
+fn stem_decides(base_font: &str) -> bool {
+    base_font.to_lowercase().contains("medi") || family_of(base_font).is_none()
+}
+
 /// What a font dictionary says about its weight and slant: the font
 /// descriptor's weight, flags and angle, then the font name, then the
-/// stem width.
+/// stem width, only for a name that doesn't say the weight.
 fn style_of(font: &Dict<'_>) -> Style {
-    let name = font
-        .get::<Name<'_>>(b"BaseFont")
-        .map(|name| name.as_str().to_lowercase())
-        .unwrap_or_default();
+    let base_font = font.get::<Name<'_>>(b"BaseFont");
+    let base_font = base_font.as_ref().map_or("", |name| name.as_str());
+    let name = base_font.to_lowercase();
     let named = |words: &[&str]| words.iter().any(|word| name.contains(word));
     let descriptor = Descriptor::of(font);
     Style {
         bold: descriptor.weight.map_or_else(
-            || named(&BOLD_NAMES) || descriptor.stem.is_some_and(|s| s >= BOLD_STEM),
+            || named(&BOLD_NAMES) || (descriptor.has_wide_stem() && stem_decides(base_font)),
             |w| w >= BOLD_WEIGHT,
         ) || descriptor.flags & FORCE_BOLD_FLAG != 0,
         italic: descriptor.flags & ITALIC_FLAG != 0
@@ -189,6 +195,10 @@ struct Descriptor {
 }
 
 impl Descriptor {
+    fn has_wide_stem(&self) -> bool {
+        self.stem.is_some_and(|stem| stem >= BOLD_STEM)
+    }
+
     fn of(font: &Dict<'_>) -> Self {
         let descriptor = font.get::<Dict<'_>>(b"FontDescriptor").unwrap_or_default();
         Self {
@@ -202,7 +212,53 @@ impl Descriptor {
 
 #[cfg(test)]
 mod tests {
+    use super::super::read_pdf;
+    use super::super::test_pdf::{Writer, content, text};
     use super::*;
+    use crate::model::{Block, Inline};
+
+    /// A PDF that shows "Texto" in an embedded font called `base_font`,
+    /// with no weight and `stem` as its `StemV`. A form declares it, so
+    /// that the standard fonts of the page stay out of the way.
+    fn pdf_with_named_font(base_font: &str, stem: u32) -> Vec<u8> {
+        let mut writer = Writer::default();
+        let file = writer.stream("/Subtype /Type1C", typst_assets::pdf::SERIF);
+        let descriptor = writer.add(format!(
+            "<< /Type /FontDescriptor /FontName /{base_font} /Flags 34 /ItalicAngle 0 /StemV {stem} /FontFile3 {file} 0 R >>"
+        ));
+        let font = writer.add(format!(
+            "<< /Type /Font /Subtype /Type1 /BaseFont /{base_font} /Encoding /WinAnsiEncoding /FontDescriptor {descriptor} 0 R >>"
+        ));
+        let form = writer.stream(
+            &format!("/Type /XObject /Subtype /Form /BBox [0 0 612 792] /Resources << /Font << /F1 {font} 0 R >> >>"),
+            &content(&[text("Texto", 72.0, 700.0)]),
+        );
+        let resources = format!("/XObject << /X1 {form} 0 R >>");
+        writer.document(&[b"/X1 Do".to_vec()], &resources, "<< >>");
+        writer.finish()
+    }
+
+    #[test]
+    fn read_pdf_does_not_take_wide_stem_of_a_named_font_as_bold() {
+        let pdf = pdf_with_named_font("MinionPro-Regular", 143);
+
+        let model = read_pdf(&pdf, None).unwrap();
+
+        assert_eq!(
+            model.blocks,
+            [Block::Paragraph(vec![Inline::Text("Texto".to_string())])]
+        );
+    }
+
+    #[test]
+    fn read_pdf_reads_bold_of_a_medium_font_from_stem_width() {
+        let pdf = pdf_with_named_font("Kp-Medium", 122);
+
+        let model = read_pdf(&pdf, None).unwrap();
+
+        let bold = Inline::Bold(vec![Inline::Text("Texto".to_string())]);
+        assert_eq!(model.blocks, [Block::Paragraph(vec![bold])]);
+    }
 
     #[test]
     fn font_name_that_is_not_utf8_is_unknown() {
