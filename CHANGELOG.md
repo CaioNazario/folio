@@ -22,6 +22,7 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 - PDF conversions no longer split a paragraph or a code block, or take a line for a heading, because its letters are condensed, expanded or in a font the file does not embed.
 - PDF conversions no longer write twice the text a PDF fills and outlines to look bold.
 - PDF conversions no longer split a list item or a footnote whose bullet or number is set in another size than its text.
+- PDF conversions no longer break words where a PDF writes a letter over a space that does not show on the page.
 
 ## [0.7.0] - 2026-12-21
 
