@@ -14,7 +14,7 @@ export function TrashRow({ item, now, onRestore }: TrashRowProps) {
   const format = item.kind === 'dir' ? null : formatOfName(item.name)
   const origin = useOriginText(item)
   return (
-    <li className="flex items-center gap-3 border-b border-line-3 bg-surf-2 py-2 pr-2 pl-[14px] last:border-b-0">
+    <li className="flex items-center gap-3 border-b border-line-3 bg-surf-1 py-2 pr-2 pl-[14px] last:border-b-0">
       {item.kind === 'dir' && <Folder size={15} className="shrink-0 text-icon" />}
       {format && <FormatChip format={format} />}
       <span className="min-w-0 truncate text-ui text-tx-2">{item.name}</span>

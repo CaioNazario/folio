@@ -28,7 +28,7 @@ export function BrowseSections({ data, tree, inbox, trash, actions, pinnedKeys, 
         onToggleFolder={tree.toggle}
         onTogglePin={actions.onTogglePin}
       />
-      <hr className="mx-2 mt-3 mb-0.5 h-px border-none bg-line-2" />
+      <hr className="mx-2 mt-3 mb-0.5 h-px border-none bg-line-3" />
       {inbox && <InboxRow inbox={inbox} onOpen={actions.onOpenInbox} />}
       {trash && <TrashNavRow trash={trash} onOpen={actions.onOpenTrash} />}
       <ProjectsSection {...shared} tree={tree} selectedId={selectedId} />

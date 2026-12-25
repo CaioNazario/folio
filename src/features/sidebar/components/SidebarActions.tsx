@@ -20,7 +20,7 @@ export function SidebarActions({ onImport, search, onOpenFirst }: SidebarActions
         <Plus size={15} strokeWidth={3} className="text-plus" />
         {t('sidebar.import')}
       </Button>
-      <label className="flex items-center gap-2 rounded-14 border border-surf-4 bg-surf-1 px-[10px] py-[7px]">
+      <label className="flex items-center gap-2 rounded-14 border border-line-3 bg-surf-2 px-[10px] py-[7px]">
         <SearchIcon size={13} aria-hidden="true" className="shrink-0 text-tx-1" />
         <input
           type="search"

@@ -17,7 +17,7 @@ export function ProjectsSection(props: Omit<TreeLevelProps, 'level'>) {
         <SectionLabel id="sidebar-projects" tone="sidebar">
           {t('sidebar.projects')}
         </SectionLabel>
-        <span className="tabular-nums text-caption text-tx-1">{format.number(root.folders.length)}</span>
+        <span className="tabular-nums text-caption text-tx-8">{format.number(root.folders.length)}</span>
       </div>
       {empty && <EmptyNote>{t('sidebar.projectsEmpty')}</EmptyNote>}
       <TreeLevelView {...props} level={root} />

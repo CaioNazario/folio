@@ -47,7 +47,7 @@ export function Stage({ content, format, reading, reader, actions, bars }: Stage
         className={cn(
           'flex flex-1 flex-col overflow-hidden bg-surf-1',
           MOTION,
-          reader.fullscreen ? 'rounded-none border-none' : 'rounded-16 border border-line-4',
+          reader.fullscreen ? 'rounded-none border-none' : 'rounded-16 border border-line-3',
           'drawer:rounded-none drawer:border-none',
         )}
       >

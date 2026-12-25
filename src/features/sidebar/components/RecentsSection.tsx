@@ -36,7 +36,7 @@ export function RecentsSection({ recents, loaded, pinnedKeys, now, onOpenDocumen
           trailing={
             <>
               <PinButton pinned={pin.pinned} onToggle={pin.onToggle} />
-              <span className="tabular-nums text-micro whitespace-nowrap text-tx-1">
+              <span className="tabular-nums text-micro whitespace-nowrap text-tx-8">
                 {format.relativeTime(item.openedAt, now)}
               </span>
             </>

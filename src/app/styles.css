@@ -36,13 +36,12 @@
 /* No visible scrollbar, but the strip still scrolls. WebKitGTK ignores
    scrollbar-width on some versions, so the ::-webkit-scrollbar goes too. */
 /* Card (Design/specs/06-components.md): every card and list of the app.
-   Depth comes from the surface a step above the page, a hairline border and
-   a soft shadow, not from a thick border. */
+   Depth comes from the surface a step above the page and a hairline border,
+   no shadow. */
 @utility card {
   border-radius: var(--radius-18);
   border: 1px solid var(--card-line);
-  background: var(--surf-2);
-  box-shadow: var(--shadow-card);
+  background: var(--surf-1);
 }
 
 @utility no-scrollbar {
@@ -81,48 +80,47 @@
 }
 
 /*
- * Tokens do design: Design/specs/01-tokens.md (valores do <style> do protótipo
- * Design/Folio v5.dc.html). O tema é o atributo data-theme no <html>; dark é o
- * padrão. Componentes nunca usam a variante dark: — a troca acontece aqui.
+ * Design tokens: Design/specs/01-tokens.md (values of the v9 reference,
+ * Design/v9/specs/02-cores.md). The theme is the data-theme attribute on
+ * <html>; dark is the default. Components never use the dark: variant, the
+ * switch happens here.
  */
 
 :root,
 [data-theme='dark'] {
   --bg: #000000;
-  --bg-rail: #050505;
-  --surf-1: #0a0a0a;
-  --surf-2: #111113;
-  --hover: #101010;
-  --surf-3: #111111;
-  --line-1: #121212;
-  --pop: #141414;
-  --hover-2: #18181b;
-  --line-2: #161616;
-  --surf-4: #1a1a1a;
-  --line-3: #1c1c1c;
-  --hover-3: #1e1e1e;
-  --line-4: #212121;
-  --line-5: #242424;
-  --line-6: #282828;
+  --bg-rail: #070707;
+  --surf-1: #0d0d0e;
+  --surf-2: #151517;
+  --hover: #151517;
+  --surf-3: #1f1f22;
+  --line-1: #212124;
+  --pop: #151517;
+  --hover-2: #151517;
+  --surf-4: #2b2b2f;
+  --line-3: #212124;
+  --hover-3: #1f1f22;
+  --line-5: #1f1f22;
+  --line-6: #333338;
   --line-7: #2a2a2a;
-  --sel: #2b2b2b;
-  --bar: #2e2e2e;
+  --bar: #333338;
   --bar-hover: #454545;
-  --line-8: #303030;
+  --line-8: #333338;
   --line-9: #3a3a3a;
   --tx-1: #ffffff;
   --tx-0: #f0f2f4;
   --tx-2: #e6e8ea;
-  --tx-3: #c3c8ce;
+  --tx-3: #b9bfc6;
   --tx-4: #b9bfc6;
-  --tx-5: #afafaf;
-  --tx-6: #9aa1a9;
-  --tx-7: #8b9299;
-  --tx-8: #7d848c;
-  --tx-9: #6b727b;
-  --tx-10: #5f666f;
+  --tx-5: #b9bfc6;
+  --tx-6: #b9bfc6;
+  --tx-7: #8f979f;
+  --tx-8: #8f979f;
+  --tx-9: #8f979f;
+  --tx-10: #8f979f;
   --tx-11: #4a4a4a;
   --accent: #ffffff;
+  --accent-tx: #000000;
   --accent-2: #e6e6e6;
   --success: #6fbf86;
   --teal-line: #25352f;
@@ -137,86 +135,91 @@
   --icon: #787f88;
   --icon-2: #565d66;
   --paper: #efece5;
-  --paper-alt: #e8e5dd;
+  --paper-alt: #e5e1d8;
   --paper-tx: #22242a;
-  --paper-mut: #8a857a;
+  --paper-mut: #6c6960;
   --paper-mut2: #6c6960;
   --paper-rule: #d8d3c8;
   --paper-edge: transparent;
-  --plus: #ffffff;
+  --plus: #e6e8ea;
   --ring: #ffffff;
   --nav-accent: #ffffff;
   --avatar-tx: #a9b0b8;
   --inbox-badge: #8a6cef;
-  --fmt-pdf: #ff6b61;
-  --fmt-docx: #5aaeff;
-  --fmt-rtf: #8fa9d8;
-  --fmt-odt: #e6c84a;
-  --fmt-xlsx: #4cc77f;
+  --fmt-pdf: #ee5a50;
+  --fmt-docx: #4a9fee;
+  --fmt-rtf: #7f9bd0;
+  --fmt-odt: #cdb03a;
+  --fmt-xlsx: #3fb673;
   --fmt-ods: #9ad35a;
-  --fmt-csv: #3cc7b8;
-  --fmt-epub: #ffad4a;
-  --fmt-md: #a48bff;
-  --fmt-txt: #a7adb5;
+  --fmt-csv: #33b3a5;
+  --fmt-epub: #e8963a;
+  --fmt-md: #957bf5;
+  --fmt-txt: #98a0aa;
   --fmt-jpeg: #ff7ab8;
-  --fmt-png: #d98af0;
-  --card-line: rgba(255, 255, 255, 0.07);
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.6), 0 8px 24px rgba(0, 0, 0, 0.35);
-  --shadow-card-hover: 0 2px 4px rgba(0, 0, 0, 0.6), 0 12px 32px rgba(0, 0, 0, 0.45);
-  --shadow-1: 0 10px 30px rgba(0, 0, 0, 0.45);
-  --shadow-2: 0 14px 34px rgba(0, 0, 0, 0.5);
+  --fmt-png: #c97be0;
+  --card-line: #212124;
+  --shadow-1: 0 2px 10px rgba(0, 0, 0, 0.5);
+  --shadow-2: 0 14px 40px rgba(0, 0, 0, 0.6);
+  --page-white: #ffffff;
+  --page-white-tx: #1c1c1e;
+  --page-dark: #1d1d1f;
+  --page-dark-tx: #e4e2dd;
+  --ann-red: #e5484d;
+  --ann-yellow: #f2b81f;
+  --ann-green: #46b46a;
+  --ann-blue: #3b82f6;
+  --ann-purple: #a15bd6;
 }
 
 [data-theme='light'] {
   --bg: #eff1f5;
   --bg-rail: #e6e9ef;
-  --surf-1: #e6e9ef;
+  --surf-1: #f7f8fa;
   --surf-2: #ffffff;
-  --hover: #dce0e8;
-  --surf-3: #e6e9ef;
-  --line-1: #dce0e8;
+  --hover: #ffffff;
+  --surf-3: #dfe3ea;
+  --line-1: #d9dde5;
   --pop: #ffffff;
-  --hover-2: #f2f3f7;
-  --line-2: #dce0e8;
-  --surf-4: #dce0e8;
-  --line-3: #e3e6ec;
-  --hover-3: #e6e9ef;
-  --line-4: #ccd0da;
-  --line-5: #ccd0da;
-  --line-6: #c5c9d4;
+  --hover-2: #ffffff;
+  --surf-4: #ccd0da;
+  --line-3: #d9dde5;
+  --hover-3: #dfe3ea;
+  --line-5: #dfe3ea;
+  --line-6: #bcc0cc;
   --line-7: #bcc0cc;
-  --sel: #ccd0da;
   --bar: #bcc0cc;
   --bar-hover: #9ca0b0;
   --avatar-tx: #5c5f77;
   --inbox-badge: #7b5cf0;
-  --fmt-pdf: #e0261b;
-  --fmt-docx: #1e88e5;
-  --fmt-rtf: #4a6fa5;
-  --fmt-odt: #a68a00;
-  --fmt-xlsx: #1f9d55;
-  --fmt-ods: #5c9e1f;
-  --fmt-csv: #0f9488;
-  --fmt-epub: #e07b00;
-  --fmt-md: #6c4ce6;
-  --fmt-txt: #6b7280;
-  --fmt-jpeg: #d6338a;
-  --fmt-png: #b03fcf;
-  --line-8: #ccd0da;
+  --fmt-pdf: #8a342e;
+  --fmt-docx: #2b5c8a;
+  --fmt-rtf: #4a5a79;
+  --fmt-odt: #776622;
+  --fmt-xlsx: #256a43;
+  --fmt-ods: #597a34;
+  --fmt-csv: #1e6860;
+  --fmt-epub: #875722;
+  --fmt-md: #56478e;
+  --fmt-txt: #585d63;
+  --fmt-jpeg: #94476b;
+  --fmt-png: #754782;
+  --line-8: #bcc0cc;
   --line-9: #acb0be;
-  --tx-1: #4c4f69;
+  --tx-1: #3c3f58;
   --tx-0: #3c3f58;
   --tx-2: #4c4f69;
   --tx-3: #5c5f77;
   --tx-4: #5c5f77;
-  --tx-5: #6c6f85;
-  --tx-6: #6c6f85;
-  --tx-7: #6c6f85;
-  --tx-8: #6c6f85;
-  --tx-9: #6c6f85;
-  --tx-10: #7c7f93;
+  --tx-5: #5c5f77;
+  --tx-6: #5c5f77;
+  --tx-7: #666980;
+  --tx-8: #666980;
+  --tx-9: #666980;
+  --tx-10: #666980;
   --tx-11: #9ca0b0;
-  --accent: #4c4f69;
+  --accent: #3c3f58;
+  --accent-tx: #ffffff;
   --accent-2: #3c3f58;
   --success: #40a02b;
   --teal-line: #c3ded6;
@@ -231,20 +234,18 @@
   --icon: #7c7f93;
   --icon-2: #8c8fa1;
   --paper: #ffffff;
-  --paper-alt: #f7f6f2;
+  --paper-alt: #f3f1ec;
   --paper-tx: #22242a;
-  --paper-mut: #8a857a;
+  --paper-mut: #6c6960;
   --paper-mut2: #6c6960;
   --paper-rule: #d8d3c8;
   --paper-edge: #dce0e8;
   --plus: #4c4f69;
   --ring: #4c4f69;
-  --nav-accent: #4c4f69;
-  --card-line: rgba(76, 79, 105, 0.08);
-  --shadow-card: 0 1px 2px rgba(76, 79, 105, 0.06), 0 8px 24px rgba(76, 79, 105, 0.08);
-  --shadow-card-hover: 0 2px 4px rgba(76, 79, 105, 0.08), 0 12px 32px rgba(76, 79, 105, 0.14);
-  --shadow-1: 0 6px 20px rgba(76, 79, 105, 0.1);
-  --shadow-2: 0 14px 34px rgba(76, 79, 105, 0.16);
+  --nav-accent: #3c3f58;
+  --card-line: #d9dde5;
+  --shadow-1: 0 2px 10px rgba(76, 79, 105, 0.14);
+  --shadow-2: 0 14px 34px rgba(76, 79, 105, 0.2);
 }
 
 /*
@@ -265,15 +266,12 @@
   --color-hover-2: var(--hover-2);
   --color-hover-3: var(--hover-3);
   --color-line-1: var(--line-1);
-  --color-line-2: var(--line-2);
   --color-line-3: var(--line-3);
-  --color-line-4: var(--line-4);
   --color-line-5: var(--line-5);
   --color-line-6: var(--line-6);
   --color-line-7: var(--line-7);
   --color-line-8: var(--line-8);
   --color-line-9: var(--line-9);
-  --color-sel: var(--sel);
   --color-bar: var(--bar);
   --color-tx-0: var(--tx-0);
   --color-tx-1: var(--tx-1);
@@ -288,6 +286,7 @@
   --color-tx-10: var(--tx-10);
   --color-tx-11: var(--tx-11);
   --color-link: var(--accent);
+  --color-accent-tx: var(--accent-tx);
   --color-link-hover: var(--accent-2);
   --color-nav-accent: var(--nav-accent);
   --color-plus: var(--plus);
@@ -310,6 +309,15 @@
   --color-paper-mut2: var(--paper-mut2);
   --color-paper-rule: var(--paper-rule);
   --color-paper-edge: var(--paper-edge);
+  --color-page-white: var(--page-white);
+  --color-page-white-tx: var(--page-white-tx);
+  --color-page-dark: var(--page-dark);
+  --color-page-dark-tx: var(--page-dark-tx);
+  --color-ann-red: var(--ann-red);
+  --color-ann-yellow: var(--ann-yellow);
+  --color-ann-green: var(--ann-green);
+  --color-ann-blue: var(--ann-blue);
+  --color-ann-purple: var(--ann-purple);
   --color-avatar-tx: var(--avatar-tx);
   --color-inbox-badge: var(--inbox-badge);
   --color-card-line: var(--card-line);
@@ -333,12 +341,12 @@
    */
   --color-background: var(--bg);
   --color-foreground: var(--tx-2);
-  --color-card: var(--surf-2);
+  --color-card: var(--surf-1);
   --color-card-foreground: var(--tx-1);
   --color-popover: var(--pop);
   --color-popover-foreground: var(--tx-1);
   --color-primary: var(--accent);
-  --color-primary-foreground: var(--bg);
+  --color-primary-foreground: var(--accent-tx);
   --color-secondary: var(--surf-2);
   --color-secondary-foreground: var(--tx-1);
   --color-muted: var(--surf-1);
@@ -346,7 +354,7 @@
   --color-accent: var(--hover-3);
   --color-accent-foreground: var(--tx-1);
   --color-destructive: var(--danger);
-  --color-border: var(--line-4);
+  --color-border: var(--line-3);
   --color-input: var(--line-6);
   --color-ring: var(--ring);
 
@@ -379,7 +387,6 @@
 
   --shadow-page: var(--shadow-1);
   --shadow-pop: var(--shadow-2);
-  --shadow-lift: var(--shadow-card-hover);
 
   --ease-folio: cubic-bezier(0.32, 0.72, 0.34, 1);
 }

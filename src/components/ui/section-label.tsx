@@ -2,7 +2,7 @@ import type * as React from 'react'
 import { cn } from '@/lib/utils'
 
 // Section label (Design/specs/06-components.md): 11/600 uppercase, tone per area.
-const TONES = { sidebar: 'text-tx-5', home: 'text-tx-9' }
+const TONES = { sidebar: 'text-tx-8', home: 'text-tx-9' }
 
 type SectionLabelProps = React.ComponentProps<'h2'> & { tone: keyof typeof TONES }
 

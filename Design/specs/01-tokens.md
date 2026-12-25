@@ -47,14 +47,14 @@ Todos os tokens são CSS custom properties aplicadas no elemento raiz via `data-
 ### Texto
 | Token | Dark | Light | Uso |
 |---|---|---|---|
-| --tx-1 | #ffffff | #3c3f58 | Texto primário (nomes, títulos, contagens) |
+| --tx-1 | #ffffff | #3c3f58 | Texto primário (nomes, títulos) |
 | --tx-2 | #e6e8ea | #4c4f69 | Cor base do app, texto do botão "Converter" |
 | --tx-3 | #b9bfc6 | #5c5f77 | Ícones de botões (⋮, fullscreen) |
 | --tx-4 | #b9bfc6 | #5c5f77 | Texto secundário |
-| --tx-5 | #b9bfc6 | #5c5f77 | Rótulos de seção da sidebar, ícones de favoritos |
+| --tx-5 | #b9bfc6 | #5c5f77 | Ícones de favoritos |
 | --tx-6 | #b9bfc6 | #5c5f77 | Texto discreto |
 | --tx-7 | #8f979f | #666980 | Subtítulo da home, chevron do "Converter" |
-| --tx-8 | #8f979f | #666980 | Descrições, metadados, "Converter para", pin inativo |
+| --tx-8 | #8f979f | #666980 | Descrições, metadados, "Converter para", pin inativo, contagens, datas e rótulos de seção da sidebar |
 | --tx-9 | #8f979f | #666980 | Rótulos de seção da home, nota de rodapé do dropdown |
 | --tx-10 | #8f979f | #666980 | Texto vazio de favoritos, contagens mono da home, segmento de tema inativo |
 

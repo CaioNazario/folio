@@ -24,7 +24,7 @@ export function NavRow({ label, onClick, children, trailing, className, expanded
     <div
       data-drop-path={drop && JSON.stringify(drop.path)}
       data-drop-name={drop?.name}
-      className={cn('group relative flex items-center gap-2 rounded-12 px-2 py-[5px] hover:bg-hover active:bg-hover drawer:min-h-11 drawer:py-2.5', className)}
+      className={cn('group relative flex items-center gap-2 rounded-12 px-2 py-[5px] drawer:min-h-11 drawer:py-2.5', current ? 'bg-surf-3' : 'hover:bg-hover active:bg-hover', className)}
     >
       <button
         type="button"
@@ -32,7 +32,7 @@ export function NavRow({ label, onClick, children, trailing, className, expanded
         aria-expanded={expanded}
         aria-current={current ? 'page' : undefined}
         onClick={onClick}
-        className="absolute inset-0 cursor-pointer rounded-12 outline-none focus-visible:bg-hover"
+        className="absolute inset-0 cursor-pointer rounded-12 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link"
       />
       <span className="pointer-events-none relative flex min-w-0 flex-1 items-center gap-2">{children}</span>
       <span className="relative flex shrink-0 items-center gap-2">{trailing}</span>
@@ -41,5 +41,5 @@ export function NavRow({ label, onClick, children, trailing, className, expanded
 }
 
 export function RowName({ children }: { children: ReactNode }) {
-  return <span className="min-w-0 flex-1 truncate text-ui text-tx-1 drawer:text-heading">{children}</span>
+  return <span className="min-w-0 flex-1 truncate text-ui text-tx-2 group-has-aria-[current]:text-tx-1 drawer:text-heading">{children}</span>
 }

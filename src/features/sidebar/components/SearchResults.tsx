@@ -40,7 +40,7 @@ export function SearchResults({ search, selectedId, onOpenDocument }: SearchResu
       {search.results?.length === 0 && <p className="m-0 px-2 text-meta text-tx-8">{t('sidebar.searchResults.empty')}</p>}
       {results.map((document) => (
         <DocumentContextMenu key={document.id} document={document}>
-          <NavRow label={document.name} current={document.id === selectedId} onClick={() => onOpenDocument({ id: document.id, name: document.name })} className={cn(document.id === selectedId && 'bg-surf-4')}>
+          <NavRow label={document.name} current={document.id === selectedId} onClick={() => onOpenDocument({ id: document.id, name: document.name })}>
             <FormatChip format={document.format} />
             <span className="flex min-w-0 flex-1 flex-col">
               <RowName>{document.name}</RowName>

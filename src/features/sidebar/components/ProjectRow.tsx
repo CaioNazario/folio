@@ -31,7 +31,7 @@ export function ProjectRow({ folder, open, pinned, onToggle, onTogglePin }: Proj
       trailing={
         <>
           <PinButton pinned={pinned} onToggle={onTogglePin} />
-          <span className="tabular-nums text-micro text-tx-1">{format.number(folder.count)}</span>
+          <span className="tabular-nums text-micro text-tx-8">{format.number(folder.count)}</span>
         </>
       }
     >

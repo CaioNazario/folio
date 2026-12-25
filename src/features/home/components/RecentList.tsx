@@ -22,7 +22,7 @@ export function RecentList({ recents, now, onOpenDocument, scrolls = false }: Re
           <button
             type="button"
             onClick={() => onOpenDocument({ id: item.id, name: item.name })}
-            className="flex w-full cursor-pointer items-baseline gap-3 bg-surf-2 px-[14px] py-3 text-left hover:bg-hover-2"
+            className="flex w-full cursor-pointer items-baseline gap-3 bg-surf-1 px-[14px] py-3 text-left hover:bg-hover-2"
           >
             <span className="min-w-0 truncate text-ui text-tx-2">{item.name}</span>
             <span className="text-meta whitespace-nowrap text-tx-8">{meta(item)}</span>

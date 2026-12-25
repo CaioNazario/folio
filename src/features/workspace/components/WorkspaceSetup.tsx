@@ -24,7 +24,7 @@ export function WorkspaceSetup({ onOpened }: { onOpened: () => void }) {
         {canPickFolders() ? (
           <>
             <p className="m-0 text-meta leading-[1.45] text-tx-8">{t('workspace.setup.description')}</p>
-            <div className="truncate rounded-14 border border-surf-4 bg-surf-1 px-[10px] py-[7px] text-meta text-tx-1">
+            <div className="truncate rounded-14 border border-line-3 bg-surf-2 px-[10px] py-[7px] text-meta text-tx-1">
               {setup.path ?? '…'}
             </div>
           </>
