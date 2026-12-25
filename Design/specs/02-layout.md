@@ -35,7 +35,17 @@ Deixa o documento, ou a view aberta, com a largura da janela toda.
 - `flex: 1; min-width: 0`, coluna flex, `position: relative` (âncora do toast)
 - Renderiza **uma** view por vez: Home ou Documento
 - O toast fica sobreposto às duas
-- **Coluna de conteúdo** das views de página inteira (Home, Recentes, Entrada, Lixeira): componente `Page`, largura máxima de 880px, centralizada. As margens crescem com a janela em vez de pular entre dois tamanhos: laterais `clamp(16px, 5vw, 40px)`, em cima `clamp(24px, 7vh, 72px)` e embaixo `clamp(40px, 6vh, 60px)`. No layout de gaveta do Android, 16px dos lados, 24px em cima e 40px embaixo (`12-android.md`)
+- **Coluna de conteúdo** das views de página inteira (Home, Entrada, Lixeira): componente `Page`, centralizada, com largura máxima de 1180px e margens de 26px em cima, 34px dos lados e 50px embaixo (`.lib` em `Design/v9/specs/08-css.md`). Com a área principal até 680px, 18px, 16px e 40px. No Android, as de `12-android.md`
 
 ## Tema
 Atributo `data-theme` no elemento raiz. No light, o `html`/`body` também recebe fundo #ffffff para não aparecer preto no overscroll.
+
+## Critérios de aceite
+
+- [ ] Recolhida, a sidebar some por inteiro, sem deixar faixa, e a view ocupa a largura toda; aberta de novo, volta com as mesmas pastas abertas e a mesma rolagem.
+- [ ] Com a sidebar recolhida, "Mostrar barra lateral" aparece na Home, na Entrada, na Lixeira e no documento.
+- [ ] `Ctrl+B` alterna a sidebar e não faz nada com o foco num campo de texto.
+- [ ] Até 860px de janela, a sidebar começa recolhida, abre por cima do conteúdo sem mudar a largura dele, e escolher um documento ou uma view a fecha.
+- [ ] Passar dos 860px nos dois sentidos, com a sidebar aberta ou recolhida, não deixa a janela sem como abri-la.
+- [ ] Com um EPUB aberto, recolher e abrir funcionam igual com a sidebar do livro.
+- [ ] A Home, a Entrada e a Lixeira têm a mesma largura máxima e as mesmas margens.

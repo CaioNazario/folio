@@ -151,3 +151,7 @@ Cada implementação é testada em diretório temporário; as operações só de
 - [x] Apagar os dois bancos não perde nenhum documento.
 - [x] No Android, `folio.db` e `lock` ficam em `<dados do app>/workspaces/<chave>/`, e no workspace só `.folio/tmp/` e `.folio/trash/`.
 - [x] No Android, um `folio.db` plantado em `<workspace>/.folio/` não é aberto.
+- [ ] `interfaceFont` e `readingFont` são gravadas e lidas uma sem mudar a outra, e nulo devolve cada uma ao padrão.
+- [ ] Um nome de fonte vazio, com mais de 100 caracteres ou com caractere proibido é recusado com `InvalidFontName`, sem mudar o que estava gravado.
+- [ ] Uma fonte gravada que não está mais instalada não é erro e continua gravada.
+- [ ] `list_fonts` devolve as famílias em ordem alfabética, sem repetidas nem ocultas, sem travar a interface.

@@ -140,7 +140,7 @@ Globais (valem para todos os livros e todos os workspaces), guardadas no banco g
 | Preferência | Valores | Padrão |
 |---|---|---|
 | `flow` | `paginated` (uma página por vez, ← →) ou `scrolled` (rolagem vertical) | `paginated` |
-| `style` | `book` ("Usar estilo do livro": fonte, margens e espaçamento do livro) ou `custom` ("Personalizar leitura") | `custom` |
+| `style` | `book` ("Do livro": fonte, margens e espaçamento do livro) ou `custom` ("Personalizado") | `custom` |
 | `font_size` | 80 a 200 (%), em passos de 10 | 100 |
 | `font_family` | `book` (a do livro), `serif` ("Leitura": a fonte de leitura, token `--font-serif`) ou `sans` ("Interface": a da interface, token `--font-sans`) | `serif` |
 | `line_height` | `compact`, `normal` ou `relaxed` | `normal` |
@@ -203,3 +203,6 @@ Campo vazio é ignorado. Livro com DRM não tem metadados extraídos.
 - [x] As preferências de leitura são globais, persistem entre aberturas e um valor ilegível vale como o padrão.
 - [x] Os metadados do OPF chegam ao cache conforme a tabela acima.
 - [x] Os testes do core cobrem assinatura, DRM, desofuscação (IDPF e Adobe), container, OPF, layout, sumário (nav, NCX e sem sumário), sanitização, imagens, links, CSS, limites e metadados, com EPUBs gerados no próprio teste (sem livro versionado).
+- [ ] Sem preferência gravada, o livro abre em "Personalizado", com a fonte de leitura do Folio e a página Papel.
+- [ ] Uma preferência gravada antes de `page` existir continua com os valores dela, e a página é Papel.
+- [ ] `page` é gravada e vale com `style` = `book` e com `custom`.
