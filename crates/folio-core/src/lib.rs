@@ -5,6 +5,7 @@
 #![forbid(unsafe_code)]
 
 pub mod bridge_error;
+mod captions;
 pub mod clock;
 pub mod conversion;
 pub mod db;

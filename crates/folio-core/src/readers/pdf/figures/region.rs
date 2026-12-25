@@ -2,11 +2,12 @@
 
 use hayro_interpret::kurbo::Rect;
 
-use super::caption::{PROSE_SHARE, goes_on, is_caption, is_prose, lines_of_caption, page_margin};
+use super::caption::{PROSE_SHARE, goes_on, is_prose, lines_of_caption, page_margin};
 use super::marks::{Mark, marks_of};
 use super::measures::Measures;
 use super::ornaments::counted;
 use super::runs::{Run, runs_of};
+use crate::captions::is_caption;
 use crate::readers::pdf::glyphs::PageContent;
 
 /// A short run this close to the drawing is a label of it, in body sizes.

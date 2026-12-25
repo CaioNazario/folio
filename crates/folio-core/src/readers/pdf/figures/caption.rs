@@ -3,7 +3,6 @@
 use super::measures::{Measures, most_common};
 use super::runs::Run;
 
-const LABELS: [&str; 6] = ["Figure", "Fig.", "Figura", "FIGURE", "FIG.", "FIGURA"];
 /// A line of prose has at least this many words.
 const PROSE_WORDS: usize = 4;
 /// And is at least this share of the width of the prose.
@@ -20,36 +19,6 @@ const LAST_LINE_SLACK: f64 = 0.5;
 const BODY_SLACK: f64 = 0.03;
 /// The lines of a caption start this close across the page, in points.
 const SAME_START: f64 = 1.0;
-
-/// Whether `text` opens as the caption of a figure does: the label, a number,
-/// then punctuation, nothing or a capital.
-pub fn is_caption(text: &str) -> bool {
-    let rest = LABELS.iter().find_map(|label| text.strip_prefix(label));
-    rest.and_then(after_number).is_some_and(ends_a_number)
-}
-
-/// What follows the number (`3`, `5.1`, `2-4`) that `text` opens with.
-fn after_number(text: &str) -> Option<&str> {
-    let digits = |c: char| c.is_ascii_digit();
-    let mut rest = text
-        .trim_start()
-        .strip_prefix(digits)?
-        .trim_start_matches(digits);
-    while let Some(next) = rest
-        .strip_prefix(['.', '-', '–'])
-        .and_then(|r| r.strip_prefix(digits))
-    {
-        rest = next.trim_start_matches(digits);
-    }
-    Some(rest)
-}
-
-fn ends_a_number(rest: &str) -> bool {
-    let after = rest.trim_start();
-    let spaced = after.len() < rest.len();
-    let capital = after.starts_with(char::is_uppercase);
-    after.is_empty() || after.starts_with(['.', ':']) || spaced && capital
-}
 
 /// Whether `run` has words, not the numbers of an axis or a row of symbols.
 pub(super) fn is_worded(run: &Run) -> bool {

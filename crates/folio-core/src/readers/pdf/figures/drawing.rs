@@ -4,13 +4,13 @@ use std::collections::{HashMap, HashSet};
 
 use hayro_interpret::kurbo::Rect;
 
-use super::caption::is_caption;
 use super::groups::members;
 use super::marks::{Kind, Mark};
 use super::measures::Measures;
 use super::region::{Figure, Place, Sheet, box_of, gap, joined};
 use super::reject::MIN_SIDE;
 use super::runs::{Run, runs_of};
+use crate::captions::is_caption;
 use crate::readers::pdf::glyphs::PageContent;
 
 /// Paths this close, in body sizes, are one drawing.
