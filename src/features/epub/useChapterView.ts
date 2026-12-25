@@ -1,7 +1,7 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import type { PageMove } from '@/features/document/pageScroll'
 import { type Geometry, pageCount, pageOfFraction } from './geometry'
-import { anchorPage, showPage } from './pagedView'
+import { anchorPage, clearPage, showPage } from './pagedView'
 import { atBottom, scrollFraction, scrollScreen, scrollToAnchor, scrollToFraction } from './scrolledView'
 import type { Target } from './target'
 import type { Want } from './useEpubSession'
@@ -59,6 +59,7 @@ function layoutFixed({ report }: ViewOptions, set: (view: { page: number; pages:
 function layoutScrolled({ mounted, scroller, want }: ViewOptions) {
   const target = want.get()
   if (!mounted || !scroller) return
+  clearPage(mounted.content)
   if (target.kind === 'anchor') scrollToAnchor(scroller, mounted.content, target.id)
   else scrollToFraction(scroller, target.kind === 'end' ? 1 : target.fraction)
 }

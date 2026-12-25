@@ -12,6 +12,7 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 
 ### Fixed
 
+- Switching an EPUB book from pages to scrolling past its first page no longer leaves the text shifted out of view.
 - Opening a collapsed text of an EPUB book no longer turns the page nor loses the place, and the page count follows it.
 - Memory taken by a document's images and fonts is now released once its PDF is generated, instead of staying in use until the next one.
 - Reopening a PDF or ODT document, for example after going back to the Home, shows it again instead of turning the whole window black.

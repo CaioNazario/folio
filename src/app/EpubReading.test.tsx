@@ -96,6 +96,7 @@ const host = () => document.querySelector('.epub-host') as HTMLElement
 const shadow = () => host().shadowRoot as ShadowRoot
 const content = () => shadow().querySelector('.folio-book') as HTMLElement
 const sheet = () => shadow().querySelector('style')?.textContent ?? ''
+const bookContent = () => shadow().querySelector('.folio-book') as HTMLElement
 const stageElement = () => host().parentElement as HTMLElement
 const pageElement = () => stageElement().parentElement as HTMLElement
 // jsdom writes a zero offset away: `translate(175px) scale(0.75)` is x 175, y 0.
@@ -171,6 +172,19 @@ test('reading_options_switch_flow_and_keep_the_position', async () => {
 
   expect(await toolbar('Capítulo 2 de 3 · página 3 de 4 · 100%')).toBeInTheDocument()
   expect(savedReadings(calls).map(({ flow }) => flow)).toEqual(['scrolled', 'paginated'])
+})
+
+test('switching_from_a_turned_page_to_the_scrolled_flow_leaves_no_shift_in_the_text', async () => {
+  pages.count = 4
+  const { user } = await openBook({ book: bookOf([REFLOWABLE, REFLOWABLE, REFLOWABLE], { kind: 'Chapter', chapter: 2, fraction: 0.5 }) })
+  await toolbar('Capítulo 2 de 3 · página 3 de 4 · 100%')
+  expect(bookContent().style.transform).toContain('translateX(-')
+
+  await openOptions(user)
+  await user.click(screen.getByRole('radio', { name: pt.epub.reading.scrolled }))
+  await toolbar('Capítulo 2 de 3 · 100%')
+
+  expect(bookContent().style.transform).toBe('')
 })
 
 test('custom_reading_controls_appear_only_with_personalize_and_save_through_set_epub_reading', async () => {

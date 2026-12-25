@@ -17,3 +17,8 @@ export function anchorPage(content: HTMLElement, id: string, pages: number, geom
 export function showPage(content: HTMLElement, page: number, geometry: Geometry) {
   content.style.transform = `translateX(${-pageOffset(page, geometry)}px)`
 }
+
+// Out of the columns, no page is turned: the shift of the last one would hide the text.
+export function clearPage(content: HTMLElement) {
+  content.style.transform = ''
+}
