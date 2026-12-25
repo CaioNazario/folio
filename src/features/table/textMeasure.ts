@@ -5,7 +5,7 @@
 export type Measure = (text: string, bold: boolean, size: number) => number
 
 /** The width of a character when there is no canvas to measure it. */
-export const CHAR_WIDTH = 7.2
+const CHAR_WIDTH = 7.2
 
 /** The size the characters are measured at; other sizes are proportional. */
 export const BASE_SIZE = 12
@@ -17,8 +17,6 @@ const byLength: Measure = (text, _bold, size) => (text.length * CHAR_WIDTH * siz
 
 function canvasMeasure(context: CanvasRenderingContext2D): Measure {
   const caches = [new Map<string, number>(), new Map<string, number>()]
-  // A subset of the font that arrives later replaces the fallback's widths.
-  document.fonts?.addEventListener('loadingdone', () => caches.forEach((cache) => cache.clear()))
   const widthOf = (char: string, bold: boolean) => {
     const cache = caches[Number(bold)]
     const known = cache.get(char)
@@ -45,3 +43,15 @@ function createMeasure(): Measure {
 let measure: Measure | undefined
 
 export const gridMeasure = (): Measure => (measure ??= createMeasure())
+
+// A subset of the font that arrives later replaces the fallback's widths: the
+// measure is made anew, and its identity tells the grid to size the columns again.
+document.fonts?.addEventListener('loadingdone', () => {
+  measure = undefined
+})
+
+/** Calls `change` when fonts finish loading; `gridMeasure` is new by then. */
+export function subscribeFontLoads(change: () => void) {
+  document.fonts?.addEventListener('loadingdone', change)
+  return () => document.fonts?.removeEventListener('loadingdone', change)
+}

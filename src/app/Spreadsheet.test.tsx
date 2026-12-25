@@ -416,14 +416,14 @@ test('column widths of a sheet are not carried to another sheet', async () => {
   const { user } = await openBook(book.commands)
   const widthOf = (name: string) => Number.parseFloat(screen.getByRole('columnheader', { name }).style.width)
   expect(await screen.findByRole('columnheader', { name: 'Aba 1' })).toBeInTheDocument()
-  expect(widthOf('Aba 1')).toBe(72)
+  expect(widthOf('Aba 1')).toBe(76)
 
   await user.click(tab('Estoque'))
   const second = await screen.findByRole('columnheader', { name: 'Descrição completa do produto' })
   expect(Number.parseFloat(second.style.width)).toBe(Math.round(29 * 7.2 + 20))
 
   await user.click(tab('Vendas'))
-  expect(widthOf('Aba 1')).toBe(72)
+  expect(widthOf('Aba 1')).toBe(76)
 })
 
 // A table of Excel at A4: the sheet row numbers stay, the header toggle moves no mark.

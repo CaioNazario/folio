@@ -1,4 +1,4 @@
-import { fireEvent, screen, within } from '@testing-library/react'
+import { act, fireEvent, screen, within } from '@testing-library/react'
 import { createRef } from 'react'
 import i18n from 'i18next'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
@@ -21,10 +21,10 @@ const cell = (text: string): TableCell => ({
 })
 const rowOf = (index: number) => names.map((_, column) => cell(`r${index}c${column}`))
 
-function setup(sheetLook: TableInfo['sheetLook'] = null) {
+function setup(sheetLook: TableInfo['sheetLook'] = null, body: TableCell[][] = [rowOf(0), rowOf(1)]) {
   const rows = {
-    rows: [rowOf(0), rowOf(1)],
-    counted: 2,
+    rows: body,
+    counted: body.length,
     complete: true,
     failedAfterRow: null,
   }
@@ -123,8 +123,8 @@ const wide = fileLook(names.map(() => 10))
 test('columns_open_with_the_width_of_the_file_in_header_and_body', () => {
   setup(fileLook([10, 20]))
 
-  expect(within(headerRow()).getAllByRole('columnheader').slice(1, 3).map(widthOf)).toEqual([72, 144])
-  expect(within(firstRow()).getAllByRole('cell').slice(0, 2).map(widthOf)).toEqual([72, 144])
+  expect(within(headerRow()).getAllByRole('columnheader').slice(1, 3).map(widthOf)).toEqual([76, 152])
+  expect(within(firstRow()).getAllByRole('cell').slice(0, 2).map(widthOf)).toEqual([76, 152])
 })
 
 test('dragging_a_border_beats_the_width_of_the_file', () => {
@@ -135,8 +135,8 @@ test('dragging_a_border_beats_the_width_of_the_file', () => {
   fireEvent.pointerMove(window, { clientX: 130 })
   fireEvent.pointerUp(window)
 
-  expect(widthOf(within(headerRow()).getAllByRole('columnheader')[1])).toBe(102)
-  expect(widthOf(within(firstRow()).getAllByRole('cell')[0])).toBe(102)
+  expect(widthOf(within(headerRow()).getAllByRole('columnheader')[1])).toBe(106)
+  expect(widthOf(within(firstRow()).getAllByRole('cell')[0])).toBe(106)
 })
 
 test('file_widths_keep_header_and_body_aligned_while_scrolling_horizontally', () => {
@@ -147,7 +147,7 @@ test('file_widths_keep_header_and_body_aligned_while_scrolling_horizontally', ()
   const first = columnsOf(firstRow())[0]
   expect(first).toBeGreaterThan(900)
   expect(leftSpacer(headerRow())).toBe(leftSpacer(firstRow()))
-  expect(leftSpacer(firstRow())).toBe(first * 72)
+  expect(leftSpacer(firstRow())).toBe(first * 76)
   expect(within(headerRow()).getAllByRole('columnheader').slice(1).map(widthOf)).toEqual(within(firstRow()).getAllByRole('cell').map(widthOf))
 })
 
@@ -180,4 +180,33 @@ test('the_mark_of_a_table_header_is_named_in_english', async () => {
   setup(tableLook([2]))
 
   expect(screen.getByRole('rowheader', { name: 'Row 2: table header' })).toBeInTheDocument()
+})
+
+const headerWidths = () => within(headerRow()).getAllByRole('columnheader').slice(1, 3).map(widthOf)
+
+// A boolean is the one cell whose text, and so its width, follows the language.
+const booleanRow: TableCell[] = names.map(() => ({ kind: 'Boolean', truncated: false, text: 'true' }))
+
+test('changing the language resizes the columns that were not dragged', async () => {
+  await i18n.changeLanguage('en')
+  setup(null, [booleanRow])
+  const before = headerWidths()
+
+  await act(() => i18n.changeLanguage('pt-BR'))
+
+  expect(before).toEqual([64, 64])
+  expect(headerWidths()).toEqual([92, 92])
+})
+
+test('a dragged column keeps its width', async () => {
+  await i18n.changeLanguage('en')
+  setup(null, [booleanRow])
+  const border = within(headerRow()).getAllByRole('columnheader')[1].lastElementChild as HTMLElement
+  fireEvent.pointerDown(border, { clientX: 100 })
+  fireEvent.pointerMove(window, { clientX: 140 })
+  fireEvent.pointerUp(window)
+
+  await act(() => i18n.changeLanguage('pt-BR'))
+
+  expect(headerWidths()).toEqual([104, 92])
 })

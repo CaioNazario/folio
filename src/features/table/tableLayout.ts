@@ -1,8 +1,10 @@
+import type { CellStyle } from '@/lib/bindings/CellStyle'
 import type { HeaderCellMetadata } from '@/lib/bindings/HeaderCellMetadata'
 import type { SheetLook } from '@/lib/bindings/SheetLook'
 import type { TableCell } from '@/lib/bindings/TableCell'
+import { resolveStyle } from './cellLook'
 import { MEASURED_CHARS, type ShownCells, shownCellWidth } from './shownCellWidth'
-import { BASE_SIZE, CHAR_WIDTH, gridMeasure, type Measure } from './textMeasure'
+import { BASE_SIZE, gridMeasure, type Measure } from './textMeasure'
 import { columnOffsets } from './visibleColumns'
 
 // Geometry of the virtual grid (Design/specs/15-tabela.md, "Palco").
@@ -26,6 +28,8 @@ const CELL_PADDING = 20
 /** Bounds of a width that comes from the file, at 100%. */
 const MIN_FILE_COLUMN = 32
 const MAX_FILE_COLUMN = 640
+/** A character of a file width: a digit of the grid's font. */
+const FILE_CHAR_WIDTH = 7.6
 /** Used while the element has no layout yet (first render, tests). */
 export const FALLBACK_VIEWPORT = 600
 
@@ -51,34 +55,41 @@ export function chunksIn({ first, last }: Range): number[] {
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value))
 
-// The width of each column at 100%: the widest text of the first rows, or of
-// the header, as each cell shows it.
-export function columnWidths(names: string[], rows: TableCell[][], measure: Measure = gridMeasure(), shown: ShownCells = {}): number[] {
+// The width of each column at 100%: the one the file gives it, else the widest
+// text of the first rows, or of the header, as each cell shows it.
+export function columnWidths(names: string[], rows: TableCell[][], measure: Measure = gridMeasure(), shown: ShownCells = {}, look?: SheetLook | null): number[] {
   const sampled = Math.floor(SAMPLE_CELLS / Math.max(1, names.length))
   const sample = rows.slice(0, Math.max(1, Math.min(SAMPLE_ROWS, sampled)))
   const cellWidth = shownCellWidth(measure, shown, rowHeight(100, isDrawerLayout()))
-  return names.map((name, column) => {
-    const widest = sample.reduce((max, row) => Math.max(max, row[column] ? cellWidth(row[column]) : 0), headerWidth(name, shown.header?.[column], measure, cellWidth))
+  const estimate = (name: string, column: number) => {
+    const widest = sample.reduce((max, row) => Math.max(max, row[column] ? cellWidth(row[column]) : 0), headerWidth(name, shown.header?.[column], shown.styles, measure, cellWidth))
     return clamp(widest + CELL_PADDING, MIN_COLUMN, MAX_COLUMN)
-  })
+  }
+  // A column the file sizes is not measured: the file width replaces the 0.
+  const estimates = names.map((name, column) => (fileColumnWidth(look, column) === undefined ? estimate(name, column) : 0))
+  return fileColumnWidths(look, estimates)
 }
 
-// A header cell the file styled is drawn like a body cell; the others are bold.
-function headerWidth(name: string, metadata: HeaderCellMetadata | null | undefined, measure: Measure, cellWidth: (cell: TableCell) => number) {
-  if (!metadata) return measure(name.slice(0, MEASURED_CHARS), true, BASE_SIZE)
+// A header cell is drawn like a body cell when its style resolves (HeaderCell);
+// the others are bold.
+function headerWidth(name: string, metadata: HeaderCellMetadata | null | undefined, styles: CellStyle[] | undefined, measure: Measure, cellWidth: (cell: TableCell) => number) {
+  if (!metadata || !resolveStyle(styles, metadata.style)) return measure(name.slice(0, MEASURED_CHARS), true, BASE_SIZE)
   return cellWidth({ ...metadata, text: name })
 }
 
 const isUsable = (chars: number | null | undefined): chars is number => typeof chars === 'number' && Number.isFinite(chars) && chars > 0
 
+// The width the file gives a column at 100%: its own, then the default of the
+// sheet. Undefined when the file has neither.
+function fileColumnWidth(look: SheetLook | null | undefined, column: number): number | undefined {
+  const chars = [look?.widths[column], look?.defaultWidth].find(isUsable)
+  return chars === undefined ? undefined : clamp(chars * FILE_CHAR_WIDTH, MIN_FILE_COLUMN, MAX_FILE_COLUMN)
+}
+
 // The initial width of each column at 100%: the one the file gives the column,
 // then the default of the sheet, then the estimate by content.
 export function fileColumnWidths(look: SheetLook | null | undefined, estimated: number[]): number[] {
-  if (!look) return estimated
-  return estimated.map((guess, column) => {
-    const chars = [look.widths[column], look.defaultWidth].find(isUsable)
-    return chars === undefined ? guess : clamp(chars * CHAR_WIDTH, MIN_FILE_COLUMN, MAX_FILE_COLUMN)
-  })
+  return estimated.map((guess, column) => fileColumnWidth(look, column) ?? guess)
 }
 
 export const widthAt = (widths: number[], column: number) => widths[column] ?? DEFAULT_COLUMN

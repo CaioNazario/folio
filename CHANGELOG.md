@@ -14,7 +14,7 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 
 - The interface is set in Cantarell and the reading in Literata, both shipped with the app, with a new type scale. The monospaced font is used only for code inside documents.
 - Both themes have new colors: a sidebar in its own tone and cards told apart by their background and border instead of a shadow. The row focused by the keyboard in the sidebar has an outline.
-- Table columns without a width in the file are sized by their widest text as it appears, measured in the font of the table.
+- Table columns without a width in the file are sized by their widest text as it appears, measured in the font of the table, and follow a change of language unless they were dragged. A width from an XLSX file counts the digits of the new font.
 
 ### Fixed
 

@@ -35,16 +35,16 @@ const lookOf = (widths: Array<number | null>, defaultWidth: number | null = null
 const ESTIMATE = [100, 200, 300]
 
 test('file_widths_explicit_beats_sheet_default_and_default_beats_estimate', () => {
-  expect(fileColumnWidths(lookOf([10, null, null], 20), ESTIMATE)).toEqual([72, 144, 144])
+  expect(fileColumnWidths(lookOf([10, null, null], 20), ESTIMATE)).toEqual([76, 152, 152])
 })
 
 test('file_widths_null_falls_to_the_next_step', () => {
-  expect(fileColumnWidths(lookOf([null, 10, null]), ESTIMATE)).toEqual([100, 72, 300])
+  expect(fileColumnWidths(lookOf([null, 10, null]), ESTIMATE)).toEqual([100, 76, 300])
 })
 
 test('file_widths_shorter_than_the_columns_uses_default_then_estimate', () => {
-  expect(fileColumnWidths(lookOf([10]), ESTIMATE)).toEqual([72, 200, 300])
-  expect(fileColumnWidths(lookOf([10], 5), ESTIMATE)).toEqual([72, 36, 36])
+  expect(fileColumnWidths(lookOf([10]), ESTIMATE)).toEqual([76, 200, 300])
+  expect(fileColumnWidths(lookOf([10], 5), ESTIMATE)).toEqual([76, 38, 38])
 })
 
 test('file_widths_without_sheet_look_keep_the_estimate', () => {
@@ -58,13 +58,13 @@ test('file_widths_are_clamped_between_32_and_640_pixels', () => {
 
 test('file_widths_invalid_values_fall_to_the_next_step', () => {
   const widths = [0, -3, Number.NaN, Number.POSITIVE_INFINITY]
-  expect(fileColumnWidths(lookOf(widths, 10), [1, 2, 3, 4])).toEqual([72, 72, 72, 72])
+  expect(fileColumnWidths(lookOf(widths, 10), [1, 2, 3, 4])).toEqual([76, 76, 76, 76])
   expect(fileColumnWidths(lookOf(widths), [1, 2, 3, 4])).toEqual([1, 2, 3, 4])
 })
 
 test('file_widths_double_at_200_percent_in_the_shared_geometry', () => {
   const widths = fileColumnWidths(lookOf([10, 20]), [100, 100])
-  expect(columnGeometry(widths, 2, 200).widths).toEqual([144, 288])
+  expect(columnGeometry(widths, 2, 200).widths).toEqual([152, 304])
 })
 
 const textRow = (text: string): TableCell[] => [{ kind: 'Text', truncated: false, text }]
@@ -110,4 +110,26 @@ test('a styled header cell is measured as it shows', () => {
   const shown = { header, styles: [{ ...style, size: 1.5 }], booleans: { true: 'VERDADEIRO', false: 'FALSO' } }
 
   expect(columnWidths(['false'], [], sized, shown)).toEqual([170])
+})
+
+test('a column with a file width is not measured', () => {
+  const measured: string[] = []
+  const spy = (text: string) => measured.push(text)
+
+  columnWidths(['a', 'b'], [[...textRow('first'), ...textRow('second')]], spy, {}, lookOf([13]))
+
+  expect(measured).toEqual(['b', 'second'])
+})
+
+test('a header cell with an unknown style is measured in bold', () => {
+  const header = [{ kind: 'Text' as const, truncated: false, style: 9 }]
+
+  expect(columnWidths(['ABCDEF'], [], measure, { header, styles: [style] })).toEqual([200])
+})
+
+test('a file width holds as many digits as it did in the monospaced font', () => {
+  // A cell takes 21px of padding and border; a digit of Cantarell 12px is 7.62px wide.
+  const digits = (width: number) => Math.floor((width - 21) / 7.62)
+
+  expect(fileColumnWidths(lookOf([10, 13, 20]), [0, 0, 0]).map(digits)).toEqual([7, 10, 17])
 })
