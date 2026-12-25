@@ -2,7 +2,7 @@ import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import type { PageMove } from '@/features/document/pageScroll'
 import { type Geometry, pageCount, pageOfFraction } from './geometry'
 import { anchorPage, showPage } from './pagedView'
-import { atBottom, scrollScreen, scrollToAnchor, scrollToFraction } from './scrolledView'
+import { atBottom, scrollFraction, scrollScreen, scrollToAnchor, scrollToFraction } from './scrolledView'
 import type { Target } from './target'
 import type { Want } from './useEpubSession'
 import type { Mounted } from './useBookShadow'
@@ -17,6 +17,8 @@ export type ChapterView = {
   apply: () => void
   /** The scroller reported a new scroll fraction (scrolled flow). */
   scrolled: (fraction: number) => void
+  /** The chapter changed its length under the reader, who stays where they are. */
+  keepPlace: () => void
 }
 
 type ViewOptions = {
@@ -96,6 +98,17 @@ function scrolledMove(scroller: HTMLElement | null, move: PageMove): Edge | null
   return null
 }
 
+// Text opened or closed by the reader moves nothing before it: paginated, the
+// page stays; scrolled, the scroll stays and only its fraction changes.
+function keepPlace(page: number, options: ViewOptions, view: Pick<ChapterView, 'apply' | 'scrolled'>) {
+  const { fixed, paginated, mounted, geometry, scroller, want } = options
+  if (fixed || !mounted) return
+  if (!paginated) return scroller && view.scrolled(scrollFraction(scroller))
+  const pages = pageCount(mounted.content.scrollWidth, geometry)
+  want.set({ kind: 'fraction', fraction: Math.min(page, pages - 1) / pages })
+  view.apply()
+}
+
 export function useChapterView(options: ViewOptions): ChapterView {
   const [view, setView] = useState({ page: 0, pages: 1 })
   const apply = useApply(options, useCallback((next: typeof view) => setView((now) => (now.page === next.page && now.pages === next.pages ? now : next)), []))
@@ -111,5 +124,5 @@ export function useChapterView(options: ViewOptions): ChapterView {
     options.want.set({ kind: 'fraction', fraction })
     options.report(fraction)
   }
-  return { ...view, move, apply, scrolled }
+  return { ...view, move, apply, scrolled, keepPlace: () => keepPlace(view.page, options, { apply, scrolled }) }
 }

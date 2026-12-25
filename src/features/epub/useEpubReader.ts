@@ -7,6 +7,7 @@ import { geometryOf } from './geometry'
 import { useBookShadow } from './useBookShadow'
 import { useChapter } from './useChapter'
 import { useChapterView } from './useChapterView'
+import { useDetailsToggle } from './useDetailsToggle'
 import { useEpubNavigation } from './useEpubNavigation'
 import { type EpubSession, useEpubSession } from './useEpubSession'
 import { type EpubSettings, useEpubSettings } from './useEpubSettings'
@@ -61,6 +62,7 @@ export function useEpubReader(options: ReaderOptions) {
     want: session.want,
     report: (fraction) => reading.onPosition({ kind: 'Chapter', chapter: shadow.mounted?.chapter ?? session.chapter, fraction }),
   })
+  useDetailsToggle(shadow.mounted, view.keepPlace)
   const navigation = useEpubNavigation(session, view, book.chapters.length, onLink)
   useTurnKeys(reading, navigation.turn)
   useSpaceKeys(navigation.turn)

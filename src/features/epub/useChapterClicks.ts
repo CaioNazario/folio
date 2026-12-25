@@ -10,6 +10,12 @@ function linkOf(event: MouseEvent): Element | null {
   return origin instanceof Element ? origin.closest('a[href]') : null
 }
 
+// A <summary> opens its own text: a click there is not a page turn.
+function onSummary(event: MouseEvent): boolean {
+  const origin = event.nativeEvent.composedPath()[0]
+  return origin instanceof Element && origin.closest('summary') !== null
+}
+
 function edgeMove(event: MouseEvent<HTMLElement>): 'next' | 'previous' | null {
   const { left, width } = event.currentTarget.getBoundingClientRect()
   const ratio = (event.clientX - left) / width
@@ -27,6 +33,7 @@ export function useChapterClicks(navigation: EpubNavigation, paginated: boolean)
       event.preventDefault()
       return navigation.onLink(link.getAttribute('href') ?? '')
     }
+    if (onSummary(event)) return
     const dragged = window.getSelection()?.isCollapsed === false // a selection is not a turn
     const move = paginated && !dragged ? edgeMove(event) : null
     if (move) navigation.turn(move)

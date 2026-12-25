@@ -270,3 +270,79 @@ test('book css and html go inside the shadow root', async () => {
   expect(Array.from(document.querySelectorAll('style')).some((style) => style.textContent?.includes('h1{color:red}'))).toBe(false)
   expect(getComputedStyle(host()).display).toBe('block')
 })
+
+// A collapsed text in the chapter, as any EPUB may carry.
+function addDetails(): HTMLElement {
+  content().insertAdjacentHTML('beforeend', '<details><summary>Texto da imagem</summary><p>linha 1</p></details><img alt="">')
+  return content().querySelector('details') as HTMLElement
+}
+
+function toggle(details: HTMLElement, open: boolean, count: number) {
+  pages.count = count
+  details.toggleAttribute('open', open)
+  fireEvent(details, new Event('toggle'))
+}
+
+test('opening and closing a collapsed text repaginates without leaving the page', async () => {
+  const { user } = await openBook()
+  await toolbar('Capítulo 1 de 3 · página 1 de 3 · 100%')
+  await user.keyboard('{ArrowRight}')
+  const details = addDetails()
+
+  toggle(details, true, 5)
+  expect(await toolbar('Capítulo 1 de 3 · página 2 de 5 · 100%')).toBeInTheDocument()
+  expect(content().style.transform).toBe(`translateX(-${COLUMN + GAP}px)`)
+  toggle(details, false, 3)
+  expect(await toolbar('Capítulo 1 de 3 · página 2 de 3 · 100%')).toBeInTheDocument()
+})
+
+test('opening a collapsed text in the scrolled flow does not move the scroll', async () => {
+  const height = vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(1600)
+  await openBook({ reading: { flow: 'scrolled' } })
+  await toolbar('Capítulo 1 de 3 · 100%')
+  const details = addDetails()
+  const scroller = host().parentElement as HTMLElement
+  scroller.scrollTop = 500
+  fireEvent.scroll(scroller)
+
+  height.mockReturnValue(3000)
+  toggle(details, true, 3)
+  fireEvent.load(content().querySelector('img') as HTMLElement) // lays the chapter out again
+
+  expect(scroller.scrollTop).toBe(500)
+})
+
+test('a click on a summary at the edge of the page does not turn it', async () => {
+  await openBook()
+  await toolbar('Capítulo 1 de 3 · página 1 de 3 · 100%')
+  const summary = addDetails().querySelector('summary') as HTMLElement
+
+  fireEvent.click(summary, { clientX: 790 })
+
+  expect(screen.getByText('Capítulo 1 de 3 · página 1 de 3 · 100%')).toBeInTheDocument()
+})
+
+test('a click beside the summary still turns the page', async () => {
+  await openBook()
+  await toolbar('Capítulo 1 de 3 · página 1 de 3 · 100%')
+  const text = addDetails().querySelector('p') as HTMLElement
+
+  fireEvent.click(text, { clientX: 790 })
+
+  expect(await toolbar('Capítulo 1 de 3 · página 2 de 3 · 100%')).toBeInTheDocument()
+})
+
+test('space and shift space on a focused summary do not turn the page', async () => {
+  const { user } = await openBook()
+  await toolbar('Capítulo 1 de 3 · página 1 de 3 · 100%')
+  await user.keyboard('{ArrowRight}')
+  await toolbar('Capítulo 1 de 3 · página 2 de 3 · 100%')
+  const summary = addDetails().querySelector('summary') as HTMLElement
+  summary.focus()
+
+  const space = fireEvent.keyDown(summary, { key: ' ' })
+  const shiftSpace = fireEvent.keyDown(summary, { key: ' ', shiftKey: true })
+
+  expect([space, shiftSpace]).toEqual([true, true]) // neither was taken from the summary
+  expect(screen.getByText('Capítulo 1 de 3 · página 2 de 3 · 100%')).toBeInTheDocument()
+})

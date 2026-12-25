@@ -11,9 +11,16 @@ function onControl(target: EventTarget | null): boolean {
   return target.closest(OWN_SPACE) !== null || (control !== null && !control.closest('aside'))
 }
 
+// A summary of the book is behind its shadow root, where the event's target
+// is the host: the composed path keeps the real element.
+function onSummary(event: KeyboardEvent): boolean {
+  const origin = event.composedPath()[0]
+  return origin instanceof Element && origin.closest('summary') !== null
+}
+
 function spaceMove(event: KeyboardEvent): PageMove | null {
   if (event.key !== ' ' || event.ctrlKey || event.altKey || event.metaKey || event.defaultPrevented) return null
-  if (onControl(event.target)) return null
+  if (onControl(event.target) || onSummary(event)) return null
   return event.shiftKey ? 'previous' : 'next'
 }
 
