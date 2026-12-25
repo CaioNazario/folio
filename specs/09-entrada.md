@@ -60,7 +60,7 @@ O Folio não altera, renomeia nem converte arquivos na Entrada: para converter, 
 
 ### Interface
 
-- **Sidebar:** seção "Entrada" entre Favoritos e Projetos, uma linha de navegação (`Design/specs/06-components.md`) com o ícone Lucide `inbox` e a contagem em Mono, no estilo da contagem de Projetos. Clique abre a Entrada na área principal.
+- **Sidebar:** linha de navegação "Entrada" (`Design/specs/06-components.md`) no topo da área rolável, acima da Lixeira e dos Favoritos, com o ícone Lucide `inbox` e a contagem de documentos em texto discreto. Clique abre a Entrada na área principal.
 - **Área principal:** uma view nova, com cabeçalho ("Entrada", o caminho da pasta em texto discreto e "Trocar pasta") e a lista num card (`Design/specs/06-components.md`): nome, marca do formato, tamanho e tempo relativo. Cada linha tem "Mover para…" e o menu Mais com as outras ações.
 - **Vazia:** "Nenhum documento novo em Downloads."
 - **Mover para…:** um dropdown com os projetos e as pastas do workspace, com o último destino usado no topo. A lista vem do core em profundidade, por nome, cada pasta antes das subpastas, e deixa de fora `.folio/`, pastas ocultas e links simbólicos, como a árvore.

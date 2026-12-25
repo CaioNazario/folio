@@ -120,7 +120,7 @@ export function Shell() {
   return (
     <DrawerContext value={drawer}>
       <div className={cn(SHELL, !reader.fullscreen && SYSTEM_BARS)}>
-      <SidebarSlot fullscreen={reader.fullscreen} toggle={sidebarToggle} data={sidebar.data} tree={sidebar.tree} inbox={inboxRow} trash={trash.row} actions={actions} selectedId={view.selectedId} now={now} />
+      <SidebarSlot fullscreen={reader.fullscreen} toggle={sidebarToggle} data={sidebar.data} tree={sidebar.tree} inbox={inboxRow} trash={trash.row} actions={actions} selectedId={view.selectedId} />
       <main className="relative flex min-w-0 flex-1 flex-col">
         {!document && !view.inbox?.preview && <TopBar inbox={view.inbox !== null} recents={view.recents} trash={view.trash} />}
         {document ? (

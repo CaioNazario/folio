@@ -12,7 +12,7 @@ async function chooseEnglish() {
   const user = userEvent.setup({ pointerEventsCheck: 0 })
   renderWithProviders(<LanguageSelector />)
   await user.click(screen.getByRole('button', { name: pt.preferences.language.label }))
-  await user.click(screen.getByRole('menuitem', { name: pt.preferences.language.en }))
+  await user.click(screen.getByRole('menuitemradio', { name: pt.preferences.language.en }))
 }
 
 test('choosing English switches the interface live', async () => {
@@ -27,4 +27,21 @@ test('choosing a language saves it', async () => {
   await chooseEnglish()
 
   expect(calls).toContainEqual({ cmd: 'set_language', args: { language: 'en' } })
+})
+
+test('language menu marks the current language and applies the chosen one', async () => {
+  mockCommands()
+  const user = userEvent.setup({ pointerEventsCheck: 0 })
+  renderWithProviders(<LanguageSelector />)
+  const open = () => user.click(screen.getByRole('button', { name: i18n.t('preferences.language.label') }))
+  const option = (name: string) => screen.getByRole('menuitemradio', { name })
+  await open()
+  expect(option(pt.preferences.language.system)).toHaveAttribute('aria-checked', 'true')
+
+  await user.click(option(pt.preferences.language.en))
+  await open()
+
+  expect(i18n.language).toBe('en')
+  expect(option(pt.preferences.language.en)).toHaveAttribute('aria-checked', 'true')
+  expect(option(i18n.t('preferences.language.system'))).toHaveAttribute('aria-checked', 'false')
 })

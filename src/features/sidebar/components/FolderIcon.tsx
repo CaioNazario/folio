@@ -11,7 +11,7 @@ type FolderIconProps = { open: boolean; icon: string | null }
 // Folder icon with the closed/open crossfade (Design/specs/03-sidebar.md); a
 // chosen icon replaces it, with the same colors and no crossfade.
 export function FolderIcon({ open, icon }: FolderIconProps) {
-  const color = open ? 'text-nav-accent' : 'text-icon'
+  const color = open ? 'text-nav-accent' : ''
   if (isFolderIcon(icon)) {
     const Chosen = FOLDER_ICONS[icon]
     return <Chosen aria-hidden="true" className={cn('shrink-0 transition-colors duration-180 ease-in-out', color)} />

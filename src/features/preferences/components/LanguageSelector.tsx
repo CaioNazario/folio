@@ -1,13 +1,8 @@
-import { Check, Languages } from 'lucide-react'
+import { Languages } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
 import type { LanguagePreference } from '@/lib/i18n/language'
 import { usePreferences } from '../preferences-context'
+import { PreferenceMenu } from './PreferenceMenu'
 
 const OPTIONS = [
   { value: 'system', key: 'preferences.language.system' },
@@ -15,30 +10,10 @@ const OPTIONS = [
   { value: 'en', key: 'preferences.language.en' },
 ] as const satisfies readonly { value: LanguagePreference; key: string }[]
 
-// Language selector (Design/specs/11-i18n.md): a one-segment group that opens
-// the dropdown upwards, aligned to its right edge.
+// Language menu (Design/specs/11-i18n.md, "Seletor de idioma").
 export function LanguageSelector() {
   const { t } = useTranslation()
-  const { language: preference, setLanguage: choose } = usePreferences()
-  return (
-    <DropdownMenu>
-      <div className="flex rounded-14 border border-line-6 bg-surf-2 p-0.5">
-        <DropdownMenuTrigger
-          title={t('preferences.language.label')}
-          aria-label={t('preferences.language.label')}
-          className="flex h-5 w-6 cursor-pointer items-center justify-center rounded-10 drawer:size-10 text-tx-10 outline-none hover:bg-surf-4 hover:text-nav-accent focus-visible:bg-surf-4 data-[state=open]:bg-surf-4 data-[state=open]:text-nav-accent"
-        >
-          <Languages />
-        </DropdownMenuTrigger>
-      </div>
-      <DropdownMenuContent side="top" align="end">
-        {OPTIONS.map(({ value, key }) => (
-          <DropdownMenuItem key={value} onSelect={() => choose(value)}>
-            <span className="flex-1">{t(key)}</span>
-            {preference === value && <Check aria-hidden="true" className="size-[13px] text-nav-accent" />}
-          </DropdownMenuItem>
-        ))}
-      </DropdownMenuContent>
-    </DropdownMenu>
-  )
+  const { language, setLanguage } = usePreferences()
+  const options = OPTIONS.map(({ value, key }) => ({ value, name: t(key) }))
+  return <PreferenceMenu label={t('preferences.language.label')} Icon={Languages} value={language} options={options} onChoose={setLanguage} />
 }

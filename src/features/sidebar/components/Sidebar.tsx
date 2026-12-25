@@ -20,14 +20,13 @@ type SidebarProps = {
   trash?: SidebarTrash
   actions: SidebarActions
   selectedId: string | null
-  now: Date
   /** Collapsed, it stays mounted but hidden, so it comes back as it was. */
   collapsed: boolean
   onCollapse: () => void
 }
 
 // Sidebar column (Design/specs/02-layout.md and 03-sidebar.md).
-export function Sidebar({ data, tree, inbox, trash, actions, selectedId, now, collapsed, onCollapse }: SidebarProps) {
+export function Sidebar({ data, tree, inbox, trash, actions, selectedId, collapsed, onCollapse }: SidebarProps) {
   const { t } = useTranslation()
   const pinnedKeys = useMemo(() => new Set(data.favorites.map((item) => item.key)), [data.favorites])
   const scrollArea = useRef<HTMLDivElement>(null)
@@ -38,16 +37,16 @@ export function Sidebar({ data, tree, inbox, trash, actions, selectedId, now, co
     <aside
       aria-label={t('shell.sidebar')}
       hidden={collapsed}
-      className="flex w-[max(196px,min(272px,24vw))] shrink-0 flex-col border-r border-line-3 bg-bg-rail drawer:min-h-0 drawer:w-auto drawer:min-w-0 drawer:flex-1 drawer:border-r-0 drawer:select-none [&[hidden]]:hidden"
+      className="flex w-[300px] shrink-0 flex-col border-r border-line-3 bg-bg-rail drawer:min-h-0 drawer:w-auto drawer:min-w-0 drawer:flex-1 drawer:border-r-0 drawer:select-none [&[hidden]]:hidden"
     >
       <SidebarHeader onHome={actions.onHome} onCollapse={onCollapse} />
       <Actions onImport={actions.onImport} search={search} onOpenFirst={openFirst} />
       <RowContexts documentMenu={actions.documentMenu} folderMenu={actions.folderMenu} drag={drag}>
-        <div ref={scrollArea} className="min-h-0 flex-1 overflow-y-auto px-2 pt-1.5 pb-3">
+        <div ref={scrollArea} className="min-h-0 flex-1 overflow-y-auto px-[10px] pt-2 pb-3.5">
           {search.active ? (
             <SearchResults search={search} selectedId={selectedId} onOpenDocument={actions.onOpenDocument} />
           ) : (
-            <BrowseSections data={data} tree={tree} inbox={inbox} trash={trash} actions={actions} pinnedKeys={pinnedKeys} selectedId={selectedId} now={now} />
+            <BrowseSections data={data} tree={tree} inbox={inbox} trash={trash} actions={actions} pinnedKeys={pinnedKeys} selectedId={selectedId} />
           )}
         </div>
       </RowContexts>

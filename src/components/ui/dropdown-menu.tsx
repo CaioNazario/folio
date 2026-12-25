@@ -14,6 +14,7 @@ function DropdownMenu({ modal, ...props }: React.ComponentProps<typeof DropdownM
 }
 const DropdownMenuTrigger = DropdownMenuPrimitive.Trigger
 const DropdownMenuGroup = DropdownMenuPrimitive.Group
+const DropdownMenuRadioGroup = DropdownMenuPrimitive.RadioGroup
 
 function DropdownMenuContent({ className, ...props }: React.ComponentProps<typeof DropdownMenuPrimitive.Content>) {
   return (
@@ -25,6 +26,25 @@ function DropdownMenuContent({ className, ...props }: React.ComponentProps<typeo
 
 function DropdownMenuItem({ className, ...props }: React.ComponentProps<typeof DropdownMenuPrimitive.Item>) {
   return <DropdownMenuPrimitive.Item className={cn(MENU_ITEM, className)} {...props} />
+}
+
+// A single choice among options, drawn with the native radio of the reference
+// (`.pop label.opt`). The item carries the role and the state.
+function DropdownMenuRadioItem({ className, children, value, ...props }: React.ComponentProps<typeof DropdownMenuPrimitive.RadioItem>) {
+  return (
+    <DropdownMenuPrimitive.RadioItem value={value} className={cn(MENU_ITEM, 'px-[11px]', className)} {...props}>
+      <span aria-hidden="true" className="pointer-events-none flex">
+        <DropdownMenuPrimitive.ItemIndicator forceMount asChild>
+          <RadioMark />
+        </DropdownMenuPrimitive.ItemIndicator>
+      </span>
+      <span className="flex-1">{children}</span>
+    </DropdownMenuPrimitive.RadioItem>
+  )
+}
+
+function RadioMark(props: { 'data-state'?: string }) {
+  return <input type="radio" tabIndex={-1} readOnly checked={props['data-state'] === 'checked'} className="m-0 size-[17px] accent-link" />
 }
 
 function DropdownMenuLabel({ className, ...props }: React.ComponentProps<typeof DropdownMenuPrimitive.Label>) {
@@ -43,6 +63,8 @@ export {
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 }

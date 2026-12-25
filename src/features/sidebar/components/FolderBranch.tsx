@@ -32,8 +32,9 @@ export function FolderBranch(props: FolderBranchProps) {
         >
           {/* This clips the rows' focus outline, so here it sits inside them. */}
           <div className="min-h-0 overflow-hidden [&_button:focus-visible]:-outline-offset-2">
-            <div className="ml-[7px] border-l border-line-3 pl-px">
-              {folder.otherWorkspace && <p className="m-0 py-[5px] pl-[25px] text-meta text-tx-8">{t('sidebar.otherWorkspace')}</p>}
+            {/* The guide and its padding add up to the 14px of a level. */}
+            <div className="border-l border-line-3 pl-[13px]">
+              {folder.otherWorkspace && <p className="m-0 px-[11px] py-[5px] text-meta text-tx-8">{t('sidebar.otherWorkspace')}</p>}
               {children && <TreeLevelView {...props} level={children} />}
             </div>
           </div>

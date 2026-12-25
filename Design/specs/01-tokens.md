@@ -14,15 +14,15 @@ Todos os tokens são CSS custom properties aplicadas no elemento raiz via `data-
 | --bg | #000000 | #eff1f5 | Fundo do app e da área principal |
 | --surf-1 | #0d0d0e | #f7f8fa | Cards e listas |
 | --bg-rail | #070707 | #e6e9ef | Fundo da sidebar e da gaveta |
-| --surf-2 | #151517 | #ffffff | Barra de pesquisa e campos, menus, janela, cartão de anotação |
+| --surf-2 | #151517 | #ffffff | Barra de pesquisa e campos, hover das linhas da sidebar, botões do rodapé, menus, janela, cartão de anotação |
 | --surf-3 | #1f1f22 | #dfe3ea | Botões, linha selecionada, campo de página |
 | --surf-4 | #2b2b2f | #ccd0da | Hover de botão, trilho do progresso, segmento ativo |
 | --pop | #151517 | #ffffff | Menus, botões flutuantes |
-| --hover | #151517 | #ffffff | Hover das linhas da sidebar |
+| --hover | #151517 | #ffffff | Sem uso hoje |
 | --hover-2 | #151517 | #ffffff | Hover das linhas de lista |
 | --hover-3 | #1f1f22 | #dfe3ea | Hover de itens de menu |
-| --line-1 | #212124 | #d9dde5 | Borda inferior do header da sidebar, borda superior do rodapé |
-| --line-3 | #212124 | #d9dde5 | Guia da árvore, borda do cabeçalho do doc, divisores da lista, hover de botões |
+| --line-1 | #212124 | #d9dde5 | Sem uso hoje |
+| --line-3 | #212124 | #d9dde5 | Guia da árvore, borda da sidebar, do rodapé dela e da busca, borda do cabeçalho do doc, divisores da lista, hover de botões |
 | --line-8 | #333338 | #bcc0cc | Bordas fortes que ainda restam (campos, divisores marcados). Cards e listas usam `--card-line` |
 | --card-line | #212124 | #d9dde5 | Borda fina (1px) de cards e listas (Home, Entrada, Lixeira, escolha do workspace) |
 | --fmt-pdf | #ee5a50 | #8a342e | Formato: PDF |
@@ -37,12 +37,11 @@ Todos os tokens são CSS custom properties aplicadas no elemento raiz via `data-
 | --fmt-txt | #98a0aa | #585d63 | Formato: TXT |
 | --fmt-jpeg | #ff7ab8 | #94476b | Formato: JPEG |
 | --fmt-png | #c97be0 | #754782 | Formato: PNG |
-| --line-5 | #1f1f22 | #dfe3ea | Fundo do avatar |
+| --line-5 | #1f1f22 | #dfe3ea | Sem uso hoje |
 | --line-6 | #333338 | #bcc0cc | Borda de botões, do grupo de tema e do botão fullscreen |
 | --line-9 | #3a3a3a | #acb0be | Borda em hover (botões e cards) |
 | --bar | #333338 | #bcc0cc | Borda de dropdowns e toast, divisor interno de dropdown, thumb da scrollbar |
 | --bar-hover | #454545 | #9ca0b0 | Hover do thumb da scrollbar |
-| --avatar-tx | #a9b0b8 | #5c5f77 | Letra do avatar |
 
 ### Texto
 | Token | Dark | Light | Uso |
@@ -51,12 +50,12 @@ Todos os tokens são CSS custom properties aplicadas no elemento raiz via `data-
 | --tx-2 | #e6e8ea | #4c4f69 | Cor base do app, texto do botão "Converter" |
 | --tx-3 | #b9bfc6 | #5c5f77 | Ícones de botões (⋮, fullscreen) |
 | --tx-4 | #b9bfc6 | #5c5f77 | Texto secundário |
-| --tx-5 | #b9bfc6 | #5c5f77 | Ícones de favoritos |
+| --tx-5 | #b9bfc6 | #5c5f77 | Ícones secundários: menu de contexto, rótulo do arraste, limpar busca, barras do documento, da planilha e do EPUB, seletor de pastas |
 | --tx-6 | #b9bfc6 | #5c5f77 | Texto discreto |
 | --tx-7 | #8f979f | #666980 | Subtítulo da home, chevron do "Converter" |
 | --tx-8 | #8f979f | #666980 | Descrições, metadados, "Converter para", pin inativo, contagens, datas e rótulos de seção da sidebar |
 | --tx-9 | #8f979f | #666980 | Rótulos de seção da home, nota de rodapé do dropdown |
-| --tx-10 | #8f979f | #666980 | Texto vazio de favoritos, contagens mono da home, segmento de tema inativo |
+| --tx-10 | #8f979f | #666980 | Texto vazio da sidebar, contagens mono da home, segmento inativo das opções do EPUB |
 
 ### Accent e semânticas
 | Token | Dark | Light | Uso |
@@ -64,9 +63,8 @@ Todos os tokens são CSS custom properties aplicadas no elemento raiz via `data-
 | --accent | #ffffff | #3c3f58 | Links, hover do pin |
 | --accent-tx | #000000 | #ffffff | Texto e ícone sobre `--accent` |
 | --accent-2 | #e6e6e6 | #3c3f58 | Hover de links |
-| --nav-accent | #ffffff | #3c3f58 | Barra do arquivo selecionado, pasta aberta, pin ativo, ícone do tema ativo |
-| --plus | #e6e8ea | #4c4f69 | Ícone "+" do botão Importar |
-| --icon | #787f88 | #7c7f93 | Ícones de cards, pasta fechada |
+| --nav-accent | #ffffff | #3c3f58 | Pasta aberta, pin ativo, ícone atual na grade de ícones de pasta, filtro de formato ligado na busca, aba da planilha aberta, marca da linha de cabeçalho da planilha, capítulo atual no sumário e opção escolhida nas opções de leitura do EPUB |
+| --icon | #787f88 | #7c7f93 | Ícones dos cards, da grade de ícones de pasta, do seletor de pastas e das pastas na Lixeira |
 | --success | #6fbf86 | #40a02b | Ponto do toast de sucesso. |
 | --danger | #c98b7f | #d20f39 | Botão Perigo, erro de campo, ponto do toast de erro |
 
@@ -96,7 +94,7 @@ A página do livro EPUB tem três cores (`17-epub.md`, "Cores"). Papel usa `--pa
 
 ### Fora dos tokens (hardcoded)
 - Html/body no light: `#ffffff`
-- Hover do thumb da scrollbar e letra do avatar viraram os tokens `--bar-hover` e `--avatar-tx`, com valor no light (`10-known-issues.md`, item 3)
+- Hover do thumb da scrollbar virou o token `--bar-hover`, com valor no light (`10-known-issues.md`, item 3)
 
 ## Sombras e profundidade
 

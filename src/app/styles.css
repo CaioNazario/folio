@@ -144,11 +144,8 @@
   --paper-mut2: #6c6960;
   --paper-rule: #d8d3c8;
   --paper-edge: transparent;
-  --plus: #e6e8ea;
   --ring: #ffffff;
   --nav-accent: #ffffff;
-  --avatar-tx: #a9b0b8;
-  --inbox-badge: #8a6cef;
   --fmt-pdf: #ee5a50;
   --fmt-docx: #4a9fee;
   --fmt-rtf: #7f9bd0;
@@ -193,8 +190,6 @@
   --line-7: #bcc0cc;
   --bar: #bcc0cc;
   --bar-hover: #9ca0b0;
-  --avatar-tx: #5c5f77;
-  --inbox-badge: #7b5cf0;
   --fmt-pdf: #8a342e;
   --fmt-docx: #2b5c8a;
   --fmt-rtf: #4a5a79;
@@ -243,7 +238,6 @@
   --paper-mut2: #6c6960;
   --paper-rule: #d8d3c8;
   --paper-edge: #dce0e8;
-  --plus: #4c4f69;
   --ring: #4c4f69;
   --nav-accent: #3c3f58;
   --card-line: #d9dde5;
@@ -292,7 +286,6 @@
   --color-accent-tx: var(--accent-tx);
   --color-link-hover: var(--accent-2);
   --color-nav-accent: var(--nav-accent);
-  --color-plus: var(--plus);
   --color-icon: var(--icon);
   --color-icon-2: var(--icon-2);
   --color-success: var(--success);
@@ -321,8 +314,6 @@
   --color-ann-green: var(--ann-green);
   --color-ann-blue: var(--ann-blue);
   --color-ann-purple: var(--ann-purple);
-  --color-avatar-tx: var(--avatar-tx);
-  --color-inbox-badge: var(--inbox-badge);
   --color-card-line: var(--card-line);
   --color-fmt-pdf: var(--fmt-pdf);
   --color-fmt-docx: var(--fmt-docx);
@@ -399,6 +390,11 @@
    the defaults they had before it (specs/07-reader.md, "PDF"). */
 html:root {
   color-scheme: normal;
+}
+
+/* The menus' native radios follow the theme, as in the reference. */
+[data-theme='dark'] input[type='radio'] {
+  color-scheme: dark;
 }
 
 @layer base {

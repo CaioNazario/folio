@@ -15,13 +15,13 @@ export function SidebarActions({ onImport, search, onOpenFirst }: SidebarActions
     if (event.key === 'Enter') onOpenFirst()
   }
   return (
-    <div className="flex flex-col gap-2 px-3 pt-3 pb-2">
-      <Button className="h-auto min-h-[38px] w-full px-2 py-1 text-center whitespace-normal" onClick={onImport}>
-        <Plus className="text-plus" />
+    <div className="flex flex-col gap-2 px-[10px] pt-1">
+      <Button className="w-full" onClick={onImport}>
+        <Plus />
         {t('sidebar.import')}
       </Button>
-      <label className="flex items-center gap-2 rounded-14 border border-line-3 bg-surf-2 px-2.5 py-[7px]">
-        <SearchIcon aria-hidden="true" className="shrink-0 text-tx-1" />
+      <label className="flex h-[42px] items-center gap-[9px] rounded-12 border border-line-3 bg-surf-2 pr-1.5 pl-[15px] focus-within:border-tx-8 drawer:min-h-11">
+        <SearchIcon aria-hidden="true" className="shrink-0" />
         <input
           type="search"
           value={search.text}
@@ -29,10 +29,10 @@ export function SidebarActions({ onImport, search, onOpenFirst }: SidebarActions
           onKeyDown={onKeyDown}
           placeholder={t('sidebar.search')}
           aria-label={t('sidebar.search')}
-          className="min-w-0 flex-1 border-none bg-transparent text-ui text-tx-1 outline-none placeholder:text-tx-8 [&::-webkit-search-cancel-button]:hidden"
+          className="min-w-0 flex-1 border-none bg-transparent px-0.5 py-px font-sans text-ui text-tx-2 outline-none placeholder:text-tx-8 [&::-webkit-search-cancel-button]:hidden"
         />
         {search.text !== '' && (
-          <button type="button" onClick={search.clear} aria-label={t('sidebar.searchResults.clear')} title={t('sidebar.searchResults.clear')} className="flex cursor-pointer text-tx-5 hover:text-tx-1">
+          <button type="button" onClick={search.clear} aria-label={t('sidebar.searchResults.clear')} title={t('sidebar.searchResults.clear')} className="flex cursor-pointer text-tx-5 hover:text-tx-1 drawer:size-11 drawer:shrink-0 drawer:items-center drawer:justify-center">
             <X className="size-[15px]" />
           </button>
         )}

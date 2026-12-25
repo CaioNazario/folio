@@ -155,9 +155,10 @@ export const pt = {
   },
   preferences: {
     theme: {
-      light: 'Tema claro',
-      dark: 'Tema escuro',
-      system: 'Seguir o sistema',
+      label: 'Tema',
+      light: 'Claro',
+      dark: 'Escuro',
+      system: 'Sistema',
     },
     language: {
       label: 'Idioma',

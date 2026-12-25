@@ -17,9 +17,7 @@ export function FileAccessGate({ children }: { children: ReactNode }) {
   return (
     <div className="flex h-screen items-center justify-center bg-bg p-6 font-sans text-tx-2">
       <section aria-labelledby="access-title" className="flex w-full max-w-[460px] flex-col gap-3.5 card p-3.5">
-        <span className="text-tx-1">
-          <Logo />
-        </span>
+        <Logo />
         <h1 id="access-title" className="m-0 text-heading font-semibold text-tx-1">
           {t('workspace.access.title')}
         </h1>

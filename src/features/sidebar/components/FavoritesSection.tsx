@@ -1,13 +1,13 @@
 import { BookOpen, File, Folder, Image, Sheet, type LucideIcon } from 'lucide-react'
 import type { Format } from '@/lib/bindings/Format'
 import { useTranslation } from 'react-i18next'
-import { SectionLabel } from '@/components/ui/section-label'
 import type { FavoriteItem, FolderRef } from '../types'
 import { DocumentContextMenu } from './DocumentContextMenu'
 import { EmptyNote } from './EmptyNote'
 import { FolderContextMenu } from './FolderContextMenu'
 import { NavRow, RowName } from './NavRow'
 import { PinButton } from './PinButton'
+import { SidebarHeading } from './SidebarHeading'
 
 type FavoritesSectionProps = {
   favorites: FavoriteItem[]
@@ -25,9 +25,7 @@ export function FavoritesSection({ favorites, onOpenFile, onToggleFolder, onTogg
   const { t } = useTranslation()
   return (
     <section aria-labelledby="sidebar-favorites">
-      <SectionLabel id="sidebar-favorites" tone="sidebar" className="px-2 pt-2.5 pb-1.5">
-        {t('sidebar.favorites.title')}
-      </SectionLabel>
+      <SidebarHeading id="sidebar-favorites">{t('sidebar.favorites.title')}</SidebarHeading>
       {favorites.length === 0 && <EmptyNote>{t('sidebar.favorites.empty')}</EmptyNote>}
       {favorites.map(({ key, name, target, format }) => {
         const Icon = target.kind === 'folder' ? Folder : documentIcon(format)
@@ -35,7 +33,7 @@ export function FavoritesSection({ favorites, onOpenFile, onToggleFolder, onTogg
         const pin = { pinned: true, onToggle: () => onTogglePin(target) }
         const row = (
           <NavRow key={key} label={name} onClick={open} trailing={<PinButton pinned onToggle={pin.onToggle} />}>
-            <Icon className="size-[13px] shrink-0 text-tx-5" />
+            <Icon className="shrink-0" />
             <RowName>{name}</RowName>
           </NavRow>
         )

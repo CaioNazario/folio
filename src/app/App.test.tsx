@@ -47,7 +47,7 @@ test('loads the tree, favorites, recents and footer of the open workspace', asyn
   expect(within(projects()).getByRole('button', { name: 'Faculdade' })).toBeInTheDocument()
   expect(within(projects()).getByRole('button', { name: 'Leia-me.txt' })).toBeInTheDocument()
   expect(within(section(pt.sidebar.favorites.title)).getByRole('button', { name: 'Faculdade' })).toBeInTheDocument()
-  expect(within(section(pt.sidebar.recents)).getByText('há 2 d')).toBeInTheDocument()
+  expect(within(section(pt.sidebar.recents)).getByRole('button', { name: 'Trabalho v3.txt' })).toBeInTheDocument()
   expect(screen.getByText('~/Documentos/Folio')).toBeInTheDocument()
 })
 

@@ -154,9 +154,10 @@ export const en = {
   },
   preferences: {
     theme: {
-      light: 'Light theme',
-      dark: 'Dark theme',
-      system: 'Follow system',
+      label: 'Theme',
+      light: 'Light',
+      dark: 'Dark',
+      system: 'System',
     },
     language: {
       label: 'Language',

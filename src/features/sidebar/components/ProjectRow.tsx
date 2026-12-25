@@ -1,11 +1,10 @@
-import { ChevronRight } from 'lucide-react'
 import { useContext } from 'react'
 import { useFormat } from '@/lib/i18n/useFormat'
 import { cn } from '@/lib/utils'
 import { DragHoverContext } from '../rowContexts'
 import type { TreeFolder } from '../types'
 import { FolderIcon } from './FolderIcon'
-import { NavRow, RowName } from './NavRow'
+import { NavRow, RowCount, RowName } from './NavRow'
 import { PinButton } from './PinButton'
 
 type ProjectRowProps = {
@@ -16,8 +15,8 @@ type ProjectRowProps = {
   onTogglePin: () => void
 }
 
-// Project or folder row (Design/specs/03-sidebar.md): chevron without
-// transition, crossfading folder icon, pin and document count.
+// Project or folder row (Design/specs/03-sidebar.md): crossfading folder icon,
+// pin and document count.
 export function ProjectRow({ folder, open, pinned, onToggle, onTogglePin }: ProjectRowProps) {
   const format = useFormat()
   const dropHere = useContext(DragHoverContext) === folder.key
@@ -27,15 +26,14 @@ export function ProjectRow({ folder, open, pinned, onToggle, onTogglePin }: Proj
       expanded={open}
       onClick={onToggle}
       drop={folder}
-      className={cn('mb-px py-1.5 drawer:py-2.5', dropHere && 'bg-hover-3 outline outline-1 outline-nav-accent')}
+      className={cn(dropHere && 'bg-surf-3 hover:bg-surf-3 active:bg-surf-3 outline outline-1 outline-link')}
       trailing={
         <>
           <PinButton pinned={pinned} onToggle={onTogglePin} />
-          <span className="tabular-nums text-micro text-tx-8">{format.number(folder.count)}</span>
+          <RowCount>{format.number(folder.count)}</RowCount>
         </>
       }
     >
-      <ChevronRight aria-hidden="true" className={cn('size-3 shrink-0 text-tx-1', open && 'rotate-90')} />
       <FolderIcon open={open} icon={folder.icon} />
       <RowName>{folder.name}</RowName>
     </NavRow>

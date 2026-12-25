@@ -1,4 +1,4 @@
-import { PanelLeftClose } from 'lucide-react'
+import { PanelLeft } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Logo } from '@/components/ui/logo'
@@ -12,12 +12,12 @@ type SidebarHeaderProps = { onHome: () => void; onCollapse: () => void }
 export function SidebarHeader({ onHome, onCollapse }: SidebarHeaderProps) {
   const { t } = useTranslation()
   return (
-    <header className="flex h-[46px] shrink-0 items-center gap-[9px] border-b border-line-1 px-3.5 text-tx-1">
-      <button type="button" onClick={onHome} aria-label={t('sidebar.home')} title={t('sidebar.home')} className="flex cursor-pointer rounded-8 text-tx-1">
+    <header className="flex h-[58px] shrink-0 items-center gap-1 pr-3 pl-4">
+      <button type="button" onClick={onHome} aria-label={t('sidebar.home')} title={t('sidebar.home')} className="flex cursor-pointer rounded-8 drawer:min-h-11 drawer:items-center text-left outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link">
         <Logo />
       </button>
       <Button variant="icon" className="ml-auto drawer:hidden" title={t('shell.collapseSidebar')} aria-label={t('shell.collapseSidebar')} onClick={onCollapse}>
-        <PanelLeftClose />
+        <PanelLeft />
       </Button>
     </header>
   )

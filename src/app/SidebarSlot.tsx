@@ -48,7 +48,7 @@ export function SidebarSlot({ actions, fullscreen, toggle, ...props }: SidebarSl
     <div
       className={cn(
         'relative flex shrink-0 overflow-hidden transition-[width] duration-320 ease-folio motion-reduce:transition-none',
-        toggle.open ? 'w-[max(196px,min(272px,24vw))]' : 'w-[44px]',
+        toggle.open ? 'w-[300px]' : 'w-[44px]',
       )}
     >
       {/* Out of the accessibility tree as soon as it starts to collapse. */}

@@ -2,7 +2,6 @@ import { useTranslation } from 'react-i18next'
 import { FormatChip } from '@/components/ui/format-chip'
 import { SectionLabel } from '@/components/ui/section-label'
 import type { Format } from '@/lib/bindings/Format'
-import { cn } from '@/lib/utils'
 import { locationOf } from '../sidebarData'
 import type { SidebarActions } from '../types'
 import type { Search } from '../useSearch'
@@ -21,23 +20,25 @@ export function SearchResults({ search, selectedId, onOpenDocument }: SearchResu
   const results = search.results ?? []
   return (
     <section aria-labelledby="sidebar-search-results">
-      <div role="group" aria-label={t('sidebar.searchResults.formats')} className="flex flex-wrap gap-1 px-2 pt-1 pb-2">
+      <div role="group" aria-label={t('sidebar.searchResults.formats')} className="flex flex-wrap gap-1 px-[10px] pt-1 pb-2">
+        {/* The chip is drawn inside the button, which grows to a touch target in the
+            drawer (Design/specs/12-android.md, "Alvos"). */}
         {FORMATS.map((format) => (
           <button
             key={format}
             type="button"
             aria-pressed={search.formats.includes(format)}
             onClick={() => search.toggleFormat(format)}
-            className={cn('cursor-pointer rounded-10 border px-2 py-0.5 text-micro uppercase', search.formats.includes(format) ? 'border-nav-accent text-tx-1' : 'border-line-6 text-tx-8 hover:text-tx-1')}
+            className="group flex cursor-pointer items-center justify-center rounded-10 drawer:min-h-11 drawer:min-w-11"
           >
-            {format}
+            <span className="rounded-10 border border-line-6 px-2 py-0.5 text-micro text-tx-8 uppercase group-hover:text-tx-1 group-aria-pressed:border-nav-accent group-aria-pressed:text-tx-1">{format}</span>
           </button>
         ))}
       </div>
-      <SectionLabel id="sidebar-search-results" tone="sidebar" className="px-2 pt-2 pb-1.5">
+      <SectionLabel id="sidebar-search-results" tone="sidebar" className="px-[10px] pt-2 pb-1.5">
         {t('sidebar.searchResults.title')}
       </SectionLabel>
-      {search.results?.length === 0 && <p className="m-0 px-2 text-meta text-tx-8">{t('sidebar.searchResults.empty')}</p>}
+      {search.results?.length === 0 && <p className="m-0 px-[10px] text-meta text-tx-8">{t('sidebar.searchResults.empty')}</p>}
       {results.map((document) => (
         <DocumentContextMenu key={document.id} document={document}>
           <NavRow label={document.name} current={document.id === selectedId} onClick={() => onOpenDocument({ id: document.id, name: document.name })}>
