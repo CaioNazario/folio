@@ -1,5 +1,7 @@
 //! The figures of a page, put into its content.
 
+use std::cmp::Ordering;
+
 use hayro_interpret::kurbo::{Point, Rect};
 
 use super::draw::Drawer;
@@ -7,26 +9,49 @@ use super::region::{Figure, Place};
 use super::runs::{Run, SAME_ROW, is_shown, runs_of};
 use crate::readers::pdf::glyphs::{Glyph, PageContent};
 use crate::readers::pdf::images::PageImage;
+use crate::readers::pdf::tables::{self, Found};
 
 /// Baselines this many sizes apart are one row, with its superscripts.
 const ROW: f64 = 0.6;
 
 /// Draws the `figures` of the page at `index`, takes out of the text what
-/// they hold and puts each in its place. A figure that could not be drawn
-/// stays as text.
-pub fn place(page: &mut PageContent, figures: Vec<Figure>, drawer: &Drawer<'_>, index: usize) {
-    let regions: Vec<Rect> = figures.iter().map(|figure| figure.region).collect();
-    let both = figures.into_iter().zip(drawer.draw(index, &regions));
-    let drawn: Vec<(Figure, PageImage)> = both
-        .filter_map(|(figure, image)| Some((figure, image?)))
-        .collect();
+/// they and the `tables` hold and puts each in its place. A figure that
+/// could not be drawn stays as text.
+pub fn place(
+    page: &mut PageContent,
+    figures: Vec<Figure>,
+    tables: Vec<Found>,
+    drawer: &Drawer<'_>,
+    index: usize,
+) {
+    let drawn = draw_each(figures, drawer, index);
     let alts: Vec<String> = drawn.iter().map(|d| alt_of(page, d.0.region)).collect();
     let regions: Vec<Rect> = drawn.iter().map(|d| d.0.region).collect();
-    take_out(page, &regions);
+    let mut tables = take_out(page, tables, &regions);
+    for table in &mut tables {
+        table.after = below_of(page, table.region);
+    }
+    tables.sort_by(|a, b| {
+        (a.after, a.region.y0)
+            .partial_cmp(&(b.after, b.region.y0))
+            .unwrap_or(Ordering::Equal)
+    });
+    page.tables = tables;
     for ((figure, image), alt) in drawn.into_iter().zip(alts) {
         put(page, &figure, PageImage { alt, ..image });
     }
     page.images.sort_by_key(|image| image.after);
+}
+
+/// The image of each of `figures`; a page with none is not drawn.
+fn draw_each(figures: Vec<Figure>, drawer: &Drawer<'_>, index: usize) -> Vec<(Figure, PageImage)> {
+    if figures.is_empty() {
+        return Vec::new();
+    }
+    let regions: Vec<Rect> = figures.iter().map(|figure| figure.region).collect();
+    let both = figures.into_iter().zip(drawer.draw(index, &regions));
+    both.filter_map(|(figure, image)| Some((figure, image?)))
+        .collect()
 }
 
 /// Adds `image` to the page where `figure` goes.
@@ -80,14 +105,16 @@ fn alt_of(page: &PageContent, region: Rect) -> String {
     rows.map(line).collect::<Vec<_>>().join("\n")
 }
 
-/// Removes from `page` the text and the images in any of `regions`.
-fn take_out(page: &mut PageContent, regions: &[Rect]) {
+/// Removes from `page` the text and the images in any of `regions`, and the
+/// text of the `tables`, which it returns.
+fn take_out(
+    page: &mut PageContent,
+    tables: Vec<Found>,
+    regions: &[Rect],
+) -> Vec<tables::PageTable> {
     let inside = |glyph: &Glyph| regions.iter().any(|&region| holds(region, glyph));
-    page.cut_lines(|line| {
-        let glyphs = line.glyphs().iter().enumerate();
-        let gone = glyphs.filter(|(_, glyph)| inside(glyph));
-        gone.map(|(index, _)| index..index + 1).collect()
-    });
+    let tables = tables::take_out(page, tables, inside);
     let within = |area: Rect| regions.iter().any(|region| region.contains(area.center()));
     page.images.retain(|image| !within(image.area));
+    tables
 }

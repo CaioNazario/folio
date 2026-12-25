@@ -31,20 +31,25 @@ const ORNAMENT_PAGES: usize = 3;
 const ORNAMENT_SIDE: f64 = 5.0;
 
 /// The drawings of `page` kept as images without a caption, but those that
-/// meet a `captioned` figure.
-pub fn drawings_of(page: &PageContent, measures: &Measures, captioned: &[Figure]) -> Vec<Figure> {
+/// meet a `captioned` figure or one of the `tables`.
+pub fn drawings_of(
+    page: &PageContent,
+    measures: &Measures,
+    captioned: &[Figure],
+    tables: &[Rect],
+) -> Vec<Figure> {
     if page.strokes.is_empty() {
         return Vec::new();
     }
-    let mut sheet = Sheet::of(page, runs_of(&page.glyphs), measures);
-    sheet.take_out_frames();
+    let sheet = unframed(page, measures, tables);
     let labels = sheet.labels();
     let marks = sheet.marks.iter().map(|mark| mark.area);
     let boxes: Vec<Rect> = marks.chain(labels).collect();
     let groups = members(&boxes, measures.body * APART);
     let apart = |found: &Figure| {
         let meets = |old: &Figure| gap(old.region, found.region) <= 0.0;
-        !captioned.iter().any(meets)
+        let tabled = |table: &Rect| table.intersect(found.region).area() > 0.0;
+        !captioned.iter().any(meets) && !tables.iter().any(tabled)
     };
     let drawings = groups
         .iter()
@@ -80,6 +85,19 @@ fn size_of(figure: &Figure) -> (i64, i64) {
         region.width().round() as i64,
         region.height().round() as i64,
     )
+}
+
+/// `page` without its frames and without what is drawn in `tables`.
+fn unframed<'a>(page: &PageContent, measures: &'a Measures, tables: &[Rect]) -> Sheet<'a> {
+    let mut sheet = Sheet::of(page, runs_of(&page.glyphs), measures);
+    sheet.take_out_frames();
+    let outside = |mark: &Mark| {
+        !tables
+            .iter()
+            .any(|table| table.contains(mark.area.center()))
+    };
+    sheet.marks.retain(outside);
+    sheet
 }
 
 impl Sheet<'_> {

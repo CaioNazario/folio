@@ -22,6 +22,9 @@ mod mono;
 mod open;
 mod outline;
 mod running;
+mod tables;
+#[cfg(test)]
+mod test_content;
 #[cfg(test)]
 mod test_crypt;
 #[cfg(test)]
@@ -35,6 +38,8 @@ pub use metadata::read_pdf_metadata;
 pub use open::needs_password;
 pub(crate) use open::open_owned;
 pub use outline::OutlineEntry;
+#[cfg(test)]
+pub(crate) use test_content::{glyphs_of, images_of};
 
 use super::ReadError;
 use crate::model::DocumentModel;
@@ -52,24 +57,6 @@ pub fn read_pdf_with(
     on_page: &mut dyn FnMut(usize, usize) -> bool,
 ) -> Result<DocumentModel, ReadError> {
     book::model_of(&open::open(bytes, password)?, on_page)
-}
-
-/// The glyphs of every page of `bytes`, in content order, for tests that
-/// look at where a writer placed its text.
-#[cfg(test)]
-pub(crate) fn glyphs_of(bytes: &[u8]) -> Vec<glyphs::Glyph> {
-    let pdf = open::open(bytes, None).unwrap();
-    let pages = glyphs::pages(&pdf, &mut |_, _| true).unwrap();
-    pages.into_iter().flat_map(|page| page.glyphs).collect()
-}
-
-/// The images of every page of `bytes`, for tests that look at their size
-/// and where in the text they were drawn.
-#[cfg(test)]
-pub(crate) fn images_of(bytes: &[u8]) -> Vec<images::PageImage> {
-    let pdf = open::open(bytes, None).unwrap();
-    let pages = glyphs::pages(&pdf, &mut |_, _| true).unwrap();
-    pages.into_iter().flat_map(|page| page.images).collect()
 }
 
 #[cfg(test)]

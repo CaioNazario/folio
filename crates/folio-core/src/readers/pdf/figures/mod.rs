@@ -9,31 +9,35 @@ mod drawing;
 mod extent;
 mod frames;
 mod groups;
-mod marks;
-mod measures;
-mod ornaments;
+pub(super) mod marks;
+pub(super) mod measures;
+pub(super) mod ornaments;
 mod plain;
 mod region;
 mod reject;
-mod runs;
-mod strokes;
+pub(super) mod runs;
+pub(super) mod strokes;
+mod tabled;
 mod titles;
 
 #[cfg(test)]
 mod drawing_tests;
 #[cfg(test)]
-mod test_drawing;
+pub(super) mod test_drawing;
 #[cfg(test)]
 mod tests;
 
 use hayro_interpret::hayro_syntax::Pdf;
+use hayro_interpret::kurbo::Rect;
 
 use super::ReadError;
 use super::glyphs::PageContent;
 use super::outline::OutlineEntry;
+use super::tables::{self, Found};
 use measures::Measures;
 use region::Figure;
 pub use strokes::{Stroke, Strokes};
+use tabled::with_drawn;
 
 /// Turns each drawing of `pages` into an image. Before drawing a
 /// page it asks `on_page(total, total)` whether to go on.
@@ -43,30 +47,44 @@ pub fn keep_figures(
     outline: &[OutlineEntry],
     on_page: &mut dyn FnMut(usize, usize) -> bool,
 ) -> Result<(), ReadError> {
-    let mut measures = Measures::of(pages);
-    measures.titles = titles::titles_of(outline);
-    let found = pages.iter_mut().map(|page| figures_of(page, &measures));
-    let mut found: Vec<Vec<Figure>> = found.collect();
-    drawing::leave_out_ornaments(&mut found, &measures);
+    let found = found_on(pages, outline);
     let drawer = draw::Drawer::new(pdf);
     let total = pages.len();
-    for (index, (page, figures)) in pages.iter_mut().zip(found).enumerate() {
-        if figures.is_empty() {
+    for (index, (page, (figures, tables))) in pages.iter_mut().zip(found).enumerate() {
+        if figures.is_empty() && tables.is_empty() {
             continue;
         }
         if !on_page(total, total) {
             return Err(ReadError::Cancelled);
         }
-        apply::place(page, figures, &drawer, index);
+        apply::place(page, figures, tables, &drawer, index);
     }
     Ok(())
 }
 
+/// The figures to draw and the tables to rebuild of each of `pages`.
+fn found_on(pages: &mut [PageContent], outline: &[OutlineEntry]) -> Vec<(Vec<Figure>, Vec<Found>)> {
+    let mut measures = Measures::of(pages);
+    measures.titles = titles::titles_of(outline);
+    let mut tables: Vec<_> = pages.iter().map(|p| tables::find(p, &measures)).collect();
+    let both = pages.iter_mut().zip(&mut tables);
+    let found = both.map(|(page, tables)| figures_of(page, &measures, tables));
+    let mut found: Vec<Vec<Figure>> = found.collect();
+    drawing::leave_out_ornaments(&mut found, &measures);
+    let found = found.into_iter().zip(tables);
+    found
+        .map(|(figures, mut tables)| (with_drawn(figures, &mut tables), tables))
+        .collect()
+}
+
 /// The figures of `page`, whose strokes are dropped: the captioned ones,
-/// then the drawings apart from them.
-fn figures_of(page: &mut PageContent, measures: &Measures) -> Vec<Figure> {
+/// then the drawings apart from them. A table that a captioned figure covers
+/// leaves `tables`.
+fn figures_of(page: &mut PageContent, measures: &Measures, tables: &mut Vec<Found>) -> Vec<Figure> {
     let mut figures = region::figures_of(page, measures);
-    figures.extend(drawing::drawings_of(page, measures, &figures));
+    tabled::settle(tables, &figures);
+    let regions: Vec<Rect> = tables.iter().map(|table| table.region).collect();
+    figures.extend(drawing::drawings_of(page, measures, &figures, &regions));
     page.strokes = Vec::new();
     figures
 }

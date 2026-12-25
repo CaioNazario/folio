@@ -3,7 +3,7 @@
 
 use std::collections::HashMap;
 
-use super::super::glyphs::PageContent;
+use super::super::glyphs::{Glyph, PageContent};
 use super::super::lines::{Line, lines_of};
 use super::words::{compounds, cut_of, first_of, forms, plain};
 
@@ -24,12 +24,23 @@ impl Tally {
             for line in lines_of(page.glyphs.clone()) {
                 tally.count(&line);
             }
+            let cells = page.tables.iter().flat_map(|t| t.rows.iter().flatten());
+            cells.for_each(|cell| tally.count_cell(cell));
         }
         tally
     }
 
     /// Counts the words of `line`, but for code and the two halves of a cut
     /// word.
+    /// The words of a table cell, which is read on its own.
+    fn count_cell(&mut self, cell: &[Glyph]) {
+        let open = self.open.take();
+        for line in lines_of(cell.to_vec()) {
+            self.count(&line);
+        }
+        self.open = open;
+    }
+
     fn count(&mut self, line: &Line) {
         let pieces = line.pieces().into_iter();
         let prose = pieces.map(|piece| match piece.style.code {

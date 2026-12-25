@@ -1,5 +1,5 @@
 use super::test_drawing::*;
-use crate::model::Block;
+use crate::model::{Block, Inline};
 use crate::readers::pdf::test_pdf::{Writer, text};
 
 /// Two slanted strokes, from (100, 500) up to (150, 600) and down to (200,
@@ -103,7 +103,7 @@ fn book_keeps_the_background_of_code_in_a_sentence_as_text() {
 }
 
 #[test]
-fn book_keeps_a_ruled_table_as_text() {
+fn book_keeps_a_ruled_table_out_of_the_drawings() {
     // Two columns and three rows of cells.
     let cells = drawn(
         "100 580 80 30 re S 180 580 80 30 re S 100 550 80 30 re S \
@@ -115,7 +115,11 @@ fn book_keeps_a_ruled_table_as_text() {
         .collect();
     let pdf = page_of(&[shown(&[prose(700.0)]), cells, shown(&words)]);
 
-    assert_eq!(book(&pdf), read(&pdf));
+    let cell = |word: &str| vec![Inline::Text(word.to_string())];
+    let row = || vec![cell("Item"), cell("Total")];
+    let prose = vec![Inline::Text(PROSE.to_string())];
+    let rows = vec![row(), row(), row()];
+    assert_eq!(book(&pdf), [Block::Paragraph(prose), Block::Table { rows }]);
 }
 
 #[test]

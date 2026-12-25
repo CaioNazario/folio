@@ -14,6 +14,7 @@ use super::figures::{Stroke, Strokes};
 use super::fonts::{FontFace, Fonts};
 use super::images::{self, PageImage};
 use super::lines::{Line, lines_of};
+use super::tables::PageTable;
 use hayro_font::FontCache;
 use hayro_interpret::kurbo::{Affine, BezPath, Point, Rect, Shape};
 use hayro_interpret::{
@@ -56,6 +57,8 @@ pub struct PageContent {
     pub images: Vec<PageImage>,
     /// What the page draws with paths, kept only for a book.
     pub strokes: Vec<Stroke>,
+    /// The tables taken out of the glyphs, in order, only for a book.
+    pub tables: Vec<PageTable>,
     /// The visible part of the page.
     pub area: Rect,
 }
@@ -73,8 +76,9 @@ impl PageContent {
 
     /// [`Self::remove_lines`] for parts of lines: `cut` picks the runs of
     /// glyphs of each line to take out, in order and apart from each other.
-    pub fn cut_lines(&mut self, mut cut: impl FnMut(&Line) -> Vec<Range<usize>>) {
-        let (mut drawn, mut gone) = (0, Vec::new());
+    /// Returns the glyphs taken out, in order.
+    pub fn cut_lines(&mut self, mut cut: impl FnMut(&Line) -> Vec<Range<usize>>) -> Vec<Glyph> {
+        let (mut drawn, mut gone, mut taken) = (0, Vec::new(), Vec::new());
         let count = self.glyphs.len();
         let lines = lines_of(mem::take(&mut self.glyphs));
         self.glyphs.reserve_exact(count);
@@ -82,10 +86,11 @@ impl PageContent {
             let start = drawn;
             drawn += line.glyph_count();
             let cuts = cut(&line);
-            self.glyphs.extend(without(line.into_glyphs(), &cuts));
+            split_off(line.into_glyphs(), &cuts, &mut self.glyphs, &mut taken);
             gone.extend(cuts.iter().map(|c| start + c.start..start + c.end));
         }
         self.count_images_without(&gone);
+        taken
     }
 
     /// Takes off the count of each image the `gone` glyphs drawn before it.
@@ -98,13 +103,18 @@ impl PageContent {
     }
 }
 
-/// `glyphs` without those at the indexes of `cuts`.
-fn without(glyphs: Vec<Glyph>, cuts: &[Range<usize>]) -> impl Iterator<Item = Glyph> {
-    let kept = move |(index, glyph)| {
+/// Sends the `glyphs` at the indexes of `cuts` to `taken`, the others to
+/// `kept`.
+fn split_off(
+    glyphs: Vec<Glyph>,
+    cuts: &[Range<usize>],
+    kept: &mut Vec<Glyph>,
+    taken: &mut Vec<Glyph>,
+) {
+    for (index, glyph) in glyphs.into_iter().enumerate() {
         let cut = cuts.iter().any(|cut| cut.contains(&index));
-        (!cut).then_some(glyph)
-    };
-    glyphs.into_iter().enumerate().filter_map(kept)
+        if cut { &mut *taken } else { &mut *kept }.push(glyph);
+    }
 }
 
 /// The content of every page of `pdf`. After each page, `on_page(read,
@@ -160,12 +170,7 @@ fn content_of<'a>(
         strokes: strokes.then(|| Strokes::new(area)),
     };
     interpret_page(page, &mut context, &mut collector);
-    let mut content = PageContent {
-        glyphs: collector.glyphs,
-        images: collector.images,
-        strokes: collector.strokes.map(Strokes::found).unwrap_or_default(),
-        area,
-    };
+    let mut content = collector.into_content();
     content.remove_lines(|line| !visible::shows_line(area, line));
     content
 }
@@ -180,6 +185,18 @@ struct Collector<'a> {
     area: Rect,
     /// `None` when the paths are not asked for.
     strokes: Option<Strokes>,
+}
+
+impl Collector<'_> {
+    fn into_content(self) -> PageContent {
+        PageContent {
+            glyphs: self.glyphs,
+            images: self.images,
+            strokes: self.strokes.map(Strokes::found).unwrap_or_default(),
+            area: self.area,
+            ..PageContent::default()
+        }
+    }
 }
 
 impl<'a> Device<'a> for Collector<'a> {

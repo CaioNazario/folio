@@ -14,9 +14,9 @@ pub(super) use joins::Rules;
 pub(super) use margins::Margins;
 
 use super::super::hyphens::Vocabulary;
-use super::super::images::PageImage;
 use super::super::lists::{Numbering, Part, group};
-use super::{Group, drawn_by, part_of};
+use super::placed::{Placed, drawn_by};
+use super::{Group, part_of};
 use crate::model::Block;
 use place::Shift;
 
@@ -44,19 +44,19 @@ impl<'a> Pages<'a> {
         }
     }
 
-    /// Adds the next page, in content order: an image comes after the block
-    /// whose text the page drew before it. The page break goes before a
-    /// block that crosses it.
-    pub fn add(&mut self, page: usize, groups: Vec<Group>, images: Vec<PageImage>) {
-        let mut images = images.into_iter().peekable();
-        let before: Vec<Part> = drawn_by(&mut images, 0).collect();
+    /// Adds the next page, in content order: what is placed comes after the
+    /// block whose text the page drew before it. The page break goes before
+    /// a block that crosses it.
+    pub fn add(&mut self, page: usize, groups: Vec<Group>, placed: Vec<Placed>) {
+        let mut placed = placed.into_iter().peekable();
+        let before: Vec<Part> = drawn_by(&mut placed, 0).collect();
         let mut groups = VecDeque::from(groups);
-        // An image drawn above the text of the page stays between the two.
+        // What is placed above the text of the page stays between the two.
         let joined = before.is_empty().then(|| self.absorb(page, &mut groups));
         let joined = joined.flatten();
         self.turn(page, joined.is_some());
         before.into_iter().for_each(|part| self.emit(part));
-        self.hold(page, groups, images, joined.unwrap_or(0));
+        self.hold(page, groups, placed, joined.unwrap_or(0));
     }
 
     /// Ends the page before `page`: the held group too, unless it was
@@ -76,15 +76,15 @@ impl<'a> Pages<'a> {
         &mut self,
         page: usize,
         groups: VecDeque<Group>,
-        mut images: Peekable<IntoIter<PageImage>>,
+        mut placed: Peekable<IntoIter<Placed>>,
         mut drawn: usize,
     ) {
-        drawn_by(&mut images, drawn).for_each(|part| self.emit(part));
+        drawn_by(&mut placed, drawn).for_each(|part| self.emit(part));
         for group in groups {
             drawn += group.glyph_count();
             self.release();
             (self.held, self.origin) = (Some(group), page);
-            drawn_by(&mut images, drawn).for_each(|part| self.emit(part));
+            drawn_by(&mut placed, drawn).for_each(|part| self.emit(part));
         }
     }
 

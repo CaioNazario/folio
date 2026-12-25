@@ -33,7 +33,7 @@ fn is_long_rule(mark: &Mark, measures: &Measures) -> bool {
     thin && mark.area.width() > measures.prose_width * LONG
 }
 
-fn is_underline(mark: &Mark, runs: &[Run]) -> bool {
+pub fn is_underline(mark: &Mark, runs: &[Run]) -> bool {
     let area = mark.area;
     let under = |run: &Run| {
         let below = area.y0 - run.y;
@@ -44,7 +44,7 @@ fn is_underline(mark: &Mark, runs: &[Run]) -> bool {
 }
 
 /// A dot or a square right before the text of a line.
-fn is_bullet(mark: &Mark, runs: &[Run], measures: &Measures) -> bool {
+pub fn is_bullet(mark: &Mark, runs: &[Run], measures: &Measures) -> bool {
     let (area, body) = (mark.area, measures.body);
     let small = area.width().max(area.height()) <= body * BULLET;
     let level = |run: &Run| {

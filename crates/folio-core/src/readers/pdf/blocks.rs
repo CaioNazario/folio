@@ -6,16 +6,16 @@ use super::fonts::Style;
 use super::glyphs::PageContent;
 use super::headings::{Headings, key};
 use super::hyphens::{Vocabulary, joined};
-use super::images::PageImage;
 use super::inlines::{inlines_of, push, unbold_whole, uncode_whole};
 use super::lines::{Line, lines_of};
 use super::lists::{Item, Marker, Part, marker_of, text_start};
 use super::typography::typography_of;
 use crate::model::{Block, Typography};
-use std::iter::{self, Peekable};
-use std::vec;
 
+mod placed;
 mod turns;
+
+use placed::placed_of;
 
 use turns::{Margins, Pages, Rules};
 
@@ -59,9 +59,12 @@ pub fn blocks_of(
     pages: Vec<PageContent>,
     vocabulary: Option<&Vocabulary>,
 ) -> (Vec<Block>, Typography) {
-    let (lines, images): (Vec<_>, Vec<_>) = pages
+    let (lines, placed): (Vec<_>, Vec<_>) = pages
         .into_iter()
-        .map(|page| (lines_of(page.glyphs), page.images))
+        .map(|page| {
+            let placed = placed_of(page.images, page.tables, vocabulary);
+            (lines_of(page.glyphs), placed)
+        })
         .unzip();
     let headings = Headings::of(&lines);
     let typography = typography_of(&lines, &headings);
@@ -71,27 +74,10 @@ pub fn blocks_of(
         prose: &prose,
     };
     let mut book = Pages::new(rules, vocabulary, Margins::of(&lines));
-    for (i, (lines, images)) in lines.into_iter().zip(images).enumerate() {
-        book.add(i, groups_of(lines, &headings, &prose), images);
+    for (i, (lines, placed)) in lines.into_iter().zip(placed).enumerate() {
+        book.add(i, groups_of(lines, &headings, &prose), placed);
     }
     (book.finish(), typography)
-}
-
-fn image_block(image: PageImage) -> Block {
-    Block::Image {
-        bytes: image.bytes,
-        mime: image.mime.to_string(),
-        alt: image.alt,
-    }
-}
-
-/// The next of `images` that the page drew by its `glyphs`-th glyph.
-fn drawn_by(
-    images: &mut Peekable<vec::IntoIter<PageImage>>,
-    glyphs: usize,
-) -> impl Iterator<Item = Part> + '_ {
-    iter::from_fn(move || images.next_if(|image| image.after <= glyphs))
-        .map(|image| Part::Block(image_block(image)))
 }
 
 /// `lines` split where a block ends; a marker always starts a new one.

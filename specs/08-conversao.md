@@ -307,7 +307,8 @@ Para ler um livro técnico como livro: o texto se ajusta à tela, o sumário nav
 | Hífen de fim de linha | Resolvido pelo vocabulário do livro (ver "Texto corrido") |
 | Nota de rodapé | Nota ligada à chamada |
 | Link para um site ou para outro ponto do livro | Link para o mesmo endereço, ou para o mesmo ponto do EPUB |
-| Tabela, fórmula, desenho | Imagem da região, com o texto dela preservado |
+| Tabela desenhada com fios ou fundos | Tabela, com as mesmas linhas e colunas; na dúvida, imagem da região, com o texto dela preservado |
+| Fórmula, desenho | Imagem da região, com o texto dela preservado |
 | Imagem raster | A mesma imagem |
 | Caractere sem leitura confiável | `�`, e o aviso no fim diz quantos são e em que páginas |
 
@@ -352,6 +353,14 @@ Para ler um livro técnico como livro: o texto se ajusta à tela, o sumário nav
 - **Para dentro** (`/Dest` ou `/GoTo`): o título que está no destino, se houver um até uma linha abaixo dele; senão, a marca da página de destino. Destino que não existe fica só o texto.
 - Um link partido em duas linhas é um link só. A chamada de uma nota que formou par usa o link da nota.
 
+**Tabelas.** Três ou mais fios ou bordas de caixa na horizontal, com as mesmas duas pontas, e colunas de texto entre eles: divisas desenhadas de cima a baixo, ou faixas verticais que nenhuma letra toca. Dois fios bastam quando há divisa desenhada e uma legenda "Tabela N" ao lado.
+
+- **Linhas:** uma por faixa entre dois fios. Quando só o cabeçalho é separado por fio, cada linha de texto com a primeira célula preenchida abre uma linha da tabela, e as outras continuam a de cima.
+- **Células:** o texto de cada uma é lido como um parágrafo, com a ênfase, o código e as palavras partidas resolvidas. Linha de código e item com marcador começam em linha nova dentro da célula.
+- **Vira imagem, com o texto junto,** a tabela que o leitor não monta com segurança: célula mesclada, letra em cima de uma divisa, linhas que não dá para separar, código com recuo ou figura dentro de uma célula, letra que o PDF não diz qual é (como os símbolos do Wingdings). A imagem leva também o cabeçalho e as linhas mescladas de cima e de baixo.
+- **Não é tabela:** quadro de uma coluna só, listagem de código com fundo ou moldura, sumário e índice, também em caixas, e texto em caixas sobre uma foto. Continuam como texto.
+- **Tabela que passa de uma página para outra** fica como duas, uma em cada página.
+
 **Regiões como imagem.** O que o leitor não reconstrói com segurança entra como imagem do trecho da página, a 200 dpi, com o texto junto:
 
 - **Desenho vetorial** de figura (diagrama, gráfico), com os rótulos que estão dentro dele. Moldura, fundo e fio de código, nota ou tabela não são desenho.
@@ -361,7 +370,7 @@ Para ler um livro técnico como livro: o texto se ajusta à tela, o sumário nav
   - **Enfeite não entra:** faixas sem texto e o desenho pequeno (até 5 corpos), sem legenda, do mesmo tamanho em três páginas ou mais.
   - **Uma imagem raster sozinha** fica com os bytes dela, sem redesenhar.
   - **Lugar:** junto da legenda, do lado em que a página a desenha. Figuras que se encostam, como as de legendas lado a lado, viram uma imagem só.
-- **Tabela:** linhas seguidas com três ou mais trechos alinhados nas mesmas colunas, ou uma grade desenhada.
+- **Tabela** que não dá para montar com segurança (ver "Tabelas").
 - **Fórmula** em linha própria, com sobrescrito, fração ou símbolo empilhado. Fórmula no meio da frase continua como texto.
 - **O texto da região** fica no texto alternativo da imagem e, quando tem mais de uma linha, também num trecho recolhido abaixo dela (`<details>`), onde dá para ler, copiar e buscar. O trecho fica fora da figura, para abrir sem mudar a imagem de página, e se chama "Texto da imagem" no idioma do livro (português, inglês, espanhol, francês, alemão ou italiano; nos outros, em inglês).
 - **Legenda** ("Figure 5.1", "Tabela 2") em linha própria junto da região ou da imagem vira a legenda dela (`<figcaption>`), acima ou abaixo como na página. Cada imagem tem no máximo uma, e a escolha é de cima para baixo. Com um começo de página ou um destino do sumário entre as duas, a legenda fica como parágrafo.
@@ -524,7 +533,7 @@ Erros de disco (cheio, sem permissão) seguem a spec 01.
 - [ ] Uma palavra hifenizada no fim da linha volta inteira, e uma palavra que tem hífen o mantém.
 - [ ] Um parágrafo e um bloco de código que atravessam a virada de página saem inteiros, com o recuo do código.
 - [ ] A chamada de uma nota de rodapé leva à nota, e a nota volta à chamada; sem par, o texto fica onde está.
-- [ ] Tabela, fórmula em linha própria e desenho viram imagem, com o texto deles no EPUB.
+- [ ] Tabela desenhada sai como tabela, com as mesmas linhas e colunas; a que não dá para montar com segurança, a fórmula em linha própria e o desenho viram imagem, com o texto deles no EPUB.
 - [ ] Um caractere sem leitura confiável vira `�`, e o fim da conversão diz quantos são e em que páginas.
 - [ ] Todo o texto do PDF chega ao EPUB, na mesma ordem, a não ser cabeçalho e rodapé repetidos.
 - [ ] O EPUB gerado respeita os limites que o Folio abre (128 MiB descompactado, 10 MB por imagem), também com um PDF cheio de imagens.
