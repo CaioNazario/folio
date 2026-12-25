@@ -177,7 +177,10 @@ impl Body {
         };
         let number = self.images_before + self.images.len() + 1;
         let href = format!("images/image-{number:03}.{}", image_extension(media_type));
-        let img = format!(r#"<img src="{href}" alt="{}"/>"#, xml(alt));
+        let width = figures::width_em(&bytes);
+        let style = width.map(|em| format!(r#" style="width: {em:.1}em""#));
+        let style = style.unwrap_or_default();
+        let img = format!(r#"<img src="{href}" alt="{}"{style}/>"#, xml(alt));
         self.out.push_str(&img);
         self.images.push(Image {
             href,

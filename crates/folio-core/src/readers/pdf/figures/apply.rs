@@ -4,7 +4,7 @@ use std::cmp::Ordering;
 
 use hayro_interpret::kurbo::{Point, Rect};
 
-use super::draw::Drawer;
+use super::draw::{Cut, Drawer};
 use super::region::{Figure, Place};
 use super::runs::{Run, SAME_ROW, is_shown, runs_of};
 use crate::readers::pdf::glyphs::{Glyph, PageContent};
@@ -25,7 +25,7 @@ pub fn place(
     index: usize,
 ) {
     let drawn = draw_each(figures, drawer, index);
-    let alts: Vec<String> = drawn.iter().map(|d| alt_of(page, d.0.region)).collect();
+    let alts: Vec<String> = drawn.iter().map(|d| told(page, &d.0)).collect();
     let regions: Vec<Rect> = drawn.iter().map(|d| d.0.region).collect();
     let mut tables = take_out(page, tables, &regions);
     for table in &mut tables {
@@ -48,17 +48,35 @@ fn draw_each(figures: Vec<Figure>, drawer: &Drawer<'_>, index: usize) -> Vec<(Fi
     if figures.is_empty() {
         return Vec::new();
     }
-    let regions: Vec<Rect> = figures.iter().map(|figure| figure.region).collect();
-    let both = figures.into_iter().zip(drawer.draw(index, &regions));
+    let cuts: Vec<Cut> = figures.iter().map(cut_of).collect();
+    let both = figures.into_iter().zip(drawer.draw(index, &cuts));
     both.filter_map(|(figure, image)| Some((figure, image?)))
         .collect()
 }
 
+/// What of the page is drawn for `figure`: a formula also says the text
+/// size it is shown at.
+fn cut_of(figure: &Figure) -> Cut {
+    let size = match &figure.place {
+        Place::Formula(formula) => Some(formula.body),
+        _ => None,
+    };
+    (figure.region, size)
+}
+
+/// What the image of `figure` says when it cannot be shown.
+fn told(page: &PageContent, figure: &Figure) -> String {
+    match &figure.place {
+        Place::Formula(formula) => formula.alt.clone(),
+        _ => alt_of(page, figure.region),
+    }
+}
+
 /// Adds `image` to the page where `figure` goes.
 fn put(page: &mut PageContent, figure: &Figure, mut image: PageImage) {
-    image.after = match figure.place {
-        Place::Caption { start, below } => by_caption(page, start, below),
-        Place::Height => below_of(page, figure.region),
+    image.after = match &figure.place {
+        &Place::Caption { start, below } => by_caption(page, start, below),
+        Place::Height | Place::Formula(_) => below_of(page, figure.region),
     };
     page.images.push(image);
 }
@@ -84,7 +102,7 @@ fn by_caption(page: &PageContent, start: (f64, f64), below: bool) -> usize {
 }
 
 /// Whether `glyph` is in `region`, told by the middle of its letter.
-fn holds(region: Rect, glyph: &Glyph) -> bool {
+pub(super) fn holds(region: Rect, glyph: &Glyph) -> bool {
     let middle = Point::new((glyph.x + glyph.end) / 2.0, glyph.y - glyph.size * 0.3);
     region.contains(middle)
 }

@@ -3,6 +3,7 @@
 use hayro_interpret::kurbo::Rect;
 
 use super::caption::{PROSE_SHARE, goes_on, is_prose, lines_of_caption, page_margin};
+use super::formulas::Formula;
 use super::marks::{Mark, marks_of};
 use super::measures::Measures;
 use super::ornaments::counted;
@@ -20,12 +21,13 @@ pub struct Figure {
 }
 
 /// Where the image of a figure goes in the text.
-#[derive(Clone, Copy)]
 pub enum Place {
     /// By its caption, whose first glyph starts at `start`.
     Caption { start: (f64, f64), below: bool },
     /// Where the page has it, for a drawing no caption names.
     Height,
+    /// Where the page has it: a displayed formula.
+    Formula(Formula),
 }
 
 /// A page as the rule of the figures reads it.

@@ -12,6 +12,8 @@ mod cover_tests;
 mod figures;
 #[cfg(test)]
 mod figures_tests;
+#[cfg(test)]
+mod formulas_tests;
 mod marks;
 mod nav;
 mod opf;

@@ -4,6 +4,11 @@
 use super::xhtml::media_type;
 use crate::captions::is_caption;
 use crate::model::{Block, Inline};
+use crate::writers::image_size::image_size;
+
+const METERS_PER_INCH: f64 = 0.0254;
+/// An em is a text of 12 points, a sixth of an inch.
+const EM_PER_INCH: f64 = 6.0;
 
 /// The blocks of a chapter, numbered, an image and its caption together,
 /// unless `apart` says something goes before the second of the two.
@@ -49,9 +54,42 @@ fn is_pair(first: &Block, second: &Block) -> bool {
     is_shown(first) && is_caption_block(second) || is_caption_block(first) && is_shown(second)
 }
 
-/// Whether `block` is an image the book can hold.
+/// Whether `block` is an image the book can hold and a caption may name: a
+/// formula, which declares its size, is none.
 fn is_shown(block: &Block) -> bool {
-    matches!(block, Block::Image { mime, .. } if media_type(mime).is_some())
+    matches!(block, Block::Image { mime, bytes, .. }
+        if media_type(mime).is_some() && width_em(bytes).is_none())
+}
+
+/// The width the image in `bytes` is shown at, in em, when it declares its
+/// resolution, as a formula does to be in the size of the text.
+pub fn width_em(bytes: &[u8]) -> Option<f64> {
+    let (width, _) = image_size(bytes)?;
+    let inches = f64::from(width) / (f64::from(per_meter(bytes)?) * METERS_PER_INCH);
+    Some(inches * EM_PER_INCH)
+}
+
+/// The horizontal pixels per meter of the `pHYs` of a PNG, which comes
+/// before the pixels.
+fn per_meter(png: &[u8]) -> Option<u32> {
+    let mut chunks = png.strip_prefix(b"\x89PNG\r\n\x1a\n")?;
+    loop {
+        let length = u32::from_be_bytes(chunks.get(..4)?.try_into().ok()?);
+        let kind = chunks.get(4..8)?;
+        if kind == b"IDAT" {
+            return None;
+        }
+        if kind == b"pHYs" {
+            return per_meter_of(chunks.get(8..17)?);
+        }
+        chunks = chunks.get(12 + usize::try_from(length).ok()?..)?;
+    }
+}
+
+/// The `pHYs` data: x, y and the unit, which is 1 for meters.
+fn per_meter_of(data: &[u8]) -> Option<u32> {
+    let x = u32::from_be_bytes(data.get(..4)?.try_into().ok()?);
+    (data.get(8) == Some(&1) && x > 0).then_some(x)
 }
 
 fn is_caption_block(block: &Block) -> bool {

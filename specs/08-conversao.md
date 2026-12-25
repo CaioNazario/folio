@@ -371,7 +371,9 @@ Para ler um livro técnico como livro: o texto se ajusta à tela, o sumário nav
   - **Uma imagem raster sozinha** fica com os bytes dela, sem redesenhar.
   - **Lugar:** junto da legenda, do lado em que a página a desenha. Figuras que se encostam, como as de legendas lado a lado, viram uma imagem só.
 - **Tabela** que não dá para montar com segurança (ver "Tabelas").
-- **Fórmula** em linha própria, com sobrescrito, fração ou símbolo empilhado. Fórmula no meio da frase continua como texto.
+- **Fórmula** em linha própria, com um sinal matemático e algo empilhado (sobrescrito, fração, somatório, matriz). As linhas de uma fórmula alinhada formam uma imagem só, com o número dela ("(2.45)") dentro.
+  - Aparece no tamanho do texto em volta, e não no da página. O texto dela fica só no texto alternativo, numa linha.
+  - **Continua como texto** a fórmula no meio da frase, a que não tem nada empilhado, o código com operadores, o item de lista e o fim de parágrafo que tem um expoente.
 - **O texto da região** fica no texto alternativo da imagem e, quando tem mais de uma linha, também num trecho recolhido abaixo dela (`<details>`), onde dá para ler, copiar e buscar. O trecho fica fora da figura, para abrir sem mudar a imagem de página, e se chama "Texto da imagem" no idioma do livro (português, inglês, espanhol, francês, alemão ou italiano; nos outros, em inglês).
 - **Legenda** ("Figure 5.1", "Tabela 2") em linha própria junto da região ou da imagem vira a legenda dela (`<figcaption>`), acima ou abaixo como na página. Cada imagem tem no máximo uma, e a escolha é de cima para baixo. Com um começo de página ou um destino do sumário entre as duas, a legenda fica como parágrafo.
 

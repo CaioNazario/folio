@@ -7,6 +7,7 @@ mod caption;
 mod draw;
 mod drawing;
 mod extent;
+mod formulas;
 mod frames;
 mod groups;
 pub(super) mod marks;
@@ -34,6 +35,7 @@ use super::ReadError;
 use super::glyphs::PageContent;
 use super::outline::OutlineEntry;
 use super::tables::{self, Found};
+use formulas::Layout;
 use measures::Measures;
 use region::Figure;
 pub use strokes::{Stroke, Strokes};
@@ -71,13 +73,32 @@ fn found_on(pages: &mut [PageContent], outline: &[OutlineEntry]) -> Vec<(Vec<Fig
     let found = both.map(|(page, tables)| figures_of(page, &measures, tables));
     let mut found: Vec<Vec<Figure>> = found.collect();
     drawing::leave_out_ornaments(&mut found, &measures);
-    let found = found.into_iter().zip(tables);
+    let lead = formulas::lead_of(pages, &measures);
+    let found = pages.iter_mut().zip(found).zip(tables);
     found
-        .map(|(figures, mut tables)| (with_drawn(figures, &mut tables), tables))
+        .map(|((page, figures), tables)| {
+            let layout = Layout::of(page, &measures, lead);
+            completed(page, figures, tables, &layout)
+        })
         .collect()
 }
 
-/// The figures of `page`, whose strokes are dropped: the captioned ones,
+/// `figures` with an image of each table that cannot be rebuilt and of each
+/// formula in what they leave of `page`, whose strokes are dropped.
+fn completed(
+    page: &mut PageContent,
+    figures: Vec<Figure>,
+    mut tables: Vec<Found>,
+    layout: &Layout,
+) -> (Vec<Figure>, Vec<Found>) {
+    let mut figures = with_drawn(figures, &mut tables);
+    let formulas = formulas::formulas_of(page, &figures, &tables, layout);
+    figures.extend(formulas);
+    page.strokes = Vec::new();
+    (figures, tables)
+}
+
+/// The figures of `page`: the captioned ones,
 /// then the drawings apart from them. A table that a captioned figure covers
 /// leaves `tables`.
 fn figures_of(page: &mut PageContent, measures: &Measures, tables: &mut Vec<Found>) -> Vec<Figure> {
@@ -85,6 +106,5 @@ fn figures_of(page: &mut PageContent, measures: &Measures, tables: &mut Vec<Foun
     tabled::settle(tables, &figures);
     let regions: Vec<Rect> = tables.iter().map(|table| table.region).collect();
     figures.extend(drawing::drawings_of(page, measures, &figures, &regions));
-    page.strokes = Vec::new();
     figures
 }
