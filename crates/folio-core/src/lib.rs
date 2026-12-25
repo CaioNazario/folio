@@ -21,6 +21,7 @@ pub mod indexing;
 pub mod integrity;
 pub mod metadata;
 pub mod model;
+mod page_raster;
 pub mod paths;
 pub mod preferences;
 pub mod privileges;
