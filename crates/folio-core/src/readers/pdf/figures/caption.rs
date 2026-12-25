@@ -52,7 +52,7 @@ fn ends_a_number(rest: &str) -> bool {
 }
 
 /// Whether `run` has words, not the numbers of an axis or a row of symbols.
-fn is_worded(run: &Run) -> bool {
+pub(super) fn is_worded(run: &Run) -> bool {
     let breaks = |c: char| c.is_whitespace() || ".,;:()“”\"'’".contains(c);
     let words = run.text.split(breaks);
     let is_word = |word: &&str| word.chars().count() >= 2 && word.chars().all(char::is_alphabetic);

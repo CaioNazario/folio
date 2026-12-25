@@ -12,13 +12,19 @@ use crate::readers::pdf::glyphs::PageContent;
 /// A short run this close to the drawing is a label of it, in body sizes.
 const LABEL_GAP: f64 = 0.9;
 
-/// The drawing a caption names.
+/// A drawing kept as an image.
 pub struct Figure {
     pub region: Rect,
-    /// Where the first glyph of the caption starts.
-    pub caption: (f64, f64),
-    /// Whether it is below the caption.
-    pub below: bool,
+    pub place: Place,
+}
+
+/// Where the image of a figure goes in the text.
+#[derive(Clone, Copy)]
+pub enum Place {
+    /// By its caption, whose first glyph starts at `start`.
+    Caption { start: (f64, f64), below: bool },
+    /// Where the page has it, for a drawing no caption names.
+    Height,
 }
 
 /// A page as the rule of the figures reads it.
@@ -37,19 +43,14 @@ pub fn figures_of(page: &PageContent, measures: &Measures) -> Vec<Figure> {
     if !runs.iter().any(|run| is_caption(&run.text)) {
         return Vec::new();
     }
-    let sheet = Sheet {
-        margin: page_margin(&runs, measures),
-        marks: counted(marks_of(page), &runs, measures),
-        runs,
-        measures,
-    };
+    let sheet = Sheet::of(page, runs, measures);
     let figures = sheet.captions().filter_map(|caption| sheet.figure(caption));
     figures.fold(Vec::new(), joined)
 }
 
 /// `figures` with `new`, which takes in those it meets and stays by its own
 /// caption.
-fn joined(figures: Vec<Figure>, mut new: Figure) -> Vec<Figure> {
+pub(super) fn joined(figures: Vec<Figure>, mut new: Figure) -> Vec<Figure> {
     let meets = |old: &Figure| gap(old.region, new.region) <= 0.0;
     let (met, mut apart): (Vec<Figure>, Vec<Figure>) = figures.into_iter().partition(meets);
     for old in met {
@@ -59,7 +60,16 @@ fn joined(figures: Vec<Figure>, mut new: Figure) -> Vec<Figure> {
     apart
 }
 
-impl Sheet<'_> {
+impl<'a> Sheet<'a> {
+    pub fn of(page: &PageContent, runs: Vec<Run>, measures: &'a Measures) -> Self {
+        Self {
+            margin: page_margin(&runs, measures),
+            marks: counted(marks_of(page), &runs, measures),
+            runs,
+            measures,
+        }
+    }
+
     /// The runs that name a figure.
     pub fn captions(&self) -> impl Iterator<Item = &Run> {
         let names = |run: &&Run| {
@@ -80,8 +90,10 @@ impl Sheet<'_> {
         }
         Some(Figure {
             region,
-            caption: caption.start,
-            below: drawn.y0 >= caption.y,
+            place: Place::Caption {
+                start: caption.start,
+                below: drawn.y0 >= caption.y,
+            },
         })
     }
 
@@ -131,7 +143,7 @@ impl Sheet<'_> {
 }
 
 /// Where the letters of `run` are.
-fn box_of(run: &Run) -> Rect {
+pub(super) fn box_of(run: &Run) -> Rect {
     Rect::new(
         run.x0,
         run.y - run.size * 0.8,
@@ -141,14 +153,14 @@ fn box_of(run: &Run) -> Rect {
 }
 
 /// The blank between two boxes, the larger of the two directions.
-fn gap(a: Rect, b: Rect) -> f64 {
+pub(super) fn gap(a: Rect, b: Rect) -> f64 {
     let across = (a.x0 - b.x1).max(b.x0 - a.x1);
     let down = (a.y0 - b.y1).max(b.y0 - a.y1);
     across.max(down).max(0.0)
 }
 
 /// Whether the left or right edge of `region` runs through `run`.
-fn cuts(region: Rect, run: &Run) -> bool {
+pub(super) fn cuts(region: Rect, run: &Run) -> bool {
     let middle = run.y - run.size * 0.3;
     let level = region.y0 <= middle && middle <= region.y1;
     let over = run.x0 < region.x1 - 1.0 && run.x1 > region.x0 + 1.0;

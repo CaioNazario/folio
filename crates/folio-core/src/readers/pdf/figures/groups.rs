@@ -6,6 +6,22 @@ use hayro_interpret::kurbo::Rect;
 /// The box around each group of `boxes` no more than `gap` apart, across
 /// and down.
 pub fn groups(boxes: &[Rect], gap: f64) -> Vec<Rect> {
+    united(&mut linked(boxes, gap), boxes)
+}
+
+/// The boxes of each group of [`groups`], by their index.
+pub fn members(boxes: &[Rect], gap: f64) -> Vec<Vec<usize>> {
+    let mut parents = linked(boxes, gap);
+    let mut found = vec![Vec::new(); boxes.len()];
+    for i in 0..boxes.len() {
+        found[root(&mut parents, i)].push(i);
+    }
+    found.retain(|group| !group.is_empty());
+    found
+}
+
+/// For each box, another of its group, up to the one that stands for it.
+fn linked(boxes: &[Rect], gap: f64) -> Vec<usize> {
     let mut order: Vec<usize> = (0..boxes.len()).collect();
     order.sort_by(|&a, &b| boxes[a].y0.total_cmp(&boxes[b].y0));
     let mut parents: Vec<usize> = (0..boxes.len()).collect();
@@ -18,7 +34,7 @@ pub fn groups(boxes: &[Rect], gap: f64) -> Vec<Rect> {
             live.push(i);
         }
     }
-    united(&mut parents, boxes)
+    parents
 }
 
 /// Puts `i` in the group of each of the `live` boxes it is near to.

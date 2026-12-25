@@ -6,7 +6,7 @@ use super::measures::Measures;
 use super::runs::Run;
 
 /// A path thinner than this is a rule, in points.
-const THIN: f64 = 1.5;
+pub(super) const THIN: f64 = 1.5;
 /// A rule this share of the width of the prose divides the page.
 const LONG: f64 = 0.9;
 /// An underline starts this many sizes below the baseline, at most.

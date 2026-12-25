@@ -356,7 +356,9 @@ Para ler um livro técnico como livro: o texto se ajusta à tela, o sumário nav
 
 - **Desenho vetorial** de figura (diagrama, gráfico), com os rótulos que estão dentro dele. Moldura, fundo e fio de código, nota ou tabela não são desenho.
   - **Com legenda** ("Figure 1.2", "Fig. 3", "Figura 4", também em maiúsculas; não é legenda uma frase como "Figure 1.2 shows", nem a linha que continua o parágrafo de cima): a figura é o que está desenhado entre a legenda e o parágrafo de cima, ou o de baixo quando não há nada acima, com os rótulos encostados.
-  - **Continua como texto** o que a região cortaria no meio de um parágrafo, a listagem de código com moldura, e o texto que só tem fios em volta ou sublinhado.
+  - **Sem legenda:** o que está desenhado junto (até 0,9 corpo) com traços inclinados ou curvos, ou com três caixas ou mais, e os rótulos encostados. Fica na altura em que a página o desenha. Uma seta sobre uma listagem leva a listagem inteira.
+  - **Continua como texto** o que a região cortaria no meio de um parágrafo, a listagem de código com moldura, e o texto que só tem fios em volta ou sublinhado. Sem legenda, também: o título de capítulo ou seção (letra maior que a do corpo e no sumário do PDF; sem sumário, basta a letra), a linha de prosa com algo desenhado no meio, a grade e o cabeçalho de tabela.
+  - **Enfeite não entra:** faixas sem texto e o desenho pequeno (até 5 corpos), sem legenda, do mesmo tamanho em três páginas ou mais.
   - **Uma imagem raster sozinha** fica com os bytes dela, sem redesenhar.
   - **Lugar:** junto da legenda, do lado em que a página a desenha. Figuras que se encostam, como as de legendas lado a lado, viram uma imagem só.
 - **Tabela:** linhas seguidas com três ou mais trechos alinhados nas mesmas colunas, ou uma grade desenhada.

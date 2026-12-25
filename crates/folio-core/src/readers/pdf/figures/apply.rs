@@ -3,13 +3,16 @@
 use hayro_interpret::kurbo::{Point, Rect};
 
 use super::draw::Drawer;
-use super::region::Figure;
+use super::region::{Figure, Place};
 use super::runs::{Run, SAME_ROW, is_shown, runs_of};
 use crate::readers::pdf::glyphs::{Glyph, PageContent};
 use crate::readers::pdf::images::PageImage;
 
+/// Baselines this many sizes apart are one row, with its superscripts.
+const ROW: f64 = 0.6;
+
 /// Draws the `figures` of the page at `index`, takes out of the text what
-/// they hold and puts each by its caption. A figure that could not be drawn
+/// they hold and puts each in its place. A figure that could not be drawn
 /// stays as text.
 pub fn place(page: &mut PageContent, figures: Vec<Figure>, drawer: &Drawer<'_>, index: usize) {
     let regions: Vec<Rect> = figures.iter().map(|figure| figure.region).collect();
@@ -26,16 +29,33 @@ pub fn place(page: &mut PageContent, figures: Vec<Figure>, drawer: &Drawer<'_>, 
     page.images.sort_by_key(|image| image.after);
 }
 
-/// Adds `image` before the caption of `figure`, or after it when the figure
-/// is below.
+/// Adds `image` to the page where `figure` goes.
 fn put(page: &mut PageContent, figure: &Figure, mut image: PageImage) {
-    let caption = page
-        .glyphs
-        .iter()
-        .position(|g| (g.x, g.y) == figure.caption);
-    let after_it = usize::from(figure.below);
-    image.after = caption.map_or(page.glyphs.len(), |at| at + after_it);
+    image.after = match figure.place {
+        Place::Caption { start, below } => by_caption(page, start, below),
+        Place::Height => below_of(page, figure.region),
+    };
     page.images.push(image);
+}
+
+/// Before the text of the highest row under `region`, wherever the page
+/// draws it.
+fn below_of(page: &PageContent, region: Rect) -> usize {
+    let under = |g: &&Glyph| is_shown(g) && g.y > region.y1;
+    let rows = page.glyphs.iter().filter(under).map(|g| g.y);
+    let Some(top) = rows.min_by(f64::total_cmp) else {
+        return page.glyphs.len();
+    };
+    let in_row = |g: &Glyph| under(&g) && g.y - top <= g.size * ROW;
+    let first = page.glyphs.iter().position(in_row);
+    first.unwrap_or(page.glyphs.len())
+}
+
+/// Before the caption that starts at `start`, or after it when the figure is
+/// below.
+fn by_caption(page: &PageContent, start: (f64, f64), below: bool) -> usize {
+    let caption = page.glyphs.iter().position(|g| (g.x, g.y) == start);
+    caption.map_or(page.glyphs.len(), |at| at + usize::from(below))
 }
 
 /// Whether `glyph` is in `region`, told by the middle of its letter.

@@ -18,6 +18,9 @@ pub struct Measures {
     pub prose_width: f64,
     /// Where most lines of prose start.
     pub margin: f64,
+    /// What a title may end with, from the outline; `None` when the PDF has
+    /// none.
+    pub titles: Option<Vec<String>>,
 }
 
 impl Measures {
@@ -36,6 +39,7 @@ impl Measures {
             body,
             prose_width: prose_width(&wide, runs.len()),
             margin: most_common(starts).unwrap_or(MARGIN),
+            titles: None,
         }
     }
 }

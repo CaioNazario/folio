@@ -6,7 +6,7 @@ use std::collections::BTreeMap;
 use super::lines::Line;
 
 /// A size at least this many times the body size is a heading.
-const HEADING_SCALE: f64 = 1.15;
+pub(super) const HEADING_SCALE: f64 = 1.15;
 /// The deepest heading level of the model.
 const MAX_LEVEL: usize = 6;
 

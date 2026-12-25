@@ -11,7 +11,7 @@ use super::region::Sheet;
 use super::runs::Run;
 
 /// A region smaller than this on its longer side is an icon.
-const MIN_SIDE: f64 = 24.0;
+pub(super) const MIN_SIDE: f64 = 24.0;
 /// A straight path this share of the region goes from side to side of it.
 const SPANS: f64 = 0.8;
 /// A run with this many monospaced letters is a line of code.
@@ -31,7 +31,7 @@ impl Sheet<'_> {
         let small = region.width().max(region.height()) < MIN_SIDE;
         small
             || self.only_rules(band)
-            || self.is_listing(region, band, caption, 2)
+            || self.is_listing(region, band, &self.inside(region, caption), 2)
             || self.is_picture(region, band, caption)
     }
 
@@ -73,16 +73,21 @@ impl Sheet<'_> {
 
     /// A framed or ruled listing: straight paths from side to side, and at
     /// least `lines` of code that make no columns.
-    fn is_listing(&self, region: Rect, band: &[&Mark], caption: &Run, lines: usize) -> bool {
+    pub(super) fn is_listing(
+        &self,
+        region: Rect,
+        band: &[&Mark],
+        inside: &[&Run],
+        lines: usize,
+    ) -> bool {
         let frames = |mark: &&Mark| {
             let straight = mark.kind == Kind::Stroke { straight: true };
             let spans = mark.area.width() >= SPANS * region.width()
                 || mark.area.height() >= SPANS * region.height();
             straight && spans
         };
-        let inside = self.inside(region, caption);
         let code = inside.iter().filter(|run| run.mono >= CODE_LETTERS);
-        band.iter().all(frames) && code.count() >= lines && !has_columns(&inside)
+        band.iter().all(frames) && code.count() >= lines && !has_columns(inside)
     }
 
     /// `band` without the framed listings apart from the rest of it, unless
@@ -104,7 +109,7 @@ impl Sheet<'_> {
             .filter(|mark| within(group, mark.area))
             .collect();
         let drawn = own.iter().all(|mark| mark.kind != Kind::Image);
-        drawn && self.is_listing(group, &own, caption, 1)
+        drawn && self.is_listing(group, &own, &self.inside(group, caption), 1)
     }
 
     /// The runs wholly in `region`, but the caption.

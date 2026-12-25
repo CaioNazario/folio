@@ -34,7 +34,7 @@ pub fn read_pdf_book(
     let outline = outline::outline_of(&pdf);
     let mut labels = labels::labels_of(&pdf);
     leave_out_running(&pdf, &mut pages, &mut labels, &outline);
-    figures::keep_figures(&pdf, &mut pages, on_page)?;
+    figures::keep_figures(&pdf, &mut pages, &outline, on_page)?;
     hyphens::show_soft_hyphens(&mut pages);
     let vocabulary = Vocabulary::of(&pages);
     Ok(PdfBook {
