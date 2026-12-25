@@ -355,6 +355,10 @@ Para ler um livro técnico como livro: o texto se ajusta à tela, o sumário nav
 **Regiões como imagem.** O que o leitor não reconstrói com segurança entra como imagem do trecho da página, a 200 dpi, com o texto junto:
 
 - **Desenho vetorial** de figura (diagrama, gráfico), com os rótulos que estão dentro dele. Moldura, fundo e fio de código, nota ou tabela não são desenho.
+  - **Com legenda** ("Figure 1.2", "Fig. 3", "Figura 4", também em maiúsculas; não é legenda uma frase como "Figure 1.2 shows", nem a linha que continua o parágrafo de cima): a figura é o que está desenhado entre a legenda e o parágrafo de cima, ou o de baixo quando não há nada acima, com os rótulos encostados.
+  - **Continua como texto** o que a região cortaria no meio de um parágrafo, a listagem de código com moldura, e o texto que só tem fios em volta ou sublinhado.
+  - **Uma imagem raster sozinha** fica com os bytes dela, sem redesenhar.
+  - **Lugar:** junto da legenda, do lado em que a página a desenha. Figuras que se encostam, como as de legendas lado a lado, viram uma imagem só.
 - **Tabela:** linhas seguidas com três ou mais trechos alinhados nas mesmas colunas, ou uma grade desenhada.
 - **Fórmula** em linha própria, com sobrescrito, fração ou símbolo empilhado. Fórmula no meio da frase continua como texto.
 - **O texto da região** fica no texto alternativo da imagem e num trecho recolhido abaixo dela (`<details>`), onde dá para ler, copiar e buscar.

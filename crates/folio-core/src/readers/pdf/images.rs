@@ -4,6 +4,7 @@
 use hayro_interpret::hayro_syntax::Filter;
 use hayro_interpret::hayro_syntax::object::dict::keys;
 use hayro_interpret::hayro_syntax::object::{Array, Dict, Name, Stream};
+use hayro_interpret::kurbo::Rect;
 use hayro_interpret::{ImageData, LumaData, RasterImage};
 use png::{BitDepth, ColorType, Encoder};
 
@@ -16,6 +17,10 @@ pub struct PageImage {
     pub height: f64,
     pub bytes: Vec<u8>,
     pub mime: &'static str,
+    /// Where it lands on the page.
+    pub area: Rect,
+    /// What a reader that cannot show it says instead.
+    pub alt: String,
 }
 
 /// An image drawn smaller than this, in points on both sides, is a

@@ -9,7 +9,7 @@ use super::glyphs::PageContent;
 use super::hyphens::{self, Vocabulary};
 use super::mono::mark_mono;
 use super::outline::{self, OutlineEntry};
-use super::{blocks, glyphs, labels, metadata, open, running, text_string};
+use super::{blocks, figures, glyphs, labels, metadata, open, running, text_string};
 use crate::model::DocumentModel;
 
 /// A PDF read to be turned into a book.
@@ -30,10 +30,11 @@ pub fn read_pdf_book(
     on_page: &mut dyn FnMut(usize, usize) -> bool,
 ) -> Result<PdfBook, ReadError> {
     let pdf = open::open(bytes, password)?;
-    let mut pages = pages_of(&pdf, on_page)?;
+    let mut pages = marked(glyphs::pages_with_strokes(&pdf, on_page))?;
     let outline = outline::outline_of(&pdf);
     let mut labels = labels::labels_of(&pdf);
     leave_out_running(&pdf, &mut pages, &mut labels, &outline);
+    figures::keep_figures(&pdf, &mut pages, on_page)?;
     hyphens::show_soft_hyphens(&mut pages);
     let vocabulary = Vocabulary::of(&pages);
     Ok(PdfBook {
@@ -86,15 +87,13 @@ pub fn model_of(
     pdf: &Pdf,
     on_page: &mut dyn FnMut(usize, usize) -> bool,
 ) -> Result<DocumentModel, ReadError> {
-    Ok(model_from(pdf, pages_of(pdf, on_page)?, None))
+    Ok(model_from(pdf, marked(glyphs::pages(pdf, on_page))?, None))
 }
 
-/// The pages of `pdf`, with their monospaced fonts marked.
-fn pages_of(
-    pdf: &Pdf,
-    on_page: &mut dyn FnMut(usize, usize) -> bool,
-) -> Result<Vec<PageContent>, ReadError> {
-    let mut pages = glyphs::pages(pdf, on_page).ok_or(ReadError::Cancelled)?;
+/// The `pages` read, with their monospaced fonts marked; `None` when the
+/// reading stopped.
+fn marked(pages: Option<Vec<PageContent>>) -> Result<Vec<PageContent>, ReadError> {
+    let mut pages = pages.ok_or(ReadError::Cancelled)?;
     mark_mono(&mut pages);
     Ok(pages)
 }

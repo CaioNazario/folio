@@ -7,6 +7,7 @@ mod book;
 mod code;
 mod continuation;
 mod family;
+mod figures;
 mod fonts;
 mod glyphs;
 mod headings;

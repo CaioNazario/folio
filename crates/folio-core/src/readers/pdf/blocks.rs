@@ -81,7 +81,7 @@ fn image_block(image: PageImage) -> Block {
     Block::Image {
         bytes: image.bytes,
         mime: image.mime.to_string(),
-        alt: String::new(),
+        alt: image.alt,
     }
 }
 

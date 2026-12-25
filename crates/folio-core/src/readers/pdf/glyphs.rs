@@ -10,11 +10,12 @@ use hayro_interpret::hayro_cmap::BfString;
 use hayro_interpret::hayro_syntax::Pdf;
 use hayro_interpret::hayro_syntax::page::Page;
 
+use super::figures::{Stroke, Strokes};
 use super::fonts::{FontFace, Fonts};
 use super::images::{self, PageImage};
 use super::lines::{Line, lines_of};
 use hayro_font::FontCache;
-use hayro_interpret::kurbo::{Affine, BezPath, Point, Rect};
+use hayro_interpret::kurbo::{Affine, BezPath, Point, Rect, Shape};
 use hayro_interpret::{
     BlendMode, ClipPath, Context, Device, DrawMode, DrawProps, Image, ImageDrawProps,
     InterpreterCache, InterpreterSettings, RasterImage, SoftMask, TransformExt, interpret_page,
@@ -53,6 +54,10 @@ pub struct Glyph {
 pub struct PageContent {
     pub glyphs: Vec<Glyph>,
     pub images: Vec<PageImage>,
+    /// What the page draws with paths, kept only for a book.
+    pub strokes: Vec<Stroke>,
+    /// The visible part of the page.
+    pub area: Rect,
 }
 
 impl PageContent {
@@ -105,13 +110,29 @@ fn without(glyphs: Vec<Glyph>, cuts: &[Range<usize>]) -> impl Iterator<Item = Gl
 /// The content of every page of `pdf`. After each page, `on_page(read,
 /// total)` says whether to go on; `None` when it stopped.
 pub fn pages(pdf: &Pdf, on_page: &mut dyn FnMut(usize, usize) -> bool) -> Option<Vec<PageContent>> {
+    every_page(pdf, false, on_page)
+}
+
+/// [`pages`], keeping also what each page draws with paths.
+pub fn pages_with_strokes(
+    pdf: &Pdf,
+    on_page: &mut dyn FnMut(usize, usize) -> bool,
+) -> Option<Vec<PageContent>> {
+    every_page(pdf, true, on_page)
+}
+
+fn every_page(
+    pdf: &Pdf,
+    strokes: bool,
+    on_page: &mut dyn FnMut(usize, usize) -> bool,
+) -> Option<Vec<PageContent>> {
     let cache = InterpreterCache::new();
     let fonts = FontCache::new();
     let settings = InterpreterSettings::default();
     let all = pdf.pages();
     let mut pages = Vec::new();
     for page in all.iter() {
-        pages.push(content_of(page, &cache, &fonts, &settings));
+        pages.push(content_of(page, &cache, &fonts, &settings, strokes));
         if !on_page(pages.len(), all.len()) {
             return None;
         }
@@ -125,6 +146,7 @@ fn content_of<'a>(
     cache: &InterpreterCache<'a>,
     fonts: &FontCache<'a>,
     settings: &InterpreterSettings,
+    strokes: bool,
 ) -> PageContent {
     let (width, height) = page.render_dimensions();
     let area = Rect::new(0.0, 0.0, f64::from(width), f64::from(height));
@@ -135,24 +157,29 @@ fn content_of<'a>(
         images: Vec::new(),
         fonts: Fonts::of(page.resources(), fonts, settings),
         area,
+        strokes: strokes.then(|| Strokes::new(area)),
     };
     interpret_page(page, &mut context, &mut collector);
     let mut content = PageContent {
         glyphs: collector.glyphs,
         images: collector.images,
+        strokes: collector.strokes.map(Strokes::found).unwrap_or_default(),
+        area,
     };
     content.remove_lines(|line| !visible::shows_line(area, line));
     content
 }
 
-/// A device that keeps the glyphs and the raster images, and ignores
-/// everything else.
+/// A device that keeps the glyphs, the raster images and, for a book, the
+/// paths.
 struct Collector<'a> {
     glyphs: Vec<Glyph>,
     images: Vec<PageImage>,
     fonts: Fonts<'a>,
     /// The visible part of the page.
     area: Rect,
+    /// `None` when the paths are not asked for.
+    strokes: Option<Strokes>,
 }
 
 impl<'a> Device<'a> for Collector<'a> {
@@ -173,8 +200,16 @@ impl<'a> Device<'a> for Collector<'a> {
         self.glyphs.extend(placed);
     }
 
-    fn draw_path(&mut self, _: &BezPath, _: DrawProps<'a>, _: &DrawMode) {}
-    fn push_clip_path(&mut self, _: &ClipPath) {}
+    fn draw_path(&mut self, path: &BezPath, props: DrawProps<'a>, _: &DrawMode) {
+        if let Some(strokes) = &mut self.strokes {
+            strokes.add(path, &props);
+        }
+    }
+    fn push_clip_path(&mut self, clip: &ClipPath) {
+        if let Some(strokes) = &mut self.strokes {
+            strokes.clip(clip.path.bounding_box());
+        }
+    }
     fn push_transparency_group(
         &mut self,
         _: f32,
@@ -197,11 +232,17 @@ impl<'a> Device<'a> for Collector<'a> {
             height: bounds.height(),
             bytes,
             mime,
+            area: bounds,
+            alt: String::new(),
         });
         self.images
             .extend(found.filter(|image| !image.is_ornament()));
     }
-    fn pop_clip(&mut self) {}
+    fn pop_clip(&mut self) {
+        if let Some(strokes) = &mut self.strokes {
+            strokes.unclip();
+        }
+    }
     fn pop_transparency_group(&mut self) {}
 }
 
