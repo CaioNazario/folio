@@ -22,7 +22,7 @@ export function formatCell(cell: TableCell, language: ActiveLanguage, booleans: 
 function formatNumberCell(text: string, language: ActiveLanguage): string {
   const value = Number(text)
   if (text.trim() === '' || !Number.isFinite(value)) return text
-  return new Intl.NumberFormat(language, { useGrouping: false, maximumFractionDigits: 10 }).format(value)
+  return numberFormat(language).format(value)
 }
 
 const ISO_DATETIME = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})$/
@@ -38,14 +38,48 @@ function formatDateCell(text: string, language: ActiveLanguage): string {
   const date = new Date(Date.UTC(year, month - 1, day, hour, minute, second))
   const onlyTime = DAY_ZERO.has(text.slice(0, 10))
   const midnight = hour === 0 && minute === 0 && second === 0
-  const options = onlyTime ? timeOptions(second) : dateOptions(midnight, second)
-  return new Intl.DateTimeFormat(language, { ...options, timeZone: 'UTC' }).format(date).replace(',', '')
+  const kind = onlyTime ? timeKind(second) : dateKind(midnight, second)
+  return dateFormat(language, kind).format(date).replace(',', '')
 }
 
 const DATE = { year: 'numeric', month: '2-digit', day: '2-digit' } as const
 
-const timeOptions = (second: number): Intl.DateTimeFormatOptions =>
-  second === 0 ? { hour: '2-digit', minute: '2-digit' } : { hour: '2-digit', minute: '2-digit', second: '2-digit' }
+const MINUTES = { hour: '2-digit', minute: '2-digit' } as const
+const SECONDS = { ...MINUTES, second: '2-digit' } as const
 
-const dateOptions = (midnight: boolean, second: number): Intl.DateTimeFormatOptions =>
-  midnight ? DATE : { ...DATE, ...timeOptions(second) }
+const DATE_OPTIONS = {
+  date: DATE,
+  dateMinutes: { ...DATE, ...MINUTES },
+  dateSeconds: { ...DATE, ...SECONDS },
+  minutes: MINUTES,
+  seconds: SECONDS,
+} as const
+
+type DateKind = keyof typeof DATE_OPTIONS
+
+const timeKind = (second: number): DateKind => (second === 0 ? 'minutes' : 'seconds')
+
+const dateKind = (midnight: boolean, second: number): DateKind => {
+  if (midnight) return 'date'
+  return second === 0 ? 'dateMinutes' : 'dateSeconds'
+}
+
+// Making a formatter costs far more than using one, and every cell of a sheet
+// goes through here: each one is made once.
+function once<T>(make: (key: string) => T): (key: string) => T {
+  const made = new Map<string, T>()
+  return (key) => {
+    const known = made.get(key) ?? make(key)
+    made.set(key, known)
+    return known
+  }
+}
+
+const numberFormat = once((language) => new Intl.NumberFormat(language, { useGrouping: false, maximumFractionDigits: 10 }))
+
+const dateFormatOf = once((key) => {
+  const [language, kind] = key.split(' ')
+  return new Intl.DateTimeFormat(language, { ...DATE_OPTIONS[kind as DateKind], timeZone: 'UTC' })
+})
+
+const dateFormat = (language: ActiveLanguage, kind: DateKind) => dateFormatOf(`${language} ${kind}`)

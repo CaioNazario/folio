@@ -26,7 +26,7 @@ export function ProjectCards({ projects, onToggleProject }: ProjectCardsProps) {
           <HomeCard key={project.key} onClick={() => onToggleProject(project)}>
             <ProjectIcon icon={project.icon} />
             <span className="mt-3 block truncate text-ui font-medium">{project.name}</span>
-            <span className="mt-0.5 block font-mono text-caption text-tx-10">
+            <span className="mt-0.5 block tabular-nums text-caption text-tx-10">
               {t('home.documents', { count: project.count })}
             </span>
           </HomeCard>

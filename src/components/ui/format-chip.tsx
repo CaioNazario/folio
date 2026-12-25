@@ -17,12 +17,12 @@ const COLORS: Record<Format, string> = {
   png: 'bg-fmt-png/15 text-fmt-png',
 }
 
-// Format chip (Design/specs/06-components.md): the extension in Mono, in
+// Format chip (Design/specs/06-components.md): the extension, in
 // the format's color over a 15% tint of it.
 export function FormatChip({ format }: { format: Format }) {
   return (
     <span
-      className={`w-[34px] shrink-0 rounded-7 px-1 py-0.5 text-center font-mono text-micro font-medium uppercase ${COLORS[format]}`}
+      className={`w-10 shrink-0 rounded-7 px-0.5 py-0.5 text-center text-micro font-medium uppercase ${COLORS[format]}`}
     >
       {format}
     </span>

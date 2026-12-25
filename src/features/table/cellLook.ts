@@ -13,6 +13,9 @@ export function resolveStyle(styles: CellStyle[] | undefined, index: number | un
   return styles[index]
 }
 
+/** A boolean with a check box shows its state instead of TRUE and FALSE. */
+export const showsCheckbox = (style: CellStyle | undefined, kind: CellKind) => !!style?.checkbox && kind === 'Boolean'
+
 // Where a typed cell sits (Design/specs/15-tabela.md, "Valores das células").
 const KIND_ALIGN: Record<CellKind, string> = {
   Text: 'text-left',

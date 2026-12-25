@@ -10,6 +10,11 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 - PDF conversions recognize code set in a monospaced font and keep it as a code block, with its indentation, alignment and blank lines, instead of joining its lines into a paragraph.
 - PDF conversions mark code in the middle of a sentence as inline code, with its bold and italic, also when it takes a whole line of the paragraph.
 
+### Changed
+
+- The interface is set in Cantarell and the reading in Literata, both shipped with the app, with a new type scale. The monospaced font is used only for code inside documents.
+- Table columns without a width in the file are sized by their widest text as it appears, measured in the font of the table.
+
 ### Fixed
 
 - Images of an EPUB book keep the size and the style the book gives them.

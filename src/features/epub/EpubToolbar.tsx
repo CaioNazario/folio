@@ -39,7 +39,7 @@ export function EpubToolbar({ reader, chapter, total, page, toc, allFixed, fixed
   ].filter(Boolean)
   return (
     <div className="flex items-center gap-[10px] border-b border-line-3 bg-surf-2 px-3 py-2">
-      <span className="font-mono text-micro text-tx-5">{where.join(' · ')}</span>
+      <span className="tabular-nums text-micro text-tx-5">{where.join(' · ')}</span>
       <ToolbarControls reader={reader}>
         <EpubReadingOptions reading={reading} onChange={onReading} fixed={fixed} />
         <EpubToc toc={toc} chapter={chapter} onGo={onGo}>

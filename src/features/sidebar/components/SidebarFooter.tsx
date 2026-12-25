@@ -21,7 +21,7 @@ export function SidebarFooter({ workspace }: { workspace: WorkspaceSummary | nul
           </span>
           <div className="min-w-0 leading-[1.25]">
             <div className="truncate text-meta text-tx-1">{workspace.path}</div>
-            <div className="truncate font-mono text-micro text-tx-1">
+            <div className="truncate tabular-nums text-micro text-tx-1">
               {t('sidebar.footer.summary', {
                 files: t('common.files', { count: workspace.fileCount }),
                 size: format.size(workspace.totalBytes),

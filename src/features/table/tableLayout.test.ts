@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest'
 import type { TableCell } from '@/lib/bindings/TableCell'
+import type { CellStyle } from '@/lib/bindings/CellStyle'
 import type { SheetLook } from '@/lib/bindings/SheetLook'
 import { columnGeometry, columnWidths, fileColumnWidths } from './tableLayout'
 
@@ -64,4 +65,49 @@ test('file_widths_invalid_values_fall_to_the_next_step', () => {
 test('file_widths_double_at_200_percent_in_the_shared_geometry', () => {
   const widths = fileColumnWidths(lookOf([10, 20]), [100, 100])
   expect(columnGeometry(widths, 2, 200).widths).toEqual([144, 288])
+})
+
+const textRow = (text: string): TableCell[] => [{ kind: 'Text', truncated: false, text }]
+// A fake font: capitals are twice as wide, and bold is wider still.
+const measure = (text: string, bold: boolean) => [...text].reduce((sum, char) => sum + (char === char.toUpperCase() ? 20 : 10), 0) * (bold ? 1.5 : 1)
+
+test('the column fits its widest text, not the one with more characters', () => {
+  const rows = [textRow('abcdefgh'), textRow('ABCDEF')]
+
+  expect(columnWidths(['n'], rows, measure)).toEqual([140])
+})
+
+test('the header name is measured in bold', () => {
+  expect(columnWidths(['ABCDEF'], [textRow('ABCDEF')], measure)).toEqual([200])
+})
+
+const style: CellStyle = { bold: false, italic: false, size: null, align: null, checkbox: false }
+
+test('a bold cell is measured in bold', () => {
+  const rows: TableCell[][] = [[{ kind: 'Text', truncated: false, text: 'ABCDEF', style: 0 }]]
+
+  expect(columnWidths(['n'], rows, measure, { styles: [{ ...style, bold: true }] })).toEqual([200])
+})
+
+// The same fake font, proportional to the size of the text.
+const sized = (text: string, bold: boolean, size = 12) => (measure(text, bold) * size) / 12
+
+test('a cell with a larger font gets a wider column', () => {
+  const rows: TableCell[][] = [[{ kind: 'Text', truncated: false, text: 'ABCDEF', style: 0 }]]
+
+  expect(columnWidths(['n'], rows, sized, { styles: [{ ...style, size: 1.5 }] })).toEqual([200])
+})
+
+test('a boolean is measured as the word it shows', () => {
+  const rows: TableCell[][] = [[{ kind: 'Boolean', truncated: false, text: 'true' }]]
+  const booleans = { true: 'VERDADEIRO', false: 'FALSO' }
+
+  expect(columnWidths(['n'], rows, measure, { booleans })).toEqual([220])
+})
+
+test('a styled header cell is measured as it shows', () => {
+  const header = [{ kind: 'Boolean' as const, truncated: false, style: 0 }]
+  const shown = { header, styles: [{ ...style, size: 1.5 }], booleans: { true: 'VERDADEIRO', false: 'FALSO' } }
+
+  expect(columnWidths(['false'], [], sized, shown)).toEqual([170])
 })

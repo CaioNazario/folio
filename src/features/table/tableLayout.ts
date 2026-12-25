@@ -1,5 +1,8 @@
+import type { HeaderCellMetadata } from '@/lib/bindings/HeaderCellMetadata'
 import type { SheetLook } from '@/lib/bindings/SheetLook'
 import type { TableCell } from '@/lib/bindings/TableCell'
+import { MEASURED_CHARS, type ShownCells, shownCellWidth } from './shownCellWidth'
+import { BASE_SIZE, CHAR_WIDTH, gridMeasure, type Measure } from './textMeasure'
 import { columnOffsets } from './visibleColumns'
 
 // Geometry of the virtual grid (Design/specs/15-tabela.md, "Palco").
@@ -18,7 +21,7 @@ const DEFAULT_COLUMN = 120
 const SAMPLE_ROWS = 200
 /** Cells read to size the columns: a wide sheet samples fewer rows. */
 const SAMPLE_CELLS = 100_000
-const CHAR_WIDTH = 7.2
+/** The 10px on each side of a cell. */
 const CELL_PADDING = 20
 /** Bounds of a width that comes from the file, at 100%. */
 const MIN_FILE_COLUMN = 32
@@ -48,14 +51,22 @@ export function chunksIn({ first, last }: Range): number[] {
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value))
 
-// The width of each column at 100%: the longest text of the first rows.
-export function columnWidths(names: string[], rows: TableCell[][]): number[] {
+// The width of each column at 100%: the widest text of the first rows, or of
+// the header, as each cell shows it.
+export function columnWidths(names: string[], rows: TableCell[][], measure: Measure = gridMeasure(), shown: ShownCells = {}): number[] {
   const sampled = Math.floor(SAMPLE_CELLS / Math.max(1, names.length))
   const sample = rows.slice(0, Math.max(1, Math.min(SAMPLE_ROWS, sampled)))
+  const cellWidth = shownCellWidth(measure, shown, rowHeight(100, isDrawerLayout()))
   return names.map((name, column) => {
-    const longest = sample.reduce((max, row) => Math.max(max, row[column]?.text.length ?? 0), name.length)
-    return clamp(longest * CHAR_WIDTH + CELL_PADDING, MIN_COLUMN, MAX_COLUMN)
+    const widest = sample.reduce((max, row) => Math.max(max, row[column] ? cellWidth(row[column]) : 0), headerWidth(name, shown.header?.[column], measure, cellWidth))
+    return clamp(widest + CELL_PADDING, MIN_COLUMN, MAX_COLUMN)
   })
+}
+
+// A header cell the file styled is drawn like a body cell; the others are bold.
+function headerWidth(name: string, metadata: HeaderCellMetadata | null | undefined, measure: Measure, cellWidth: (cell: TableCell) => number) {
+  if (!metadata) return measure(name.slice(0, MEASURED_CHARS), true, BASE_SIZE)
+  return cellWidth({ ...metadata, text: name })
 }
 
 const isUsable = (chars: number | null | undefined): chars is number => typeof chars === 'number' && Number.isFinite(chars) && chars > 0

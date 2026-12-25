@@ -19,7 +19,7 @@ export function ReadingSegmented<T extends string>({ label, choices, value, onCh
           style={style}
           onClick={() => onChange(choice)}
           className={cn(
-            'flex min-h-6 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-10 px-2 py-0.5 text-meta drawer:min-h-10 drawer:text-body transition-colors duration-150 ease-in-out outline-none focus-visible:bg-surf-4',
+            'flex min-h-6 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-10 px-2 py-0.5 text-meta drawer:min-h-10 drawer:text-ui transition-colors duration-150 ease-in-out outline-none focus-visible:bg-surf-4',
             value === choice ? 'bg-surf-4 text-nav-accent' : 'text-tx-10',
           )}
         >

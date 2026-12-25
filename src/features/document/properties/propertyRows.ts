@@ -8,15 +8,15 @@ import type { useFormat } from '@/lib/i18n/useFormat'
 // The rows of the Properties dialog (Design/specs/05-document-view.md, 5.6).
 // A row without a value is left out.
 
-export type PropertyRow = { label: string; value: string; mono: boolean }
+export type PropertyRow = { label: string; value: string; numeric: boolean }
 
 type Formatter = ReturnType<typeof useFormat>
 
 const KNOWN_EXTRA = ['creator', 'producer', 'version', 'comments', 'revision', 'camera', 'columns', 'separator', 'encoding', 'header', 'rows', 'sheets', 'publisher', 'language', 'description', 'chapters', 'layout'] as const
 type KnownExtra = (typeof KNOWN_EXTRA)[number]
 
-function row(label: string, value: string | null, mono = false): PropertyRow | null {
-  return value ? { label, value, mono } : null
+function row(label: string, value: string | null, numeric = false): PropertyRow | null {
+  return value ? { label, value, numeric } : null
 }
 
 function present(rows: (PropertyRow | null)[]): PropertyRow[] {

@@ -17,10 +17,10 @@ export function PropertySection({ title, children }: { title: string; children: 
 export function PropertyRows({ rows }: { rows: PropertyRow[] }) {
   return (
     <dl className="m-0 grid grid-cols-[112px_1fr] gap-x-[10px] gap-y-1.5">
-      {rows.map(({ label, value, mono }) => (
+      {rows.map(({ label, value, numeric }) => (
         <div key={label} className="contents">
           <dt className="text-meta text-tx-8">{label}</dt>
-          <dd className={cn('m-0 break-words text-tx-1', mono ? 'font-mono text-caption leading-[19px]' : 'text-ui')}>{value}</dd>
+          <dd className={cn('m-0 break-words text-ui text-tx-1', numeric && 'tabular-nums')}>{value}</dd>
         </div>
       ))}
     </dl>

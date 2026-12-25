@@ -353,17 +353,21 @@
   /* Type scale (Design/specs/01-tokens.md, "Tipografia"). The default
      Tailwind sizes are off: every size comes from this scale. */
   --text-*: initial;
-  --text-micro: 11px;
-  --text-caption: 12px;
-  --text-meta: 13px;
-  --text-ui: 14px;
-  --text-body: 15px;
-  --text-heading: 16px;
+  --text-micro: 12px;
+  --text-caption: 13px;
+  --text-meta: 14px;
+  --text-ui: 15px;
+  --text-subheading: 16px;
+  --text-heading: 17px;
+  --text-title: 25px;
   --text-display: 28px;
 
-  --font-sans: system-ui, sans-serif;
+  --font-sans: 'Cantarell', system-ui, sans-serif;
+  --font-serif: 'Literata Variable', Georgia, serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
-  --font-serif: Georgia, 'Times New Roman', serif;
+  /* Cantarell has only 400 and 700 (Design/specs/01-tokens.md). */
+  --font-weight-medium: 400;
+  --font-weight-semibold: 700;
 
   --radius-7: 7px;
   --radius-8: 8px;
@@ -394,8 +398,9 @@ html:root {
     background: var(--bg);
     color: var(--tx-2);
     font-family: var(--font-sans);
-    font-size: var(--text-body);
-    font-weight: 450;
+    font-size: var(--text-ui);
+    font-weight: 400;
+    line-height: 1.4;
     -webkit-font-smoothing: antialiased;
   }
 

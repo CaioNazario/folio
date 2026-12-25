@@ -26,7 +26,7 @@ export function RecentList({ recents, now, onOpenDocument, scrolls = false }: Re
           >
             <span className="min-w-0 truncate text-ui text-tx-2">{item.name}</span>
             <span className="text-meta whitespace-nowrap text-tx-8">{meta(item)}</span>
-            <span className="ml-auto font-mono text-caption whitespace-nowrap text-tx-10">{format.relativeTime(item.openedAt, now)}</span>
+            <span className="ml-auto tabular-nums text-caption whitespace-nowrap text-tx-10">{format.relativeTime(item.openedAt, now)}</span>
           </button>
         </li>
       ))}

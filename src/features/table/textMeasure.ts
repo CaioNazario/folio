@@ -1,0 +1,47 @@
+// The width of a text in the grid's font at 100% (Design/specs/15-tabela.md,
+// "Largura das colunas"). Each character is measured once per weight and the
+// widths are added up: measuring every sampled cell on the canvas is too slow.
+
+export type Measure = (text: string, bold: boolean, size: number) => number
+
+/** The width of a character when there is no canvas to measure it. */
+export const CHAR_WIDTH = 7.2
+
+/** The size the characters are measured at; other sizes are proportional. */
+export const BASE_SIZE = 12
+const FONT = `${BASE_SIZE}px Cantarell, system-ui, sans-serif`
+/** The line on the right of a cell takes its own pixel. */
+const BORDER = 1
+
+const byLength: Measure = (text, _bold, size) => (text.length * CHAR_WIDTH * size) / BASE_SIZE
+
+function canvasMeasure(context: CanvasRenderingContext2D): Measure {
+  const caches = [new Map<string, number>(), new Map<string, number>()]
+  // A subset of the font that arrives later replaces the fallback's widths.
+  document.fonts?.addEventListener('loadingdone', () => caches.forEach((cache) => cache.clear()))
+  const widthOf = (char: string, bold: boolean) => {
+    const cache = caches[Number(bold)]
+    const known = cache.get(char)
+    if (known !== undefined) return known
+    context.font = `${bold ? 700 : 400} ${FONT}`
+    const { width } = context.measureText(char)
+    cache.set(char, width)
+    return width
+  }
+  return (text, bold, size) => {
+    let total = 0
+    for (const char of text) total += widthOf(char, bold)
+    return Math.ceil((total * size) / BASE_SIZE) + BORDER
+  }
+}
+
+function createMeasure(): Measure {
+  // jsdom has no canvas, and complains when asked for a context.
+  if (typeof CanvasRenderingContext2D === 'undefined') return byLength
+  const context = document.createElement('canvas').getContext('2d')
+  return context ? canvasMeasure(context) : byLength
+}
+
+let measure: Measure | undefined
+
+export const gridMeasure = (): Measure => (measure ??= createMeasure())

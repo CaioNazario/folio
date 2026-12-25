@@ -24,7 +24,7 @@ function draw(names: string[], metadata?: (HeaderCellMetadata | null)[], onResiz
 test('a styled header cell is bold, italic and aligned like a body cell', () => {
   const [cell] = draw(['Total'], [meta('Text', 0)])
 
-  expect(cell).toHaveClass('font-bold', 'italic', 'text-center', 'font-mono', 'bg-surf-2')
+  expect(cell).toHaveClass('font-bold', 'italic', 'text-center', 'tabular-nums', 'bg-surf-2')
   expect(cell).not.toHaveClass('font-semibold', 'font-sans')
 })
 
