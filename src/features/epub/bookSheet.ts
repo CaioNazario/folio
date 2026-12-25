@@ -12,7 +12,7 @@ const FONT_FAMILY = { book: null, serif: 'var(--font-serif)', sans: 'var(--font-
 // Images stay inside the page and are never split; a wide table scrolls by
 // itself (specs/14-epub.md, S11). The height is in px: in % the image is split.
 function mediaRules({ height }: Geometry): string {
-  return `${BOOK} img, ${BOOK} svg { max-width: 100%; max-height: ${height}px; break-inside: avoid; }
+  return `${BOOK} img, ${BOOK} svg { max-width: 100%; max-height: ${height}px; object-fit: contain; break-inside: avoid; }
 ${BOOK} table { display: block; max-width: 100%; overflow-x: auto; break-inside: avoid; }`
 }
 

@@ -62,7 +62,8 @@ pub fn replace_markers(
         let Some((start, end)) = img_tag(&html, index) else {
             continue;
         };
-        html.replace_range(start..end, &image_html(image, outcome));
+        let kept = kept_attributes(&html[start..end]);
+        html.replace_range(start..end, &image_html(image, outcome, &kept));
     }
     html
 }
@@ -88,12 +89,32 @@ fn tag_end(html: &str, from: usize) -> Option<usize> {
     None
 }
 
-fn image_html(image: &MarkedImage, outcome: &ImageOutcome) -> String {
+/// What an embedded image keeps of its tag. `width`, `height` and `align` stay
+/// out: with the width limited by the screen, they would stretch it.
+const KEPT: [&str; 6] = ["id", "class", "style", "lang", "dir", "title"];
+
+/// The attributes of the sanitized `tag` an embedded image keeps, as written:
+/// the sanitizer quotes every value and escapes the quotes inside it.
+fn kept_attributes(tag: &str) -> String {
+    let parts: Vec<&str> = tag.split('"').collect();
+    parts
+        .as_chunks::<2>()
+        .0
+        .iter()
+        .filter_map(|pair| {
+            let name = pair[0].trim_end_matches('=').rsplit(' ').next()?;
+            KEPT.contains(&name)
+                .then(|| format!(r#" {name}="{}""#, pair[1]))
+        })
+        .collect()
+}
+
+fn image_html(image: &MarkedImage, outcome: &ImageOutcome, kept: &str) -> String {
     let alt = escape(&image.alt);
     match outcome {
         ImageOutcome::Embedded { mime, bytes } => {
             format!(
-                r#"<img src="data:{mime};base64,{}" alt="{alt}">"#,
+                r#"<img src="data:{mime};base64,{}" alt="{alt}"{kept}>"#,
                 STANDARD.encode(bytes)
             )
         }

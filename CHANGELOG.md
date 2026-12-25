@@ -12,6 +12,7 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 
 ### Fixed
 
+- Images of an EPUB book keep the size and the style the book gives them.
 - Switching an EPUB book from pages to scrolling past its first page no longer leaves the text shifted out of view.
 - Opening a collapsed text of an EPUB book no longer turns the page nor loses the place, and the page count follows it.
 - Memory taken by a document's images and fonts is now released once its PDF is generated, instead of staying in use until the next one.

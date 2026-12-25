@@ -7,6 +7,8 @@ mod entities;
 mod files;
 mod font_scope;
 mod fonts;
+#[cfg(test)]
+mod image_tests;
 mod layout;
 mod links;
 mod metadata;

@@ -346,3 +346,9 @@ test('space and shift space on a focused summary do not turn the page', async ()
   expect([space, shiftSpace]).toEqual([true, true]) // neither was taken from the summary
   expect(screen.getByText('Capítulo 1 de 3 · página 2 de 3 · 100%')).toBeInTheDocument()
 })
+
+test('a book image fits the page without being stretched', async () => {
+  await openBook()
+
+  await waitFor(() => expect(sheet()).toMatch(/\.folio-book img[^{}]*\{[^}]*object-fit: contain;/))
+})
