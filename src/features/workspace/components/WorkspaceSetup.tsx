@@ -14,7 +14,7 @@ export function WorkspaceSetup({ onOpened }: { onOpened: () => void }) {
   const nested = setup.error?.kind === 'NestedWorkspace' ? setup.error.path : null
   return (
     <div className="flex h-screen items-center justify-center bg-bg p-6 font-sans text-tx-2">
-      <section aria-labelledby="setup-title" className="flex w-full max-w-[460px] flex-col gap-[14px] card p-[18px]">
+      <section aria-labelledby="setup-title" className="flex w-full max-w-[460px] flex-col gap-3.5 card p-3.5">
         <span className="text-tx-1">
           <Logo />
         </span>
@@ -24,7 +24,7 @@ export function WorkspaceSetup({ onOpened }: { onOpened: () => void }) {
         {canPickFolders() ? (
           <>
             <p className="m-0 text-meta leading-[1.45] text-tx-8">{t('workspace.setup.description')}</p>
-            <div className="truncate rounded-14 border border-line-3 bg-surf-2 px-[10px] py-[7px] text-meta text-tx-1">
+            <div className="truncate rounded-12 border border-line-3 bg-surf-2 px-2.5 py-[7px] text-meta text-tx-1">
               {setup.path ?? '…'}
             </div>
           </>
@@ -39,10 +39,10 @@ export function WorkspaceSetup({ onOpened }: { onOpened: () => void }) {
             {setup.error ? errorMessage(setup.error) : t('common.pickerFailed')}
           </p>
         )}
-        <div className="flex justify-end gap-1.5">
+        <div className="flex flex-wrap justify-end gap-1.5">
           {nested && <Button onClick={() => setup.openAncestor(nested)}>{t('workspace.setup.openAncestor')}</Button>}
           {canPickFolders() && <Button onClick={setup.choose}>{t('workspace.setup.choose')}</Button>}
-          <Button onClick={setup.create} disabled={!setup.path} className="text-tx-1">
+          <Button variant="primary" onClick={setup.create} disabled={!setup.path}>
             {t('workspace.setup.create')}
           </Button>
         </div>

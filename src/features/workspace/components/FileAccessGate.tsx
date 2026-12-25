@@ -16,7 +16,7 @@ export function FileAccessGate({ children }: { children: ReactNode }) {
   if (state.status === 'checking') return <div className="h-screen bg-bg" />
   return (
     <div className="flex h-screen items-center justify-center bg-bg p-6 font-sans text-tx-2">
-      <section aria-labelledby="access-title" className="flex w-full max-w-[460px] flex-col gap-[14px] card p-[18px]">
+      <section aria-labelledby="access-title" className="flex w-full max-w-[460px] flex-col gap-3.5 card p-3.5">
         <span className="text-tx-1">
           <Logo />
         </span>
@@ -42,11 +42,11 @@ export function FileAccessGate({ children }: { children: ReactNode }) {
               {t('workspace.access.notNow')}
             </Button>
             {state.status === 'moveFailed' ? (
-              <Button onClick={access.retry} className="min-h-11 text-tx-1">
+              <Button variant="primary" onClick={access.retry} className="min-h-11">
                 {t('workspace.retry')}
               </Button>
             ) : (
-              <Button onClick={access.allow} className="min-h-11 text-tx-1">
+              <Button variant="primary" onClick={access.allow} className="min-h-11">
                 {t('workspace.access.allow')}
               </Button>
             )}

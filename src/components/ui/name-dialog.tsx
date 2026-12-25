@@ -45,12 +45,12 @@ export function NameDialog({ open, title, label, submitLabel, closeLabel, name, 
             {suffix && <span className="shrink-0 text-meta text-tx-8">{suffix}</span>}
           </div>
           {error && (
-            <p id={errorId} role="alert" className="m-0 text-meta text-danger">
+            <p id={errorId} role="alert" className="m-0 text-caption text-danger">
               {error}
             </p>
           )}
         </div>
-        <Button type="submit" className="self-end" disabled={name === ''}>
+        <Button type="submit" variant="primary" className="self-end" disabled={name === ''}>
           {submitLabel}
         </Button>
       </form>

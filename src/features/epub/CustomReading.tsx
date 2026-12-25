@@ -18,11 +18,11 @@ function SizeStepper({ reading, onChange }: CustomReadingProps) {
   const step = (delta: number) => onChange({ ...reading, font_size: clampSize(reading.font_size + delta) })
   return (
     <div className="flex items-center justify-between gap-2 px-[9px]">
-      <Button variant="iconSmall" aria-label={t('epub.reading.less')} title={t('epub.reading.less')} disabled={reading.font_size <= MIN_SIZE} onClick={() => step(-SIZE_STEP)} className="drawer:size-11">
+      <Button variant="icon" aria-label={t('epub.reading.less')} title={t('epub.reading.less')} disabled={reading.font_size <= MIN_SIZE} onClick={() => step(-SIZE_STEP)}>
         <Minus />
       </Button>
       <span className="tabular-nums text-meta text-tx-2">{format.percent(reading.font_size / 100)}</span>
-      <Button variant="iconSmall" aria-label={t('epub.reading.more')} title={t('epub.reading.more')} disabled={reading.font_size >= MAX_SIZE} onClick={() => step(SIZE_STEP)} className="drawer:size-11">
+      <Button variant="icon" aria-label={t('epub.reading.more')} title={t('epub.reading.more')} disabled={reading.font_size >= MAX_SIZE} onClick={() => step(SIZE_STEP)}>
         <Plus />
       </Button>
     </div>

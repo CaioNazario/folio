@@ -7,9 +7,9 @@ import { Button } from '@/components/ui/button'
 export function SidebarRail({ onExpand }: { onExpand: () => void }) {
   const { t } = useTranslation()
   return (
-    <div className="absolute inset-y-0 left-0 flex w-[44px] flex-col items-center border-r border-line-3 bg-bg-rail">
+    <div className="absolute inset-y-0 left-0 flex w-11 flex-col items-center border-r border-line-3 bg-bg-rail">
       <div className="flex h-[46px] items-center">
-        <Button variant="iconSmall" title={t('shell.expandSidebar')} aria-label={t('shell.expandSidebar')} onClick={onExpand}>
+        <Button variant="icon" title={t('shell.expandSidebar')} aria-label={t('shell.expandSidebar')} onClick={onExpand}>
           <PanelLeftOpen />
         </Button>
       </div>

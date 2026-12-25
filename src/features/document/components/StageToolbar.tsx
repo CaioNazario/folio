@@ -32,7 +32,7 @@ export function StageToolbar({ reader, pages, image }: StageToolbarProps) {
   const zoom = format.percent(reader.zoom / 100)
   const status = statusText(t, format, { mode, zoom, pages, image })
   return (
-    <div className="flex items-center gap-[10px] border-b border-line-3 bg-surf-2 px-3 py-2">
+    <div className="flex items-center gap-2.5 border-b border-line-3 bg-surf-2 px-3 py-2">
       <span className="tabular-nums text-micro text-tx-5">
         {status}
       </span>
@@ -48,22 +48,21 @@ export function ToolbarControls({ reader, children }: { reader: ReaderState; chi
     <div className="ml-auto flex gap-1.5">
       {children}
       <Button
-        variant="iconSmall"
+        variant="icon"
         title={t('document.stage.zoomOut')}
         aria-label={t('document.stage.zoomOut')}
         disabled={reader.zoom <= MIN_ZOOM}
         onClick={reader.zoomOut}
-        className="drawer:size-11"
+       
       >
         <Minus />
       </Button>
       <Button
-        variant="iconSmall"
+        variant="icon"
         title={t('document.stage.zoomIn')}
         aria-label={t('document.stage.zoomIn')}
         disabled={reader.zoom >= MAX_ZOOM}
         onClick={reader.zoomIn}
-        className="drawer:size-11"
       >
         <Plus />
       </Button>

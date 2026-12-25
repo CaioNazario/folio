@@ -17,11 +17,11 @@ const ACTIONS: { key: ActionKey; icon: LucideIcon; handler: keyof QuickActionsPr
 export function QuickActions(actions: QuickActionsProps) {
   const { t } = useTranslation()
   return (
-    <div className="mt-8 grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-[10px]">
+    <div className="mt-8 grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-2.5">
       {ACTIONS.map(({ key, icon: Icon, handler }) => (
         <HomeCard key={key} onClick={actions[handler]}>
           <span className="flex items-center gap-[9px] text-ui font-medium">
-            <Icon size={15} aria-hidden="true" className="text-icon" />
+            <Icon aria-hidden="true" className="text-icon" />
             {t(`home.actions.${key}.title`)}
           </span>
           <span className="mt-[3px] block text-meta text-tx-8">{t(`home.actions.${key}.description`)}</span>

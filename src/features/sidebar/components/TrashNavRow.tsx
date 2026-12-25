@@ -16,7 +16,7 @@ export function TrashNavRow({ trash, onOpen }: TrashNavRowProps) {
   const count = shown ? <span className="tabular-nums text-caption text-tx-8">{format.number(trash.count ?? 0)}</span> : null
   return (
     <NavRow label={t('sidebar.trash')} onClick={onOpen} current={trash.active} trailing={count} className="mt-1">
-      <Trash2 size={13} className="shrink-0 text-tx-5" />
+      <Trash2 className="shrink-0 text-tx-5" />
       <RowName>{t('sidebar.trash')}</RowName>
     </NavRow>
   )

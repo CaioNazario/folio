@@ -46,7 +46,7 @@ No [dropdown](06-components.md#dropdown), cada item com o seu ícone (`menu-mais
 2. Mostrar na pasta (`specs/10-compartilhamento.md`)
 3. Copiar arquivo (`specs/10-compartilhamento.md`)
 4. Informações (5.6; `specs/07-reader.md`)
-5. Mover para lixeira (cor `--danger`)
+5. Mover para lixeira
 
 - **Renomear** (`specs/04-documentos.md`, "Operações"): abre o [diálogo de nome](06-components.md#diálogo-de-nome) "Renomear", com o nome sem a extensão no campo e a extensão como sufixo, que não muda. Renomeado, o documento continua aberto com o nome novo, a sidebar mostra o nome novo e o toast confirma "Renomeado para {nome}".
 - **Mover para lixeira** (`specs/01-integridade.md`): sem confirmação, porque a Lixeira do Folio restaura o arquivo (`specs/11-lixeira.md`, `13-lixeira.md`). O documento sai da sidebar, a área principal volta para a Home e o toast confirma "{nome} foi para a lixeira". Se a mudança falhar, o toast de erro avisa e o arquivo fica onde está.

@@ -33,12 +33,12 @@ export function PasswordPrompt({ wrong, onSubmit }: PasswordPromptProps) {
           onChange={(event) => setPassword(event.target.value)}
         />
         {wrong && (
-          <p id={errorId} className="m-0 text-meta text-danger">
+          <p id={errorId} className="m-0 text-caption text-danger">
             {t('errors.WrongPassword')}
           </p>
         )}
       </div>
-      <Button type="submit" disabled={password === ''}>
+      <Button type="submit" variant="primary" disabled={password === ''}>
         {t('document.password.open')}
       </Button>
     </form>

@@ -1,4 +1,4 @@
-import { EllipsisVertical } from 'lucide-react'
+import { EllipsisVertical, FolderOpen, Trash } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
@@ -16,9 +16,10 @@ export function ItemMenu({ onShowInFolder, onTrash }: ItemMenuProps) {
           <EllipsisVertical />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-[186px]">
-        {onShowInFolder && <DropdownMenuItem onSelect={onShowInFolder}>{t('document.showInFolder')}</DropdownMenuItem>}
-        <DropdownMenuItem variant="danger" onSelect={onTrash}>
+      <DropdownMenuContent className="w-[250px]">
+        {onShowInFolder && <DropdownMenuItem onSelect={onShowInFolder}><FolderOpen aria-hidden="true" />{t('document.showInFolder')}</DropdownMenuItem>}
+        <DropdownMenuItem onSelect={onTrash}>
+          <Trash aria-hidden="true" />
           {t('document.trash')}
         </DropdownMenuItem>
       </DropdownMenuContent>

@@ -3,21 +3,25 @@ import { Slot } from 'radix-ui'
 import type * as React from 'react'
 import { cn } from '@/lib/utils'
 
-// Secondary button family (Design/specs/06-components.md, "Botão secundário").
+// Buttons (Design/specs/06-components.md, "Botões"; states in
+// Design/v9/specs/06-estados.md). An open menu keeps its button pressed.
+const SHAPE = 'h-[38px] rounded-10 px-4 text-ui font-semibold drawer:min-h-11'
+const FILL = 'bg-surf-3 hover:bg-surf-4 active:bg-surf-4 data-[state=open]:bg-surf-4'
+
 const buttonVariants = cva(
-  'inline-flex shrink-0 cursor-pointer items-center border border-line-6 bg-surf-2 outline-none hover:bg-line-3 focus-visible:border-line-9 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0',
+  'inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0',
   {
     variants: {
       variant: {
-        import:
-          'w-full justify-start gap-[9px] rounded-14 px-[10px] py-2 text-ui font-medium text-tx-1 hover:border-line-9',
-        text: 'gap-[7px] rounded-12 px-3 py-1.5 text-meta text-tx-2',
-        danger: 'gap-[7px] rounded-12 px-3 py-1.5 text-meta text-danger',
-        icon: 'h-[29px] w-[30px] justify-center rounded-12 text-tx-3 [&_svg]:size-[15px]',
-        iconSmall: 'h-6 w-[26px] justify-center rounded-10 bg-pop text-tx-3 hover:bg-hover-3 [&_svg]:size-[13px]',
+        filled: `${SHAPE} ${FILL} text-tx-2`,
+        primary: `${SHAPE} bg-link text-accent-tx`,
+        danger: `${SHAPE} ${FILL} text-danger`,
+        icon: 'size-[38px] drawer:size-11 rounded-9 text-tx-2 hover:bg-surf-3 active:bg-surf-3 disabled:opacity-35 data-[state=open]:bg-surf-4 data-[state=open]:text-tx-1',
+        floating: 'size-11 rounded-12 border border-bar bg-surf-2 text-tx-2 shadow-page hover:bg-surf-3 active:bg-surf-3',
+        text: 'min-h-[38px] drawer:min-h-11 rounded-8 px-3 text-ui text-tx-2 hover:bg-surf-3 active:bg-surf-3 data-[state=open]:bg-surf-3',
       },
     },
-    defaultVariants: { variant: 'text' },
+    defaultVariants: { variant: 'filled' },
   },
 )
 

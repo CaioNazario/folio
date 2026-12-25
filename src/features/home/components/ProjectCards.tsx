@@ -9,7 +9,7 @@ import { HomeCard } from './HomeCard'
 // The project's chosen icon, or the default folder.
 function ProjectIcon({ icon }: { icon: string | null }) {
   const Icon = isFolderIcon(icon) ? FOLDER_ICONS[icon] : Folder
-  return <Icon size={16} aria-hidden="true" className="text-icon" />
+  return <Icon aria-hidden="true" className="text-icon" />
 }
 
 type ProjectCardsProps = Pick<HomeActions, 'onToggleProject'> & { projects: TreeFolder[] }
@@ -21,7 +21,7 @@ export function ProjectCards({ projects, onToggleProject }: ProjectCardsProps) {
   return (
     <section aria-labelledby="home-projects" className="mt-9">
       <SectionLabel id="home-projects" tone="home">{t('home.projects')}</SectionLabel>
-      <div className="mt-3 grid grid-cols-[repeat(auto-fill,minmax(160px,1fr))] gap-[10px]">
+      <div className="mt-3 grid grid-cols-[repeat(auto-fill,minmax(160px,1fr))] gap-2.5">
         {projects.map((project) => (
           <HomeCard key={project.key} onClick={() => onToggleProject(project)}>
             <ProjectIcon icon={project.icon} />

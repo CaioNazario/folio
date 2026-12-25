@@ -26,9 +26,9 @@ export function MoveMenu({ onMove }: MoveMenuProps) {
   return (
     <DropdownMenu modal={false} onOpenChange={(open) => open && void load()}>
       <DropdownMenuTrigger asChild>
-        <Button>{t('inbox.move')}</Button>
+        <Button variant="text">{t('inbox.move')}</Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="max-h-[320px] w-[240px] overflow-y-auto">
+      <DropdownMenuContent className="max-h-80 w-60 overflow-y-auto">
         {last && <DropdownMenuLabel>{t('inbox.lastDestination')}</DropdownMenuLabel>}
         {last && item(last)}
         {last && <DropdownMenuSeparator />}

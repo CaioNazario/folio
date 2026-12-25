@@ -1,3 +1,4 @@
+import { FolderOpen, Trash } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuTrigger } from '@/components/ui/context-menu'
@@ -16,8 +17,9 @@ export function ItemContextMenu({ item, actions, children }: ItemContextMenuProp
       <ContextMenuTrigger asChild>{children}</ContextMenuTrigger>
       <ContextMenuContent>
         <MenuSheetTitle>{item.name}</MenuSheetTitle>
-        {hasSystemFileActions() && <ContextMenuItem onSelect={() => actions.onShowInFolder(item)}>{t('document.showInFolder')}</ContextMenuItem>}
-        <ContextMenuItem variant="danger" onSelect={() => actions.onTrash(item)}>
+        {hasSystemFileActions() && <ContextMenuItem onSelect={() => actions.onShowInFolder(item)}><FolderOpen aria-hidden="true" />{t('document.showInFolder')}</ContextMenuItem>}
+        <ContextMenuItem onSelect={() => actions.onTrash(item)}>
+          <Trash aria-hidden="true" />
           {t('document.trash')}
         </ContextMenuItem>
       </ContextMenuContent>

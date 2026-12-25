@@ -45,7 +45,7 @@ import { TrashFolderDialog } from '@/features/folders/components/TrashFolderDial
 import { RenameDocumentDialog } from '@/features/document/components/RenameDocumentDialog'
 import { cn } from '@/lib/utils'
 
-const SHELL = 'flex h-screen w-full overflow-hidden bg-bg font-sans text-tx-2 android:pr-[env(safe-area-inset-right)] android:pl-[env(safe-area-inset-left)]'
+const SHELL = 'relative flex h-screen w-full overflow-hidden bg-bg font-sans text-tx-2 android:pr-[env(safe-area-inset-right)] android:pl-[env(safe-area-inset-left)]'
 // Room for Android's status and navigation bars, which fullscreen hides: the
 // document then takes the whole height (Design/specs/14-fullscreen.md). Above,
 // 8px more, so the bar under the status bar breathes (12-android.md).
@@ -61,8 +61,8 @@ function projectOpener(drawer: Drawer, sidebar: SidebarToggle, tree: TreeView) {
   return tree.toggle
 }
 
-// Window shell (Design/specs/02-layout.md): sidebar + main area, which
-// anchors the toast over every view. The main area shows the open document,
+// Window shell (Design/specs/02-layout.md): sidebar + main area, with the
+// toast over both, centred in the window. The main area shows the open document,
 // the inbox, or the Home when neither is open. On Android the sidebar moves
 // into a drawer, inside the system bars (Design/specs/12-android.md).
 export function Shell() {
@@ -138,8 +138,8 @@ export function Shell() {
         <RenameFolderDialog prompt={folders.rename.prompt} />
         <TrashFolderDialog folder={folders.trash.asking} onConfirm={folders.trash.confirm} onClose={folders.trash.close} />
         <EmptyTrashDialog open={trash.actions.asking} onConfirm={trash.actions.empty} onClose={trash.actions.close} />
-        <ToastViewport />
       </main>
+      <ToastViewport />
       </div>
     </DrawerContext>
   )

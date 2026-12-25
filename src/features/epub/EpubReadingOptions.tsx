@@ -21,11 +21,11 @@ export function EpubReadingOptions({ reading, onChange, fixed }: EpubReadingOpti
   return (
     <DropdownMenu modal={false}>
       <DropdownMenuTrigger asChild>
-        <Button variant="iconSmall" title={t('epub.reading.title')} aria-label={t('epub.reading.title')} className="drawer:size-11">
+        <Button variant="icon" title={t('epub.reading.title')} aria-label={t('epub.reading.title')}>
           <Type />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-[280px] pb-2" aria-label={t('epub.reading.title')} onKeyDown={keepPageKeys}>
+      <DropdownMenuContent className="w-[280px] pb-2" aria-label={t('epub.reading.title')} onKeyDown={keepPageKeys}>
         {fixed ? (
           <p className="m-0 px-[9px] py-2 text-meta text-tx-8">{t('epub.reading.fixedLayout')}</p>
         ) : (

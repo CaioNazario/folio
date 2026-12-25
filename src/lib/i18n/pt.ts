@@ -198,7 +198,7 @@ export const pt = {
     convert: 'Converter',
     convertTo: 'Converter para',
     convertMenu: 'Converter para…',
-    convertNote: 'O original é preservado. O novo arquivo é criado ao lado dele.',
+    convertNote: 'O original não muda.',
     formats: {
       pdf: 'PDF',
       docx: 'Documento do Word',

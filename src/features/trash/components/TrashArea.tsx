@@ -18,7 +18,7 @@ export function TrashArea({ items, actions, now }: TrashAreaProps) {
         <div className="flex items-baseline justify-between gap-4">
           <h1 className="m-0 text-display font-semibold tracking-[-0.01em] text-tx-1">{t('trash.title')}</h1>
           {items && items.length > 0 && (
-            <Button variant="danger" onClick={actions.ask} className="drawer:min-h-11">
+            <Button variant="danger" onClick={actions.ask}>
               {t('trash.emptyAction')}
             </Button>
           )}

@@ -76,7 +76,7 @@ No layout de gaveta, todo menu (Mais, Converter, menu de contexto, idioma) abre 
 - Painel com a aparência do dropdown (`06-components.md`): fundo `--surf-2`, borda 1px `--bar`, sombra `--shadow-2`, padding 9. Raio 14 só nos cantos de cima.
 - Largura inteira, colado embaixo, acima de `env(safe-area-inset-bottom)`, altura máxima de 70% da tela com rolagem interna, z-index 40.
 - Fundo escurecido igual ao da gaveta (`--bg` com 60%). Tocar nele fecha a folha.
-- Itens com altura mínima de 48px, `padding: 12px 14px`, 15px. Cores (`--danger` em "Mover para lixeira") como no desktop.
+- Itens com altura mínima de 48px, `padding: 12px 14px`, 15px. Cores como no desktop.
 - No topo, o nome do documento, da pasta ou do arquivo da Entrada a que o menu se refere, em texto discreto. O Converter mantém o cabeçalho "Converter para".
 - Desliza de baixo em 260ms `cubic-bezier(.32,.72,.34,1)`.
 - Um submenu (Ícone, no menu de pasta) abre como outra folha por cima da primeira. O voltar do sistema fecha o menu inteiro. A grade de ícones fica 4×4 com células de 48×48.

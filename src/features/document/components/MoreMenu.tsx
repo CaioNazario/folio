@@ -1,4 +1,4 @@
-import { EllipsisVertical } from 'lucide-react'
+import { Copy, EllipsisVertical, FilePlus, FolderOpen, Info, PenLine, Trash } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { useDrawer } from '@/components/ui/drawer-context'
@@ -31,22 +31,24 @@ export function MoreMenu({ open, onOpenChange, title, onOpenConvert, ...actions 
   return (
     <DropdownMenu open={open} onOpenChange={onOpenChange} modal={false}>
       <DropdownMenuTrigger asChild>
-        <Button variant="icon" title={t('document.more')} aria-label={t('document.more')} className="drawer:size-11 drawer:border-0 drawer:bg-transparent drawer:text-tx-1 drawer:[&_svg]:size-5">
+        <Button variant="icon" title={t('document.more')} aria-label={t('document.more')} className="drawer:text-tx-1 drawer:[&_svg]:size-5">
           <EllipsisVertical />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-[186px]">
+      <DropdownMenuContent className="w-[250px]">
         <MenuSheetTitle>{title}</MenuSheetTitle>
         {touch && (
           <DropdownMenuItem disabled={!onOpenConvert} onSelect={() => onOpenConvert?.()}>
+            <FilePlus aria-hidden="true" />
             {t('document.convertMenu')}
           </DropdownMenuItem>
         )}
-        <DropdownMenuItem onSelect={actions.onRename}>{t('document.rename')}</DropdownMenuItem>
-        {files && <DropdownMenuItem onSelect={actions.onShowInFolder}>{t('document.showInFolder')}</DropdownMenuItem>}
-        {files && <DropdownMenuItem onSelect={actions.onCopyFile}>{t('document.copyFile')}</DropdownMenuItem>}
-        <DropdownMenuItem onSelect={actions.onProperties}>{t('document.properties')}</DropdownMenuItem>
-        <DropdownMenuItem variant="danger" onSelect={actions.onTrash}>
+        <DropdownMenuItem onSelect={actions.onRename}><PenLine aria-hidden="true" />{t('document.rename')}</DropdownMenuItem>
+        {files && <DropdownMenuItem onSelect={actions.onShowInFolder}><FolderOpen aria-hidden="true" />{t('document.showInFolder')}</DropdownMenuItem>}
+        {files && <DropdownMenuItem onSelect={actions.onCopyFile}><Copy aria-hidden="true" />{t('document.copyFile')}</DropdownMenuItem>}
+        <DropdownMenuItem onSelect={actions.onProperties}><Info aria-hidden="true" />{t('document.properties')}</DropdownMenuItem>
+        <DropdownMenuItem onSelect={actions.onTrash}>
+          <Trash aria-hidden="true" />
           {t('document.trash')}
         </DropdownMenuItem>
       </DropdownMenuContent>

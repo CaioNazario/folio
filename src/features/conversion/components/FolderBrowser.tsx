@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button'
 import { FormatChip } from '@/components/ui/format-chip'
 import type { ConvertPicker } from '../useConvertPicker'
 
-const ROW = 'flex w-full cursor-pointer items-center gap-2 rounded-12 px-[9px] py-[7px] text-left text-ui text-tx-1 hover:bg-hover-3 disabled:cursor-default disabled:text-tx-8 disabled:hover:bg-transparent'
+const ROW = 'flex w-full cursor-pointer items-center gap-2 rounded-8 px-[9px] py-[7px] text-left text-ui text-tx-1 hover:bg-hover-3 disabled:cursor-default disabled:text-tx-8 disabled:hover:bg-transparent'
 
 // Where the documents are (Design/specs/04-home.md, "Converter arquivo"): the
 // path from the workspace root, then the folders and documents of the
@@ -18,14 +18,14 @@ export function FolderBrowser({ picker }: { picker: ConvertPicker }) {
     <div className="flex flex-col gap-2">
       <div className="flex items-center gap-2 px-[9px]">
       {trail.length > 0 && (
-        <Button variant="iconSmall" title={t('conversion.picker.up')} aria-label={t('conversion.picker.up')} onClick={() => picker.goTo(trail.length - 1)}>
+        <Button variant="icon" title={t('conversion.picker.up')} aria-label={t('conversion.picker.up')} onClick={() => picker.goTo(trail.length - 1)}>
           <ArrowLeft />
         </Button>
       )}
       <nav aria-label={t('conversion.picker.location')} className="flex flex-wrap items-center gap-1 text-meta text-tx-8">
         {crumbs.map((crumb, depth) => (
           <span key={`${depth}-${crumb}`} className="flex items-center gap-1">
-            {depth > 0 && <ChevronRight size={11} aria-hidden="true" />}
+            {depth > 0 && <ChevronRight aria-hidden="true" className="size-3" />}
             <button type="button" onClick={() => picker.goTo(depth)} className="cursor-pointer hover:text-tx-1" aria-current={depth === trail.length ? 'location' : undefined}>
               {crumb}
             </button>
@@ -38,9 +38,9 @@ export function FolderBrowser({ picker }: { picker: ConvertPicker }) {
         {contents?.folders.map((folder) => (
           <li key={folder.path.join(',')}>
             <button type="button" className={ROW} onClick={() => picker.enter({ path: folder.path, name: folder.name })}>
-              <Folder size={14} aria-hidden="true" className="shrink-0 text-icon" />
+              <Folder aria-hidden="true" className="shrink-0 text-icon" />
               <span className="min-w-0 flex-1 truncate">{folder.name}</span>
-              <ChevronRight size={13} aria-hidden="true" className="text-tx-5" />
+              <ChevronRight aria-hidden="true" className="text-tx-5" />
             </button>
           </li>
         ))}

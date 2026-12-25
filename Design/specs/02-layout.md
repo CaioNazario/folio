@@ -8,7 +8,8 @@ Janela inteira: `display:flex; height:100vh; width:100%; overflow:hidden`. Fundo
 │ 300px        │  ├─ Home (view = "home")                     │
 │              │  ├─ Documento (view = "doc")                 │
 │              │  └─ Entrada, Lixeira                         │
-│              │  Aviso (absoluto, centro inferior)           │
+│              │                                              │
+│         Aviso (absoluto, centro inferior da janela)         │
 └──────────────┴──────────────────────────────────────────────┘
 ```
 

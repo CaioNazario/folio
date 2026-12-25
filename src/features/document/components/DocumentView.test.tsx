@@ -55,7 +55,7 @@ test('the convert menu lists only the available conversions', async () => {
   const { user, acts } = renderView()
   await user.click(screen.getByRole('button', { name: pt.document.convert }))
 
-  expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual(['pdfPDF', 'txtTexto simples'])
+  expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual(['PDF', 'Texto simples'])
   await user.click(screen.getByRole('menuitem', { name: /Texto simples/ }))
   expect(acts.onConvert).toHaveBeenCalledWith('txt')
 })

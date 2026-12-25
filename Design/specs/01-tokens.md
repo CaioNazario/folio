@@ -68,7 +68,7 @@ Todos os tokens são CSS custom properties aplicadas no elemento raiz via `data-
 | --plus | #e6e8ea | #4c4f69 | Ícone "+" do botão Importar |
 | --icon | #787f88 | #7c7f93 | Ícones de cards, pasta fechada |
 | --success | #6fbf86 | #40a02b | Ponto do toast de sucesso. |
-| --danger | #c98b7f | #d20f39 | "Mover para lixeira", ponto do toast de erro |
+| --danger | #c98b7f | #d20f39 | Botão Perigo, erro de campo, ponto do toast de erro |
 
 ### Página (papel)
 | Token | Dark | Light | Uso |

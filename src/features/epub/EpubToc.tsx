@@ -25,7 +25,7 @@ export function EpubToc({ toc, chapter, onGo, children }: EpubTocProps) {
   return (
     <DropdownMenu modal={false}>
       <DropdownMenuTrigger asChild>{children}</DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className={cn('max-h-[60vh] w-[320px] overflow-y-auto')} aria-label={t('epub.toc')}>
+      <DropdownMenuContent className={cn('max-h-[60vh] w-80 overflow-y-auto')} aria-label={t('epub.toc')}>
         {render(toc, 0)}
       </DropdownMenuContent>
     </DropdownMenu>
@@ -36,7 +36,7 @@ type TocRowProps = { entry: TocEntry; depth: number; current: boolean; fallback:
 
 function TocRow({ entry, depth, current, fallback, onGo }: TocRowProps) {
   const label = entry.label.trim() || fallback
-  const style = { paddingLeft: depth * INDENT_PX + 9 }
+  const style = { paddingLeft: depth * INDENT_PX + 12 }
   if (entry.chapter === null) return <p style={style} className="m-0 truncate py-1.5 text-ui text-tx-8">{label}</p>
   const chapter = entry.chapter
   const target: Target = entry.anchor ? { kind: 'anchor', id: entry.anchor } : { kind: 'fraction', fraction: 0 }

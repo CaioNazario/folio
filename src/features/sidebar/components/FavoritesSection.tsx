@@ -25,7 +25,7 @@ export function FavoritesSection({ favorites, onOpenFile, onToggleFolder, onTogg
   const { t } = useTranslation()
   return (
     <section aria-labelledby="sidebar-favorites">
-      <SectionLabel id="sidebar-favorites" tone="sidebar" className="px-2 pt-[10px] pb-1.5">
+      <SectionLabel id="sidebar-favorites" tone="sidebar" className="px-2 pt-2.5 pb-1.5">
         {t('sidebar.favorites.title')}
       </SectionLabel>
       {favorites.length === 0 && <EmptyNote>{t('sidebar.favorites.empty')}</EmptyNote>}
@@ -35,7 +35,7 @@ export function FavoritesSection({ favorites, onOpenFile, onToggleFolder, onTogg
         const pin = { pinned: true, onToggle: () => onTogglePin(target) }
         const row = (
           <NavRow key={key} label={name} onClick={open} trailing={<PinButton pinned onToggle={pin.onToggle} />}>
-            <Icon size={13} className="shrink-0 text-tx-5" />
+            <Icon className="size-[13px] shrink-0 text-tx-5" />
             <RowName>{name}</RowName>
           </NavRow>
         )

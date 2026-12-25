@@ -14,18 +14,18 @@ export function FolderIcon({ open, icon }: FolderIconProps) {
   const color = open ? 'text-nav-accent' : 'text-icon'
   if (isFolderIcon(icon)) {
     const Chosen = FOLDER_ICONS[icon]
-    return <Chosen size={14} aria-hidden="true" className={cn('shrink-0 transition-colors duration-180 ease-in-out', color)} />
+    return <Chosen aria-hidden="true" className={cn('shrink-0 transition-colors duration-180 ease-in-out', color)} />
   }
   return (
     <span
       aria-hidden="true"
       className={cn(
-        'relative size-[14px] shrink-0 transition-colors duration-180 ease-in-out',
+        'relative size-[18px] shrink-0 transition-colors duration-180 ease-in-out',
         color,
       )}
     >
-      <Folder size={14} style={LAYER_MOTION} className={cn(LAYER, open ? 'scale-90 opacity-0' : 'scale-100 opacity-100')} />
-      <FolderOpen size={14} style={LAYER_MOTION} className={cn(LAYER, open ? 'scale-100 opacity-100' : 'scale-90 opacity-0')} />
+      <Folder style={LAYER_MOTION} className={cn(LAYER, open ? 'scale-90 opacity-0' : 'scale-100 opacity-100')} />
+      <FolderOpen style={LAYER_MOTION} className={cn(LAYER, open ? 'scale-100 opacity-100' : 'scale-90 opacity-0')} />
     </span>
   )
 }

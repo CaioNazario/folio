@@ -23,12 +23,12 @@ export function Dialog({ open, onOpenChange, title, closeLabel, children }: Dial
         <DialogPrimitive.Overlay className="fixed inset-0 z-50 grid place-items-center bg-bg/60">
         <DialogPrimitive.Content
           aria-describedby={undefined}
-          className="z-50 flex max-h-[80vh] w-[min(440px,calc(100vw-32px))] flex-col gap-[14px] rounded-18 border border-bar bg-pop p-[18px] text-tx-2 shadow-pop outline-none"
+          className="z-50 flex max-h-[80vh] w-[min(440px,calc(100vw-32px))] flex-col gap-3.5 rounded-17 bg-surf-2 p-[18px] text-tx-2 shadow-pop outline-none"
         >
-          <div className="flex items-center justify-between gap-[10px]">
-            <DialogPrimitive.Title className="m-0 text-heading font-semibold tracking-[-0.005em] text-tx-1">{title}</DialogPrimitive.Title>
+          <div className="flex items-center justify-between gap-2.5">
+            <DialogPrimitive.Title className="m-0 text-heading font-semibold text-tx-1">{title}</DialogPrimitive.Title>
             <DialogPrimitive.Close asChild>
-              <Button variant="iconSmall" title={closeLabel} aria-label={closeLabel}>
+              <Button variant="icon" title={closeLabel} aria-label={closeLabel}>
                 <X />
               </Button>
             </DialogPrimitive.Close>

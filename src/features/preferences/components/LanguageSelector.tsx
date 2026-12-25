@@ -28,14 +28,14 @@ export function LanguageSelector() {
           aria-label={t('preferences.language.label')}
           className="flex h-5 w-6 cursor-pointer items-center justify-center rounded-10 drawer:size-10 text-tx-10 outline-none hover:bg-surf-4 hover:text-nav-accent focus-visible:bg-surf-4 data-[state=open]:bg-surf-4 data-[state=open]:text-nav-accent"
         >
-          <Languages size={13} />
+          <Languages />
         </DropdownMenuTrigger>
       </div>
       <DropdownMenuContent side="top" align="end">
         {OPTIONS.map(({ value, key }) => (
           <DropdownMenuItem key={value} onSelect={() => choose(value)}>
             <span className="flex-1">{t(key)}</span>
-            {preference === value && <Check size={13} aria-hidden="true" className="text-nav-accent" />}
+            {preference === value && <Check aria-hidden="true" className="size-[13px] text-nav-accent" />}
           </DropdownMenuItem>
         ))}
       </DropdownMenuContent>

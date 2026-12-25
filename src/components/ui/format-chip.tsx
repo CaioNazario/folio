@@ -3,28 +3,23 @@ import type { Format } from '@/lib/bindings/Format'
 // Each format has its own color (Design/specs/06-components.md); the
 // classes are literal so Tailwind generates them.
 const COLORS: Record<Format, string> = {
-  pdf: 'bg-fmt-pdf/15 text-fmt-pdf',
-  docx: 'bg-fmt-docx/15 text-fmt-docx',
-  rtf: 'bg-fmt-rtf/15 text-fmt-rtf',
-  odt: 'bg-fmt-odt/15 text-fmt-odt',
-  xlsx: 'bg-fmt-xlsx/15 text-fmt-xlsx',
-  ods: 'bg-fmt-ods/15 text-fmt-ods',
-  csv: 'bg-fmt-csv/15 text-fmt-csv',
-  epub: 'bg-fmt-epub/15 text-fmt-epub',
-  md: 'bg-fmt-md/15 text-fmt-md',
-  txt: 'bg-fmt-txt/15 text-fmt-txt',
-  jpeg: 'bg-fmt-jpeg/15 text-fmt-jpeg',
-  png: 'bg-fmt-png/15 text-fmt-png',
+  pdf: 'text-fmt-pdf',
+  docx: 'text-fmt-docx',
+  rtf: 'text-fmt-rtf',
+  odt: 'text-fmt-odt',
+  xlsx: 'text-fmt-xlsx',
+  ods: 'text-fmt-ods',
+  csv: 'text-fmt-csv',
+  epub: 'text-fmt-epub',
+  md: 'text-fmt-md',
+  txt: 'text-fmt-txt',
+  jpeg: 'text-fmt-jpeg',
+  png: 'text-fmt-png',
 }
 
-// Format chip (Design/specs/06-components.md): the extension, in
-// the format's color over a 15% tint of it.
+// Format mark (Design/specs/06-components.md, "Marca do formato"): the
+// extension in the format's color, with no background. The fixed width keeps
+// the names of a list aligned.
 export function FormatChip({ format }: { format: Format }) {
-  return (
-    <span
-      className={`w-10 shrink-0 rounded-7 px-0.5 py-0.5 text-center text-micro font-medium uppercase ${COLORS[format]}`}
-    >
-      {format}
-    </span>
-  )
+  return <span className={`w-10 shrink-0 text-micro leading-[16.8px] font-semibold uppercase ${COLORS[format]}`}>{format}</span>
 }

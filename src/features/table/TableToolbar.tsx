@@ -14,16 +14,16 @@ export function TableToolbar({ reader, rows, complete, hasHeader, onToggleHeader
   const format = useFormat()
   const label = t('table.headerToggle')
   return (
-    <div className="flex items-center gap-[10px] border-b border-line-3 bg-surf-2 px-3 py-2">
+    <div className="flex items-center gap-2.5 border-b border-line-3 bg-surf-2 px-3 py-2">
       <span className="tabular-nums text-caption text-tx-5">{t(complete ? 'table.rows' : 'table.rowsSoFar', { rows: format.number(rows) })}</span>
       <ToolbarControls reader={reader}>
       <Button
-        variant="iconSmall"
+        variant="icon"
         title={label}
         aria-label={label}
         aria-pressed={hasHeader}
         onClick={onToggleHeader}
-        className="aria-pressed:bg-line-6 aria-pressed:text-tx-1 drawer:size-11"
+        className="aria-pressed:bg-line-6 aria-pressed:text-tx-1"
       >
         <Heading />
       </Button>

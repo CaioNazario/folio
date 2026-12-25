@@ -1,26 +1,20 @@
 # 09 · Ícones e assets
 
 ## Ícones
-Todos são **Lucide** (lucide.dev): stroke 2 (exceto o plus), `stroke-linecap/linejoin: round`, `fill: none`, `currentColor`.
+Todos são **Lucide** (lucide.dev). Traço, tamanhos e quem usa cada um estão em `Design/v9/specs/03-icones.md`. O traço e o tamanho padrão (18) são definidos num lugar só, a regra `.lucide` de `src/app/styles.css`; um ícone menor pede o tamanho no próprio uso.
+
+O que a referência não tem:
 
 | Ícone | Tamanho | Onde |
 |---|---|---|
-| plus | 15 (stroke 3) | Importar documento |
-| search | 13 | Busca |
-| pin | 12 | Botão de pin |
-| chevron-right | 12 | Expandir pasta |
-| folder | 13 / 14 / 16 | Favoritos, árvore, cards de projeto |
-| folder-open | 14 | Pasta aberta |
-| file | 13 | Arquivo nos favoritos |
+| pin | 12 | Botão de pin; no menu (18), favoritos |
+| chevron-right | 12 | Expandir pasta, trilha do seletor de arquivos |
+| file | 13 | Arquivo nos favoritos e no item arrastado |
 | sun / moon / monitor | 13 | Seletor de tema |
-| upload | 15 | Card "Importar arquivos" |
-| file-plus | 15 | Card "Converter arquivo" |
-| folder-plus | 15 | Card "Novo projeto" |
-| chevron-down | 13 | Botão Converter |
-| ellipsis-vertical | 15 | Botão Mais |
-| maximize / minimize | 13 | Fullscreen |
-| minus / plus | 13 | Zoom do palco |
-| languages / check | 13 | Seletor de idioma |
+| check | 13 | Seletor de idioma |
+| upload | 18 | Card "Importar arquivos" |
+| file-plus | 18 | Card "Converter arquivo", "Converter para…" do menu Mais |
+| minimize | 18 | Sair da tela cheia |
 
 ## Logo (wordmark)
 SVG inline, viewBox `0 0 164 58`, renderizado com height 22, `fill: currentColor`:

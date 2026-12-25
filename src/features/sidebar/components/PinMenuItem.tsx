@@ -1,3 +1,4 @@
+import { Pin } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { ContextMenuItem } from '@/components/ui/context-menu'
 import { useDrawer } from '@/components/ui/drawer-context'
@@ -12,5 +13,10 @@ export function PinMenuItem({ pin }: { pin?: RowPin }) {
   const { t } = useTranslation()
   const touch = useDrawer().enabled
   if (!pin || !touch) return null
-  return <ContextMenuItem onSelect={pin.onToggle}>{pin.pinned ? t('sidebar.pin.remove') : t('sidebar.pin.add')}</ContextMenuItem>
+  return (
+    <ContextMenuItem onSelect={pin.onToggle}>
+      <Pin aria-hidden="true" />
+      {pin.pinned ? t('sidebar.pin.remove') : t('sidebar.pin.add')}
+    </ContextMenuItem>
+  )
 }

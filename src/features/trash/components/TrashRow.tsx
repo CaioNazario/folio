@@ -14,13 +14,13 @@ export function TrashRow({ item, now, onRestore }: TrashRowProps) {
   const format = item.kind === 'dir' ? null : formatOfName(item.name)
   const origin = useOriginText(item)
   return (
-    <li className="flex items-center gap-3 border-b border-line-3 bg-surf-1 py-2 pr-2 pl-[14px] last:border-b-0">
-      {item.kind === 'dir' && <Folder size={15} className="shrink-0 text-icon" />}
+    <li className="flex items-center gap-3 border-b border-line-3 bg-surf-1 py-2 pr-2 pl-3.5 last:border-b-0">
+      {item.kind === 'dir' && <Folder className="shrink-0 text-icon" />}
       {format && <FormatChip format={format} />}
       <span className="min-w-0 truncate text-ui text-tx-2">{item.name}</span>
       <span className="min-w-0 truncate text-meta text-tx-8">{origin}</span>
       <span className="ml-auto tabular-nums text-caption whitespace-nowrap text-tx-10">{t('trash.deletesIn', { count: daysLeft(item, now) })}</span>
-      <Button onClick={() => onRestore(item)} aria-label={t('trash.restoreItem', { name: item.name })} className="drawer:min-h-11">
+      <Button variant="text" onClick={() => onRestore(item)} aria-label={t('trash.restoreItem', { name: item.name })}>
         {t('trash.restore')}
       </Button>
     </li>

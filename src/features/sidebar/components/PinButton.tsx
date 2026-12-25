@@ -26,7 +26,7 @@ export function PinButton({ pinned, onToggle }: PinButtonProps) {
         pinned ? 'text-nav-accent opacity-100 drawer:pointer-events-none' : 'text-tx-8 opacity-0 group-hover:opacity-85 drawer:hidden',
       )}
     >
-      <Pin size={12} />
+      <Pin className="size-3" />
     </button>
   )
 }

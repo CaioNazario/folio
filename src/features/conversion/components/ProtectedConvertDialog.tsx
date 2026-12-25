@@ -48,7 +48,7 @@ export function ProtectedConvertDialog({
             onChange={(event) => setTyped(event.target.value)}
           />
         )}
-        <Button type="submit" className="self-end" disabled={password === ""}>
+        <Button type="submit" variant="primary" className="self-end" disabled={password === ""}>
           {t("conversion.protected.convert")}
         </Button>
       </form>

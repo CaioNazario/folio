@@ -16,12 +16,12 @@ export function SidebarActions({ onImport, search, onOpenFirst }: SidebarActions
   }
   return (
     <div className="flex flex-col gap-2 px-3 pt-3 pb-2">
-      <Button variant="import" onClick={onImport}>
-        <Plus size={15} strokeWidth={3} className="text-plus" />
+      <Button className="h-auto min-h-[38px] w-full px-2 py-1 text-center whitespace-normal" onClick={onImport}>
+        <Plus className="text-plus" />
         {t('sidebar.import')}
       </Button>
-      <label className="flex items-center gap-2 rounded-14 border border-line-3 bg-surf-2 px-[10px] py-[7px]">
-        <SearchIcon size={13} aria-hidden="true" className="shrink-0 text-tx-1" />
+      <label className="flex items-center gap-2 rounded-14 border border-line-3 bg-surf-2 px-2.5 py-[7px]">
+        <SearchIcon aria-hidden="true" className="shrink-0 text-tx-1" />
         <input
           type="search"
           value={search.text}
@@ -33,7 +33,7 @@ export function SidebarActions({ onImport, search, onOpenFirst }: SidebarActions
         />
         {search.text !== '' && (
           <button type="button" onClick={search.clear} aria-label={t('sidebar.searchResults.clear')} title={t('sidebar.searchResults.clear')} className="flex cursor-pointer text-tx-5 hover:text-tx-1">
-            <X size={13} />
+            <X className="size-[15px]" />
           </button>
         )}
       </label>

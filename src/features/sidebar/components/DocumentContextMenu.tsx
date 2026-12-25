@@ -1,3 +1,4 @@
+import { Copy, FolderOpen, Info, PenLine, Trash } from 'lucide-react'
 import { type ReactNode, useContext } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuTrigger } from '@/components/ui/context-menu'
@@ -26,11 +27,12 @@ export function DocumentContextMenu({ document, pin, children }: DocumentContext
       <ContextMenuContent>
         <MenuSheetTitle>{document.name}</MenuSheetTitle>
         <PinMenuItem pin={pin} />
-        <ContextMenuItem onSelect={() => actions.onRename(document)}>{t('document.rename')}</ContextMenuItem>
-        {files && <ContextMenuItem onSelect={() => actions.onShowInFolder(document)}>{t('document.showInFolder')}</ContextMenuItem>}
-        {files && <ContextMenuItem onSelect={() => actions.onCopyFile(document)}>{t('document.copyFile')}</ContextMenuItem>}
-        <ContextMenuItem onSelect={() => actions.onProperties(document)}>{t('document.properties')}</ContextMenuItem>
-        <ContextMenuItem variant="danger" onSelect={() => actions.onTrash(document)}>
+        <ContextMenuItem onSelect={() => actions.onRename(document)}><PenLine aria-hidden="true" />{t('document.rename')}</ContextMenuItem>
+        {files && <ContextMenuItem onSelect={() => actions.onShowInFolder(document)}><FolderOpen aria-hidden="true" />{t('document.showInFolder')}</ContextMenuItem>}
+        {files && <ContextMenuItem onSelect={() => actions.onCopyFile(document)}><Copy aria-hidden="true" />{t('document.copyFile')}</ContextMenuItem>}
+        <ContextMenuItem onSelect={() => actions.onProperties(document)}><Info aria-hidden="true" />{t('document.properties')}</ContextMenuItem>
+        <ContextMenuItem onSelect={() => actions.onTrash(document)}>
+          <Trash aria-hidden="true" />
           {t('document.trash')}
         </ContextMenuItem>
       </ContextMenuContent>

@@ -30,7 +30,7 @@ export function ThemeSelector() {
             preference === value ? 'bg-surf-4 text-nav-accent' : 'text-tx-10',
           )}
         >
-          <Icon size={13} />
+          <Icon className="size-[13px]" />
         </button>
       ))}
     </div>
