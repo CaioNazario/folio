@@ -4,6 +4,9 @@ use super::Book;
 use super::text::xml;
 use crate::writers::w3cdtf;
 
+/// The manifest property of the cover image.
+const COVER: &str = "cover-image";
+
 /// A file of the manifest.
 pub struct Item {
     /// Relative to `EPUB/`.
@@ -35,6 +38,18 @@ impl Item {
         }
     }
 
+    /// The image of the cover.
+    pub fn cover(href: String) -> Self {
+        Self {
+            properties: Some(COVER),
+            ..Self::resource(href, "image/jpeg")
+        }
+    }
+
+    fn is_cover(&self) -> bool {
+        self.properties == Some(COVER)
+    }
+
     pub fn nav() -> Self {
         Self {
             properties: Some("nav"),
@@ -52,7 +67,7 @@ pub fn package_document(book: &Book, items: &[Item]) -> String {
             r#"<metadata xmlns:dc="http://purl.org/dc/elements/1.1/">{}</metadata>"#,
             "<manifest>{}</manifest><spine>{}</spine></package>",
         ),
-        metadata(book),
+        [metadata(book), cover_meta(items)].concat(),
         manifest(items),
         spine(items),
     )
@@ -68,6 +83,13 @@ fn metadata(book: &Book) -> String {
     let modified = w3cdtf(book.modified_at).unwrap_or_default();
     let modified = format!(r#"<meta property="dcterms:modified">{modified}</meta>"#);
     [own.concat(), described(book), modified].concat()
+}
+
+/// Names the cover for readers older than the manifest property.
+fn cover_meta(items: &[Item]) -> String {
+    let cover = items.iter().position(Item::is_cover);
+    let meta = |index| format!(r#"<meta name="cover" content="item-{index}"/>"#);
+    cover.map(meta).unwrap_or_default()
 }
 
 /// What the book's metadata says of it.

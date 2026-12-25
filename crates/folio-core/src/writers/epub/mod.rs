@@ -6,6 +6,9 @@ mod chapters;
 mod contents;
 #[cfg(test)]
 mod contents_tests;
+mod cover;
+#[cfg(test)]
+mod cover_tests;
 mod figures;
 #[cfg(test)]
 mod figures_tests;
@@ -33,7 +36,7 @@ use opf::Item;
 use package::Package;
 
 pub use contents::{Contents, Mark, TocItem};
-pub use pages::{PageStart, write_paged_epub};
+pub use pages::{PageStart, write_covered_epub, write_paged_epub};
 
 const CONTAINER: &str = concat!(
     r#"<?xml version="1.0" encoding="UTF-8"?>"#,
@@ -79,12 +82,14 @@ fn write_chapters(
     mut book: Book,
     contents: Contents,
     pages: &[PageStart],
+    cover: Option<Vec<u8>>,
     out: impl Write + Seek,
 ) -> io::Result<()> {
     let mut package = Package::new(out)?;
     package.add("META-INF/container.xml", CONTAINER.as_bytes())?;
     package.add("EPUB/style.css", style::CSS.as_bytes())?;
     let mut chapters = Chapters::default();
+    chapters.items.extend(cover::write(cover, &mut package)?);
     for (number, chapter) in std::mem::take(&mut book.chapters).into_iter().enumerate() {
         let marks = ChapterMarks::of(&contents.marks, pages, number, chapter.blocks.len());
         chapters.write(chapter, marks, &book.title, &book.language, &mut package)?;

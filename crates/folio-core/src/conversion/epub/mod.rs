@@ -1,6 +1,8 @@
 //! PDF to EPUB (spec 08, "PDF → EPUB").
 
 mod book;
+#[cfg(test)]
+mod cover_tests;
 mod language;
 mod outline;
 mod pages;
@@ -18,7 +20,7 @@ use super::{Control, Stage, derivative_name};
 use crate::documents::{Document, Format};
 use crate::integrity::publish_new_file;
 use crate::workspace::Workspace;
-use crate::writers::write_paged_epub;
+use crate::writers::write_covered_epub;
 use crate::{Error, Result};
 
 impl Workspace {
@@ -42,7 +44,7 @@ impl Workspace {
         let dir = full.parent().unwrap_or(self.root());
         let name = derivative_name(original, Format::Epub);
         let published = publish_new_file(self.tmp_dir(), dir, &name, |file| {
-            write_paged_epub(book, contents, pages, file)?;
+            write_covered_epub(book, contents, pages, read.cover, file)?;
             // The last check: failing here discards the temp file.
             unless_cancelled(control)
         });

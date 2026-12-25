@@ -21,5 +21,16 @@ pub fn write_paged_epub(
     pages: Vec<PageStart>,
     out: impl Write + Seek,
 ) -> io::Result<()> {
-    write_chapters(book, contents, &pages, out)
+    write_covered_epub(book, contents, pages, None, out)
+}
+
+/// [`write_paged_epub`], with `cover`, a JPEG, as the cover of the book.
+pub fn write_covered_epub(
+    book: Book,
+    contents: Contents,
+    pages: Vec<PageStart>,
+    cover: Option<Vec<u8>>,
+    out: impl Write + Seek,
+) -> io::Result<()> {
+    write_chapters(book, contents, &pages, cover, out)
 }

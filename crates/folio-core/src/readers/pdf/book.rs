@@ -9,7 +9,7 @@ use super::glyphs::PageContent;
 use super::hyphens::{self, Vocabulary};
 use super::mono::mark_mono;
 use super::outline::{self, OutlineEntry};
-use super::{blocks, figures, glyphs, labels, metadata, open, running, text_string};
+use super::{blocks, cover, figures, glyphs, labels, metadata, open, running, text_string};
 use crate::model::DocumentModel;
 
 /// A PDF read to be turned into a book.
@@ -20,6 +20,8 @@ pub struct PdfBook {
     pub language: Option<String>,
     /// What each page is called, one per page.
     pub labels: Vec<String>,
+    /// The first page as a JPEG, when it could be drawn.
+    pub cover: Option<Vec<u8>>,
 }
 
 /// [`super::read_pdf_with`], also reading the outline and the language;
@@ -30,6 +32,8 @@ pub fn read_pdf_book(
     on_page: &mut dyn FnMut(usize, usize) -> bool,
 ) -> Result<PdfBook, ReadError> {
     let pdf = open::open(bytes, password)?;
+    // Drawn before the rest is read, so its pixels never add to the book's.
+    let cover = cover::cover_of(&pdf);
     let mut pages = marked(glyphs::pages_with_strokes(&pdf, on_page))?;
     let outline = outline::outline_of(&pdf);
     let mut labels = labels::labels_of(&pdf);
@@ -42,6 +46,7 @@ pub fn read_pdf_book(
         outline,
         language: language_of(&pdf),
         labels,
+        cover,
     })
 }
 

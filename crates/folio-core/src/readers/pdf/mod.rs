@@ -6,6 +6,7 @@ mod blocks;
 mod book;
 mod code;
 mod continuation;
+mod cover;
 mod family;
 mod figures;
 mod fonts;

@@ -382,7 +382,7 @@ Para ler um livro técnico como livro: o texto se ajusta à tela, o sumário nav
 - **Arquivos:** `mimetype` (primeiro e sem compressão), `META-INF/container.xml`, `EPUB/package.opf`, `EPUB/nav.xhtml` (sumário e lista de páginas), `EPUB/style.css`, `EPUB/chapter-001.xhtml`… e `EPUB/images/`. EPUB 3, sem NCX.
 - **Metadados:** título (sem ele, o nome do arquivo), autor, palavras-chave (`dc:subject`), assunto (`dc:description`), data de criação (`dc:date`) e `dcterms:modified` com a hora da conversão. O identificador sai do conteúdo do PDF (`urn:uuid:`, do SHA-1 dele): o mesmo PDF gera sempre o mesmo.
 - **Idioma:** o `/Lang` do PDF; sem ele, o idioma, entre português, inglês, espanhol, francês, alemão e italiano, cujas palavras mais comuns predominam no texto e são pelo menos 7% dele (nesses idiomas são de 9% a 26%; em outros, até 5%); na dúvida, `und`.
-- **Capa:** a primeira página, em JPEG, com 1600 px de altura (`cover-image`).
+- **Capa:** a primeira página, em JPEG, com 1600 px de altura (`cover-image`), sem página própria: a primeira página continua também no texto. Se não der para desenhá-la, o livro sai sem capa.
 - **Folha de estilo:** só estrutura, sem fonte nem cor de texto: código em `monospace`, com os espaços e as quebras preservados, sem justificar nem hifenizar, e com a linha longa quebrada em vez de cortada; borda fina no bloco de código, para ele aparecer em qualquer cor de página.
 - **Imagens:** o JPEG entra como está e as outras em PNG (spec 07). Uma imagem com mais de 10 MB, que o Folio não mostraria (spec 14), é gravada em JPEG de qualidade 90, reduzida se preciso até caber.
 
