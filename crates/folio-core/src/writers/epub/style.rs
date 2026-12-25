@@ -13,4 +13,5 @@ pre {
 }
 img { max-width: 100%; }
 figure { margin: 0; break-inside: avoid; }
+figcaption, details { margin: 1em 0; }
 ";

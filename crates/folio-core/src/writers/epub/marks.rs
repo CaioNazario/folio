@@ -65,6 +65,12 @@ impl<'a> ChapterMarks<'a> {
         &self.pages
     }
 
+    /// Whether a mark or the start of a page goes before the block `index`.
+    pub fn parts(&self, index: usize) -> bool {
+        let marked = self.placed.iter().any(|mark| mark.before == index);
+        marked || self.pages.iter().any(|page| page.before == index)
+    }
+
     fn place_page(&mut self, page: &PageStart, blocks: usize, names: &mut Names) {
         let last = self.pages.last().map_or(0, |placed| placed.before);
         if page.before < last || page.before >= blocks {

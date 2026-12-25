@@ -6,6 +6,9 @@ mod chapters;
 mod contents;
 #[cfg(test)]
 mod contents_tests;
+mod figures;
+#[cfg(test)]
+mod figures_tests;
 mod marks;
 mod nav;
 mod opf;

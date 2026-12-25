@@ -1,6 +1,7 @@
 //! The XHTML of a chapter, written block by block as each is consumed.
 
 use super::BookChapter;
+use super::figures;
 use super::marks::{ChapterMarks, Placed, PlacedPage};
 use super::text::xml;
 use crate::model::{Block, Inline};
@@ -24,6 +25,7 @@ pub fn document(
 ) -> (String, Vec<Image>) {
     let mut body = Body {
         images_before,
+        text_label: figures::text_label(language),
         ..Body::default()
     };
     body.chapter(chapter.blocks, marks);
@@ -60,6 +62,8 @@ struct Body {
     id: Option<String>,
     images: Vec<Image>,
     images_before: usize,
+    /// The summary of the collapsed text of an image.
+    text_label: &'static str,
 }
 
 impl Body {
@@ -68,14 +72,14 @@ impl Body {
     fn chapter(&mut self, blocks: Vec<Block>, marks: &ChapterMarks) {
         let mut rest = marks.placed();
         let mut pages = marks.pages().iter().peekable();
-        for (index, block) in blocks.into_iter().enumerate() {
+        for (index, group) in figures::grouped(blocks, |index| marks.parts(index)) {
             while let Some(page) = pages.next_if(|page| page.before <= index) {
                 self.page(page);
             }
             let here = rest.iter().take_while(|mark| mark.before <= index).count();
             let (now, later) = rest.split_at(here);
             rest = later;
-            self.marked(block, now);
+            self.marked(group, now);
         }
         self.anchors(rest);
     }
@@ -88,14 +92,22 @@ impl Body {
         self.out.push_str(&element);
     }
 
-    /// `block` after its marks. A heading or a paragraph holds the first
-    /// one as its own id.
-    fn marked(&mut self, block: Block, marks: &[Placed]) {
-        let holds_id = matches!(block, Block::Heading { .. } | Block::Paragraph(_));
+    /// A block, or the two of a figure, after its marks. A heading or a
+    /// paragraph holds the first one as its own id.
+    fn marked(&mut self, group: Vec<Block>, marks: &[Placed]) {
+        let first = group.first();
+        let holds_id = matches!(first, Some(Block::Heading { .. } | Block::Paragraph(_)));
         let own = marks.first().filter(|_| holds_id);
         self.anchors(&marks[usize::from(own.is_some())..]);
         self.id = own.map(|mark| mark.id.clone());
-        self.block(block);
+        self.group(group);
+    }
+
+    fn group(&mut self, group: Vec<Block>) {
+        if group.len() > 1 {
+            return self.figure(group);
+        }
+        self.blocks(group);
     }
 
     fn anchors(&mut self, marks: &[Placed]) {
@@ -123,8 +135,39 @@ impl Body {
             Block::Code { text, .. } => self.wrapped("pre", |body| body.code(&text)),
             Block::Table { rows } => self.wrapped("table", |body| body.rows(rows)),
             Block::Separator => self.out.push_str("<hr/>"),
-            Block::Image { bytes, mime, alt } => self.image(bytes, &mime, &alt),
+            Block::Image { ref mime, .. } if media_type(mime).is_some() => self.figure(vec![block]),
+            Block::Image { alt, .. } => self.alt_text(&alt),
             Block::PageBreak => {}
+        }
+    }
+
+    /// An image, with the caption before or after it, if it has one.
+    fn figure(&mut self, blocks: Vec<Block>) {
+        let text = figures::text_lines(&blocks);
+        self.wrapped("figure", |body| {
+            for block in blocks {
+                body.figure_part(block);
+            }
+        });
+        if let Some(lines) = text {
+            self.collapsed(&lines);
+        }
+    }
+
+    /// `lines`, closed until the reader opens them.
+    fn collapsed(&mut self, lines: &[String]) {
+        let lines: Vec<String> = lines.iter().map(|line| xml(line)).collect();
+        self.wrapped("details", |body| {
+            body.wrapped("summary", |body| body.out.push_str(body.text_label));
+            body.wrapped("p", |body| body.out.push_str(&lines.join("<br/>")));
+        });
+    }
+
+    fn figure_part(&mut self, block: Block) {
+        match block {
+            Block::Image { bytes, mime, alt } => self.image(bytes, &mime, &alt),
+            Block::Paragraph(content) => self.wrapped("figcaption", |body| body.inlines(content)),
+            _ => {}
         }
     }
 
@@ -134,7 +177,7 @@ impl Body {
         };
         let number = self.images_before + self.images.len() + 1;
         let href = format!("images/image-{number:03}.{}", image_extension(media_type));
-        let img = format!(r#"<figure><img src="{href}" alt="{}"/></figure>"#, xml(alt));
+        let img = format!(r#"<img src="{href}" alt="{}"/>"#, xml(alt));
         self.out.push_str(&img);
         self.images.push(Image {
             href,
@@ -230,7 +273,7 @@ const IMAGE_TYPES: [&str; 5] = [
     "image/svg+xml",
 ];
 
-fn media_type(mime: &str) -> Option<&'static str> {
+pub fn media_type(mime: &str) -> Option<&'static str> {
     IMAGE_TYPES.into_iter().find(|known| *known == mime)
 }
 
