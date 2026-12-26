@@ -1881,7 +1881,7 @@ dependencies = [
  "krilla",
  "log",
  "md-5 0.11.0",
- "moxcms",
+ "moxcms 0.9.3",
  "notify-debouncer-full",
  "office-crypto",
  "percent-encoding",
@@ -2570,7 +2570,7 @@ dependencies = [
  "hayro-cmap",
  "hayro-syntax 0.7.2",
  "kurbo",
- "moxcms",
+ "moxcms 0.8.2",
  "phf 0.13.1",
  "rustc-hash",
  "siphasher",
@@ -2591,7 +2591,7 @@ dependencies = [
  "hayro-postscript",
  "hayro-syntax 0.10.0",
  "kurbo",
- "moxcms",
+ "moxcms 0.8.2",
  "rustc-hash",
  "siphasher",
  "smallvec",
@@ -3110,7 +3110,7 @@ dependencies = [
  "color_quant",
  "gif",
  "image-webp",
- "moxcms",
+ "moxcms 0.8.2",
  "num-traits",
  "png",
  "zune-core",
@@ -3796,12 +3796,22 @@ dependencies = [
 
 [[package]]
 name = "moxcms"
-version = "0.8.1"
+version = "0.8.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "bb85c154ba489f01b25c0d36ae69a87e4a1c73a72631fc6c0eb6dde34a73e44b"
+checksum = "c43bc72de2af4ccf9054523f29f90a5d5358c7fa55b10cbed92de2208ba71191"
 dependencies = [
  "num-traits",
- "pxfm",
+ "pxfm 0.2.3",
+]
+
+[[package]]
+name = "moxcms"
+version = "0.9.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "4f3bde630df94effd8757e7c27b9d9871141a5f79f1b39727c7ace2e47c5a0bf"
+dependencies = [
+ "num-traits",
+ "pxfm 0.2.3",
 ]
 
 [[package]]
@@ -4610,7 +4620,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d76fd225dc3b8f089eaac369a74f57f557faffbd5da109ddd4e011010ab3ca10"
 dependencies = [
  "num-traits",
- "pxfm",
+ "pxfm 0.1.30",
 ]
 
 [[package]]
@@ -4831,6 +4841,12 @@ name = "pxfm"
 version = "0.1.30"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d55d956fa96f5ec02be2e13af0e20391a5aa83d6a074e3ad368959d0fab299ea"
+
+[[package]]
+name = "pxfm"
+version = "0.2.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "ea015e6c901a4b227b5ac92585b059d1720fe90df351638af4557da4823a5aca"
 
 [[package]]
 name = "quick-error"
@@ -7053,7 +7069,7 @@ dependencies = [
  "libm",
  "lipsum",
  "memchr",
- "moxcms",
+ "moxcms 0.8.2",
  "palette",
  "percent-encoding",
  "phf 0.13.1",
