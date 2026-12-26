@@ -53,7 +53,8 @@ Sem um total confiável, o progresso é vazio. No DOCX e no ODT, o total só val
 | Campo | Efeito |
 |---|---|
 | `text` | Todas as palavras precisam aparecer, em qualquer ordem |
-| `scope` | Onde o texto procura: `all` (título, nome, autor e assuntos), `title` (título e nome), `author`, `subject`, `description`, `publisher` ou `language` (o nome da língua, enviado pela interface no idioma dela) |
+| `scope` | Onde o texto procura: `all` (título, nome, autor e assuntos), `title` (título e nome), `author`, `subject`, `description`, `publisher` ou `language` (o nome da língua, enviado pela interface no idioma dela). A descrição é `extra.description` e, no DOCX, no XLSX e no ODF, também `extra.comments`; a editora é `extra.publisher`. Sem o campo, vale `all` |
+| `languageNames` | Do código da língua principal (`pt`) para o nome no idioma da interface ("português"), usado pelo escopo `language`. Sem nome para a língua, o texto é comparado com o que o arquivo declara |
 | `authors`, `subjects`, `languages`, `formats`, `projects` | Valores escolhidos em cada filtro |
 | `yearFrom`, `yearTo` | Intervalo de anos, inclusivo; cada ponta é opcional |
 | `modified` | Período da modificação: `any`, `last7Days`, `last30Days`, `thisYear` ou `earlierYears`, pelo `Clock` e no fuso local. Combina com o intervalo de anos |

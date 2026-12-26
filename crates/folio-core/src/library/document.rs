@@ -47,6 +47,44 @@ pub struct LibraryDocument {
     pub progress: Option<f64>,
 }
 
+/// A listed document with what is searched but never sent to the interface.
+pub(super) struct Entry {
+    pub document: LibraryDocument,
+    pub description: Vec<String>,
+    pub publisher: Option<String>,
+}
+
+impl Entry {
+    pub(super) fn new(
+        doc: Document,
+        metadata: Option<Metadata>,
+        opened_at: Option<i64>,
+        position: Option<ReadingPosition>,
+    ) -> Self {
+        // An older row of an invalid or protected document never shows.
+        let metadata = metadata.filter(|_| doc.valid && !doc.protected);
+        let extra = metadata.as_ref().map(|m| &m.extra);
+        let description = extra.map_or_else(Vec::new, |extra| descriptions(doc.format, extra));
+        let publisher = extra.and_then(|extra| text(extra, "publisher"));
+        Self {
+            document: LibraryDocument::new(doc, metadata, opened_at, position),
+            description,
+            publisher,
+        }
+    }
+}
+
+/// The description, and the comments of the formats that keep it there.
+fn descriptions(format: Format, extra: &Map<String, Value>) -> Vec<String> {
+    let in_comments = matches!(
+        format,
+        Format::Docx | Format::Xlsx | Format::Odt | Format::Ods
+    );
+    let keys = [Some("description"), in_comments.then_some("comments")];
+    let keys = keys.into_iter().flatten();
+    keys.filter_map(|key| text(extra, key)).collect()
+}
+
 /// The answer of [`Workspace::query_library`].
 ///
 /// [`Workspace::query_library`]: crate::workspace::Workspace::query_library
@@ -67,8 +105,6 @@ impl LibraryDocument {
         opened_at: Option<i64>,
         position: Option<ReadingPosition>,
     ) -> Self {
-        // An older row of an invalid or protected document never shows.
-        let metadata = metadata.filter(|_| doc.valid && !doc.protected);
         Self {
             opened_at,
             progress: progress(position, metadata.as_ref()),

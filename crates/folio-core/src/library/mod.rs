@@ -3,9 +3,10 @@
 
 mod document;
 mod query;
+mod search;
 
 #[cfg(test)]
 mod tests;
 
 pub use document::{LibraryDocument, LibraryResult};
-pub use query::LibraryQuery;
+pub use query::{LibraryQuery, LibraryScope};
