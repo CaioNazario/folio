@@ -10,4 +10,12 @@ export type Preferences = { language: Language, theme: Theme,
 /**
  * How EPUB books are read (spec 14).
  */
-epub_reading: EpubReading, };
+epub_reading: EpubReading, 
+/**
+ * The installed family of the interface; `None` is Folio's default.
+ */
+interface_font: string | null, 
+/**
+ * The installed family of the reading; `None` is Folio's default.
+ */
+reading_font: string | null, };

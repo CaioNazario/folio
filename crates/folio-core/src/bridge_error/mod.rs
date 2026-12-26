@@ -110,6 +110,8 @@ pub enum BridgeError {
         id: String,
     },
     InvalidPosition,
+    /// The font name cannot go into the CSS (spec 02).
+    InvalidFontName,
     MoveIntoItself,
     /// The file is above the size the core reads; `limit` is that size, in
     /// bytes, for the UI to format.

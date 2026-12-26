@@ -10,6 +10,8 @@ macro_rules! command_list {
             $crate::commands::preferences::get_preferences,
             $crate::commands::preferences::set_language,
             $crate::commands::preferences::set_theme,
+            $crate::commands::preferences::set_interface_font,
+            $crate::commands::preferences::set_reading_font,
             $crate::commands::workspace::get_default_workspace_dir,
             $crate::commands::workspace::pick_workspace_dir,
             $crate::commands::workspace::open_last_workspace,

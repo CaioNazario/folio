@@ -435,6 +435,7 @@ export const pt = {
     TrashItemNotFound: 'Este item não está mais na lixeira',
     TooLarge: 'Este documento é grande demais para o Folio abrir (máximo de {{limit}})',
     InvalidPosition: 'A posição de leitura não corresponde a este documento',
+    InvalidFontName: 'Este nome de fonte não é válido',
     DocumentChanged: 'O arquivo mudou enquanto estava aberto.',
     MoveIntoItself: 'Não é possível mover uma pasta para dentro dela mesma',
     InvalidName: {

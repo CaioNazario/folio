@@ -121,6 +121,9 @@ pub enum Error {
     TrashItemNotFound(uuid::Uuid),
     #[error("reading position does not fit the document format")]
     InvalidPosition,
+    /// The font name cannot go into the CSS (spec 02).
+    #[error("invalid font name")]
+    InvalidFontName,
     #[error("cannot move a directory into itself or a descendant")]
     MoveIntoItself,
     #[error("invalid name: {0}")]

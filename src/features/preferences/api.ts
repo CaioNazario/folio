@@ -18,6 +18,8 @@ export const DEFAULT_PREFERENCES: Preferences = {
   language: 'system',
   theme: 'dark',
   epub_reading: DEFAULT_EPUB_READING,
+  interface_font: null,
+  reading_font: null,
 }
 
 export function getPreferences(): Promise<Preferences> {

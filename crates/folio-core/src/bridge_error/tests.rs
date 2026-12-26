@@ -60,6 +60,7 @@ fn bridge_error_of_unit_variant_has_only_kind() {
         Error::WorkspaceInUse,
         Error::MoveIntoItself,
         Error::InvalidPosition,
+        Error::InvalidFontName,
     ]
     .map(bridged);
 
@@ -69,6 +70,7 @@ fn bridge_error_of_unit_variant_has_only_kind() {
             json!({ "kind": "WorkspaceInUse" }),
             json!({ "kind": "MoveIntoItself" }),
             json!({ "kind": "InvalidPosition" }),
+            json!({ "kind": "InvalidFontName" }),
         ]
     );
 }

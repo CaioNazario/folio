@@ -93,6 +93,7 @@ fn kind_only(error: &Error) -> Option<BridgeError> {
         Error::StorageAccessDenied => BridgeError::StorageAccessDenied,
         Error::InvalidPosition => BridgeError::InvalidPosition,
         Error::MoveIntoItself => BridgeError::MoveIntoItself,
+        Error::InvalidFontName => BridgeError::InvalidFontName,
         Error::Unreadable => BridgeError::Unreadable,
         Error::OutsideWorkspace => BridgeError::OutsideWorkspace,
         Error::PathNotChosen(_) => BridgeError::PathNotChosen,

@@ -1,4 +1,4 @@
-//! Interface language and theme (spec 02, `preferences`).
+//! Interface language, theme and fonts (spec 02, `preferences`).
 
 use folio_core::preferences::{Language, Preferences, Theme};
 use tauri::State;
@@ -23,4 +23,22 @@ pub fn set_language(state: State<'_, AppState>, language: Language) -> CommandRe
 #[tauri::command]
 pub fn set_theme(state: State<'_, AppState>, theme: Theme) -> CommandResult<()> {
     state.services.global.set_theme(theme).map_err(bridged)
+}
+
+#[tauri::command]
+pub fn set_interface_font(state: State<'_, AppState>, name: Option<String>) -> CommandResult<()> {
+    state
+        .services
+        .global
+        .set_interface_font(name.as_deref())
+        .map_err(bridged)
+}
+
+#[tauri::command]
+pub fn set_reading_font(state: State<'_, AppState>, name: Option<String>) -> CommandResult<()> {
+    state
+        .services
+        .global
+        .set_reading_font(name.as_deref())
+        .map_err(bridged)
 }
