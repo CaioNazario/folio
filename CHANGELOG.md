@@ -23,6 +23,7 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 ### Fixed
 
 - Turning the page, resizing or zooming while the previous chapter of an EPUB book is still loading no longer changes where it opens.
+- Pressing next or previous twice at the edge of an EPUB chapter, before the neighbour chapter is on the screen, no longer skips a chapter.
 - The trash shows the format of every document, not only of PDF, DOCX, Markdown and plain text files.
 - On Android, the buttons of the first run have the touch height of the rest of the app.
 - Images of an EPUB book keep the size and the style the book gives them.

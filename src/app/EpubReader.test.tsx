@@ -34,6 +34,7 @@ afterEach(() => {
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
   document.documentElement.removeAttribute('style')
+  Reflect.deleteProperty(document, 'fonts')
 })
 
 // The app has no font picker yet: the change is made through the preferences.
@@ -96,7 +97,6 @@ test('leaving the book before the fonts load reports no position', async () => {
   loaded()
   await settle()
 
-  Reflect.deleteProperty(document, 'fonts')
   expect(reading.onPosition).not.toHaveBeenCalled()
 })
 
@@ -134,6 +134,44 @@ test('a page turned while the previous chapter loads does not move its target', 
   expect(content().style.transform).toBe(`translateX(-${5 * (COLUMN + GAP)}px)`)
 })
 
+test('pressing previous twice at a chapter edge opens the previous chapter', async () => {
+  let arrive: (chapter: unknown) => void = () => {}
+  const slow = new Promise((done) => (arrive = done))
+  const calls = mockCommands({ epub_chapter: (args) => ((args as { chapter: number }).chapter === 2 ? slow : { html: chapterHtml((args as { chapter: number }).chapter), css: '' }) })
+  const { reading } = renderReader({ kind: 'Chapter', chapter: 3, fraction: 0 })
+  await waitFor(() => expect(content()).not.toBeNull())
+
+  act(() => reading.pagerRef.current?.('previous'))
+  act(() => reading.pagerRef.current?.('previous'))
+  arrive({ html: chapterHtml(2), css: '' })
+  await settle()
+
+  expect(callsOf(calls, 'epub_chapter').map((call) => (call as { args?: unknown }).args)).toMatchObject([{ chapter: 3 }, { chapter: 2 }])
+  expect(content().querySelector('h1')?.textContent).toBe('Título 2')
+})
+
+test('the chapter on screen stays aligned while the next one loads', async () => {
+  const stage = stubStage(STAGE)
+  pages.count = 4
+  let arrive: (chapter: unknown) => void = () => {}
+  const slow = new Promise((done) => (arrive = done))
+  mockCommands({ epub_chapter: (args) => ((args as { chapter: number }).chapter === 3 ? slow : { html: chapterHtml(2), css: '' }) })
+  const { reading } = renderReader({ kind: 'Chapter', chapter: 2, fraction: 0.75 })
+  await waitFor(() => expect(content()?.style.transform).toBe(`translateX(-${3 * (COLUMN + GAP)}px)`))
+  act(() => reading.pagerRef.current?.('next'))
+  reading.onPosition.mockClear()
+
+  // A window half as wide: the column shrinks to 352px (400 less 24 on each side).
+  vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(400)
+  act(() => stage.resize({ width: 400, height: STAGE.height }))
+
+  expect(content().style.transform).toBe(`translateX(-${3 * (352 + GAP)}px)`)
+  expect(reading.onPosition).not.toHaveBeenCalled()
+  arrive({ html: chapterHtml(3), css: '' })
+  await settle()
+  expect(content().style.transform).toBe('translateX(0px)')
+})
+
 test('a font that arrives late keeps the page of the open book', async () => {
   // Nothing is loading when the book opens; the chosen font is, and takes its time.
   let ready = Promise.resolve()
@@ -153,7 +191,6 @@ test('a font that arrives late keeps the page of the open book', async () => {
   arrive()
   await settle()
 
-  Reflect.deleteProperty(document, 'fonts')
   expect(content().style.transform).toBe(`translateX(-${2 * (COLUMN + GAP)}px)`)
 })
 

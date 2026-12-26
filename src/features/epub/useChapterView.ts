@@ -70,14 +70,25 @@ function layoutScrolled({ mounted, scroller, want }: ViewOptions) {
 // The target belongs to the chapter being loaded, not to the one on the page.
 const stale = ({ mounted, chapter }: ViewOptions) => mounted !== null && mounted.chapter !== chapter
 
-function useApply(options: ViewOptions, set: (view: { page: number; pages: number }) => void) {
-  const latest = useRef(options)
+// While the next chapter loads, the one on the page is only redrawn where it is:
+// the target and the saved position are no longer about it.
+function redraw({ mounted, fixed, paginated, geometry }: ViewOptions, page: number, set: (view: { page: number; pages: number }) => void) {
+  if (!mounted || fixed) return
+  if (!paginated) return clearPage(mounted.content)
+  const pages = pageCount(mounted.content.scrollWidth, geometry)
+  const shown = Math.min(page, pages - 1)
+  showPage(mounted.content, shown, geometry)
+  set({ page: shown, pages })
+}
+
+function useApply(options: ViewOptions, page: number, set: (view: { page: number; pages: number }) => void) {
+  const latest = useRef({ options, page })
   useLayoutEffect(() => {
-    latest.current = options
+    latest.current = { options, page }
   })
   return useCallback(() => {
-    const options = latest.current
-    if (stale(options)) return
+    const { options, page } = latest.current
+    if (stale(options)) return redraw(options, page, set)
     if (options.fixed) return layoutFixed(options, set)
     return options.paginated ? layoutPaged(options, set) : layoutScrolled(options)
   }, [set])
@@ -87,7 +98,7 @@ function pagedMove(view: { page: number; pages: number }, move: PageMove, option
   const target = { next: view.page + 1, previous: view.page - 1, first: 0, last: view.pages - 1 }[move]
   if (target >= view.pages) return 'next'
   if (target < 0) return 'previous'
-  if (!stale(options)) options.want.set({ kind: 'fraction', fraction: target / view.pages })
+  options.want.set({ kind: 'fraction', fraction: target / view.pages })
   return null
 }
 
@@ -153,11 +164,12 @@ function useKeepEnteredPage(options: ViewOptions, { page, pages }: { page: numbe
 
 export function useChapterView(options: ViewOptions): ChapterView {
   const [view, setView] = useState({ page: 0, pages: 1 })
-  const apply = useApply(options, useCallback((next: typeof view) => setView((now) => (now.page === next.page && now.pages === next.pages ? now : next)), []))
+  const apply = useApply(options, view.page, useCallback((next: typeof view) => setView((now) => (now.page === next.page && now.pages === next.pages ? now : next)), []))
   useKeepEnteredPage(options, view) // before the pass that applies the target
   useLayoutEffect(apply, [apply, options.mounted, options.geometry, options.layout, options.paginated, options.fixed, options.fonts])
   useApplyOnFontsReady(apply, options.fonts)
   const move = (value: PageMove): Edge | null => {
+    if (stale(options)) return null // its ends are not the ends of the session's chapter
     if (options.fixed) return fixedMove(value)
     if (!options.paginated) return scrolledMove(options.scroller, value)
     const edge = pagedMove(view, value, options)
