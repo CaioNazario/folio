@@ -355,8 +355,14 @@
   --text-title: 25px;
   --text-display: 28px;
 
-  --font-sans: 'Cantarell', system-ui, sans-serif;
-  --font-serif: 'Literata Variable', Georgia, serif;
+  /* The user's fonts come first (Design/specs/01-tokens.md, "Fontes escolhidas
+     pelo usuário"); one that left the system falls to the default after it. */
+  --font-sans: var(--font-interface, 'Cantarell'), 'Cantarell', system-ui, sans-serif;
+  --font-serif: var(--font-reading, 'Literata Variable'), 'Literata Variable', Georgia, serif;
+  /* The defaults alone, for what the choice does not change: the logo and the
+     text a DOCX leaves without a font. */
+  --font-default-sans: 'Cantarell', system-ui, sans-serif;
+  --font-default-serif: 'Literata Variable', Georgia, serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
   /* Cantarell has only 400 and 700 (Design/specs/01-tokens.md). */
   --font-weight-medium: 400;

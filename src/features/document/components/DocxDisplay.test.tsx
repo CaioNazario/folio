@@ -114,3 +114,13 @@ test('sends links in the docx to the core', async () => {
 
   expect(acts.onLink).toHaveBeenCalledWith('https://www.gov.br/dnit')
 })
+
+// The label of an image the webview cannot draw is part of the document: the
+// chosen fonts do not change it (Design/specs/01-tokens.md).
+test('labels a missing image in the default font', async () => {
+  const { container } = await renderDocx()
+  const pages = container.querySelector('[class*="[data-folio-image]"]')
+
+  expect(pages?.className).toContain('[&_[data-folio-image]]:font-default-sans')
+  expect(pages?.className).not.toContain('[&_[data-folio-image]]:font-sans')
+})

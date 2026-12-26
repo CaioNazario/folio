@@ -6,6 +6,8 @@ export type PreferencesContextValue = Preferences & {
   setTheme: (theme: Preferences['theme']) => void
   setLanguage: (language: Preferences['language']) => void
   setEpubReading: (reading: EpubReading) => void
+  setInterfaceFont: (name: string | null) => void
+  setReadingFont: (name: string | null) => void
 }
 
 export const PreferencesContext = createContext<PreferencesContextValue | null>(null)

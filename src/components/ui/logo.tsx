@@ -10,7 +10,7 @@ export function Logo() {
         <path d="M3 4H22V52H3A3 3 0 0 1 0 49V7A3 3 0 0 1 3 4Z" fill="currentColor" />
         <path d="M26 0H45A3 3 0 0 1 48 3V45A3 3 0 0 1 45 48H26Z" fill="currentColor" />
       </svg>
-      <span aria-hidden="true" className="font-serif text-[21px] leading-[normal] font-semibold">
+      <span aria-hidden="true" className="font-default-serif text-[21px] leading-[normal] font-semibold">
         {t('app.name')}
       </span>
     </span>

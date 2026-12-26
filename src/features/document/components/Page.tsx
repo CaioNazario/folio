@@ -1,4 +1,5 @@
-import { type CSSProperties, type ReactNode, type RefObject, type UIEvent, useLayoutEffect, useRef } from 'react'
+import { type CSSProperties, type ReactNode, type RefObject, type UIEvent, useRef } from 'react'
+import { scrollFraction, useKeptScroll } from '../useKeptScroll'
 
 type PageProps = {
   zoom: number
@@ -10,26 +11,19 @@ type PageProps = {
   pageRef?: RefObject<HTMLElement | null>
 }
 
-function scrollFraction(element: HTMLElement): number {
-  const range = element.scrollHeight - element.clientHeight
-  return range > 0 ? Math.min(1, element.scrollTop / range) : 0
-}
-
 // Paper page (Design/specs/05-document-view.md, 5.5). Typography scales with
 // the page width (container queries) times the zoom (--zoom). MD and TXT
 // scroll inside the page.
 export function Page({ zoom, children, initialScroll, onScrollFraction, pageRef }: PageProps) {
   const own = useRef<HTMLElement>(null)
   const element = pageRef ?? own
-  useLayoutEffect(() => {
-    const page = element.current
-    if (!page || !initialScroll) return
-    page.scrollTop = initialScroll * (page.scrollHeight - page.clientHeight)
-    // Restored once, when the page appears.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  const keepFraction = useKeptScroll(element, initialScroll ?? 0)
   const style = { '--zoom': zoom / 100 } as CSSProperties
-  const onScroll = (event: UIEvent<HTMLElement>) => onScrollFraction?.(scrollFraction(event.currentTarget))
+  const onScroll = (event: UIEvent<HTMLElement>) => {
+    const fraction = scrollFraction(event.currentTarget)
+    keepFraction(fraction)
+    onScrollFraction?.(fraction)
+  }
   return (
     <article
       ref={element}

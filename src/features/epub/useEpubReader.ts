@@ -42,7 +42,8 @@ function useDrawing({ id, book, zoom }: ReaderOptions, settings: EpubSettings, s
   const frame = useFrameSize(elements.page)
   const geometry = useMemo(() => geometryOf(frame, settings.reading, zoom), [frame, settings.reading, zoom])
   const page = fixedPage(book.chapters, loaded?.chapter ?? session.chapter)
-  const shadow = useBookShadow(elements.host, loaded, bookSheet({ geometry, zoom, reading: settings.reading, dark: settings.dark, page }))
+  const sheet = bookSheet({ geometry, zoom, reading: settings.reading, dark: settings.dark, page })
+  const shadow = { ...useBookShadow(elements.host, loaded, sheet), fonts: settings.fonts, chapter: session.chapter }
   return { loaded, loading, elements, frame, geometry, page, shadow }
 }
 

@@ -2,6 +2,8 @@
 // "Largura das colunas"). Each character is measured once per weight and the
 // widths are added up: measuring every sampled cell on the canvas is too slow.
 
+import { chosenInterfaceFont, subscribeFontChoices } from '@/features/preferences/fonts'
+
 export type Measure = (text: string, bold: boolean, size: number) => number
 
 /** The width of a character when there is no canvas to measure it. */
@@ -9,19 +11,21 @@ const CHAR_WIDTH = 7.2
 
 /** The size the characters are measured at; other sizes are proportional. */
 export const BASE_SIZE = 12
-const FONT = `${BASE_SIZE}px Cantarell, system-ui, sans-serif`
+/** The grid is drawn in `--font-sans` (styles.css); the canvas takes no `var()`. */
+const DEFAULT_STACK = 'Cantarell, system-ui, sans-serif'
+const gridFont = () => [chosenInterfaceFont(), DEFAULT_STACK].filter(Boolean).join(', ')
 /** The line on the right of a cell takes its own pixel. */
 const BORDER = 1
 
 const byLength: Measure = (text, _bold, size) => (text.length * CHAR_WIDTH * size) / BASE_SIZE
 
-function canvasMeasure(context: CanvasRenderingContext2D): Measure {
+function canvasMeasure(context: CanvasRenderingContext2D, font: string): Measure {
   const caches = [new Map<string, number>(), new Map<string, number>()]
   const widthOf = (char: string, bold: boolean) => {
     const cache = caches[Number(bold)]
     const known = cache.get(char)
     if (known !== undefined) return known
-    context.font = `${bold ? 700 : 400} ${FONT}`
+    context.font = `${bold ? 700 : 400} ${BASE_SIZE}px ${font}`
     const { width } = context.measureText(char)
     cache.set(char, width)
     return width
@@ -33,16 +37,23 @@ function canvasMeasure(context: CanvasRenderingContext2D): Measure {
   }
 }
 
-function createMeasure(): Measure {
+function createMeasure(font: string): Measure {
   // jsdom has no canvas, and complains when asked for a context.
   if (typeof CanvasRenderingContext2D === 'undefined') return byLength
   const context = document.createElement('canvas').getContext('2d')
-  return context ? canvasMeasure(context) : byLength
+  return context ? canvasMeasure(context, font) : byLength
 }
 
 let measure: Measure | undefined
+let measuredFont = ''
 
-export const gridMeasure = (): Measure => (measure ??= createMeasure())
+export function gridMeasure(): Measure {
+  const font = gridFont()
+  if (measure && font === measuredFont) return measure
+  measuredFont = font
+  measure = createMeasure(font)
+  return measure
+}
 
 // A subset of the font that arrives later replaces the fallback's widths: the
 // measure is made anew, and its identity tells the grid to size the columns again.
@@ -50,8 +61,15 @@ document.fonts?.addEventListener('loadingdone', () => {
   measure = undefined
 })
 
-/** Calls `change` when fonts finish loading; `gridMeasure` is new by then. */
+/**
+ * Calls `change` when fonts finish loading or another one is chosen (a system
+ * font loads nothing); `gridMeasure` is new by then.
+ */
 export function subscribeFontLoads(change: () => void) {
+  const unsubscribe = subscribeFontChoices(change)
   document.fonts?.addEventListener('loadingdone', change)
-  return () => document.fonts?.removeEventListener('loadingdone', change)
+  return () => {
+    unsubscribe()
+    document.fonts?.removeEventListener('loadingdone', change)
+  }
 }

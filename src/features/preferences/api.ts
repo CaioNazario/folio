@@ -46,3 +46,15 @@ export function saveTheme(theme: Theme): Promise<void> {
 export function saveEpubReading(reading: EpubReading): Promise<void> {
   return invoke('set_epub_reading', { reading })
 }
+
+export function saveInterfaceFont(name: string | null): Promise<void> {
+  return invoke('set_interface_font', { name })
+}
+
+export function saveReadingFont(name: string | null): Promise<void> {
+  return invoke('set_reading_font', { name })
+}
+
+export function listFonts(): Promise<string[]> {
+  return invoke<string[]>('list_fonts')
+}

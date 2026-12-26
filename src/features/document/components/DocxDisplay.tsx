@@ -27,7 +27,10 @@ type DocxDisplayProps = {
 // column (gutter DOCX_GUTTER), on the paper tokens. Images keep their size:
 // the preflight's max-width would shrink floating ones to nothing (spike S4).
 const PAGES =
-  '[&>div]:flex [&>div]:flex-col [&>div]:items-center [&>div]:gap-3 [&>div]:p-3 drawer:[&>div]:gap-1 drawer:[&>div]:p-0 [&_section.docx]:shrink-0 [&_section.docx]:isolate [&_section.docx]:bg-paper [&_section.docx]:shadow-page [&_img]:max-w-none'
+  'font-default-sans [&>div]:flex [&>div]:flex-col [&>div]:items-center [&>div]:gap-3 [&>div]:p-3 drawer:[&>div]:gap-1 drawer:[&>div]:p-0 [&_section.docx]:shrink-0 [&_section.docx]:isolate [&_section.docx]:bg-paper [&_section.docx]:shadow-page [&_img]:max-w-none'
+
+// The label of a missing image is part of the document, like the rest of it.
+const PLACEHOLDER_FONT = '[&_[data-folio-image]]:font-default-sans'
 
 // DOCX on the stage (specs/07-reader.md, "DOCX"): docx-preview pages in
 // continuous scroll, with the loading and failure states over them.
@@ -42,7 +45,7 @@ export function DocxDisplay({ bytes, zoom, wholePage, reading, onPages, actions,
   }, [phase.kind, container, t, i18n.language])
   return (
     <div className="relative flex-1 self-stretch">
-      <div ref={container} className={cn('absolute inset-0 overflow-auto', PAGES, IMAGE_PLACEHOLDER, phase.kind !== 'ready' && 'invisible')} />
+      <div ref={container} className={cn('absolute inset-0 overflow-auto', PAGES, IMAGE_PLACEHOLDER, PLACEHOLDER_FONT, phase.kind !== 'ready' && 'invisible')} />
       <div className="absolute inset-0 flex empty:hidden">
         {phase.kind === 'failed' && <StageFailed onRetry={actions.onRetry} showInFolder={showInFolder} />}
         {showLoading && <StageMessage>{t('document.stage.loading')}</StageMessage>}
