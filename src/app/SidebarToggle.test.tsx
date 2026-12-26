@@ -18,7 +18,7 @@ async function renderApp() {
 
 const sidebar = () => screen.queryByRole('complementary', { name: pt.shell.sidebar })
 
-test('the sidebar collapses to a strip and comes back as it was', async () => {
+test('the sidebar collapses out of the window and comes back as it was', async () => {
   const user = await renderApp()
 
   await user.click(screen.getByRole('button', { name: pt.shell.collapseSidebar }))
