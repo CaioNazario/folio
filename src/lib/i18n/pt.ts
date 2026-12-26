@@ -155,6 +155,14 @@ export const pt = {
     trashed: '{{name}} foi para a lixeira',
   },
   preferences: {
+    fonts: {
+      label: 'Fontes',
+      interface: 'Interface',
+      reading: 'Leitura',
+      search: 'Buscar fonte',
+      default: 'Padrão ({{name}})',
+      sample: 'A noite caiu devagar sobre a cidade.',
+    },
     theme: {
       label: 'Tema',
       light: 'Claro',

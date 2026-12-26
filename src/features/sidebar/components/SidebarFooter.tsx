@@ -1,3 +1,4 @@
+import { FontSelector } from '@/features/preferences/components/FontSelector'
 import { LanguageSelector } from '@/features/preferences/components/LanguageSelector'
 import { ThemeSelector } from '@/features/preferences/components/ThemeSelector'
 import type { WorkspaceSummary } from '../types'
@@ -10,6 +11,7 @@ export function SidebarFooter({ workspace }: { workspace: WorkspaceSummary | nul
     <footer className="shrink-0">
       {workspace && <WorkspaceLine workspace={workspace} />}
       <div className="flex gap-1 px-[10px] pb-[10px]">
+        <FontSelector />
         <LanguageSelector />
         <ThemeSelector />
       </div>

@@ -154,6 +154,14 @@ export const en = {
     trashed: '{{name}} moved to the trash',
   },
   preferences: {
+    fonts: {
+      label: 'Fonts',
+      interface: 'Interface',
+      reading: 'Reading',
+      search: 'Search fonts',
+      default: 'Default ({{name}})',
+      sample: 'Night fell slowly over the city.',
+    },
     theme: {
       label: 'Theme',
       light: 'Light',

@@ -11,7 +11,8 @@ const VARIABLES = { interface_font: '--font-interface', reading_font: '--font-re
 const listeners = new Set<() => void>()
 const beforeListeners = new Set<() => void>()
 
-const quoted = (family: string) => `"${family.replace(/["\\]/g, '\\$&')}"`
+/** A family name as CSS writes it. */
+export const quoted = (family: string) => `"${family.replace(/["\\]/g, '\\$&')}"`
 
 function setVariable(name: string, family: string | null) {
   const { style } = document.documentElement
