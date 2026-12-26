@@ -4,7 +4,11 @@
 
 import { chosenInterfaceFont, subscribeFontChoices } from '@/features/preferences/fonts'
 
-export type Measure = (text: string, bold: boolean, size: number) => number
+export type Measure = {
+  (text: string, bold: boolean, size: number): number
+  /** A digit at `BASE_SIZE`, neither rounded up nor bordered. Absent without a canvas. */
+  digit?: number
+}
 
 /** The width of a character when there is no canvas to measure it. */
 const CHAR_WIDTH = 7.2
@@ -30,11 +34,13 @@ function canvasMeasure(context: CanvasRenderingContext2D, font: string): Measure
     cache.set(char, width)
     return width
   }
-  return (text, bold, size) => {
+  const measure: Measure = (text, bold, size) => {
     let total = 0
     for (const char of text) total += widthOf(char, bold)
     return Math.ceil((total * size) / BASE_SIZE) + BORDER
   }
+  measure.digit = widthOf('0', false)
+  return measure
 }
 
 function createMeasure(font: string): Measure {
