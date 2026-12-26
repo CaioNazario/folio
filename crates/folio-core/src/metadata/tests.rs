@@ -228,6 +228,25 @@ fn metadata_of_invalid_document_fails_with_invalid_document() {
 }
 
 #[test]
+fn cached_metadata_without_the_language_field_is_read_again() {
+    let env = TestEnv::new();
+    let workspace = env.open_workspace();
+    let core = core("<dc:language>pt-BR</dc:language>");
+    let parts: [(&str, &[u8]); 1] = [("docProps/core.xml", core.as_bytes())];
+    let doc = indexed(&workspace, "Contrato.docx", &docx_with("", &parts));
+    workspace.document_metadata(doc).unwrap();
+    // As stored before the language was extracted.
+    workspace
+        .conn()
+        .execute("UPDATE document_metadata SET extra = '{}'", [])
+        .unwrap();
+
+    let metadata = workspace.document_metadata(doc).unwrap().unwrap();
+
+    assert_eq!(metadata.extra.get("language"), Some(&"pt-BR".into()));
+}
+
+#[test]
 fn recomputing_after_clearing_cache_gives_same_metadata() {
     let env = TestEnv::new();
     let workspace = env.open_workspace();

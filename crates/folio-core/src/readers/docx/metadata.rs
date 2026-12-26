@@ -84,7 +84,11 @@ fn millis(text: &str) -> Option<i64> {
 /// The properties the model has no field for, by the name Properties
 /// shows: `dc:description` is what Word calls comments.
 fn extra(core: &Element) -> Map<String, Value> {
-    let fields = [("comments", "description"), ("revision", "revision")];
+    let fields = [
+        ("comments", "description"),
+        ("revision", "revision"),
+        ("language", "language"),
+    ];
     fields
         .into_iter()
         .filter_map(|(key, name)| Some((key.to_string(), Value::String(property(core, name)?))))
@@ -158,6 +162,24 @@ mod tests {
         extra.insert("comments".to_string(), "Notas do semestre".into());
         extra.insert("revision".to_string(), "3".into());
         assert_eq!(metadata.extra, extra);
+    }
+
+    #[test]
+    fn docx_language_comes_from_the_core_properties() {
+        let metadata = metadata("<dc:language> pt-BR </dc:language>");
+
+        assert_eq!(metadata.extra.get("language"), Some(&"pt-BR".into()));
+    }
+
+    #[test]
+    fn docx_without_language_has_none() {
+        let absent = metadata("");
+        let blank = metadata("<dc:language>  </dc:language>");
+
+        assert_eq!(
+            (absent.extra.get("language"), blank.extra.get("language")),
+            (None, None)
+        );
     }
 
     #[test]

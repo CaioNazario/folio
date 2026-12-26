@@ -1,5 +1,6 @@
 //! The `document_metadata` table (spec 04): one row per document, valid
-//! while the file keeps the size and mtime it had when extracted.
+//! while the file keeps the size and mtime it had when extracted, and the
+//! extraction that read it is the current one.
 
 use rusqlite::{Connection, OptionalExtension, Row, params};
 use uuid::Uuid;
@@ -7,11 +8,26 @@ use uuid::Uuid;
 use crate::documents::file_facts::FileFacts;
 use crate::model::Metadata;
 
+/// The version of what the readers extract. Raise it when they start to
+/// extract something new, so the cached rows are read again.
+const EXTRACTION: u64 = 1;
+
+/// Where `extra` keeps [`EXTRACTION`]; only this module sees it.
+const EXTRACTION_KEY: &str = "folio:extraction";
+
 /// The cached metadata of `id`, when it was extracted from the file as it is
-/// now (`facts`).
+/// now (`facts`) by the current extraction.
 pub fn load(conn: &Connection, id: Uuid, facts: &FileFacts) -> rusqlite::Result<Option<Metadata>> {
     let stamp = (id.to_string(), facts.size as i64, facts.modified_at);
-    conn.query_row(LOAD, stamp, metadata_row).optional()
+    let row = conn.query_row(LOAD, stamp, metadata_row).optional()?;
+    Ok(row.and_then(of_current_extraction))
+}
+
+/// `metadata` without its version mark; `None` when an older extraction
+/// stored it.
+fn of_current_extraction(mut metadata: Metadata) -> Option<Metadata> {
+    let version = metadata.extra.remove(EXTRACTION_KEY)?.as_u64()?;
+    (version >= EXTRACTION).then_some(metadata)
 }
 
 const LOAD: &str = "SELECT title, author, subject, keywords, doc_created_at, doc_modified_at,
@@ -38,6 +54,8 @@ pub fn save(
     facts: &FileFacts,
     metadata: &Metadata,
 ) -> rusqlite::Result<()> {
+    let mut extra = metadata.extra.clone();
+    extra.insert(EXTRACTION_KEY.to_string(), EXTRACTION.into());
     conn.execute(
         SAVE,
         params![
@@ -49,7 +67,7 @@ pub fn save(
             metadata.created_at,
             metadata.modified_at,
             metadata.pages,
-            to_json(&metadata.extra),
+            to_json(&extra),
             facts.size as i64,
             facts.modified_at,
         ],

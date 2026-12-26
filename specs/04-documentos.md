@@ -95,12 +95,12 @@ Cache dos metadados do formato, preenchido pelos leitores (spec 07). Uma linha p
 | `keywords` | Lista em JSON (palavras-chave do PDF e do DOCX, tags do front matter do MD) |
 | `doc_created_at`, `doc_modified_at` | Datas internas do documento, opcionais (diferentes das do filesystem) |
 | `pages` | Opcional: exato no PDF, aproximado no DOCX (spec 07), ausente em MD e TXT |
-| `extra` | JSON com o que é próprio do formato: criador, produtor e versão do PDF; comentários e revisão do DOCX; os demais campos do front matter do MD |
+| `extra` | JSON com o que é próprio do formato: criador, produtor e versão do PDF; comentários e revisão do DOCX; idioma do PDF, do DOCX, do XLSX e do EPUB; os demais campos do front matter do MD |
 | `extracted_from` | `size` + `modified_at` do arquivo na extração, em duas colunas (`extracted_size`, `extracted_modified_at`) |
 
 **Arquivo acima do limite** (`MAX_DOCUMENT_BYTES`, spec 07, "Arquivos grandes"): os metadados não são extraídos, porque extraí-los leria o arquivo inteiro, e isso roda para todo documento indexado e para tudo que cai na Entrada. O documento continua listado e indexado, com os metadados vazios (sem título nem autor), e o cache guarda esse vazio enquanto o arquivo não mudar. Um DOCX, XLSX, ODS, ODT ou EPUB cujas partes descompactadas passam do limite (ZIP-bomba) falha com `ReadFailed`, como no leitor, e continua listado. A assinatura de um PDF acima do limite não faz o teste de criptografia (`protected` fica `false`): quem decide é o leitor ao abrir, onde o `TooLarge` já aparece.
 
-O cache vale enquanto `extracted_from` bate com o arquivo; se não bate, é recalculado na próxima vez que alguém pedir os metadados. Apagar a tabela inteira não perde nada: tudo volta dos arquivos.
+O cache vale enquanto `extracted_from` bate com o arquivo e a linha foi gravada pela versão atual da extração (um número guardado em `extra` na chave interna `folio:extraction`, que não sai do cache e sobe quando os leitores passam a extrair algo novo); senão, é recalculado na próxima vez que alguém pedir os metadados. Apagar a tabela inteira não perde nada: tudo volta dos arquivos.
 
 ### `conversions`
 

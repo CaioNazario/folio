@@ -1,5 +1,5 @@
-//! The metadata of a PDF: its Info dictionary, header version and page
-//! count (spec 07, "Metadados").
+//! The metadata of a PDF: its Info dictionary, header version, declared
+//! language and page count (spec 07, "Metadados").
 
 use hayro_interpret::hayro_syntax::object::DateTime;
 use hayro_interpret::hayro_syntax::{Pdf, PdfVersion};
@@ -10,7 +10,7 @@ use serde_json::{Map, Value};
 use super::super::ReadError;
 use super::super::keywords::split_keywords;
 use super::open::open;
-use super::text_string;
+use super::{book, text_string};
 use crate::model::Metadata;
 
 /// The metadata of the PDF in `bytes`, without reading its pages.
@@ -34,7 +34,8 @@ pub fn metadata_of(pdf: &Pdf) -> Metadata {
 }
 
 /// What the model has no field for: the producing application, the
-/// converter that wrote the PDF and the header version.
+/// converter that wrote the PDF, the header version and the language of the
+/// catalog.
 fn extra_of(pdf: &Pdf) -> Map<String, Value> {
     let info = pdf.metadata();
     let mut extra = Map::new();
@@ -44,7 +45,18 @@ fn extra_of(pdf: &Pdf) -> Map<String, Value> {
         }
     }
     extra.insert("version".to_string(), Value::String(version(pdf.version())));
+    if let Some(language) = language(pdf) {
+        extra.insert("language".to_string(), Value::String(language));
+    }
     extra
+}
+
+/// The declared language, trimmed; `None` when blank. Any text is kept:
+/// only the conversion asks for a BCP 47 tag.
+fn language(pdf: &Pdf) -> Option<String> {
+    let declared = book::declared_language(pdf)?;
+    let declared = declared.trim();
+    (!declared.is_empty()).then(|| declared.to_string())
 }
 
 /// An Info entry as text, trimmed; `None` when blank.
@@ -99,7 +111,7 @@ fn offset_seconds(date: &DateTime) -> i32 {
 
 #[cfg(test)]
 mod tests {
-    use super::super::test_pdf::{pdf_with_info, text};
+    use super::super::test_pdf::{Writer, content, pdf_with_info, text};
     use super::*;
 
     fn metadata(info: &str) -> Metadata {
@@ -180,6 +192,38 @@ mod tests {
             "version": "1.4",
         });
         assert_eq!(serde_json::Value::Object(metadata.extra), expected);
+    }
+
+    /// The language in the metadata of a PDF whose catalog declares
+    /// `declared`.
+    fn language_declared_as(declared: &str) -> Option<serde_json::Value> {
+        let mut writer = Writer::default();
+        let page = content(&[text("Corpo.", 72.0, 700.0)]);
+        writer.document(&[page], "", "<< >>");
+        let catalog = format!("<< /Type /Catalog /Pages 2 0 R /Lang ({declared}) >>");
+        writer.objects[0] = catalog.into_bytes();
+        let mut extra = read_pdf_metadata(&writer.finish()).unwrap().extra;
+        extra.remove("language")
+    }
+
+    #[test]
+    fn pdf_language_comes_from_the_catalog() {
+        assert_eq!(language_declared_as("pt-BR"), Some("pt-BR".into()));
+    }
+
+    #[test]
+    fn pdf_language_is_kept_as_the_file_declares_it() {
+        let languages = ["pt_BR", "English", "pt-BR "].map(language_declared_as);
+
+        let expected = ["pt_BR", "English", "pt-BR"].map(|kept| Some(kept.into()));
+        assert_eq!(languages, expected);
+    }
+
+    #[test]
+    fn pdf_without_language_has_none() {
+        let metadata = metadata("");
+
+        assert_eq!(metadata.extra.get("language"), None);
     }
 
     #[test]

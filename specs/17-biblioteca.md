@@ -21,7 +21,7 @@ Vale para todos os formatos. Um documento sem algum dado aparece do mesmo jeito,
 | `openedAt` | O último acesso, quando está em `recent_documents` |
 | `progress` | De 0 a 1, ou vazio (ver "Progresso") |
 
-**Idioma:** o EPUB já grava `extra.language` (spec 14). O DOCX passa a gravar o `dc:language` do `core.xml`, e o PDF, o `/Lang` do catálogo, na mesma chave.
+**Idioma:** o EPUB já grava `extra.language` (spec 14). O DOCX e o XLSX passam a gravar o `dc:language` do `core.xml`, e o PDF, o `/Lang` do catálogo, na mesma chave.
 
 ### Metadados sem espera
 

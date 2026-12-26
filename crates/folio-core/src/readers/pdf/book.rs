@@ -66,11 +66,16 @@ fn leave_out_running(
     survey.leave_out(pages, labels, outline, title.as_deref());
 }
 
-/// The `/Lang` of the catalog.
+/// The `/Lang` of the catalog, when it looks like a BCP 47 tag.
 fn language_of(pdf: &Pdf) -> Option<String> {
+    declared_language(pdf).filter(|tag| is_tag(tag))
+}
+
+/// The `/Lang` of the catalog, as written.
+pub(super) fn declared_language(pdf: &Pdf) -> Option<String> {
     let catalog = pdf.xref().get::<Dict<'_>>(pdf.xref().root_id())?;
     let declared = catalog.get::<PdfString<'_>>(b"Lang")?;
-    Some(text_string::decode(&declared)).filter(|tag| is_tag(tag))
+    Some(text_string::decode(&declared))
 }
 
 /// Whether `tag` looks like a BCP 47 tag: a language of two or three

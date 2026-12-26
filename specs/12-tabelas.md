@@ -139,7 +139,7 @@ Lidos das propriedades do pacote, sem carregar as abas, e guardados em `document
 
 | Formato | De onde |
 |---|---|
-| XLSX | `docProps/core.xml`, com as regras do DOCX (spec 07, "Metadados"): título, autor, assunto, palavras-chave, comentários, revisão e datas |
+| XLSX | `docProps/core.xml`, com as regras do DOCX (spec 07, "Metadados"): título, autor, assunto, palavras-chave, comentários, revisão, idioma e datas |
 | ODS | `meta.xml`: título (`dc:title`), autor (`meta:initial-creator`; sem ele, `dc:creator`), assunto (`dc:subject`), palavras-chave (cada `meta:keyword`), comentários (`dc:description`, em `extra.comments`), revisão (`meta:editing-cycles`, em `extra.revision`), criação (`meta:creation-date`) e modificação (`dc:date`); uma data sem fuso, como o LibreOffice grava, é tomada como UTC |
 
 - `pages`: ausente.
