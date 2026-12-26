@@ -14,30 +14,40 @@ use crate::readers::keywords::split_keywords;
 
 /// The metadata of a DOCX file, without building its document model.
 pub fn read_docx_metadata(bytes: &[u8]) -> Result<Metadata, ReadError> {
+    Ok(read_docx_paged_metadata(bytes)?.0)
+}
+
+/// [`read_docx_metadata`], and whether the page total was counted from the
+/// page breaks instead of read from the file.
+pub fn read_docx_paged_metadata(bytes: &[u8]) -> Result<(Metadata, bool), ReadError> {
     let mut package = Package::open(bytes)?;
     let document = package.xml("word/document.xml")?;
     metadata_of(&mut package, &document)
 }
 
 /// The metadata of an open `package` whose `document.xml` is `document`.
-pub fn metadata_of(package: &mut Package, document: &Element) -> Result<Metadata, ReadError> {
+/// The flag is the one of [`read_docx_paged_metadata`].
+pub fn metadata_of(
+    package: &mut Package,
+    document: &Element,
+) -> Result<(Metadata, bool), ReadError> {
     let core = package.optional_xml("docProps/core.xml")?;
     let app = package.optional_xml("docProps/app.xml")?;
     let metadata = core.as_ref().map(core_metadata).unwrap_or_default();
-    let pages = app
-        .as_ref()
-        .and_then(saved_pages)
-        .unwrap_or_else(|| pages_of(document));
-    Ok(Metadata {
+    let saved = app.as_ref().and_then(saved_pages);
+    let pages = saved.unwrap_or_else(|| pages_of(document));
+    let metadata = Metadata {
         pages: Some(pages),
         ..metadata
-    })
+    };
+    Ok((metadata, saved.is_none()))
 }
 
 /// The pages Word counted at its last save (`<Pages>` in `app.xml`);
-/// `None` when missing or not a number.
+/// `None` when missing, not a number or zero, which no document has.
 fn saved_pages(app: &Element) -> Option<u32> {
-    app.child("Pages")?.text().trim().parse().ok()
+    let pages = app.child("Pages")?.text().trim().parse().ok();
+    pages.filter(|pages| *pages > 0)
 }
 
 /// Approximate pages, without Word's count: one, plus one per explicit

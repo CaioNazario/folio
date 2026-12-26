@@ -73,6 +73,24 @@ test('shows the document metadata with pages and labelled extra fields', async (
   expect(value(labels.document, 'curso')).toBe('SI, BCC')
 })
 
+test('folio fields never appear in the properties', async () => {
+  const folio = { 'folio:section': 'O método', 'folio:pagesEstimated': true }
+  await openProperties(() => properties({ metadata: { ...EMPTY_METADATA, extra: { ...folio, curso: 'SI' } } }))
+  await screen.findByRole('dialog', { name: pt.document.properties })
+
+  const shown = block(labels.document).getAllByRole('term').map((term) => `${term.textContent}: ${term.nextElementSibling?.textContent}`)
+  expect(shown).toEqual(['curso: SI'])
+})
+
+test('a document with only folio fields has no metadata', async () => {
+  const folio = { 'folio:section': 'O método', 'folio:pagesEstimated': true }
+  await openProperties(() => properties({ metadata: { ...EMPTY_METADATA, extra: folio } }))
+  await screen.findByRole('dialog', { name: pt.document.properties })
+
+  expect(block(labels.document).queryAllByRole('term').map((term) => term.textContent)).toEqual([])
+  expect(block(labels.document).getByText(labels.noMetadata)).toBeInTheDocument()
+})
+
 test('says the metadata was not extracted for a protected document', async () => {
   await openProperties(() => properties({ document: { ...README, protected: true }, metadata: null }))
 

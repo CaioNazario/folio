@@ -137,23 +137,32 @@ fn page_with_resources(
 
 /// The metadata of an ODT file, without building its document model.
 pub fn read_odt_metadata(bytes: &[u8]) -> Result<Metadata, ReadError> {
+    Ok(read_odt_paged_metadata(bytes)?.0)
+}
+
+/// [`read_odt_metadata`], and whether the page total was counted from the
+/// page breaks instead of read from the file.
+pub(crate) fn read_odt_paged_metadata(bytes: &[u8]) -> Result<(Metadata, bool), ReadError> {
     let mut package = Package::open(bytes)?;
     let mut metadata = metadata_of(&mut package)?;
-    if metadata.pages.is_none() {
+    let counted = metadata.pages.is_none();
+    if counted {
         // A body that cannot be read costs the estimate, not the properties.
         metadata.pages = Some(estimated_pages(&mut package).unwrap_or(1));
     }
-    Ok(metadata)
+    Ok((metadata, counted))
 }
 
-/// The `meta.xml` properties and the page count the editor saved, if any.
+/// The `meta.xml` properties and the page count the editor saved, if any; a
+/// saved zero counts as none.
 fn metadata_of(package: &mut Package) -> Result<Metadata, ReadError> {
     let mut metadata = odf_metadata(package)?;
     let meta = package.optional_xml("meta.xml")?;
     let statistic = meta
         .as_ref()
         .and_then(|m| m.child("meta")?.child("document-statistic"));
-    metadata.pages = statistic.and_then(|s| s.attribute("page-count")?.parse().ok());
+    let saved = statistic.and_then(|s| s.attribute("page-count")?.parse().ok());
+    metadata.pages = saved.filter(|pages| *pages > 0);
     Ok(metadata)
 }
 

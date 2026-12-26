@@ -1,6 +1,7 @@
 //! The format metadata of a document, cached in `document_metadata` (spec 04)
 //! and extracted by the readers (spec 07, "Metadados").
 
+mod marks;
 mod store;
 
 #[cfg(test)]
@@ -17,8 +18,8 @@ use crate::epub::read_epub_metadata;
 use crate::images::image_metadata;
 use crate::model::Metadata;
 use crate::readers::{
-    ReadError, check_inflated, read_docx_metadata, read_md, read_odt_metadata, read_pdf_metadata,
-    read_rtf_metadata,
+    ReadError, check_inflated, read_docx_paged_metadata, read_odt_paged_metadata,
+    read_pdf_metadata, read_rtf_metadata,
 };
 use crate::sheets::read_sheet_metadata;
 use crate::size_limit::{MAX_DOCUMENT_BYTES, read_capped};
@@ -116,13 +117,13 @@ fn read_by_path(path: &Path, format: Format) -> Option<Result<Metadata>> {
 /// The metadata of a file in `format`, read from its `bytes`.
 fn extract(format: Format, bytes: &[u8]) -> std::result::Result<Metadata, ReadError> {
     match format {
-        Format::Docx => read_docx_metadata(bytes),
+        Format::Docx => read_docx_paged_metadata(bytes).map(marks::paged_metadata),
         Format::Pdf => read_pdf_metadata(bytes),
-        Format::Md => Ok(read_md(bytes).metadata),
+        Format::Md => Ok(marks::md_metadata(bytes)),
         Format::Xlsx | Format::Ods => read_sheet_metadata(bytes, format),
         Format::Epub => read_epub_metadata(bytes),
         Format::Rtf => read_rtf_metadata(bytes),
-        Format::Odt => read_odt_metadata(bytes),
+        Format::Odt => read_odt_paged_metadata(bytes).map(marks::paged_metadata),
         Format::Txt | Format::Csv | Format::Jpeg | Format::Png => Ok(Metadata::default()),
     }
 }

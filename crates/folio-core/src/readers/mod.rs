@@ -16,6 +16,7 @@ mod txt;
 mod zip_limits;
 
 pub use decode::{decode_text, decode_text_start};
+pub(crate) use docx::read_docx_paged_metadata;
 #[cfg(test)]
 pub(crate) use docx::test_docx;
 pub(crate) use docx::{
@@ -26,8 +27,10 @@ pub use docx::{read_docx, read_docx_metadata};
 pub use error::ReadError;
 pub use image::image_mime;
 pub(crate) use md::options as markdown_options;
+pub(crate) use md::plain_text as inline_text;
 pub use md::{ImageLookup, read_md, read_md_with};
 pub(crate) use odf_meta::odf_metadata;
+pub(crate) use odt::read_odt_paged_metadata;
 #[cfg(test)]
 pub(crate) use odt::test_odt;
 pub(crate) use odt::{

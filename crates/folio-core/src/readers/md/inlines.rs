@@ -115,7 +115,7 @@ fn inline_fallback(outcome: Result<Block, Vec<Inline>>) -> Vec<Inline> {
 }
 
 /// The text of `inlines`, without formatting.
-fn plain_text(inlines: &[Inline]) -> String {
+pub fn plain_text(inlines: &[Inline]) -> String {
     inlines
         .iter()
         .map(|inline| match inline {

@@ -10,6 +10,7 @@ use comrak::nodes::{AstNode, NodeValue};
 use comrak::{Arena, Options, parse_document};
 use front_matter::metadata_of;
 use inlines::Images;
+pub(crate) use inlines::plain_text;
 
 use super::decode_text;
 use crate::model::{DocumentModel, Metadata};

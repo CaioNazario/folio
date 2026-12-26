@@ -12,6 +12,8 @@ export type PropertyRow = { label: string; value: string; numeric: boolean }
 
 type Formatter = ReturnType<typeof useFormat>
 
+// The keys Folio keeps for itself in `extra` (specs/04): never shown.
+const OWN_PREFIX = 'folio:'
 const KNOWN_EXTRA = ['creator', 'producer', 'version', 'comments', 'revision', 'camera', 'columns', 'separator', 'encoding', 'header', 'rows', 'sheets', 'publisher', 'language', 'description', 'chapters', 'layout'] as const
 type KnownExtra = (typeof KNOWN_EXTRA)[number]
 
@@ -61,7 +63,7 @@ export function metadataRows(metadata: Metadata, t: TFunction, format: Formatter
     row(t('document.propertiesDialog.dimensions'), dimensions(metadata.extra, format), true),
     row(t('document.propertiesDialog.pages'), pages, true),
     ...Object.entries(metadata.extra)
-      .filter(([key]) => !IMAGE_SIZE_KEYS.includes(key))
+      .filter(([key]) => !IMAGE_SIZE_KEYS.includes(key) && !key.startsWith(OWN_PREFIX))
       .map(([key, value]) => row(extraLabel(key, t), extraValue(key, value, t, format))),
   ])
 }

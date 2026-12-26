@@ -25,6 +25,7 @@ pub(crate) use lists::{Item, Numbered, Piece, group as group_lists};
 pub(crate) use metadata::core_metadata;
 use metadata::metadata_of;
 pub use metadata::read_docx_metadata;
+pub(crate) use metadata::read_docx_paged_metadata;
 pub(crate) use package::Package;
 pub(crate) use xml::{Element, Node, parse_with_entities};
 
@@ -53,7 +54,7 @@ fn read_docx_within(
         .child("body")
         .map(|body| body::blocks_of(body, &context));
     Ok(DocumentModel {
-        metadata: metadata_of(&mut package, &document)?,
+        metadata: metadata_of(&mut package, &document)?.0,
         blocks: blocks.unwrap_or_default(),
         ..DocumentModel::default()
     })
