@@ -3,7 +3,8 @@
 use super::purge::TRASH_RETENTION_MS;
 use super::{TrashItem, TrashKind, TrashOrigin};
 use crate::Result;
-use crate::paths::RelativePath;
+use crate::documents::Format;
+use crate::paths::{RelativePath, os_bytes};
 use crate::workspace::Workspace;
 
 impl Workspace {
@@ -28,10 +29,12 @@ fn item_of(row: &rusqlite::Row<'_>) -> rusqlite::Result<TrashItem> {
     let original: Option<RelativePath> = row.get(1)?;
     let deleted_at: i64 = row.get(5)?;
     let (kind, origin, name): (String, String, Vec<u8>) = (row.get(2)?, row.get(3)?, row.get(4)?);
+    let kind = TrashKind::from_db(&kind);
     Ok(TrashItem {
         id: row.get(0)?,
         name: String::from_utf8_lossy(&name).into_owned(),
-        kind: TrashKind::from_db(&kind),
+        kind,
+        format: format_of(kind, &name),
         origin: TrashOrigin::from_db(&origin),
         original_path: original.map(|path| path.display()),
         deleted_at,
@@ -39,10 +42,21 @@ fn item_of(row: &rusqlite::Row<'_>) -> rusqlite::Result<TrashItem> {
     })
 }
 
+// A folder has no format, whatever its name says.
+fn format_of(kind: TrashKind, name: &[u8]) -> Option<Format> {
+    if kind == TrashKind::Dir {
+        return None;
+    }
+    Format::from_name(os_bytes::from_bytes(name))
+}
+
 #[cfg(test)]
 mod tests {
+    use crate::documents::Format;
+    use crate::documents::test_docs::write_doc;
     use crate::folio_trash::TRASH_RETENTION_MS;
     use crate::folio_trash::test_support::indexed;
+    use crate::paths::RelativePath;
     use crate::workspace::test_env::TestEnv;
 
     #[test]
@@ -88,5 +102,30 @@ mod tests {
         assert!(
             keys.contains(&"purgeAt".to_string()) && keys.contains(&"originalPath".to_string())
         );
+    }
+
+    #[test]
+    fn lists_the_format_of_a_document_from_its_name() {
+        let env = TestEnv::new();
+        let workspace = env.open_workspace();
+        let doc = indexed(&workspace, "Foto.JPG");
+        workspace.trash_document(doc).unwrap();
+
+        let items = workspace.list_trash().unwrap();
+
+        assert_eq!(items[0].format, Some(Format::Jpeg));
+    }
+
+    #[test]
+    fn a_folder_in_the_trash_has_no_format() {
+        let env = TestEnv::new();
+        let workspace = env.open_workspace();
+        write_doc(&workspace, "Notas.pdf/a.txt", b"a");
+        let folder = RelativePath::from_bytes("Notas.pdf").unwrap();
+        workspace.delete_dir(&folder).unwrap();
+
+        let items = workspace.list_trash().unwrap();
+
+        assert_eq!(items[0].format, None);
     }
 }

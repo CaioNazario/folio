@@ -22,6 +22,7 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 
 ### Fixed
 
+- The trash shows the format of every document, not only of PDF, DOCX, Markdown and plain text files.
 - Images of an EPUB book keep the size and the style the book gives them.
 - Switching an EPUB book from pages to scrolling past its first page no longer leaves the text shifted out of view.
 - Opening a collapsed text of an EPUB book no longer turns the page nor loses the place, and the page count follows it.

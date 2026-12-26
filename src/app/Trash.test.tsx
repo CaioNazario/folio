@@ -10,7 +10,7 @@ import { workspaceCommands } from './fixtures'
 // The Folio trash in the window (Design/specs/13-lixeira.md).
 
 const DAY = 24 * 60 * 60 * 1000
-const item = (extra: object) => ({ kind: 'document', origin: 'workspace', deletedAt: Date.now() - DAY, purgeAt: Date.now() + 29 * DAY, ...extra })
+const item = (extra: object) => ({ kind: 'document', format: null, origin: 'workspace', deletedAt: Date.now() - DAY, purgeAt: Date.now() + 29 * DAY, ...extra })
 const TRABALHO = item({ id: 'u-1', name: 'Trabalho.pdf', originalPath: 'Faculdade/Trabalho.pdf' })
 const ANTIGOS = item({ id: 'u-2', name: 'Antigos', kind: 'dir', originalPath: 'Antigos' })
 const EDITAL = item({ id: 'u-3', name: 'Edital.pdf', origin: 'inbox', originalPath: null })
@@ -85,4 +85,15 @@ test('Esvaziar lixeira asks first and only then deletes everything', async () =>
 
   expect(await screen.findByText(pt.trash.emptied)).toBeInTheDocument()
   expect(await screen.findByText(pt.trash.isEmpty)).toBeInTheDocument()
+})
+
+test('the trash shows the format of every document', async () => {
+  const items = ['csv', 'epub', 'png'].map((format) => item({ id: format, name: `Arquivo.${format}`, format, originalPath: `Arquivo.${format}` }))
+  const { sidebar, user } = await renderApp({ list_trash: () => items })
+  await openTrash(sidebar, user)
+
+  const list = within(await screen.findByRole('list', { name: pt.trash.title }))
+  expect(list.getByText('csv')).toBeInTheDocument()
+  expect(list.getByText('epub')).toBeInTheDocument()
+  expect(list.getByText('png')).toBeInTheDocument()
 })

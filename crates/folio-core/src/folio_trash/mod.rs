@@ -9,6 +9,7 @@ mod send;
 #[cfg(test)]
 pub(crate) mod test_support;
 
+use crate::documents::Format;
 pub use purge::TRASH_RETENTION_MS;
 pub(crate) use send::Entry;
 
@@ -73,6 +74,9 @@ pub struct TrashItem {
     /// The item's name, as it was on disk (lossy when it is not UTF-8).
     pub name: String,
     pub kind: TrashKind,
+    /// The format the name of a document says; `None` for a folder or an
+    /// unknown name.
+    pub format: Option<Format>,
     pub origin: TrashOrigin,
     /// Where it was, relative to the workspace; `None` for a file of the
     /// inbox.
