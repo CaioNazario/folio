@@ -3,6 +3,9 @@
 
 mod marks;
 mod store;
+pub(crate) use marks::has_estimated_pages;
+#[cfg(test)]
+pub(crate) use marks::paged_metadata;
 
 #[cfg(test)]
 mod image_tests;

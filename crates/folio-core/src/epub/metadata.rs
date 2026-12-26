@@ -12,6 +12,9 @@ use super::package::{Opf, opf_path, read_opf};
 use crate::model::Metadata;
 use crate::readers::{Element, Package, ReadError};
 
+/// The `extra` key with the number of chapters.
+pub const CHAPTERS_KEY: &str = "chapters";
+
 /// The metadata of the EPUB `bytes`.
 pub fn read_epub_metadata(bytes: &[u8]) -> Result<Metadata, ReadError> {
     let mut package = Package::open(bytes)?;
@@ -21,7 +24,7 @@ pub fn read_epub_metadata(bytes: &[u8]) -> Result<Metadata, ReadError> {
     let book = read_opf(&mut package, &path)?;
     found
         .extra
-        .insert("chapters".into(), book.chapters.len().into());
+        .insert(CHAPTERS_KEY.into(), book.chapters.len().into());
     found
         .extra
         .insert("layout".into(), layout_name(&book).into());

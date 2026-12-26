@@ -23,6 +23,11 @@ pub fn paged_metadata((mut metadata, estimated): (Metadata, bool)) -> Metadata {
     metadata
 }
 
+/// Whether the page total of `metadata` was counted from the page breaks.
+pub fn has_estimated_pages(metadata: &Metadata) -> bool {
+    metadata.extra.contains_key(PAGES_ESTIMATED_KEY)
+}
+
 /// The metadata of a Markdown file, with the text of its section.
 pub fn md_metadata(bytes: &[u8]) -> Metadata {
     let model = read_md(bytes);

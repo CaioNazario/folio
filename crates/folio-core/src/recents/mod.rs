@@ -1,8 +1,10 @@
 //! Documents opened in the Reader of this workspace (spec 06, "Recentes").
 
 mod position;
+mod progress;
 
 pub use position::ReadingPosition;
+pub use progress::progress;
 
 use rusqlite::{Connection, Row};
 use uuid::Uuid;

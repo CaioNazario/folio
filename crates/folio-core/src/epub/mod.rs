@@ -21,7 +21,7 @@ mod toc;
 mod types;
 
 pub use layout::Layout;
-pub(crate) use metadata::read_epub_metadata;
+pub(crate) use metadata::{CHAPTERS_KEY, read_epub_metadata};
 pub use reading::{EpubReading, Flow, FontFamily, LineHeight, ReadingStyle, TextWidth};
 pub(crate) use session::EpubSessions;
 pub use toc::TocEntry;
