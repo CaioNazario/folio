@@ -1,7 +1,7 @@
 //! Where the user stopped reading, to continue from there (spec 06,
 //! "Continuar de onde parou").
 
-use rusqlite::OptionalExtension;
+use rusqlite::{OptionalExtension, Row};
 use uuid::Uuid;
 
 use crate::documents::Format;
@@ -111,17 +111,29 @@ impl Workspace {
         let row = self
             .conn()
             .query_row(LOAD, [id.to_string()], |row| {
-                let stored = Stored {
-                    value: row.get(1)?,
-                    part: row.get(2)?,
-                    legacy_scroll: row.get(3)?,
-                };
-                Ok((row.get(0)?, stored))
+                read_position(row.get(0)?, row)
             })
             .optional()
             .map_err(|e| self.db_error(e))?;
-        Ok(row.and_then(|(format, stored)| ReadingPosition::from_stored(format, stored)))
+        Ok(row.flatten())
     }
+}
+
+/// The position in the `position`, `position_part` and `position_is_scroll`
+/// columns of `row`, read in the unit of `format`.
+pub(crate) fn read_position(
+    format: Format,
+    row: &Row<'_>,
+) -> rusqlite::Result<Option<ReadingPosition>> {
+    let Some(value) = row.get("position")? else {
+        return Ok(None);
+    };
+    let stored = Stored {
+        value,
+        part: row.get("position_part")?,
+        legacy_scroll: row.get("position_is_scroll")?,
+    };
+    Ok(ReadingPosition::from_stored(format, stored))
 }
 
 const SAVE: &str =

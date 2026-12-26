@@ -3,9 +3,10 @@
 
 mod marks;
 mod store;
-pub(crate) use marks::has_estimated_pages;
 #[cfg(test)]
 pub(crate) use marks::paged_metadata;
+pub(crate) use marks::{has_estimated_pages, section};
+pub(crate) use store::{FIELDS, FRESH_JOIN, joined};
 
 #[cfg(test)]
 mod image_tests;

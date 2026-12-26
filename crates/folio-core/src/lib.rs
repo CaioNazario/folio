@@ -21,6 +21,7 @@ pub mod images;
 pub mod inbox;
 pub mod indexing;
 pub mod integrity;
+pub mod library;
 pub mod metadata;
 pub mod model;
 mod page_raster;

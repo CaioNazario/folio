@@ -3,6 +3,7 @@
 
 use folio_core::documents::{Document, Format};
 use folio_core::favorites::Favorite;
+use folio_core::library::{LibraryQuery, LibraryResult};
 use folio_core::paths::{RelativePath, tilde_path};
 use folio_core::recents::RecentDocument;
 use folio_core::search::SearchQuery;
@@ -37,6 +38,16 @@ pub fn search_documents(
         ..SearchQuery::default()
     };
     with_workspace(&state, |workspace| workspace.search(&query))
+}
+
+/// Every document of the workspace with what is known about it, off the UI
+/// thread.
+#[tauri::command(async)]
+pub fn query_library(
+    state: State<'_, AppState>,
+    query: LibraryQuery,
+) -> CommandResult<LibraryResult> {
+    with_workspace(&state, |workspace| workspace.query_library(&query))
 }
 
 #[tauri::command]

@@ -13,9 +13,9 @@ Vale para todos os formatos. Um documento sem algum dado aparece do mesmo jeito,
 | `id`, `path`, `name`, `format`, `valid`, `protected`, `size`, `modifiedAt` | O `Document` do índice |
 | `title` | O título dos metadados, aparado; vazio ou ausente, o nome do arquivo sem a extensão |
 | `section` | Só no MD: o texto do primeiro título de nível 2 solto no corpo (o de dentro de citação ou de lista não conta), para a prévia; vazio nos outros formatos ou sem seção. Lido junto com os metadados e guardado em `extra` (`folio:section`), sem aparecer na interface |
-| `author` | O autor dos metadados |
+| `author` | O autor dos metadados, aparado; em branco, vazio |
 | `subjects` | O assunto e as palavras-chave, aparados, sem vazios e sem repetidos (ignorando maiúsculas) |
-| `language` | `extra.language`, como o arquivo declara |
+| `language` | `extra.language`, como o arquivo declara, aparado; em branco, vazio |
 | `documentDate` | A criação declarada no documento; num livro, a publicação |
 | `project` | O projeto, ou vazio na raiz do workspace |
 | `openedAt` | O último acesso, quando está em `recent_documents` |

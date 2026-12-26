@@ -1,6 +1,8 @@
 //! The fields Folio itself keeps in the `extra` of the cached metadata
 //! (spec 17): their keys start with `folio:` and the UI does not show them.
 
+use serde_json::{Map, Value};
+
 use crate::model::{Block, Metadata};
 use crate::readers::{inline_text, read_md};
 
@@ -39,6 +41,11 @@ pub fn md_metadata(bytes: &[u8]) -> Metadata {
             .insert(SECTION_KEY.to_string(), section.into());
     }
     metadata
+}
+
+/// The section [`md_metadata`] kept in `extra`.
+pub fn section(extra: &Map<String, Value>) -> Option<String> {
+    extra.get(SECTION_KEY)?.as_str().map(str::to_string)
 }
 
 fn section_of(blocks: &[Block]) -> Option<String> {
