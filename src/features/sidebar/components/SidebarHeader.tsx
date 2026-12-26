@@ -1,6 +1,7 @@
 import { PanelLeft } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
+import { COLLAPSE_BUTTON } from '@/components/ui/sidebar-focus'
 import { Logo } from '@/components/ui/logo'
 
 type SidebarHeaderProps = { onHome: () => void; onCollapse: () => void }
@@ -16,7 +17,7 @@ export function SidebarHeader({ onHome, onCollapse }: SidebarHeaderProps) {
       <button type="button" onClick={onHome} aria-label={t('sidebar.home')} title={t('sidebar.home')} className="flex cursor-pointer rounded-8 drawer:min-h-11 drawer:items-center text-left outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link">
         <Logo />
       </button>
-      <Button variant="icon" className="ml-auto drawer:hidden" title={t('shell.collapseSidebar')} aria-label={t('shell.collapseSidebar')} onClick={onCollapse}>
+      <Button {...COLLAPSE_BUTTON} variant="icon" className="ml-auto drawer:hidden" title={t('shell.collapseSidebar')} aria-label={t('shell.collapseSidebar')} onClick={onCollapse}>
         <PanelLeft />
       </Button>
     </header>

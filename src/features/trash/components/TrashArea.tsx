@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { Page } from '@/components/ui/page'
+import { ViewTitle } from '@/components/ui/view-title'
 import { Button } from '@/components/ui/button'
 import type { TrashItem } from '@/lib/bindings/TrashItem'
 import type { TrashActions } from '../useTrashActions'
@@ -15,8 +16,8 @@ export function TrashArea({ items, actions, now }: TrashAreaProps) {
   return (
     <div className="min-h-0 flex-1 overflow-y-auto">
       <Page>
-        <div className="flex items-baseline justify-between gap-4">
-          <h1 className="m-0 text-display font-semibold tracking-[-0.01em] text-tx-1">{t('trash.title')}</h1>
+        <div className="flex items-center justify-between gap-4">
+          <ViewTitle>{t('trash.title')}</ViewTitle>
           {items && items.length > 0 && (
             <Button variant="danger" onClick={actions.ask}>
               {t('trash.emptyAction')}

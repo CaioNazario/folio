@@ -32,8 +32,9 @@ import { useTrashArea } from './useTrashArea'
 import { forDocument, useDocumentFiles } from './useDocumentFiles'
 import { useFolderMenu } from './useFolderMenu'
 import { useCopyShortcut } from './useCopyShortcut'
-import { type Drawer, DrawerContext } from '@/components/ui/drawer-context'
+import type { Drawer } from '@/components/ui/drawer-context'
 import { SidebarSlot } from './SidebarSlot'
+import { ShellContexts } from './ShellContexts'
 import { type SidebarToggle, useSidebarToggle } from './useSidebarToggle'
 import { TopBar } from './TopBar'
 import { useDrawerLayout } from './useDrawerLayout'
@@ -99,7 +100,7 @@ export function Shell() {
   const folders = useFolderMenu(view, trash.reloadAll)
   useCopyShortcut(view.selectedId, files.onCopyFile)
   const drawer = useDrawerState(useDrawerLayout(), view, { on: reader.fullscreen, exit: reader.exitFullscreen })
-  const sidebarToggle = useSidebarToggle(reader.fullscreen, drawer)
+  const sidebarToggle = useSidebarToggle(reader.fullscreen, drawer, view.visit)
   useLeaveFullscreen(openRef ?? view.inbox?.preview ?? null, reader.exitFullscreen)
   useWindowFullscreen(reader.fullscreen, reader.exitFullscreen)
   useOpenedFiles((arrived) => {
@@ -118,10 +119,10 @@ export function Shell() {
   if (view.trash) idle = <TrashArea items={trash.items} actions={trash.actions} now={now} />
   if (view.inbox) idle = <InboxArea inbox={inbox} preview={view.inbox.preview} reader={reader} actions={inboxActions} now={now} />
   return (
-    <DrawerContext value={drawer}>
+    <ShellContexts drawer={drawer} sidebar={sidebarToggle} fullscreen={reader.fullscreen}>
       <div className={cn(SHELL, !reader.fullscreen && SYSTEM_BARS)}>
       <SidebarSlot fullscreen={reader.fullscreen} toggle={sidebarToggle} data={sidebar.data} tree={sidebar.tree} inbox={inboxRow} trash={trash.row} actions={actions} selectedId={view.selectedId} />
-      <main className="relative flex min-w-0 flex-1 flex-col">
+      <main inert={sidebarToggle.overlay} className="relative flex min-w-0 flex-1 flex-col">
         {!document && !view.inbox?.preview && <TopBar inbox={view.inbox !== null} recents={view.recents} trash={view.trash} />}
         {document ? (
           <DocumentView document={document} content={content} reader={reader} actions={{ onCopyFile: forDocument(document, files.onCopyFile), onRename: forDocument(document, files.onRename), onTrash: forDocument(document, files.onTrash), onShowInFolder: forDocument(document, files.onShowInFolder), onConvert: conversion.onConvert, onRetry: retry, onLink, onPassword: submitPassword, onProperties: forDocument(document, ({ id }) => properties.open(id)) }} />
@@ -141,6 +142,6 @@ export function Shell() {
       </main>
       <ToastViewport />
       </div>
-    </DrawerContext>
+    </ShellContexts>
   )
 }

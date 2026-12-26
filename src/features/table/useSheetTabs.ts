@@ -1,5 +1,6 @@
 import { type KeyboardEvent, type RefObject, useEffect, useRef } from 'react'
 import type { SheetInfo } from '@/lib/bindings/SheetInfo'
+import { dialogOpen, sidebarOver } from '@/lib/overlays'
 
 // Ctrl+Page Down goes to the next sheet and Ctrl+Page Up to the previous one.
 const pageStep = (event: KeyboardEvent | globalThis.KeyboardEvent) => {
@@ -12,7 +13,7 @@ const pageStep = (event: KeyboardEvent | globalThis.KeyboardEvent) => {
 function isTyping(target: EventTarget | null): boolean {
   const el = target instanceof HTMLElement ? target : null
   if (el?.closest('input, textarea, select, [contenteditable="true"], [contenteditable=""]')) return true
-  return document.querySelector('[role="dialog"], [role="alertdialog"]') !== null
+  return dialogOpen() || sidebarOver()
 }
 
 // The arrow keys move focus between the tabs, around the ends.

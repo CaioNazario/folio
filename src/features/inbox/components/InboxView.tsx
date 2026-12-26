@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { Page } from '@/components/ui/page'
+import { ViewTitle } from '@/components/ui/view-title'
 import { canPickFolders } from '@/lib/platform'
 import type { InboxActions, InboxModel } from '../types'
 import { InboxBody } from './InboxBody'
@@ -13,8 +14,8 @@ export function InboxView({ inbox, actions, now }: InboxViewProps) {
   return (
     <div className="min-h-0 flex-1 overflow-y-auto">
       <Page>
-        <div className="flex items-baseline justify-between gap-4">
-          <h1 className="m-0 text-display font-semibold tracking-[-0.01em] text-tx-1">{t('inbox.title')}</h1>
+        <div className="flex items-center justify-between gap-4">
+          <ViewTitle>{t('inbox.title')}</ViewTitle>
           {canPickFolders() && (
             <button type="button" onClick={inbox.changeDir} className="cursor-pointer text-meta text-tx-8">
               {t('inbox.changeDir')}

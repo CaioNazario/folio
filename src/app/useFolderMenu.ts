@@ -9,7 +9,7 @@ type MainView = ReturnType<typeof useMainView>
 export function useFolderMenu(view: MainView, reloadSidebar: () => void) {
   const changed = () => {
     reloadSidebar()
-    if (view.openRef) view.openDocument({ ...view.openRef })
+    if (view.openRef) view.refresh({ ...view.openRef })
   }
   const rename = useRenameFolder(changed)
   const trash = useTrashFolder(changed)

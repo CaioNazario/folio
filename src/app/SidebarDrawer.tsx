@@ -1,22 +1,8 @@
-import { type ReactNode, useEffect, useRef } from 'react'
+import type { ReactNode } from 'react'
+import { useSidebarFocus } from '@/components/ui/sidebar-focus'
 import { cn } from '@/lib/utils'
 import { drawerWidth } from './drawerSwipe'
-
-// Focus goes into the drawer when it opens, and back to whoever opened it
-// (the "Abrir menu" button) when it closes with the focus inside.
-function useDrawerFocus(open: boolean) {
-  const panel = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    const node = panel.current
-    if (!open || !node) return
-    const opener = document.activeElement
-    node.focus()
-    return () => {
-      if (opener instanceof HTMLElement && node.contains(document.activeElement)) opener.focus()
-    }
-  }, [open])
-  return panel
-}
+import { Scrim } from './Scrim'
 
 type SidebarDrawerProps = {
   open: boolean
@@ -30,15 +16,14 @@ type SidebarDrawerProps = {
 // "Gaveta"). Closed, it stays mounted off screen and inert, so the sidebar
 // keeps open folders, scroll and search.
 export function SidebarDrawer({ open, drag, onClose, children }: SidebarDrawerProps) {
-  const panel = useDrawerFocus(open)
+  const panel = useSidebarFocus({ open, modal: open })
   const dragging = drag !== null
   // Under a finger the panel tracks it with no transition, and the scrim fades with it.
   const panelStyle = dragging ? { translate: `${drag}px 0`, transition: 'none' } : undefined
   const scrimStyle = dragging ? { opacity: 1 + drag / drawerWidth(window.innerWidth), transition: 'none' } : undefined
   return (
     <>
-      <div
-        aria-hidden="true"
+      <Scrim
         data-testid="drawer-scrim"
         onClick={onClose}
         style={scrimStyle}

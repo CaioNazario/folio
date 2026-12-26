@@ -1,5 +1,5 @@
 import { type PointerEvent as ReactPointerEvent, type RefObject, useCallback, useEffect, useRef, useState } from 'react'
-import { folderUnder, outsideWindow, swallowNextClick } from './dragTargets'
+import { folderUnder, outsideWindow, swallowClickOnRelease, swallowNextClick } from './dragTargets'
 import type { DocumentRef, FolderRef } from './types'
 import { useEdgeScroll, useSpringOpen } from './useDragHelpers'
 
@@ -59,6 +59,17 @@ function onMove(press: Press, event: PointerEvent) {
   track(press, event.clientX, event.clientY, target)
 }
 
+// The Esc that stops a drag does nothing else, so the keys are heard first.
+function onKey(press: Press, event: KeyboardEvent) {
+  if (event.key !== 'Escape') return
+  const dragging = press.active
+  press.end()
+  if (!dragging) return
+  event.preventDefault()
+  event.stopPropagation()
+  swallowClickOnRelease()
+}
+
 function onUp(press: Press, event: PointerEvent) {
   const target = press.active ? folderUnder(event.clientX, event.clientY) : null
   press.end(() => {
@@ -80,12 +91,12 @@ function follow(start: { x: number; y: number }, document: DocumentRef, tools: T
   const listeners: Record<string, (event: Event) => void> = {
     pointermove: (event) => onMove(press, event as PointerEvent),
     pointerup: (event) => onUp(press, event as PointerEvent),
-    keydown: (event) => (event as KeyboardEvent).key === 'Escape' && press.end(),
+    keydown: (event) => onKey(press, event as KeyboardEvent),
     mouseout: (event) => press.active && !(event as MouseEvent).relatedTarget && press.end(() => tools.handlers.current.onDragOut(document)),
   }
-  const detach = () => Object.entries(listeners).forEach(([type, listener]) => window.removeEventListener(type, listener))
+  const detach = () => Object.entries(listeners).forEach(([type, listener]) => window.removeEventListener(type, listener, type === 'keydown'))
   const press: Press = { ...start, document, active: false, tools, end: (then) => (detach(), finish(press), then?.()) }
-  Object.entries(listeners).forEach(([type, listener]) => window.addEventListener(type, listener))
+  Object.entries(listeners).forEach(([type, listener]) => window.addEventListener(type, listener, type === 'keydown'))
 }
 
 // Dragging documents of the sidebar (specs/10-compartilhamento.md, "Arrastar

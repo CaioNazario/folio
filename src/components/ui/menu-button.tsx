@@ -2,6 +2,7 @@ import { Menu } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Button } from './button'
 import { useDrawer } from './drawer-context'
+import { useViewButton, VIEW_BUTTON } from './sidebar-focus'
 
 // "Abrir menu", at the start of the top bar (Design/specs/12-android.md,
 // "Shell"): opens the sidebar drawer. Nothing outside the drawer layout,
@@ -10,9 +11,12 @@ import { useDrawer } from './drawer-context'
 export function MenuButton({ always = false }: { always?: boolean }) {
   const { t } = useTranslation()
   const drawer = useDrawer()
+  const ref = useViewButton()
   if (!drawer.enabled && !always) return null
   return (
     <Button
+      ref={ref}
+      {...VIEW_BUTTON}
       variant="icon"
       aria-label={t('shell.openMenu')}
       title={t('shell.openMenu')}

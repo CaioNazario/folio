@@ -20,3 +20,15 @@ export function swallowNextClick() {
   window.addEventListener('click', stop, { capture: true, once: true })
   setTimeout(() => window.removeEventListener('click', stop, { capture: true }), 0)
 }
+
+// A drag stopped by Esc still has the button down: the guard waits for its
+// release. A new press means the release never reached the page.
+export function swallowClickOnRelease() {
+  const release = () => {
+    window.removeEventListener('pointerdown', forget, true)
+    swallowNextClick()
+  }
+  const forget = () => window.removeEventListener('pointerup', release, true)
+  window.addEventListener('pointerup', release, { capture: true, once: true })
+  window.addEventListener('pointerdown', forget, { capture: true, once: true })
+}

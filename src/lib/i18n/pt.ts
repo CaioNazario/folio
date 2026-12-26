@@ -10,6 +10,7 @@ export const pt = {
     openMenu: 'Abrir menu',
     collapseSidebar: 'Recolher barra lateral',
     expandSidebar: 'Mostrar barra lateral',
+    toggleSidebar: 'Mostrar ou ocultar barra lateral',
     sidebar: 'Barra lateral',
   },
   common: {

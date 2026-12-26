@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { Page } from '@/components/ui/page'
+import { ViewTitle } from '@/components/ui/view-title'
 import type { HomeActions, HomeData } from '../types'
 import { ContinueReading } from './ContinueReading'
 import { ProjectCards } from './ProjectCards'
@@ -14,7 +15,7 @@ export function Home({ data, actions, now }: HomeProps) {
   return (
     <div className="min-h-0 flex-1 overflow-y-auto">
       <Page>
-        <h1 className="m-0 text-display font-semibold tracking-[-0.01em] text-tx-1">{t('home.title')}</h1>
+        <ViewTitle>{t('home.title')}</ViewTitle>
         <p className="mt-1.5 mb-0 text-ui text-tx-7">{t('home.subtitle')}</p>
         <QuickActions onImport={actions.onImport} onConvert={actions.onConvert} onNewProject={actions.onNewProject} />
         <ContinueReading

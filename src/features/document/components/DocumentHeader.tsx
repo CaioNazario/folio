@@ -1,6 +1,7 @@
 import type { Dispatch, ReactNode, SetStateAction } from 'react'
 import { useTranslation } from 'react-i18next'
 import { MenuButton } from '@/components/ui/menu-button'
+import { SidebarButton } from '@/components/ui/sidebar-button'
 import { cn } from '@/lib/utils'
 import type { DocumentActions, OpenDocument } from '../types'
 import { ConvertMenu } from './ConvertMenu'
@@ -41,6 +42,7 @@ export function DocumentHeader({ document, actions, openMenu, onOpenMenu, contro
       )}
     >
       <MenuButton always={overlay} />
+      <SidebarButton always />
       <div className="min-w-0">
         <nav aria-label={t('document.breadcrumb')} className="flex gap-[7px] truncate text-micro text-tx-6 drawer:hidden">
           {document.folders.map((folder, index) => (

@@ -11,6 +11,8 @@ type SidebarActionsProps = { onImport: () => void; search: Search; onOpenFirst: 
 export function SidebarActions({ onImport, search, onOpenFirst }: SidebarActionsProps) {
   const { t } = useTranslation()
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    // With text, Esc clears it; a sidebar over the content closes on the next one.
+    if (event.key === 'Escape' && search.text !== '') event.preventDefault()
     if (event.key === 'Escape') search.clear()
     if (event.key === 'Enter') onOpenFirst()
   }

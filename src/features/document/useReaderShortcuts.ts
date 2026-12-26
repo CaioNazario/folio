@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { type Drawer, useDrawer } from '@/components/ui/drawer-context'
+import { sidebarOver } from '@/lib/overlays'
 import { type PageMove, pageMove } from './pageScroll'
 import type { ReaderState } from './useReaderState'
 
@@ -40,6 +41,8 @@ export function useReaderShortcuts(reader: ReaderState, menuOpen: boolean, turnP
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (inTextField(event.target) || (menuOpen && event.key === 'Escape')) return
+      // Under the sidebar of a narrow window the document only takes F11.
+      if (sidebarOver() && event.key !== 'F11') return
       const action = shortcut(event, reader, menuOpen ? null : turnPage, drawer)
       if (!action) return
       event.preventDefault()

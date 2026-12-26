@@ -7,7 +7,7 @@ Referência: Redmi 12 (HyperOS 2, Android 15), 1080×2460 com densidade 2.75, ou
 ## Quando vale
 
 - **Layout de gaveta:** plataforma Android (`platform()` do `@tauri-apps/plugin-os` igual a `android`) **e** janela com menos de 840px de largura **ou** menos de 480px de altura. O celular deitado (~895×393) continua na gaveta: o layout do desktop, com sidebar fixa, controles de mouse e pin por hover, não serve ao toque com tão pouca altura. Tablet, com as duas medidas grandes, usa o layout do desktop (`02-layout.md`).
-- No desktop, nada muda em janela estreita: a sidebar continua recolhendo só à mão (`10-known-issues.md`, item 20).
+- No desktop, a janela estreita segue "Recolher a sidebar" (`02-layout.md`).
 - O shell põe `data-layout="drawer"` no elemento raiz quando o layout de gaveta vale, e tira quando a janela deixa de ser estreita ou baixa. Os estilos usam uma variante do Tailwind ligada a esse atributo (`@custom-variant drawer`), do mesmo jeito que o tema usa o `data-theme`. Componente nenhum testa a plataforma por conta própria: quem decide é um hook do shell.
 - **Plataforma, em qualquer largura:** o app põe também `data-platform="android"` no elemento raiz, com a variante `@custom-variant android`. As margens seguras e a ocultação das barras de rolagem seguem esse atributo, e não o layout de gaveta: um tablet passa de 840px, sai da gaveta e continua com as barras do sistema por cima. O que é do layout (gaveta, barra superior, folhas inferiores, página preenchendo o palco) segue `drawer`.
 

@@ -1,15 +1,13 @@
 import type { ComponentProps } from 'react'
 import { useDrawer } from '@/components/ui/drawer-context'
 import { Sidebar } from '@/features/sidebar/components/Sidebar'
-import { SidebarRail } from '@/features/sidebar/components/SidebarRail'
 import type { SidebarActions } from '@/features/sidebar/types'
-import { useCollapse } from '@/features/sidebar/useCollapse'
-import { cn } from '@/lib/utils'
+import { SidebarColumn } from './SidebarColumn'
 import { SidebarDrawer } from './SidebarDrawer'
 import { useDrawerSwipe } from './useDrawerSwipe'
 import type { SidebarToggle } from './useSidebarToggle'
 
-type SidebarSlotProps = Omit<ComponentProps<typeof Sidebar>, 'collapsed' | 'onCollapse'> & { fullscreen: boolean; toggle: SidebarToggle }
+type SidebarSlotProps = Omit<ComponentProps<typeof Sidebar>, 'onCollapse'> & { fullscreen: boolean; toggle: SidebarToggle }
 
 // A choice that changes the view also closes the drawer (Design/specs/12-android.md, "Gaveta").
 function closing(actions: SidebarActions, close: () => void): SidebarActions {
@@ -33,29 +31,17 @@ function closing(actions: SidebarActions, close: () => void): SidebarActions {
 // fullscreen brings to every layout (14-fullscreen.md).
 export function SidebarSlot({ actions, fullscreen, toggle, ...props }: SidebarSlotProps) {
   const drawer = useDrawer()
-  const collapse = useCollapse(toggle.open)
   const drag = useDrawerSwipe(drawer)
   if (drawer.enabled || fullscreen) {
     return (
       <SidebarDrawer open={drawer.open} drag={drag} onClose={drawer.close}>
-        <Sidebar {...props} actions={closing(actions, drawer.close)} collapsed={false} onCollapse={drawer.close} />
+        <Sidebar {...props} actions={closing(actions, drawer.close)} onCollapse={drawer.close} />
       </SidebarDrawer>
     )
   }
-  // The column narrows to the rail and widens back with the folder motion;
-  // the sidebar stays shown while it narrows (Design/specs/02-layout.md).
   return (
-    <div
-      className={cn(
-        'relative flex shrink-0 overflow-hidden transition-[width] duration-320 ease-folio motion-reduce:transition-none',
-        toggle.open ? 'w-[300px]' : 'w-[44px]',
-      )}
-    >
-      {/* Out of the accessibility tree as soon as it starts to collapse. */}
-      <div className="contents" inert={!toggle.open} aria-hidden={!toggle.open || undefined}>
-        <Sidebar {...props} actions={actions} collapsed={!collapse.mounted} onCollapse={toggle.toggle} />
-      </div>
-      {!toggle.open && <SidebarRail onExpand={toggle.toggle} />}
-    </div>
+    <SidebarColumn toggle={toggle}>
+      <Sidebar {...props} actions={actions} onCollapse={toggle.press} />
+    </SidebarColumn>
   )
 }

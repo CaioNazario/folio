@@ -10,7 +10,7 @@ type MainView = ReturnType<typeof useMainView>
 export function useDocumentFiles(view: MainView, reloadSidebar: () => void) {
   const isOpen = (id: string) => view.openRef?.id === id
   const reopen = ({ id, name }: DocumentRef) => {
-    if (isOpen(id)) view.openDocument({ id, name })
+    if (isOpen(id)) view.refresh({ id, name })
     reloadSidebar()
   }
   const rename = useRenameDocument(reopen)

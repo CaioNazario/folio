@@ -9,6 +9,7 @@ export const en = {
     openMenu: 'Open menu',
     collapseSidebar: 'Collapse sidebar',
     expandSidebar: 'Show sidebar',
+    toggleSidebar: 'Show or hide sidebar',
     sidebar: 'Sidebar',
   },
   common: {
