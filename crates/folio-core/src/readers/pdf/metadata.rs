@@ -194,16 +194,19 @@ mod tests {
         assert_eq!(serde_json::Value::Object(metadata.extra), expected);
     }
 
-    /// The language in the metadata of a PDF whose catalog declares
+    /// The metadata of a PDF titled "Ata" whose catalog declares
     /// `declared`.
-    fn language_declared_as(declared: &str) -> Option<serde_json::Value> {
+    fn metadata_declaring(declared: &str) -> Metadata {
         let mut writer = Writer::default();
         let page = content(&[text("Corpo.", 72.0, 700.0)]);
-        writer.document(&[page], "", "<< >>");
+        writer.document(&[page], "", "<< /Title (Ata) >>");
         let catalog = format!("<< /Type /Catalog /Pages 2 0 R /Lang ({declared}) >>");
         writer.objects[0] = catalog.into_bytes();
-        let mut extra = read_pdf_metadata(&writer.finish()).unwrap().extra;
-        extra.remove("language")
+        read_pdf_metadata(&writer.finish()).unwrap()
+    }
+
+    fn language_declared_as(declared: &str) -> Option<serde_json::Value> {
+        metadata_declaring(declared).extra.remove("language")
     }
 
     #[test]
@@ -221,9 +224,11 @@ mod tests {
 
     #[test]
     fn pdf_without_language_has_none() {
-        let metadata = metadata("");
+        let absent = metadata("/Title (Ata)");
+        let blank = metadata_declaring("   ");
 
-        assert_eq!(metadata.extra.get("language"), None);
+        let read = [&absent, &blank].map(|m| (m.title.as_deref(), m.extra.get("language")));
+        assert_eq!(read, [(Some("Ata"), None); 2]);
     }
 
     #[test]

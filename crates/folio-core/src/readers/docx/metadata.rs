@@ -183,13 +183,11 @@ mod tests {
 
     #[test]
     fn docx_without_language_has_none() {
-        let absent = metadata("");
-        let blank = metadata("<dc:language>  </dc:language>");
+        let absent = metadata("<dc:title>Ata</dc:title>");
+        let blank = metadata("<dc:title>Ata</dc:title><dc:language>  </dc:language>");
 
-        assert_eq!(
-            (absent.extra.get("language"), blank.extra.get("language")),
-            (None, None)
-        );
+        let read = [&absent, &blank].map(|m| (m.title.as_deref(), m.extra.get("language")));
+        assert_eq!(read, [(Some("Ata"), None); 2]);
     }
 
     #[test]
