@@ -73,6 +73,24 @@ test('search finds a family ignoring accents and case', async () => {
   expect(names()).toEqual(['Fira Códice'])
 })
 
+test('a search without matches says so', async () => {
+  const { user } = await openPanel()
+  const field = await search()
+  const regions = screen.getAllByRole('status')
+
+  await user.type(field, 'zzz')
+
+  const message = screen.getByText(pt.preferences.fonts.empty)
+  expect(regions).toContain(message)
+  expect(screen.queryAllByRole('option')).toEqual([])
+  expect(field).not.toHaveAttribute('aria-activedescendant')
+
+  await user.clear(field)
+
+  expect(message).toBeEmptyDOMElement()
+  expect(names()).toEqual([DEFAULT_INTERFACE, ...FAMILIES])
+})
+
 test('arrows, Enter and Escape work in the list', async () => {
   const { user, calls } = await openPanel()
   const field = await search()

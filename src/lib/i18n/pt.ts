@@ -160,6 +160,7 @@ export const pt = {
       interface: 'Interface',
       reading: 'Leitura',
       search: 'Buscar fonte',
+      empty: 'Nenhuma fonte encontrada',
       default: 'Padrão ({{name}})',
       sample: 'A noite caiu devagar sobre a cidade.',
     },

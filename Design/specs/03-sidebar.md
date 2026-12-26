@@ -133,7 +133,7 @@ Lista fechada do `specs/03-workspace.md` ("Ícones"): o core guarda o nome Lucid
 Popover (folha inferior no layout de gaveta) com duas partes, **Interface** e **Leitura**. Cada uma mostra a fonte atual e abre a lista:
 
 - "Padrão (Cantarell)" ou "Padrão (Literata)" primeiro e, depois, as famílias instaladas no sistema, em ordem alfabética, cada nome escrito na própria fonte.
-- Busca no topo, sem diferenciar acento nem maiúscula. Setas, `Enter` e `Esc` funcionam.
+- Busca no topo, sem diferenciar acento nem maiúscula. Setas, `Enter` e `Esc` funcionam. Sem nenhuma família encontrada, "Nenhuma fonte encontrada" aparece no lugar da lista, com a aparência da frase da busca de documentos, e é anunciada ao leitor de tela.
 - Só as linhas visíveis são renderizadas: um sistema pode ter centenas de famílias.
 - A parte Leitura mostra uma frase de exemplo.
 - A escolha vale na hora e fica salva (`specs/02-persistencia.md`). No EPUB, o livro é repaginado sem perder o lugar.

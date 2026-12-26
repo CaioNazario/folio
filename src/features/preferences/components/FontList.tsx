@@ -1,4 +1,5 @@
 import { useId } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useDrawer } from '@/components/ui/drawer-context'
 import { type FontOption, renderedRows, VISIBLE_ROWS } from '../fontOptions'
 import { useFocusWhenAdrift } from '../useFocusWhenAdrift'
@@ -17,6 +18,7 @@ export type FontListProps = {
 // An open part: the search and the list, with only the rows in view in the DOM.
 // With nothing but the default there is nothing to search.
 export function FontList({ label, options, chosen, defaultFont, onChoose }: FontListProps) {
+  const { t } = useTranslation()
   const id = useId()
   const rowHeight = useDrawer().enabled ? 48 : 38
   const { listRef, ...list } = useFontList({ options, chosen, rowHeight, onChoose })
@@ -29,6 +31,12 @@ export function FontList({ label, options, chosen, defaultFont, onChoose }: Font
     <>
       {searchable && (
         <FontSearch value={list.query} onSearch={list.search} onKeyDown={list.onKeyDown} aria-controls={id} aria-activedescendant={activeId} />
+      )}
+      {/* Empty until a search misses: a live region has to be there first. */}
+      {searchable && (
+        <p role="status" className="m-0 px-[11px] text-meta text-tx-8">
+          {total === 0 && t('preferences.fonts.empty')}
+        </p>
       )}
       <div
         ref={listRef}

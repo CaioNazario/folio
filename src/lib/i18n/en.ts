@@ -159,6 +159,7 @@ export const en = {
       interface: 'Interface',
       reading: 'Reading',
       search: 'Search fonts',
+      empty: 'No fonts found',
       default: 'Default ({{name}})',
       sample: 'Night fell slowly over the city.',
     },
