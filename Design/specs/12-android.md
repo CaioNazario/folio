@@ -91,10 +91,10 @@ No layout de gaveta, todo menu (Mais, Converter, menu de contexto, idioma) abre 
 - Botões, filtros e linhas têm altura de toque de pelo menos 44px. O toque longo abre o menu do documento.
 
 ### Entrada (`specs/09-entrada.md`)
-- Barra superior: "Abrir menu" e o título "Entrada". O conteúdo tem o padding da Home, e o resto segue a tela do desktop, com as linhas em toque longo para o menu.
+- Barra superior: "Abrir menu" e o título "Entrada". O conteúdo tem o padding da Home, e o resto segue a tela do desktop, com as linhas em toque longo para o menu. Na largura do celular, cada linha usa duas ou mais (`specs/09-entrada.md`, "Interface").
 
 ### Lixeira (`13-lixeira.md`)
-- Barra superior: "Abrir menu" e o título "Lixeira". O conteúdo tem o padding da Home, e o resto segue a tela do desktop. "Mover para lixeira" volta aos menus (folha inferior) de documento, de pasta e de arquivo da Entrada: a Lixeira do Folio vive dentro do workspace e não depende do sistema (`specs/11-lixeira.md`). "Restaurar" e "Esvaziar lixeira" têm altura mínima de 44px.
+- Barra superior: "Abrir menu" e o título "Lixeira". O conteúdo tem o padding da Home, e o resto segue a tela do desktop. "Mover para lixeira" volta aos menus (folha inferior) de documento, de pasta e de arquivo da Entrada: a Lixeira do Folio vive dentro do workspace e não depende do sistema (`specs/11-lixeira.md`). "Restaurar" e "Esvaziar lixeira" têm altura mínima de 44px. Na largura do celular, a origem e o prazo vão para baixo do nome (`13-lixeira.md`, "Área principal").
 
 ### Visualização de documento (05)
 - Barra superior: "Abrir menu", o nome do documento e o botão "Mais" (44×44, ícone `ellipsis-vertical` 20px `--tx-1`, sem borda nem fundo). O caminho fica em Informações.

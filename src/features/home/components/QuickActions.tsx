@@ -17,7 +17,7 @@ const ACTIONS: { key: ActionKey; icon: LucideIcon; handler: keyof QuickActionsPr
 export function QuickActions(actions: QuickActionsProps) {
   const { t } = useTranslation()
   return (
-    <div className="mt-8 grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-2.5">
+    <div className="mt-8 grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-2.5">
       {ACTIONS.map(({ key, icon: Icon, handler }) => (
         <HomeCard key={key} onClick={actions[handler]}>
           <span className="flex items-center gap-[9px] text-ui font-medium">

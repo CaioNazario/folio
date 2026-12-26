@@ -16,7 +16,7 @@ export function TrashArea({ items, actions, now }: TrashAreaProps) {
   return (
     <div className="min-h-0 flex-1 overflow-y-auto">
       <Page>
-        <div className="flex items-center justify-between gap-4">
+        <div className="flex items-center gap-2.5">
           <ViewTitle>{t('trash.title')}</ViewTitle>
           {items && items.length > 0 && (
             <Button variant="danger" onClick={actions.ask}>
@@ -25,7 +25,7 @@ export function TrashArea({ items, actions, now }: TrashAreaProps) {
           )}
         </div>
         <p className="mt-1.5 mb-0 text-meta text-tx-8">{t('trash.subtitle')}</p>
-        {items?.length === 0 && <p className="mt-10 mb-0 text-ui text-tx-8">{t('trash.isEmpty')}</p>}
+        {items?.length === 0 && <p className="mt-[18px] mb-0 text-meta text-tx-8">{t('trash.isEmpty')}</p>}
         {items && items.length > 0 && <TrashList items={items} now={now} onRestore={actions.restore} />}
       </Page>
     </div>

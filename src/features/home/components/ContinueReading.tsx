@@ -14,7 +14,7 @@ type ContinueReadingProps = Pick<HomeActions, 'onOpenDocument' | 'onSeeAllRecent
 export function ContinueReading({ recents, now, onOpenDocument, onSeeAllRecents }: ContinueReadingProps) {
   const { t } = useTranslation()
   return (
-    <section aria-labelledby="home-continue" className="mx-auto mt-10 max-w-[640px]">
+    <section aria-labelledby="home-continue" className="mt-10">
       <div className="flex items-baseline justify-between">
         <SectionLabel id="home-continue" tone="home">{t('home.continue')}</SectionLabel>
         <button type="button" onClick={onSeeAllRecents} className="cursor-pointer text-meta text-tx-8">

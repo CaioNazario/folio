@@ -18,10 +18,8 @@ Todos os tokens são CSS custom properties aplicadas no elemento raiz via `data-
 | --surf-3 | #1f1f22 | #dfe3ea | Botões, linha selecionada, campo de página |
 | --surf-4 | #2b2b2f | #ccd0da | Hover de botão, trilho do progresso, segmento ativo |
 | --pop | #151517 | #ffffff | Menus, botões flutuantes |
-| --hover | #151517 | #ffffff | Sem uso hoje |
 | --hover-2 | #151517 | #ffffff | Hover das linhas de lista |
 | --hover-3 | #1f1f22 | #dfe3ea | Hover de itens de menu |
-| --line-1 | #212124 | #d9dde5 | Sem uso hoje |
 | --line-3 | #212124 | #d9dde5 | Guia da árvore, borda da sidebar, do rodapé dela e da busca, borda do cabeçalho do doc, divisores da lista, hover de botões |
 | --line-8 | #333338 | #bcc0cc | Bordas fortes que ainda restam (campos, divisores marcados). Cards e listas usam `--card-line` |
 | --card-line | #212124 | #d9dde5 | Borda fina (1px) de cards e listas (Home, Entrada, Lixeira, escolha do workspace) |
@@ -37,7 +35,6 @@ Todos os tokens são CSS custom properties aplicadas no elemento raiz via `data-
 | --fmt-txt | #98a0aa | #585d63 | Formato: TXT |
 | --fmt-jpeg | #ff7ab8 | #94476b | Formato: JPEG |
 | --fmt-png | #c97be0 | #754782 | Formato: PNG |
-| --line-5 | #1f1f22 | #dfe3ea | Sem uso hoje |
 | --line-6 | #333338 | #bcc0cc | Borda de botões, do grupo de tema e do botão fullscreen |
 | --line-9 | #3a3a3a | #acb0be | Borda em hover (botões e cards) |
 | --bar | #333338 | #bcc0cc | Borda de dropdowns e toast, divisor interno de dropdown, thumb da scrollbar |

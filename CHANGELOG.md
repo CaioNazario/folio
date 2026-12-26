@@ -17,6 +17,7 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 - Buttons, fields, menus, dialogs and notices have a new shape, every item of the menus has an icon, and keyboard focus is an outline. The format of a file is plain colored text.
 - The sidebar is wider, with taller rows and the logo set in Literata. The theme and the language are chosen from menus in the footer, and recent documents no longer show when they were opened there.
 - The collapsed sidebar leaves the window entirely, and a button in the header of each view brings it back. In a window up to 860px wide it starts collapsed and opens over the content.
+- The home, the inbox and the trash share a wider column. The rows of the inbox light up under the pointer, and on a phone the details of each item go below its name.
 - Table columns without a width in the file are sized by their widest text as it appears, measured in the font of the table, and follow a change of language unless they were dragged. A width from an XLSX file counts the digits of the new font.
 
 ### Fixed

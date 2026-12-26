@@ -1,12 +1,15 @@
 import type { ReactNode } from 'react'
 
 // The content column of the full-page views (Design/specs/02-layout.md,
-// "Área principal"): Home, Recentes, Entrada and Lixeira. The side and top
-// margins grow with the window instead of jumping between two sizes.
+// "Área principal"): Home, Recentes, Entrada and Lixeira. The narrow margins
+// follow the width of the main area, not of the window, hence the container.
+// "Up to 680px" includes 680, and max-[…] stops short of its value.
 export function Page({ children }: { children: ReactNode }) {
   return (
-    <div className="mx-auto w-full max-w-[880px] px-[clamp(16px,5vw,40px)] pt-[clamp(24px,7vh,72px)] pb-[clamp(40px,6vh,60px)] drawer:px-4 drawer:pt-6 drawer:pb-10">
-      {children}
+    <div className="@container">
+      <div className="mx-auto w-full max-w-[1180px] px-[34px] pt-[26px] pb-[50px] @max-[681px]:px-4 @max-[681px]:pt-[18px] @max-[681px]:pb-10 android:px-4 android:pt-4 android:pb-8">
+        {children}
+      </div>
     </div>
   )
 }

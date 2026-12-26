@@ -12,16 +12,17 @@ Logo abaixo da linha da Entrada, uma [linha de navegação](06-components.md) co
 
 ## Área principal
 
-Mesmo molde da Entrada: a largura e as margens da Home (`04-home.md`), sem barra própria no desktop. No Android, a barra do layout de gaveta (`12-android.md`, "Shell") mostra o título "Lixeira".
+Mesmo molde da Entrada: a coluna de conteúdo (`02-layout.md`, "Área principal"), sem barra própria no desktop. No Android, a barra do layout de gaveta (`12-android.md`, "Shell") mostra o título "Lixeira".
 
 - **Cabeçalho:** "Lixeira" em `--text-display`, e à direita o botão "Esvaziar lixeira" na variante Perigo (`06-components.md`). O botão só existe com a lixeira cheia.
 - **Subtítulo**, em texto discreto: "Os itens ficam aqui por 30 dias e depois são apagados de vez."
 - **Lista:** um card (`06-components.md`), uma linha por item, o mais recente em cima:
-  - à esquerda, a marca do formato (`06-components.md`) de um documento, ou o ícone Lucide `folder` de uma pasta ou projeto;
+  - à esquerda, a marca do formato (`06-components.md`) de um documento, ou o ícone Lucide `folder` de uma pasta ou projeto, na mesma coluna de 40px, para os nomes se alinharem;
   - o nome, truncado;
   - "de {caminho}" em texto discreto, o caminho da pasta onde estava ("de Faculdade/TCC"); na raiz, "da raiz do workspace"; um arquivo da Entrada, "da Entrada";
   - "apagado de vez em N dias" em texto discreto, com N a partir de `purgeAt` (arredondado para cima, no mínimo 1);
   - o botão "Restaurar" (variante texto), que restaura o item e mostra o toast "{nome} foi restaurado".
+  - numa coluna de conteúdo abaixo de 600px, a origem e o prazo vão para baixo do nome, e o prazo passa para outra linha quando não cabe ao lado da origem.
 - **Vazia:** "A lixeira está vazia." em texto discreto, e sem o botão "Esvaziar lixeira".
 
 ## Esvaziar lixeira

@@ -6,7 +6,7 @@ Medidas em `Design/v9/specs/` (`05-medidas.md` e a tela de cada peça); mouse, f
 
 | Variante | Aparência | Onde |
 |---|---|---|
-| **Cheio** | Fundo `--surf-3`, sem borda, 38px de altura, 15/700, raio 10 | Importar, Converter, ordenação, "Biblioteca" |
+| **Cheio** | Fundo `--surf-3`, sem borda, 38px de altura, 15/700, raio 10 | Importar, Converter, ordenação, "Biblioteca", "Trocar pasta" |
 | **Principal** | O cheio com fundo `--accent` e texto `--accent-tx` | "Abrir" em Informações, confirmação de diálogo, a ação principal da primeira execução e do acesso aos arquivos |
 | **Ícone** | 38×38, sem fundo até o mouse passar, raio 9, ícone de 18px | Mais, recolher, novo projeto |
 | **Flutuante** | 44×44, fundo `--surf-2`, borda `--bar`, raio 12, sombra `--shadow-1` | Zoom e tela cheia |
