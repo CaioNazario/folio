@@ -42,3 +42,9 @@ pub fn set_reading_font(state: State<'_, AppState>, name: Option<String>) -> Com
         .set_reading_font(name.as_deref())
         .map_err(bridged)
 }
+
+/// The installed font families; async, as loading them reads the disk.
+#[tauri::command(async)]
+pub fn list_fonts() -> CommandResult<Vec<String>> {
+    Ok(folio_core::fonts::system_families())
+}

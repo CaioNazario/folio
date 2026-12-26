@@ -122,7 +122,7 @@ fn breaks_css(character: char) -> bool {
 const FORBIDDEN_IN_CSS: [char; 7] = ['\'', '"', '`', '\\', '{', '}', ';'];
 
 /// The name as it is stored, when it can go into the CSS (spec 02).
-fn valid_font_name(name: &str) -> Result<&str> {
+pub(crate) fn valid_font_name(name: &str) -> Result<&str> {
     let name = name.trim();
     let length = name.chars().count();
     if !(1..=MAX_FONT_NAME_CHARS).contains(&length) || name.chars().any(breaks_css) {

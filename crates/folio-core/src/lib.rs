@@ -15,6 +15,7 @@ pub mod epub;
 mod error;
 pub mod favorites;
 pub mod folio_trash;
+pub mod fonts;
 pub mod ids;
 pub mod images;
 pub mod inbox;

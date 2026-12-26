@@ -15,6 +15,7 @@ calamine = "0.40"
 cfb = "0.17.0"
 comrak = { version = "1.4", default-features = false }
 encoding_rs = "0.8.44"
+fontdb = "0.23"
 csv = "1.4"
 hayro = "0.10.0"
 hayro-font = "0.6.0"
