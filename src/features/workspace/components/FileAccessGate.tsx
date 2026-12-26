@@ -36,15 +36,15 @@ export function FileAccessGate({ children }: { children: ReactNode }) {
           </p>
         ) : (
           <div className="flex justify-end gap-1.5">
-            <Button onClick={access.notNow} className="min-h-11">
+            <Button onClick={access.notNow}>
               {t('workspace.access.notNow')}
             </Button>
             {state.status === 'moveFailed' ? (
-              <Button variant="primary" onClick={access.retry} className="min-h-11">
+              <Button variant="primary" onClick={access.retry}>
                 {t('workspace.retry')}
               </Button>
             ) : (
-              <Button variant="primary" onClick={access.allow} className="min-h-11">
+              <Button variant="primary" onClick={access.allow}>
                 {t('workspace.access.allow')}
               </Button>
             )}

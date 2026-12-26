@@ -180,3 +180,17 @@ test('the preview of an inbox file has one top bar, its own', async () => {
   await screen.findByText('Notas da aula')
   expect(screen.getAllByRole('button', { name: pt.shell.openMenu })).toHaveLength(1)
 })
+
+// jsdom measures no height: the touch size is the class that follows the root's platform mark.
+test('the buttons of the first run have a touch height on Android', async () => {
+  mockCommands({ get_storage_access: () => 'Denied', open_last_workspace: () => false, get_default_workspace_dir: () => '/app/Folio' })
+  render(<App preferences={DEFAULT_PREFERENCES} />)
+
+  const notNow = await screen.findByRole('button', { name: pt.workspace.access.notNow })
+  expect(document.documentElement.dataset.platform).toBe('android')
+  expect(notNow).toHaveClass('android:min-h-11')
+
+  await userEvent.click(notNow)
+
+  expect(await screen.findByRole('button', { name: pt.workspace.setup.create })).toHaveClass('android:min-h-11')
+})
