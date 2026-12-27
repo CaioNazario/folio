@@ -37,7 +37,7 @@ pub struct DocumentView {
 impl Workspace {
     /// The document `id` with what the view shows around its content.
     pub fn document_view(&self, id: Uuid) -> Result<DocumentView> {
-        let document = self.document(id)?;
+        let document = self.shown_document(id)?;
         let size = self.displayed_size(&document)?;
         Ok(DocumentView {
             width: size.map(|(width, _)| width),

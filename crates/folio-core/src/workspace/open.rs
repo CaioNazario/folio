@@ -1,7 +1,7 @@
 //! Opening a workspace (spec 03, "Passos da abertura").
 
 use std::path::{Path, PathBuf};
-use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::sync::Arc;
 
 use rusqlite::Connection;
 use uuid::Uuid;
@@ -13,6 +13,7 @@ use crate::integrity::WorkspaceGuard;
 use crate::paths::{Location, RelativePath};
 use crate::services::Services;
 use crate::tables::TableSessions;
+use crate::workspace::connection::{ConnectionGuard, ReadGuard, SharedConnection};
 use crate::workspace::icons;
 use crate::workspace::meta::{Meta, load_or_create_meta};
 use crate::workspace::schema::MIGRATIONS;
@@ -31,7 +32,7 @@ pub struct Workspace {
     pub(crate) clock: Arc<dyn Clock>,
     // Declared before the guard: fields drop in order, so the database
     // closes before the lock is released.
-    conn: Mutex<Connection>,
+    pub(crate) conn: SharedConnection,
     /// The tables being read (spec 12).
     pub(crate) tables: TableSessions,
     /// The books being read (spec 14).
@@ -72,7 +73,7 @@ impl Workspace {
             db_path: db.path,
             ids: services.ids.clone(),
             clock: services.clock.clone(),
-            conn: Mutex::new(db.conn),
+            conn: SharedConnection::new(db.conn),
             tables: TableSessions::default(),
             epubs: EpubSessions::default(),
             library: Default::default(),
@@ -103,8 +104,16 @@ impl Workspace {
         icons::set_icon(&self.conn(), path, icon).map_err(|e| self.db_error(e))
     }
 
-    pub(crate) fn conn(&self) -> MutexGuard<'_, Connection> {
-        self.conn.lock().unwrap_or_else(PoisonError::into_inner)
+    /// The connection, waiting while another thread has a batch open
+    /// (spec 05): the default, for writes and what decides them.
+    pub(crate) fn conn(&self) -> ConnectionGuard<'_> {
+        self.conn.lock()
+    }
+
+    /// The connection for what a screen lists: it does not wait for a batch
+    /// (see [`SharedConnection::read`]).
+    pub(crate) fn read_conn(&self) -> ReadGuard<'_> {
+        self.conn.read()
     }
 
     /// Index update for a change already done on disk. The disk is the truth:
@@ -114,7 +123,14 @@ impl Workspace {
         &self,
         update: impl FnOnce(&mut Connection) -> rusqlite::Result<()>,
     ) {
-        if let Err(error) = update(&mut self.conn()) {
+        let updated = update(&mut self.conn());
+        self.log_index_failure(updated);
+    }
+
+    /// The end of [`Self::update_index_after_disk`], for who already holds
+    /// the connection.
+    pub(crate) fn log_index_failure(&self, updated: rusqlite::Result<()>) {
+        if let Err(error) = updated {
             log::warn!(
                 "index update failed after a disk change: {}",
                 self.db_error(error)

@@ -46,7 +46,7 @@ impl Workspace {
     /// What `href`, clicked inside the document `id`, leads to.
     pub fn resolve_link(&self, id: Uuid, href: &str) -> Result<LinkTarget> {
         // The id is checked for every kind of link, external ones included.
-        let document = self.document(id)?;
+        let document = self.shown_document(id)?;
         if let Some(fragment) = href.strip_prefix('#') {
             return Ok(anchor(fragment));
         }

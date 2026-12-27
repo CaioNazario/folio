@@ -62,16 +62,21 @@ impl Workspace {
     /// Documents directly inside `parent` (the root for `None`, where the
     /// ones without a project live), sorted by name.
     pub fn list_documents(&self, parent: Option<&RelativePath>) -> Result<Vec<Document>> {
-        let inside = self.documents_inside(parent)?;
-        Ok(inside
-            .into_iter()
-            .filter(|doc| doc.path.parent().as_ref() == parent)
-            .collect())
+        let inside = self.select_inside(&self.read_conn(), parent)?;
+        Ok(direct_children(inside, parent))
     }
 
     /// Present documents anywhere inside `dir` (the whole workspace for
     /// `None`), sorted by path.
     pub(crate) fn documents_inside(&self, dir: Option<&RelativePath>) -> Result<Vec<Document>> {
+        self.select_inside(&self.conn(), dir)
+    }
+
+    fn select_inside(
+        &self,
+        conn: &Connection,
+        dir: Option<&RelativePath>,
+    ) -> Result<Vec<Document>> {
         // At the root there is no upper bound: any byte may start a path.
         let (lower, upper) = dir.map_or((Vec::new(), None), |dir| {
             let (lower, upper) = dir.descendant_bounds();
@@ -81,7 +86,6 @@ impl Workspace {
             "SELECT {COLUMNS} FROM documents WHERE missing_since IS NULL
              AND path > ?1 AND (?2 IS NULL OR path < ?2) ORDER BY path"
         );
-        let conn = self.conn();
         let query = || -> rusqlite::Result<Vec<Document>> {
             conn.prepare(&sql)?
                 .query_map((lower, upper), document_row)?
@@ -90,25 +94,43 @@ impl Workspace {
         query().map_err(|e| self.db_error(e))
     }
 
-    /// The present document at `path`, if the index has one there.
+    /// The present document at `path`, if the index has one there, to show
+    /// it: it does not wait for a batch.
     pub(crate) fn document_at(&self, path: &RelativePath) -> Result<Option<Document>> {
         let sql =
             format!("SELECT {COLUMNS} FROM documents WHERE path = ?1 AND missing_since IS NULL");
-        self.conn()
+        self.read_conn()
             .query_row(&sql, [path], document_row)
             .optional()
             .map_err(|e| self.db_error(e))
     }
 
-    /// The indexed document with `id`.
+    /// The indexed document with `id`, for who writes with what it says.
     pub fn document(&self, id: Uuid) -> Result<Document> {
+        self.select_document(&self.conn(), id)
+    }
+
+    /// [`Self::document`] for who only shows it: it does not wait for a batch.
+    pub(crate) fn shown_document(&self, id: Uuid) -> Result<Document> {
+        self.select_document(&self.read_conn(), id)
+    }
+
+    pub(crate) fn select_document(&self, conn: &Connection, id: Uuid) -> Result<Document> {
         let sql = format!("SELECT {COLUMNS} FROM documents WHERE id = ?1");
-        self.conn()
-            .query_row(&sql, [id.to_string()], document_row)
+        conn.query_row(&sql, [id.to_string()], document_row)
             .optional()
             .map_err(|e| self.db_error(e))?
             .ok_or(Error::DocumentNotFound(id))
     }
+}
+
+/// Of the documents found inside `parent`, the ones directly in it.
+pub(crate) fn direct_children(
+    inside: Vec<Document>,
+    parent: Option<&RelativePath>,
+) -> Vec<Document> {
+    let direct = |doc: &Document| doc.path.parent().as_ref() == parent;
+    inside.into_iter().filter(direct).collect()
 }
 
 /// The format of a file that appears as a document, if any.

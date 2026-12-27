@@ -8,7 +8,7 @@ use rusqlite::OptionalExtension;
 use super::disk::file_paths;
 use crate::Result;
 use crate::documents::file_facts::FileFacts;
-use crate::documents::index::{document_format, mark_missing};
+use crate::documents::index::{direct_children, document_format, mark_missing};
 use crate::paths::RelativePath;
 use crate::workspace::Workspace;
 
@@ -60,18 +60,38 @@ impl Workspace {
     /// Reconciles `dir` and also returns how many documents it has on disk.
     pub(super) fn reconcile(&self, dir: Option<&RelativePath>) -> Result<(ReconcileSummary, u64)> {
         let mut summary = ReconcileSummary::default();
-        let on_disk: HashSet<RelativePath> = file_paths(self.root(), dir)?.into_iter().collect();
         // The whole difference of the directory is written in one transaction.
         let batch = self.begin_batch()?;
-        for path in &on_disk {
-            self.reconcile_file(path, &mut summary)?;
-        }
+        // Listed with the batch open: what another thread indexed while it
+        // waited is on the list too.
+        let on_disk: HashSet<RelativePath> = file_paths(self.root(), dir)?.into_iter().collect();
+        #[cfg(test)]
+        after_listing::run(dir);
+        let on_disk = self.reconcile_files(on_disk, &mut summary)?;
         summary.missing = self.mark_vanished(dir, &on_disk)?;
         batch.commit()?;
         let seen = on_disk
             .iter()
             .filter(|path| document_format(path.file_name()).is_some());
         Ok((summary, seen.count() as u64))
+    }
+
+    /// Reconciles the listed files and returns the ones still there: a file
+    /// may leave the directory before it is read.
+    fn reconcile_files(
+        &self,
+        listed: HashSet<RelativePath>,
+        summary: &mut ReconcileSummary,
+    ) -> Result<HashSet<RelativePath>> {
+        let mut present = HashSet::new();
+        for path in listed {
+            match self.reconcile_file(&path, summary) {
+                Err(error) if error.is_not_found() => continue,
+                done => done?,
+            }
+            present.insert(path);
+        }
+        Ok(present)
     }
 
     /// Present documents directly in `dir` that are no longer on disk become
@@ -82,8 +102,7 @@ impl Workspace {
         on_disk: &HashSet<RelativePath>,
     ) -> Result<u64> {
         let now = self.clock.now_millis();
-        let vanished: Vec<_> = self
-            .list_documents(dir)?
+        let vanished: Vec<_> = direct_children(self.documents_inside(dir)?, dir)
             .into_iter()
             .filter(|doc| !on_disk.contains(&doc.path))
             .collect();
@@ -154,6 +173,27 @@ impl Workspace {
                 .optional()
         };
         query().map_err(|e| self.db_error(e))
+    }
+}
+
+/// Lets a test change the disk between the listing of a directory and the
+/// reading of its files, on the thread that reconciles.
+#[cfg(test)]
+pub(super) mod after_listing {
+    use std::cell::RefCell;
+
+    use crate::paths::RelativePath;
+
+    type Action = Box<dyn Fn(Option<&RelativePath>)>;
+
+    thread_local!(static ACTION: RefCell<Option<Action>> = RefCell::default());
+
+    pub fn set(action: impl Fn(Option<&RelativePath>) + 'static) {
+        ACTION.set(Some(Box::new(action)));
+    }
+
+    pub fn run(dir: Option<&RelativePath>) {
+        ACTION.with_borrow(|action| action.iter().for_each(|action| action(dir)));
     }
 }
 

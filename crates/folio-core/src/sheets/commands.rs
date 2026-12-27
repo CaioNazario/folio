@@ -116,7 +116,7 @@ impl Workspace {
     }
 
     fn start_spreadsheet(&self, id: Uuid, password: Option<&str>) -> Result<Arc<SheetSession>> {
-        let (doc, file, path) = self.open_valid(id)?;
+        let (doc, file, path) = self.open_shown(id)?;
         // `office-crypto` decrypts the Office container, not the ODF one.
         if doc.protected && doc.format == Format::Ods {
             return Err(Error::UnsupportedProtection(id));

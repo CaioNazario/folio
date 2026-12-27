@@ -1,5 +1,7 @@
 use std::cell::RefCell;
 use std::io::ErrorKind;
+use std::sync::Arc;
+use std::sync::mpsc::{Receiver, RecvTimeoutError, Sender, channel};
 
 use rusqlite::OptionalExtension;
 use uuid::Uuid;
@@ -8,7 +10,7 @@ use crate::clock::Clock;
 use crate::documents::test_docs::write_doc;
 use crate::library::LibraryQuery;
 use crate::workspace::Workspace;
-use crate::workspace::test_env::TestEnv;
+use crate::workspace::test_env::{FINISHES_WITHIN, STILL_WAITING, TestEnv, on_another_thread};
 use crate::{Error, Result};
 
 const NOTE: &[u8] = b"---\ntitle: Tese\n---\n";
@@ -343,4 +345,39 @@ fn a_failed_file_still_looks_unread_to_properties_and_library() {
         ),
         (true, None, "a.pdf", None)
     );
+}
+
+/// A pass on another thread, stopped before reading its document until told
+/// to go on; the second channel tells when it ends.
+fn paused_pass(workspace: &Arc<Workspace>) -> (Sender<()>, Receiver<()>) {
+    let ((reading, begun), (go, told)) = (channel(), channel());
+    let ended = on_another_thread(workspace, move |workspace| {
+        let read = |id| {
+            reading.send(()).unwrap();
+            told.recv_timeout(FINISHES_WITHIN).unwrap();
+            workspace.document_metadata(id).map(drop)
+        };
+        workspace.read_queue(&read, &|| false, &|| ()).unwrap();
+    });
+    begun.recv_timeout(FINISHES_WITHIN).unwrap();
+    (go, ended)
+}
+
+#[test]
+fn metadata_read_during_a_batch_survives_its_rollback() {
+    let env = TestEnv::new();
+    let workspace = Arc::new(env.open_workspace());
+    let id = indexed(&workspace, "tese.md", NOTE);
+    let (go, pass) = paused_pass(&workspace);
+
+    let batch = workspace.begin_batch().unwrap();
+    go.send(()).unwrap();
+    let during = pass.recv_timeout(STILL_WAITING);
+    drop(batch);
+    let after = pass.recv_timeout(FINISHES_WITHIN);
+
+    let cached = (cached_title(&workspace, id), cached_extra(&workspace, id));
+    assert_eq!(cached.0, Some("Tese".to_string()));
+    assert!(!cached.1.unwrap().contains("folio:attempts"));
+    assert_eq!((during, after), (Err(RecvTimeoutError::Timeout), Ok(())));
 }

@@ -64,7 +64,7 @@ impl Workspace {
     }
 
     fn start_epub(&self, id: Uuid) -> Result<Arc<EpubSession>> {
-        let (doc, file, path) = self.open_valid(id)?;
+        let (doc, file, path) = self.open_shown(id)?;
         if doc.format != Format::Epub {
             return Err(Error::InvalidDocument(id.into()));
         }

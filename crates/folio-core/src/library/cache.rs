@@ -31,7 +31,7 @@ impl Workspace {
     /// The list of the library. No lock is left held, so filtering it blocks
     /// nobody.
     pub(super) fn library_entries(&self) -> Result<Arc<[Entry]>> {
-        let conn = self.conn();
+        let conn = self.read_conn();
         let mut kept = self.library.kept();
         let changes = conn.total_changes();
         if let Some(list) = kept.as_ref().filter(|list| list.changes == changes) {

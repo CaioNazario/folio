@@ -24,6 +24,7 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 
 ### Fixed
 
+- Renaming a folder while the workspace was being scanned could leave its documents at the old path.
 - A title, author, date or tag of a Markdown front matter written as a number or a boolean, such as `title: 1984`, is no longer lost.
 - A small Markdown file with formatting, quotes or front matter nested hundreds of levels deep no longer crashes the app when its data is read or when it is converted to a format other than PDF. Past 64 levels the text of the body is kept without the markup, and the front matter gives no metadata.
 - A small Markdown file whose front matter repeats a long text through aliases or long tags, or nests keys inside keys, no longer takes all the memory and crashes the app. A front matter that repeats more than 1 MiB through anchors, aliases and tags gives no metadata, and a key that is a list or a map is ignored. Numbers and booleans used as top-level keys are now kept instead of overwriting each other under an empty name.

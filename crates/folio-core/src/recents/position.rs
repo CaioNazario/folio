@@ -109,7 +109,7 @@ impl Workspace {
     /// Where the user stopped in the document `id`, if anywhere.
     pub fn position(&self, id: Uuid) -> Result<Option<ReadingPosition>> {
         let row = self
-            .conn()
+            .read_conn()
             .query_row(LOAD, [id.to_string()], |row| {
                 read_position(row.get(0)?, row)
             })

@@ -3,8 +3,6 @@
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::{io, thread};
 
-use rusqlite::Connection;
-
 use crate::workspace::Workspace;
 
 type Start = Arc<dyn Fn() -> io::Result<()> + Send + Sync>;
@@ -108,7 +106,7 @@ impl Passes {
     }
 
     /// Notes the requests of every thread, starting nothing, until
-    /// [`Self::let_go`]: a pass shares the connection of the open batch.
+    /// [`Self::let_go`]: a pass would only wait for the open batch.
     pub(crate) fn hold(&self) {
         self.state().held = true;
     }
@@ -160,17 +158,6 @@ impl Passes {
 }
 
 impl Workspace {
-    /// [`Self::update_index_after_disk`] for a change of paths. It asks for a
-    /// pass: one may have looked for a file at the old path, even one that has
-    /// ended before the index learned of the new one.
-    pub(crate) fn update_paths_after_disk(
-        &self,
-        update: impl FnOnce(&mut Connection) -> rusqlite::Result<()>,
-    ) {
-        self.update_index_after_disk(update);
-        self.passes.request();
-    }
-
     /// `start` is called each time a pass is due; it has to call
     /// [`Self::run_metadata_passes`] on a thread of its own.
     pub fn on_metadata_due(&self, start: impl Fn() -> io::Result<()> + Send + Sync + 'static) {

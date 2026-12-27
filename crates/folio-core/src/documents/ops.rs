@@ -13,6 +13,7 @@ use super::index::mark_missing;
 use crate::folio_trash::{Entry, TrashKind, TrashOrigin};
 use crate::integrity::{move_with_suffix, rename_no_replace};
 use crate::paths::RelativePath;
+use crate::workspace::connection::ConnectionGuard;
 use crate::workspace::ops::entry_path;
 use crate::workspace::{Workspace, validate_name};
 use crate::{Error, Result};
@@ -21,28 +22,34 @@ impl Workspace {
     /// Renames the document to `new_stem`, keeping its extension so a rename
     /// never changes the format.
     pub fn rename_document(&self, id: Uuid, new_stem: &str) -> Result<Document> {
-        let doc = self.document_on_disk(id)?;
+        // Held from the read to the update, like `relocate`: a scan in between
+        // would take the old path for gone.
+        let conn = self.conn();
+        let doc = self.on_disk(self.select_document(&conn, id)?)?;
         let new_name = with_extension_of(&validate_name(new_stem)?, &doc.path);
         self.checked_dir(doc.path.parent().as_ref())?;
         let new_path = entry_path(doc.path.parent().as_ref(), &new_name)?;
+        #[cfg(test)]
+        before_disk::run();
         rename_no_replace(
             &doc.path.resolve(self.root()),
             &new_path.resolve(self.root()),
         )?;
-        self.update_paths_after_disk(|conn| set_path(conn, id, &new_path));
-        self.document(id)
+        self.follow_path(conn, id, &new_path)
     }
 
     /// Moves the document into `parent` (the root for `None`), adding
     /// ` (n)` when the name is taken there (spec 01).
     pub fn move_document(&self, id: Uuid, parent: Option<&RelativePath>) -> Result<Document> {
-        let doc = self.document_on_disk(id)?;
+        let conn = self.conn();
+        let doc = self.on_disk(self.select_document(&conn, id)?)?;
         self.ensure_movable(&doc, parent)?;
         let dest_dir = self.checked_dir(parent)?;
+        #[cfg(test)]
+        before_disk::run();
         let moved = move_with_suffix(&doc.path.resolve(self.root()), &dest_dir)?;
         let new_path = RelativePath::from_absolute(self.root(), &moved)?;
-        self.update_paths_after_disk(|conn| set_path(conn, id, &new_path));
-        self.document(id)
+        self.follow_path(conn, id, &new_path)
     }
 
     /// [`Workspace::move_document`] for a drag: dropping the document on the
@@ -77,11 +84,28 @@ impl Workspace {
 
     /// The document with `id`, as long as its file (or link) is still on disk.
     pub(crate) fn document_on_disk(&self, id: Uuid) -> Result<Document> {
-        let doc = self.document(id)?;
+        self.on_disk(self.document(id)?)
+    }
+
+    fn on_disk(&self, doc: Document) -> Result<Document> {
         if fs::symlink_metadata(doc.path.resolve(self.root())).is_err() {
-            return Err(Error::DocumentNotFound(id));
+            return Err(Error::DocumentNotFound(doc.id));
         }
         Ok(doc)
+    }
+
+    /// Records where the file of `id` went and gives the connection back. It
+    /// asks for a metadata pass: one may have looked for the file at the old path.
+    fn follow_path(
+        &self,
+        mut conn: ConnectionGuard<'_>,
+        id: Uuid,
+        path: &RelativePath,
+    ) -> Result<Document> {
+        self.log_index_failure(set_path(&mut conn, id, path));
+        drop(conn);
+        self.passes.request();
+        self.shown_document(id)
     }
 
     /// A symlink with a relative target would break in another directory.
@@ -113,6 +137,25 @@ fn set_path(conn: &mut Connection, id: Uuid, path: &RelativePath) -> rusqlite::R
         (id.to_string(), path),
     )
     .map(drop)
+}
+
+/// Lets a test act between the read of a document and the change of its file,
+/// on the thread that runs the operation.
+#[cfg(test)]
+pub(crate) mod before_disk {
+    use std::cell::RefCell;
+
+    type Action = Box<dyn Fn()>;
+
+    thread_local!(static ACTION: RefCell<Option<Action>> = RefCell::default());
+
+    pub fn set(action: impl Fn() + 'static) {
+        ACTION.set(Some(Box::new(action)));
+    }
+
+    pub fn run() {
+        ACTION.with_borrow(|action| action.iter().for_each(|action| action()));
+    }
 }
 
 #[cfg(test)]

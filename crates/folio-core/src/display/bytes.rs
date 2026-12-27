@@ -21,7 +21,7 @@ impl Workspace {
     /// The bytes of the PDF or DOCX document `id`, or the PDF composed from
     /// an ODT; `password` opens a protected DOCX.
     pub fn document_bytes(&self, id: Uuid, password: Option<&str>) -> Result<Vec<u8>> {
-        let (doc, file, full) = self.open_valid(id)?;
+        let (doc, file, full) = self.open_shown(id)?;
         // The pixel limit comes before the byte limit (spec 13).
         check_image_limit(&full, doc.format)?;
         if doc.format == Format::Odt {

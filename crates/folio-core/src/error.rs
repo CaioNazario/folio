@@ -213,6 +213,11 @@ impl Error {
     pub fn crosses_devices(&self) -> bool {
         matches!(self, Self::Io { source, .. } if source.kind() == io::ErrorKind::CrossesDevices)
     }
+
+    /// True for an I/O error on something that is not there.
+    pub fn is_not_found(&self) -> bool {
+        matches!(self, Self::Io { source, .. } if source.kind() == io::ErrorKind::NotFound)
+    }
 }
 
 pub type Result<T> = std::result::Result<T, Error>;

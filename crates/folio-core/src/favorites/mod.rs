@@ -78,7 +78,7 @@ impl Workspace {
 
     /// Favorites in the order they were added, without missing documents.
     pub fn favorites(&self) -> Result<Vec<Favorite>> {
-        let conn = self.conn();
+        let conn = self.read_conn();
         let query = || -> rusqlite::Result<Vec<Favorite>> {
             conn.prepare(LIST)?.query_map([], favorite_row)?.collect()
         };

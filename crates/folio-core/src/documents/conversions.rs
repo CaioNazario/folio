@@ -62,14 +62,14 @@ impl Workspace {
              ORDER BY c.converted_at DESC LIMIT 1"
         );
         let raw = self
-            .conn()
+            .read_conn()
             .query_row(&sql, [id.to_string()], raw_link)
             .optional()
             .map_err(|e| self.db_error(e))?;
         let Some(raw) = raw else {
             return Ok(None);
         };
-        let (source, derivative) = (raw.other.clone(), self.document(id)?);
+        let (source, derivative) = (raw.other.clone(), self.shown_document(id)?);
         Ok(Some(self.link(raw, &source, &derivative)))
     }
 
@@ -79,7 +79,7 @@ impl Workspace {
             "SELECT {LINK_COLUMNS} FROM conversions c JOIN documents d ON d.id = c.target_id
              WHERE c.source_id = ?1 AND d.missing_since IS NULL ORDER BY c.converted_at"
         );
-        let conn = self.conn();
+        let conn = self.read_conn();
         let query = || -> rusqlite::Result<Vec<RawLink>> {
             conn.prepare(&sql)?
                 .query_map([id.to_string()], raw_link)?
@@ -87,7 +87,7 @@ impl Workspace {
         };
         let raws = query().map_err(|e| self.db_error(e))?;
         drop(conn);
-        let source = self.document(id)?;
+        let source = self.shown_document(id)?;
         let links = raws.into_iter().map(|raw| {
             let derivative = raw.other.clone();
             self.link(raw, &source, &derivative)

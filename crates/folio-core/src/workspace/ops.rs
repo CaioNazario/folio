@@ -64,8 +64,14 @@ impl Workspace {
     fn relocate(&self, from: &RelativePath, to: RelativePath) -> Result<RelativePath> {
         self.checked_dir(from.parent().as_ref())?;
         self.checked_dir(to.parent().as_ref())?;
+        // Held from before the disk until the index follows: a scan in between
+        // would take the moved files for new ones, and the old paths for gone.
+        let mut conn = self.conn();
         rename_no_replace(&from.resolve(self.root()), &to.resolve(self.root()))?;
-        self.update_paths_after_disk(|conn| carry_paths(conn, from, &to));
+        self.log_index_failure(carry_paths(&mut conn, from, &to));
+        drop(conn);
+        // A metadata pass may have looked for a file at the old path.
+        self.passes.request();
         Ok(to)
     }
 

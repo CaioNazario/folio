@@ -46,7 +46,7 @@ impl Workspace {
 
     /// The `limit` most recently opened documents, newest first.
     pub fn recent_documents(&self, limit: usize) -> Result<Vec<RecentDocument>> {
-        let conn = self.conn();
+        let conn = self.read_conn();
         let query = || -> rusqlite::Result<Vec<RecentDocument>> {
             conn.prepare(LIST)?
                 .query_map([limit as i64], recent_row)?

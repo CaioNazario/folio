@@ -12,7 +12,7 @@ impl Workspace {
     /// import; `None` before any, or when it no longer exists.
     pub fn last_destination(&self) -> Result<Option<RelativePath>> {
         let stored: Option<RelativePath> = self
-            .conn()
+            .read_conn()
             .query_row("SELECT path FROM last_destination", [], |row| row.get(0))
             .optional()
             .map_err(|e| self.db_error(e))?;

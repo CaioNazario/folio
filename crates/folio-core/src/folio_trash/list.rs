@@ -10,7 +10,7 @@ use crate::workspace::Workspace;
 impl Workspace {
     /// The items in the trash, the most recently deleted first.
     pub fn list_trash(&self) -> Result<Vec<TrashItem>> {
-        let conn = self.conn();
+        let conn = self.read_conn();
         let mut stmt = conn
             .prepare(
                 "SELECT id, original_path, kind, origin, name, deleted_at FROM trash

@@ -61,7 +61,7 @@ impl Workspace {
             return Ok(None);
         }
         let path = entry_path(parent, &name)?;
-        let icon = icons::icon_of(&self.conn(), &path).map_err(|e| self.db_error(e))?;
+        let icon = icons::icon_of(&self.read_conn(), &path).map_err(|e| self.db_error(e))?;
         Ok(Some(DirEntry {
             path,
             name: name.to_string_lossy().into_owned(),

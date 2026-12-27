@@ -23,7 +23,7 @@ use crate::{Error, Result};
 impl Workspace {
     /// Opens the table `id`, and starts counting its rows.
     pub fn open_table(&self, id: Uuid) -> Result<TableInfo> {
-        if is_spreadsheet(self.document(id)?.format) {
+        if is_spreadsheet(self.shown_document(id)?.format) {
             return self.open_spreadsheet(id);
         }
         let session = self.start_table(id)?;
@@ -32,7 +32,7 @@ impl Workspace {
 
     /// `count` data rows from data row `start`, as the counting stands.
     pub fn table_rows(&self, id: Uuid, start: u32, count: u32) -> Result<TableRows> {
-        if is_spreadsheet(self.document(id)?.format) {
+        if is_spreadsheet(self.shown_document(id)?.format) {
             return self.spreadsheet_rows(id, start, count);
         }
         let session = self.table_session(id)?;
@@ -71,7 +71,7 @@ impl Workspace {
     /// Says whether the first row of the table `id` is a header; the choice
     /// is kept for the next openings.
     pub fn set_table_header(&self, id: Uuid, has_header: bool) -> Result<TableInfo> {
-        if is_spreadsheet(self.document(id)?.format) {
+        if is_spreadsheet(self.shown_document(id)?.format) {
             return self.set_spreadsheet_header(id, has_header);
         }
         let session = self.table_session(id)?;
@@ -87,7 +87,7 @@ impl Workspace {
     }
 
     fn start_table(&self, id: Uuid) -> Result<Arc<TableSession>> {
-        let (doc, _file, path) = self.open_valid(id)?;
+        let (doc, _file, path) = self.open_shown(id)?;
         if doc.format != Format::Csv {
             return Err(Error::InvalidDocument(id.into()));
         }

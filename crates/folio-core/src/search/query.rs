@@ -58,7 +58,7 @@ impl Workspace {
 
     fn run_search(&self, statement: Statement) -> Result<Vec<Document>> {
         let sql = statement.sql();
-        let conn = self.conn();
+        let conn = self.read_conn();
         let run = || -> rusqlite::Result<Vec<Document>> {
             conn.prepare(&sql)?
                 .query_map(params_from_iter(statement.params()), document_row)?

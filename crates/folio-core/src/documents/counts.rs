@@ -19,7 +19,7 @@ impl Workspace {
     pub fn document_count(&self, dir: &RelativePath) -> Result<u64> {
         let (lower, upper) = dir.descendant_bounds();
         let count: i64 = self
-            .conn()
+            .read_conn()
             .query_row(
                 "SELECT count(*) FROM documents
                  WHERE missing_since IS NULL AND path > ?1 AND path < ?2",
@@ -33,7 +33,7 @@ impl Workspace {
     /// Count and total size of all documents in the workspace.
     pub fn workspace_totals(&self) -> Result<WorkspaceTotals> {
         let (documents, size): (i64, i64) = self
-            .conn()
+            .read_conn()
             .query_row(
                 "SELECT count(*), coalesce(sum(size), 0) FROM documents
                  WHERE missing_since IS NULL",

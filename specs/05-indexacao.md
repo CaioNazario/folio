@@ -99,10 +99,10 @@ O escaneamento completo é a reconciliação de todos os diretórios do workspac
 
 ## Escaneamento completo
 
-- **Em segundo plano**, numa thread própria; a interface nunca espera por ele. O core expõe o escaneamento como função bloqueante, e o `src-tauri` a roda na própria thread.
+- **Em segundo plano**, numa thread própria; a interface não espera por ele (só uma gravação espera o diretório em andamento, ver o item dos lotes). O core expõe o escaneamento como função bloqueante, e o `src-tauri` a roda na própria thread.
 - A árvore aparece na hora a partir do índice que já existe. Na primeira abertura, com o índice vazio, os documentos aparecem conforme são encontrados.
 - O core informa o progresso (diretórios e documentos vistos) a cada diretório, por um callback; o `src-tauri` o liga a um canal e repassa à interface como evento. O core não conhece o Tauri.
-- Gravação em lotes: uma transação por diretório (S6).
+- Gravação em lotes: uma transação por diretório (S6). Enquanto ela está aberta, só o escaneamento grava no índice: uma gravação de outra origem espera o fim do diretório em andamento, nunca mais que isso, porque quem já espera passa antes do lote seguinte. Renomear ou mover (documento ou pasta) espera antes de mexer no disco. Abrir um documento não espera, nem o que a interface lista (árvore, biblioteca, pesquisa, recentes, favoritos e lixeira). O lote lista o disco depois de aberto, e um arquivo que sai da pasta durante a leitura conta como sumido, sem interromper o escaneamento.
 - **Não entra em** diretórios ocultos, links simbólicos para diretório e workspaces aninhados, que viram pasta bloqueada (spec 03).
 - **Ignora link simbólico para arquivo cujo alvo fica fora do workspace**, ou quebrado (spec 04). Se um atalho já indexado passa a apontar para fora, o escaneamento o trata como arquivo sumido do disco.
 - **Remove os temporários do Folio** que encontrar (spec 01): só os arquivos cujo nome é exatamente o que o Folio gera (`.folio-tmp-` e mais 6 letras ou dígitos aleatórios). Um arquivo do usuário que só começa com `.folio-tmp-` fica onde está. Só o escaneamento da abertura remove: nesse momento nenhuma conversão está em andamento.

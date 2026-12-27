@@ -4,6 +4,7 @@
 mod app_storage_store;
 pub(crate) mod checked_dir;
 mod chosen;
+pub(crate) mod connection;
 mod contents;
 mod default_dir;
 pub(crate) mod icons;

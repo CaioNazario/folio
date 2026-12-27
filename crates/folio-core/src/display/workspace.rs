@@ -18,7 +18,7 @@ use crate::{Error, Result};
 impl Workspace {
     /// The text of the TXT document `id`, cut past [`DISPLAY_TEXT_LIMIT`].
     pub fn text_content(&self, id: Uuid) -> Result<DisplayText> {
-        let (_, file, full) = self.open_valid(id)?;
+        let (_, file, full) = self.open_shown(id)?;
         display_text(file, DISPLAY_TEXT_LIMIT).map_err(|e| Error::io(&full, e))
     }
 
@@ -26,7 +26,7 @@ impl Workspace {
     /// [`DISPLAY_TEXT_LIMIT`], with its images resolved; an RTF document is
     /// read whole, up to [`MAX_DOCUMENT_BYTES`] (spec 15).
     pub fn markdown_content(&self, id: Uuid) -> Result<MarkdownContent> {
-        let (doc, file, full) = self.open_valid(id)?;
+        let (doc, file, full) = self.open_shown(id)?;
         if doc.format == Format::Rtf {
             return rtf_display(file, &full, id.into(), MAX_DOCUMENT_BYTES);
         }
@@ -38,9 +38,18 @@ impl Workspace {
     /// The document `id` and its file, open for reading, as long as it is
     /// valid and still on disk.
     pub(crate) fn open_valid(&self, id: Uuid) -> Result<(Document, File, PathBuf)> {
-        let doc = self.document(id)?;
+        self.open_file(self.document(id)?)
+    }
+
+    /// [`Self::open_valid`] for who only shows the content: it does not wait
+    /// for a batch.
+    pub(crate) fn open_shown(&self, id: Uuid) -> Result<(Document, File, PathBuf)> {
+        self.open_file(self.shown_document(id)?)
+    }
+
+    fn open_file(&self, doc: Document) -> Result<(Document, File, PathBuf)> {
         if !doc.valid {
-            return Err(Error::InvalidDocument(id.into()));
+            return Err(Error::InvalidDocument(doc.id.into()));
         }
         let full = doc.path.resolve(self.root());
         let file = File::open(&full).map_err(|e| self.open_error(&doc, &full, e))?;

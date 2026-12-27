@@ -10,7 +10,7 @@ use crate::workspace::Workspace;
 impl Workspace {
     /// Whether the user said the first row of `id` is a header, if they did.
     pub(crate) fn table_header_choice(&self, id: Uuid) -> Result<Option<bool>> {
-        self.conn()
+        self.read_conn()
             .query_row(LOAD, [id.to_string()], |row| row.get(0))
             .optional()
             .map_err(|e| self.db_error(e))

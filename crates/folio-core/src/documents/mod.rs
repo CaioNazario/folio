@@ -7,7 +7,7 @@ mod format;
 #[cfg(test)]
 mod format_acceptance_tests;
 pub(crate) mod index;
-mod ops;
+pub(crate) mod ops;
 mod packages;
 mod signature;
 #[cfg(test)]
