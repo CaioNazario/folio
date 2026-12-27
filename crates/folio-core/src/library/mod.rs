@@ -2,6 +2,7 @@
 //! knows about it, read from the database alone.
 
 mod background;
+mod cache;
 mod counts;
 mod document;
 mod filter;
@@ -13,6 +14,7 @@ mod search;
 #[cfg(test)]
 mod tests;
 
+pub(crate) use cache::LibraryCache;
 pub use counts::{FilterCounts, ValueCount};
 pub use document::{LibraryDocument, LibraryResult};
 pub use query::{LibraryQuery, LibraryScope, ModifiedPeriod};

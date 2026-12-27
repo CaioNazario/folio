@@ -3,23 +3,27 @@
 
 use std::collections::BTreeMap;
 
-use super::document::Entry;
+use super::document::{Entry, Listed};
 use super::language::primary_language;
-use super::{LibraryDocument, LibraryQuery, LibraryScope};
+use super::{LibraryQuery, LibraryScope};
 use crate::search::normalize_name;
 
 /// The documents of `entries` that hold the text of `query`, in the same order.
-pub(super) fn search(entries: Vec<Entry>, query: &LibraryQuery) -> Vec<LibraryDocument> {
+pub(super) fn search<E: Listed>(
+    entries: impl IntoIterator<Item = E>,
+    query: &LibraryQuery,
+) -> Vec<E::Document> {
     let text = normalize_name(&query.text);
     let words: Vec<&str> = text.split_whitespace().collect();
+    let entries = entries.into_iter();
     if words.is_empty() {
-        return entries.into_iter().map(|entry| entry.document).collect();
+        return entries.map(Listed::into_document).collect();
     }
-    let found = entries.into_iter().filter(|entry| {
-        let fields = searched(entry, query);
+    let found = entries.filter(|entry| {
+        let fields = searched(entry.entry(), query);
         holds(&fields, &words)
     });
-    found.map(|entry| entry.document).collect()
+    found.map(Listed::into_document).collect()
 }
 
 /// The fields the scope of `query` looks the text in, normalized.

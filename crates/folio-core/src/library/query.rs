@@ -3,7 +3,7 @@
 use std::collections::BTreeMap;
 
 use jiff::tz::TimeZone;
-use rusqlite::Row;
+use rusqlite::{Connection, Row};
 
 use super::LibraryResult;
 use super::document::Entry;
@@ -78,21 +78,21 @@ impl Workspace {
     /// The documents of the workspace, from the database alone: no file is
     /// opened.
     pub fn query_library(&self, query: &LibraryQuery) -> Result<LibraryResult> {
-        let sql = format!(
-            "SELECT {COLUMNS}, {FIELDS}, {READING} FROM documents {FRESH_JOIN}
-             LEFT JOIN recent_documents r ON r.document_id = documents.id
-             WHERE missing_since IS NULL
-             ORDER BY modified_at DESC, path"
-        );
-        let conn = self.conn();
-        let rows = || -> rusqlite::Result<Vec<Entry>> {
-            conn.prepare(&sql)?.query_map([], library_row)?.collect()
-        };
-        let entries = rows().map_err(|e| self.db_error(e))?;
-        drop(conn);
+        let entries = self.library_entries()?;
         let now = self.clock.now_millis();
-        Ok(filter(entries, query, now, &TimeZone::system()))
+        Ok(filter(entries.iter(), query, now, &TimeZone::system()))
     }
+}
+
+/// Every listed document, the newest change first.
+pub(super) fn read_entries(conn: &Connection) -> rusqlite::Result<Vec<Entry>> {
+    let sql = format!(
+        "SELECT {COLUMNS}, {FIELDS}, {READING} FROM documents {FRESH_JOIN}
+         LEFT JOIN recent_documents r ON r.document_id = documents.id
+         WHERE missing_since IS NULL
+         ORDER BY modified_at DESC, path"
+    );
+    conn.prepare(&sql)?.query_map([], library_row)?.collect()
 }
 
 /// What `recent_documents` holds about a document.

@@ -36,6 +36,8 @@ pub struct Workspace {
     pub(crate) tables: TableSessions,
     /// The books being read (spec 14).
     pub(crate) epubs: EpubSessions,
+    /// The list of the library (spec 17).
+    pub(crate) library: crate::library::LibraryCache,
     guard: WorkspaceGuard,
 }
 
@@ -71,6 +73,7 @@ impl Workspace {
             conn: Mutex::new(db.conn),
             tables: TableSessions::default(),
             epubs: EpubSessions::default(),
+            library: Default::default(),
             guard,
         }
     }
