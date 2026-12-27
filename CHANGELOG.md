@@ -71,6 +71,7 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 - Restoring a folder no longer lists documents that had already left it before it was deleted.
 - Renaming a document to a name starting with `~$`, which made it disappear from the library, is now refused.
 - Restoring a folder no longer lists the documents of another workspace inside it.
+- Tags, dates, titles and authors written in a Markdown front matter are no longer lost or changed, and blank tags and unnamed fields no longer show up.
 
 ## [0.7.0] - 2026-12-21
 

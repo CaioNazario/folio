@@ -6,25 +6,18 @@ use std::collections::HashSet;
 
 use saphyr::{Scalar, ScalarStyle, Tag, Yaml};
 
-/// `value` with its scalars resolved, as saphyr would load it.
+use super::yaml_json::key_text;
+
+/// A scalar resolved as saphyr would load it; anything else comes back as it is.
 pub fn resolved<'a>(value: &'a Yaml<'_>) -> Yaml<'a> {
-    match value {
-        Yaml::Representation(text, style, tag) => {
-            Yaml::value_from_cow_and_metadata(Cow::Borrowed(text), *style, tag.as_ref())
-        }
-        Yaml::Sequence(items) => Yaml::Sequence(items.iter().map(resolved).collect()),
-        Yaml::Mapping(map) => Yaml::Mapping(
-            map.iter()
-                .map(|(key, value)| (resolved(key), resolved(value)))
-                .collect(),
-        ),
-        Yaml::Tagged(tag, inner) => Yaml::Tagged(tag.clone(), Box::new(resolved(inner))),
-        _ => value.clone(),
-    }
+    let Yaml::Representation(text, style, tag) = value else {
+        return value.clone();
+    };
+    Yaml::value_from_cow_and_metadata(Cow::Borrowed(text), *style, tag.as_ref())
 }
 
-/// Whether a map anywhere in `value` has a scalar key twice once resolved, as
-/// `a` and `"a"`: the loader only compares them as written. Lists and maps as
+/// Whether a map anywhere in `value` has two scalar keys with the same name, as
+/// `a` and `"a"`: the loader compares their quotes and tags too. Lists and maps as
 /// keys are left to it: resolving them at each level of keys inside keys takes
 /// time with the square of the depth, and they are no field.
 pub fn repeats_a_key(value: &Yaml<'_>) -> bool {
@@ -41,13 +34,9 @@ pub fn repeats_a_key(value: &Yaml<'_>) -> bool {
     }
 }
 
-/// A tag that does not fit its scalar leaves no key to compare.
-fn is_repeated<'a>(seen: &mut HashSet<Yaml<'a>>, key: &'a Yaml<'_>) -> bool {
-    if !matches!(key, Yaml::Representation(..)) {
-        return false;
-    }
-    let key = resolved(key);
-    !key.is_badvalue() && !seen.insert(key)
+/// A list, a map or a tag that does not fit its scalar leaves no key to compare.
+fn is_repeated(seen: &mut HashSet<String>, key: &Yaml<'_>) -> bool {
+    key_text(key).is_some_and(|text| !seen.insert(text))
 }
 
 /// A title, author, date or tag: the text of a scalar as written, so `007`
@@ -64,7 +53,8 @@ pub fn field_text(value: &Yaml<'_>) -> Option<String> {
 }
 
 /// saphyr resolves `!!null` only from `~` and `null`: tagged so, the empty text
-/// and the other spellings are null too.
+/// and the other spellings are null too. Nothing written is null under the other
+/// tags as well, but `!!str`, which makes it the empty text.
 fn is_null(text: &str, style: ScalarStyle, tag: Option<&Cow<'_, Tag>>) -> bool {
     if style != ScalarStyle::Plain {
         return false;
@@ -72,6 +62,9 @@ fn is_null(text: &str, style: ScalarStyle, tag: Option<&Cow<'_, Tag>>) -> bool {
     let core = tag.filter(|tag| tag.is_yaml_core_schema());
     if core.is_some_and(|tag| tag.suffix == "null") {
         return matches!(text, "" | "~" | "null" | "Null" | "NULL");
+    }
+    if text.is_empty() {
+        return core.is_none_or(|tag| tag.suffix != "str");
     }
     let scalar = Scalar::parse_from_cow_and_metadata(Cow::Borrowed(text), style, core);
     matches!(scalar, Some(Scalar::Null))

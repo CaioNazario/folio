@@ -1,15 +1,12 @@
 //! YAML front matter as document metadata (spec 07, "Metadados").
 
-use jiff::Timestamp;
-use jiff::civil::Date;
-use jiff::tz::TimeZone;
 use saphyr::{Yaml, YamlLoader};
 use saphyr_parser::Parser;
-use serde_json::Value as JsonValue;
 
+use super::date::apply_date;
 use super::yaml_json::{key_text, to_json};
 use super::yaml_limits::exceeds_limits;
-use super::yaml_scalar::{field_text, repeats_a_key, resolved};
+use super::yaml_scalar::{field_text, repeats_a_key};
 use crate::model::Metadata;
 
 /// The metadata in a front matter block, delimiters included.
@@ -19,13 +16,22 @@ pub fn metadata_of(front_matter: &str) -> Metadata {
     let Some(document) = first_document(&body) else {
         return metadata;
     };
-    for (key, value) in document.as_mapping().into_iter().flatten() {
-        let Some(key) = key_text(&resolved(key)) else {
+    let fields = untagged(&document).as_mapping();
+    for (key, value) in fields.into_iter().flatten() {
+        let Some(key) = key_text(key) else {
             continue;
         };
         apply(&mut metadata, &key, value);
     }
     metadata
+}
+
+/// A tag such as `!post` on the whole map says nothing about its fields.
+fn untagged<'a, 'input>(value: &'a Yaml<'input>) -> &'a Yaml<'input> {
+    match value {
+        Yaml::Tagged(_, inner) => inner,
+        _ => value,
+    }
 }
 
 /// The first YAML document of `yaml`, with each scalar as the text in the file:
@@ -58,48 +64,42 @@ fn apply(metadata: &mut Metadata, key: &str, value: &Yaml<'_>) {
     match key {
         "title" => metadata.title = text,
         "author" => metadata.author = text,
-        "tags" | "keywords" => metadata.keywords = texts(value),
+        "tags" | "keywords" => apply_keywords(metadata, texts(value)),
         "date" => apply_date(metadata, text),
         _ => {
-            let value = to_json(&resolved(value));
-            metadata.extra.insert(key.to_string(), value);
+            metadata.extra.insert(key.to_string(), to_json(value));
         }
     }
 }
 
-/// A date Folio cannot read is kept as written, in `extra`.
-fn apply_date(metadata: &mut Metadata, text: Option<String>) {
-    let Some(text) = text else { return };
-    match date_millis(&text) {
-        Some(millis) => metadata.created_at = Some(millis),
-        None => {
-            _ = metadata
-                .extra
-                .insert("date".to_string(), JsonValue::String(text))
-        }
+/// An empty field does not erase what the other one of the two gave.
+fn apply_keywords(metadata: &mut Metadata, keywords: Vec<String>) {
+    if !keywords.is_empty() {
+        metadata.keywords = keywords;
     }
 }
 
-/// The texts of a YAML sequence, or the single one given instead.
+/// The texts of a YAML sequence, or the single one given instead. A blank one
+/// is no tag.
 fn texts(value: &Yaml<'_>) -> Vec<String> {
     if let Yaml::Tagged(_, inner) = value {
         return texts(inner);
     }
     let Some(items) = value.as_sequence() else {
-        return field_text(value).into_iter().collect();
+        return field_text(value)
+            .filter(|text| is_filled(text))
+            .into_iter()
+            .collect();
     };
-    items.iter().filter_map(field_text).collect()
+    items
+        .iter()
+        .filter_map(field_text)
+        .filter(|text| is_filled(text))
+        .collect()
 }
 
-/// An RFC 3339 instant, or a `YYYY-MM-DD` date as midnight UTC, in ms.
-/// The instant goes first: `Date` would accept it and drop the time.
-fn date_millis(text: &str) -> Option<i64> {
-    if let Ok(instant) = text.parse::<Timestamp>() {
-        return Some(instant.as_millisecond());
-    }
-    let date: Date = text.parse().ok()?;
-    let zoned = date.to_zoned_datetime(TimeZone::UTC).ok()?;
-    Some(zoned.timestamp().as_millisecond())
+fn is_filled(text: &str) -> bool {
+    !text.trim().is_empty()
 }
 
 #[cfg(test)]
@@ -344,6 +344,103 @@ mod tests {
         assert_eq!(
             serde_json::Value::Object(read.extra),
             serde_json::json!({ "1": "draft", "2": "final" })
+        );
+    }
+
+    #[test]
+    fn empty_keywords_do_not_erase_the_tags() {
+        let both = metadata("tags: [a, b]\nkeywords: [c]\n");
+        assert_eq!(both.keywords, ["c"]);
+
+        let empty = [
+            "tags: [a, b]\nkeywords:\n",
+            "tags: [a, b]\nkeywords: null\n",
+            "tags: [a, b]\nkeywords: []\n",
+            "tags: [a, b]\nkeywords: \"\"\n",
+            "tags: [a, b]\nkeywords: [\"\"]\n",
+        ];
+        assert_eq!(
+            empty.map(|yaml| metadata(yaml).keywords),
+            [(); 5].map(|()| vec!["a".to_string(), "b".to_string()])
+        );
+    }
+
+    #[test]
+    fn numeric_keys_are_told_apart_by_their_text() {
+        let read = metadata("title: T\nrevisions: {1.1: a, 1.10: b}\n");
+
+        let revisions = serde_json::json!({ "1.1": "a", "1.10": "b" });
+        assert_eq!(
+            (read.title.as_deref(), read.extra.get("revisions")),
+            (Some("T"), Some(&revisions))
+        );
+    }
+
+    #[test]
+    fn keys_with_the_same_text_are_a_repeat() {
+        let distinct = metadata("title: T\nextra: {1: a, \"2\": b}\n");
+        assert_eq!(distinct.title.as_deref(), Some("T"));
+
+        let repeated = [
+            "title: T\na: 1\n\"a\": 2\n",
+            "title: T\n1: a\n\"1\": b\n",
+            "title: T\n!x title: U\n",
+            "title: T\nnested: {1: a, \"1\": b}\n",
+        ];
+        assert_eq!(
+            repeated.map(metadata),
+            [(); 4].map(|()| Metadata::default())
+        );
+    }
+
+    #[test]
+    fn a_tag_on_the_whole_front_matter_is_ignored() {
+        let read = metadata("!post\ntitle: T\nauthor: Ana\n");
+
+        assert_eq!(
+            (read.title.as_deref(), read.author.as_deref()),
+            (Some("T"), Some("Ana"))
+        );
+    }
+
+    #[test]
+    fn an_empty_field_with_a_core_tag_is_absent() {
+        let quoted = metadata("title: !!str \"7\"\nauthor: !!int 7\n");
+        assert_eq!(
+            (quoted.title.as_deref(), quoted.author.as_deref()),
+            (Some("7"), Some("7"))
+        );
+        // `!!str` says the empty text is a text, as `""` does.
+        let text = metadata("title: !!str\n");
+        assert_eq!(text.title.as_deref(), Some(""));
+
+        let read = metadata("title: !!int\nauthor: !!bool\ndate: !!float\ntags: [!!int , a]\n");
+
+        assert_eq!(
+            read,
+            Metadata {
+                keywords: vec!["a".to_string()],
+                ..Metadata::default()
+            }
+        );
+    }
+
+    #[test]
+    fn a_field_without_a_name_is_ignored() {
+        let quoted = metadata("\"\": rascunho\n");
+        let named = ("".to_string(), serde_json::json!("rascunho"));
+        assert_eq!(quoted.extra, [named].into_iter().collect());
+
+        let read = metadata("title: T\n: rascunho\nauthor: Ana\nnested: {a: 1}\n");
+
+        let extra = serde_json::json!({ "nested": { "a": 1 } });
+        assert_eq!(
+            (
+                read.title.as_deref(),
+                read.author.as_deref(),
+                serde_json::Value::Object(read.extra)
+            ),
+            (Some("T"), Some("Ana"), extra)
         );
     }
 }

@@ -2,6 +2,7 @@
 //! and the YAML front matter into metadata (spec 07, "Leitores").
 
 mod blocks;
+mod date;
 mod depth;
 mod front_matter;
 mod inlines;
