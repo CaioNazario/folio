@@ -214,10 +214,23 @@ impl Error {
         matches!(self, Self::Io { source, .. } if source.kind() == io::ErrorKind::CrossesDevices)
     }
 
-    /// True for an I/O error on something that is not there.
-    pub fn is_not_found(&self) -> bool {
-        matches!(self, Self::Io { source, .. } if source.kind() == io::ErrorKind::NotFound)
+    /// True for an I/O error on something the user is not allowed to reach.
+    pub fn is_permission_denied(&self) -> bool {
+        matches!(self, Self::Io { source, .. } if source.kind() == io::ErrorKind::PermissionDenied)
+    }
+
+    /// True for an I/O error on a path that no longer leads anywhere: it is
+    /// not there, or a folder on the way became a file.
+    pub fn is_gone_from_disk(&self) -> bool {
+        matches!(self, Self::Io { source, .. } if says_gone(source))
     }
 }
 
 pub type Result<T> = std::result::Result<T, Error>;
+/// Whether `error` says that nothing is at the path anymore.
+pub(crate) fn says_gone(error: &io::Error) -> bool {
+    matches!(
+        error.kind(),
+        io::ErrorKind::NotFound | io::ErrorKind::NotADirectory
+    )
+}

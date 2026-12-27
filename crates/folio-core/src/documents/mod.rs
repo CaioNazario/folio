@@ -9,6 +9,8 @@ mod format_acceptance_tests;
 pub(crate) mod index;
 pub(crate) mod ops;
 mod packages;
+#[cfg(test)]
+mod replaced_path_tests;
 mod signature;
 #[cfg(test)]
 pub(crate) mod test_docs;

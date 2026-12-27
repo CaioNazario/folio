@@ -10,6 +10,7 @@ use uuid::Uuid;
 
 use super::Document;
 use super::index::mark_missing;
+use crate::db::rebase::set_missing_aside;
 use crate::folio_trash::{Entry, TrashKind, TrashOrigin};
 use crate::integrity::{move_with_suffix, rename_no_replace};
 use crate::paths::RelativePath;
@@ -131,12 +132,16 @@ fn with_extension_of(stem: &str, path: &RelativePath) -> OsString {
     name
 }
 
+/// Paths are unique, and a missing document may still hold the one the file
+/// took: it is set aside first.
 fn set_path(conn: &mut Connection, id: Uuid, path: &RelativePath) -> rusqlite::Result<()> {
-    conn.execute(
+    let change = conn.savepoint()?;
+    set_missing_aside(&change, path)?;
+    change.execute(
         "UPDATE documents SET path = ?2 WHERE id = ?1",
         (id.to_string(), path),
-    )
-    .map(drop)
+    )?;
+    change.commit()
 }
 
 /// Lets a test act between the read of a document and the change of its file,

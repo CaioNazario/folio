@@ -8,6 +8,7 @@ use uuid::Uuid;
 use super::file_facts::FileFacts;
 use super::{Format, check_signature, is_ignored_name};
 use crate::db::columns::uuid_column;
+use crate::db::rebase::SET_ASIDE_DIR;
 use crate::indexing::fs_id::FsId;
 use crate::paths::RelativePath;
 use crate::workspace::Workspace;
@@ -72,7 +73,7 @@ impl Workspace {
         self.select_inside(&self.conn(), dir)
     }
 
-    fn select_inside(
+    pub(crate) fn select_inside(
         &self,
         conn: &Connection,
         dir: Option<&RelativePath>,
@@ -115,9 +116,14 @@ impl Workspace {
         self.select_document(&self.read_conn(), id)
     }
 
+    /// A document set aside (spec 05) has no path to show or to reach: it is
+    /// not found.
     pub(crate) fn select_document(&self, conn: &Connection, id: Uuid) -> Result<Document> {
-        let sql = format!("SELECT {COLUMNS} FROM documents WHERE id = ?1");
-        conn.query_row(&sql, [id.to_string()], document_row)
+        let sql = format!(
+            "SELECT {COLUMNS} FROM documents
+             WHERE id = ?1 AND instr(path, CAST(?2 AS BLOB)) IS NOT 1"
+        );
+        conn.query_row(&sql, (id.to_string(), SET_ASIDE_DIR), document_row)
             .optional()
             .map_err(|e| self.db_error(e))?
             .ok_or(Error::DocumentNotFound(id))

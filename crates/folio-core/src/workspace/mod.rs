@@ -8,7 +8,7 @@ pub(crate) mod connection;
 mod contents;
 mod default_dir;
 pub(crate) mod icons;
-mod listing;
+pub(crate) mod listing;
 mod meta;
 mod name;
 mod open;
@@ -22,7 +22,7 @@ mod store;
 mod summary;
 #[cfg(test)]
 pub(crate) mod test_env;
-mod validate;
+pub(crate) mod validate;
 
 pub use app_storage_store::AppStorageStore;
 pub use contents::{DirContents, FolderEntry};

@@ -8,6 +8,7 @@ use uuid::Uuid;
 
 use super::fs_id::{FileIdentity, FsId, is_same_file};
 use super::hashing::hash_file;
+use super::reach::has_left;
 use crate::Result;
 use crate::db::columns::uuid_column;
 use crate::documents::file_facts::FileFacts;
@@ -66,7 +67,11 @@ impl Workspace {
         if candidates.is_empty() {
             return Ok(None);
         }
-        let hash = hash_file(&path.resolve(self.root()))?;
+        // A file the user cannot read is nobody's content.
+        let hash = match hash_file(&path.resolve(self.root())) {
+            Err(error) if error.is_permission_denied() => return Ok(None),
+            hashed => hashed?,
+        };
         let mut matching = candidates
             .into_iter()
             .filter(|c| c.hash.as_deref() == Some(hash.as_bytes()));
@@ -91,7 +96,7 @@ impl Workspace {
 
     /// A candidate can only be the new file if its own file is gone.
     fn is_gone(&self, candidate: &Candidate) -> bool {
-        candidate.missing || fs::symlink_metadata(candidate.path.resolve(self.root())).is_err()
+        candidate.missing || has_left(&fs::symlink_metadata(candidate.path.resolve(self.root())))
     }
 
     fn candidates(&self, condition: &str, params: impl Params) -> Result<Vec<Candidate>> {

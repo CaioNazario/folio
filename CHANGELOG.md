@@ -53,6 +53,12 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 - PDF conversions no longer join the entries of a glossary into one paragraph when each one starts with its term in bold.
 - PDF conversions no longer include text and images that a PDF draws wholly outside its visible page, such as print shop marks.
 - PDF conversions no longer glue together two texts of a line when the PDF draws the one on the right first, such as a page number and the title of its page.
+- Renaming or moving a document to the name of one that had been deleted no longer loses its favorite, its place in the recent documents and its conversion links, and the deleted one still gets them back when restored from the trash.
+- A folder renamed, created or restored in Folio while the workspace was being scanned no longer has its documents hidden until the next scan.
+- A folder deleted, or replaced by a file, while the workspace was being scanned no longer stops the scan.
+- A file that cannot be read, or a leftover temporary file that cannot be removed, no longer stops the scan.
+- A workspace on a disk that was unmounted, or that returns read errors, no longer has its documents hidden nor its favorite folders and icons removed.
+- A folder that cannot be read, such as `lost+found`, no longer stops the scan, and the documents, favorites and icons Folio already knew there are kept.
 
 ## [0.7.0] - 2026-12-21
 

@@ -3,15 +3,15 @@
 
 use std::collections::HashSet;
 use std::fs;
+use std::io;
+use std::path::Path;
 
 use super::ReconcileSummary;
 use super::disk::file_paths;
-use crate::db::rebase::{PathTable, delete_path, table_paths};
-use crate::documents::index::mark_missing;
+use crate::Result;
 use crate::integrity::is_hidden_temp_name;
 use crate::paths::{RelativePath, os_bytes};
 use crate::workspace::{DirKind, Workspace};
-use crate::{Error, Result};
 
 /// How a full scan behaves.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -40,12 +40,18 @@ impl Workspace {
         let (mut summary, mut totals) = (ReconcileSummary::default(), ScanProgress::default());
         let (mut pending, mut visited) = (vec![None], HashSet::new());
         while let Some(dir) = pending.pop() {
-            let (dir_summary, seen) = self.scan_dir(dir.as_ref(), options)?;
+            let Some((dir_summary, seen)) = self.scan_dir(dir.as_ref(), options)? else {
+                continue;
+            };
             summary += dir_summary;
             totals.dirs += 1;
             totals.documents += seen;
             progress(totals);
-            pending.extend(self.folders_in(dir.as_ref())?.into_iter().map(Some));
+            // A folder gone since its reconciliation was not walked after all.
+            let Some(folders) = self.folders_in(dir.as_ref())? else {
+                continue;
+            };
+            pending.extend(folders.into_iter().map(Some));
             visited.insert(dir);
         }
         summary.missing += self.mark_unvisited_missing(&visited)?;
@@ -53,7 +59,26 @@ impl Workspace {
         Ok(summary)
     }
 
+    /// `None` for a folder the user cannot read: it is left as the index has
+    /// it (spec 05). An unreadable root ends the scan.
     fn scan_dir(
+        &self,
+        dir: Option<&RelativePath>,
+        options: ScanOptions,
+    ) -> Result<Option<(ReconcileSummary, u64)>> {
+        match self.clean_and_reconcile(dir, options) {
+            Err(error)
+                if error.is_permission_denied()
+                    && dir.is_some_and(|dir| self.is_unreadable(dir)) =>
+            {
+                log::warn!("skipping a folder that cannot be read: {error}");
+                Ok(None)
+            }
+            done => done.map(Some),
+        }
+    }
+
+    fn clean_and_reconcile(
         &self,
         dir: Option<&RelativePath>,
         options: ScanOptions,
@@ -65,49 +90,21 @@ impl Workspace {
     }
 
     /// Subdirectories to walk into. Another workspace inside this one shows
-    /// as a blocked folder and is never entered (spec 03).
-    fn folders_in(&self, dir: Option<&RelativePath>) -> Result<Vec<RelativePath>> {
-        let children = self.list_dirs(dir)?.into_iter();
+    /// as a blocked folder and is never entered (spec 03). `None` for a folder
+    /// that left the disk since it was listed. One that stopped being readable
+    /// since then has its subfolders left alone.
+    fn folders_in(&self, dir: Option<&RelativePath>) -> Result<Option<Vec<RelativePath>>> {
+        let children = match self.list_dirs(dir) {
+            Err(error) if error.is_gone_from_disk() => return Ok(None),
+            Err(error) if error.is_permission_denied() => {
+                log::warn!("skipping the folders of one that cannot be read: {error}");
+                return Ok(Some(Vec::new()));
+            }
+            listed => listed?,
+        };
+        let children = children.into_iter();
         let folders = children.filter(|child| child.kind == DirKind::Folder);
-        Ok(folders.map(|child| child.path).collect())
-    }
-
-    /// Documents whose directory was not walked (deleted, renamed or now
-    /// hidden) are missing too: no reconciliation reached them.
-    fn mark_unvisited_missing(&self, visited: &HashSet<Option<RelativePath>>) -> Result<u64> {
-        let now = self.clock.now_millis();
-        let unvisited: Vec<_> = self
-            .documents_inside(None)?
-            .into_iter()
-            .filter(|doc| !visited.contains(&doc.path.parent()))
-            .collect();
-        let mut conn = self.conn();
-        for doc in &unvisited {
-            mark_missing(&mut conn, doc.id, now).map_err(|e| self.db_error(e))?;
-        }
-        Ok(unvisited.len() as u64)
-    }
-
-    /// Icons and favorites tied to a directory that no longer exists (renamed
-    /// or deleted outside Folio) are dropped (specs 03, 05 and 06).
-    fn remove_orphan_dirs(&self) -> Result<()> {
-        for table in [PathTable::Icons, PathTable::Favorites] {
-            self.remove_orphans_in(table)
-                .map_err(|e| self.db_error(e))?;
-        }
-        Ok(())
-    }
-
-    fn remove_orphans_in(&self, table: PathTable) -> rusqlite::Result<()> {
-        let conn = self.conn();
-        let paths = table_paths(&conn, table)?;
-        let orphans = paths
-            .iter()
-            .filter(|path| !path.resolve(self.root()).is_dir());
-        for path in orphans {
-            delete_path(&conn, table, path)?;
-        }
-        Ok(())
+        Ok(Some(folders.map(|child| child.path).collect()))
     }
 
     /// Deletes the `.folio-tmp-*` files directly in `dir`. They are Folio's
@@ -118,10 +115,20 @@ impl Workspace {
             if !is_hidden_temp_name(name) {
                 continue;
             }
-            let full = path.resolve(self.root());
-            fs::remove_file(&full).map_err(|e| Error::io(&full, e))?;
+            remove_leftover(&path.resolve(self.root()));
         }
         Ok(())
+    }
+}
+
+/// A leftover that cannot be removed (read-only folder or disk) stays for the
+/// next opening: it never holds the scan back. One already gone is removed.
+fn remove_leftover(full: &Path) {
+    match fs::remove_file(full) {
+        Err(e) if e.kind() != io::ErrorKind::NotFound => {
+            log::warn!("removing a leftover temporary file failed: {e}");
+        }
+        _ => {}
     }
 }
 

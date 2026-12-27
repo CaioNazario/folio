@@ -84,6 +84,15 @@ A operação básica da indexação é **reconciliar um diretório**: comparar o
 
 O escaneamento completo é a reconciliação de todos os diretórios do workspace, da raiz para baixo.
 
+O workspace pode mudar enquanto o escaneamento anda, e uma pasta problemática não o para:
+
+- **No fim, quem decide é o disco.** Um documento cuja pasta não foi percorrida (renomeada, criada ou restaurada no meio do caminho) só vira ausente se um escaneamento que começasse ali também não o encontrasse.
+- **Pasta que some** no meio do escaneamento, ou é trocada por um arquivo, não o para: os documentos dela viram ausentes.
+- **A raiz do workspace que some ou fica ilegível** (renomeada por fora, disco desmontado) é erro e encerra o escaneamento. Nada vira ausente e nenhum ícone ou favorito de pasta sai: com o workspace fora, nada prova que algo sumiu. Reconciliar uma pasta só, nessa situação, também não marca nada. Um workspace aberto com `.folio/` na raiz passa a exigi-la, porque um disco desmontado pode deixar a pasta vazia no lugar.
+- **Só a falta do caminho prova que algo sumiu.** Um erro de disco ou de rede não marca ausente, não reconecta e não remove ícone nem favorito.
+- **Um arquivo que o usuário não pode ler** não faz pular a pasta dele: entra no índice sem reconexão pelo conteúdo. Um temporário do Folio que não dá para remover (pasta ou disco só de leitura) fica para a próxima abertura, com um aviso no log.
+- **Pasta que o usuário não pode ler** (`lost+found`, modo 000) é pulada, com um aviso no log. Os documentos que o índice tem ali e abaixo dali **não** viram ausentes nem são reconectados a outro arquivo, e os ícones e favoritos das pastas dali ficam: ninguém sabe se sumiram.
+
 **Idempotente:** reconciliar duas vezes seguidas não muda nada na segunda. Como o disco é a verdade, um índice atrasado por qualquer motivo (falha depois de uma operação, spec 01; operação do usuário no meio de um escaneamento) se corrige na próxima reconciliação.
 
 ## Quando a indexação roda
@@ -132,6 +141,7 @@ A coluna de identidade no filesystem (`fs_id`: dispositivo e inode) entra em `do
 
 Um documento que sumiu do disco não sai do índice na hora: fica **ausente** por 30 dias.
 
+- Um ausente cujo caminho outro documento ou pasta tomou, ao ser renomeado ou movido pelo Folio, passa a um caminho reservado no índice (`.folio-missing/<id>`), que o Folio nunca cria no disco: continua ausente, com o mesmo id e relações, e é reconectado ou expira como os outros. Esse caminho não aparece na interface: enquanto está com ele, o documento não é encontrado pelo id.
 - `documents` tem `missing_since` (ms UTC, opcional), criada na migração da spec 04, que já precisava dela para a lixeira.
 - **Ausente não aparece:** não está na árvore, na busca, nos favoritos, nos recentes nem nas contagens. As relações de conversão dele também ficam ocultas.
 - **Volta se reaparecer:** qualquer reconciliação que reconectar o arquivo (no mesmo caminho ou em outro) limpa `missing_since`, e favoritos, recentes e relações voltam junto.

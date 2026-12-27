@@ -25,6 +25,9 @@ use crate::{Error, Result};
 /// so switching workspaces is dropping one and opening another.
 pub struct Workspace {
     root: PathBuf,
+    /// Whether the database came with a `.folio` in the root (on Android it
+    /// stays in the app's storage).
+    pub(crate) state_in_root: bool,
     meta: Meta,
     recovered: bool,
     db_path: PathBuf,
@@ -68,6 +71,7 @@ impl Workspace {
         let WorkspaceState { db, guard } = state;
         Self {
             root: root.to_path_buf(),
+            state_in_root: root.join(FOLIO_DIR).is_dir(),
             meta,
             recovered: db.recovered,
             db_path: db.path,

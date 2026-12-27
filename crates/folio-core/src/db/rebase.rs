@@ -29,15 +29,37 @@ impl PathTable {
     }
 }
 
+/// Where the index keeps a missing document whose path was taken, followed by
+/// its id (spec 05). A hidden folder, so the scan never walks into it and
+/// Folio creates none; a valid path, so an older version still reads the index.
+pub const SET_ASIDE_DIR: &str = ".folio-missing/";
+
+/// Takes the missing documents at `path`, or inside it, out of the way of
+/// what is there now: paths are unique. They keep their id and what is tied to
+/// it, under a reserved path, until their file is found again or they expire.
+pub fn set_missing_aside(conn: &Connection, path: &RelativePath) -> rusqlite::Result<()> {
+    let (path, lower, upper) = within_params(path);
+    let sql = format!(
+        "UPDATE documents SET path = CAST(?4 || id AS BLOB)
+         WHERE missing_since IS NOT NULL AND {WITHIN}"
+    );
+    conn.execute(&sql, (path, lower, upper, SET_ASIDE_DIR))
+        .map(drop)
+}
+
 /// Moves the rows of `table` at the directory `from` and inside it to the
 /// same place under `to`. Rows already under `to` are stale: that path did
-/// not exist on disk until now, so they are dropped first.
+/// not exist on disk until now, so they are dropped first; missing documents
+/// there are set aside instead.
 pub fn rebase_paths(
     conn: &Connection,
     table: PathTable,
     from: &RelativePath,
     to: &RelativePath,
 ) -> rusqlite::Result<()> {
+    if matches!(table, PathTable::Documents) {
+        set_missing_aside(conn, to)?;
+    }
     let table = table.name();
     conn.execute(
         &format!("DELETE FROM {table} WHERE {WITHIN}"),

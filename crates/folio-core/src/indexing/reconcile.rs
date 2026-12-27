@@ -69,6 +69,8 @@ impl Workspace {
         after_listing::run(dir);
         let on_disk = self.reconcile_files(on_disk, &mut summary)?;
         summary.missing = self.mark_vanished(dir, &on_disk)?;
+        // With the root away, all of the above looked gone: nothing is written.
+        self.ensure_root()?;
         batch.commit()?;
         let seen = on_disk
             .iter()
@@ -86,7 +88,7 @@ impl Workspace {
         let mut present = HashSet::new();
         for path in listed {
             match self.reconcile_file(&path, summary) {
-                Err(error) if error.is_not_found() => continue,
+                Err(error) if error.is_gone_from_disk() => continue,
                 done => done?,
             }
             present.insert(path);

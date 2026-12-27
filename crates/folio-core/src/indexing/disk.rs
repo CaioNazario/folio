@@ -1,9 +1,9 @@
 //! What the disk has directly in a directory (spec 05, step 1).
 
 use std::fs;
-use std::io;
 use std::path::Path;
 
+use crate::error::says_gone;
 use crate::paths::RelativePath;
 use crate::workspace::checked_dir::resolves_inside;
 use crate::workspace::ops::entry_path;
@@ -18,7 +18,7 @@ pub fn file_paths(root: &Path, dir: Option<&RelativePath>) -> Result<Vec<Relativ
     let entries = match fs::read_dir(&full) {
         Ok(entries) => entries,
         // A directory gone from disk has nothing: its documents become missing.
-        Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(Vec::new()),
+        Err(e) if says_gone(&e) => return Ok(Vec::new()),
         Err(e) => return Err(Error::io(&full, e)),
     };
     let mut paths = Vec::new();
@@ -35,12 +35,11 @@ pub fn file_paths(root: &Path, dir: Option<&RelativePath>) -> Result<Vec<Relativ
 /// broken): those are never read (spec 04).
 fn is_document_entry(root: &Path, entry: &fs::DirEntry) -> Result<bool> {
     let path = entry.path();
-    if path.is_dir() {
-        return Ok(false);
-    }
-    let is_link = entry
-        .file_type()
-        .map_err(|e| Error::io(&path, e))?
-        .is_symlink();
-    Ok(!is_link || resolves_inside(root, &path))
+    let kind = entry.file_type().map_err(|e| Error::io(&path, e))?;
+    Ok(is_document_file(root, &path, kind))
+}
+
+/// The rule of [`file_paths`] for the file at `path`, of type `kind` there.
+pub fn is_document_file(root: &Path, path: &Path, kind: fs::FileType) -> bool {
+    !path.is_dir() && (!kind.is_symlink() || resolves_inside(root, path))
 }

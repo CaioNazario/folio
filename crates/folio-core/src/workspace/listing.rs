@@ -80,6 +80,14 @@ fn dir_kind(dir: &Path) -> DirKind {
     DirKind::Folder
 }
 
+/// Whether the walk of the workspace goes into the directory at `path`,
+/// given that it got to its parent: the rule of [`Workspace::list_dirs`].
+pub(crate) fn is_walked_folder(root: &Path, path: &RelativePath) -> bool {
+    let full = path.resolve(root);
+    let is_dir = fs::symlink_metadata(&full).is_ok_and(|found| found.is_dir());
+    is_dir && !is_hidden(path.file_name()) && dir_kind(&full) == DirKind::Folder
+}
+
 /// Hidden by convention (`.git`, `.obsidian`), and that covers `.folio/`.
 fn is_hidden(name: &OsStr) -> bool {
     os_bytes::as_bytes(name).starts_with(b".")
