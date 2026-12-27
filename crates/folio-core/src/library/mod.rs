@@ -1,6 +1,7 @@
 //! The library (spec 17): every document of the workspace with what Folio
 //! knows about it, read from the database alone.
 
+mod background;
 mod counts;
 mod document;
 mod filter;

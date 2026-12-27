@@ -29,7 +29,7 @@ A listagem **nunca lê arquivos**: usa só o que já está em `document_metadata
 
 1. Depois do escaneamento (spec 05), o core extrai em segundo plano os metadados que faltam ou envelheceram, um arquivo por vez, sem segurar o lock do banco durante a leitura.
 2. A cada lote, no máximo uma vez por segundo, emite `library-changed`, e a interface pede a lista de novo.
-3. Um arquivo que falha (corrompido, grande demais, em pânico no leitor) não para a fila: vai para o log e só é tentado de novo quando mudar.
+3. Um arquivo que falha (corrompido, grande demais, em pânico no leitor) não para a fila: vai para o log e só é tentado de novo quando mudar ou quando a versão da extração subir. Um arquivo que não abre (sem permissão, por exemplo), ou uma falha do banco, não é marcado: o problema não está no conteúdo, e a abertura seguinte tenta de novo. A tentativa é gravada antes da leitura, porque um arquivo que estoura a pilha ou a memória derruba o app sem deixar erro: uma leitura interrompida é repetida na abertura seguinte e, depois de duas, o arquivo é pulado até mudar ou até a versão da extração subir.
 
 Trocar de workspace ou fechar o app interrompe a fila.
 

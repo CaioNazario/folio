@@ -6,7 +6,7 @@ mod store;
 #[cfg(test)]
 pub(crate) use marks::paged_metadata;
 pub(crate) use marks::{has_estimated_pages, section};
-pub(crate) use store::{FIELDS, FRESH_JOIN, joined};
+pub(crate) use store::{FIELDS, FRESH_JOIN, joined, unread};
 
 #[cfg(test)]
 mod image_tests;
@@ -49,8 +49,6 @@ impl Workspace {
         self.cached_metadata(&doc).map(Some)
     }
 
-    /// The metadata of `doc` from the cache, extracted again when its file
-    /// changed since.
     /// Keeps the number of rows of a table in its cached metadata, as long
     /// as the file is as `facts` say.
     pub(crate) fn record_table_rows(&self, id: Uuid, facts: &FileFacts, rows: u32) -> Result<()> {
@@ -62,6 +60,25 @@ impl Workspace {
         store::save(&conn, id, facts, &metadata).map_err(|e| self.db_error(e))
     }
 
+    /// Remembers that the file of the document `id`, as `facts` say, could
+    /// not be read, so the background queue leaves it until it changes.
+    pub(crate) fn record_unreadable(&self, id: Uuid, facts: &FileFacts) -> Result<()> {
+        store::save_failure(&self.conn(), id, facts).map_err(|e| self.db_error(e))
+    }
+
+    /// Remembers that the background queue begins reading the document `id`,
+    /// so a file that takes the process down is not read for ever.
+    pub(crate) fn record_attempt(&self, id: Uuid, facts: &FileFacts) -> Result<()> {
+        store::save_attempt(&self.conn(), id, facts).map_err(|e| self.db_error(e))
+    }
+
+    /// Takes back [`Self::record_attempt`].
+    pub(crate) fn forget_attempt(&self, id: Uuid) -> Result<()> {
+        store::forget_attempt(&self.conn(), id).map_err(|e| self.db_error(e))
+    }
+
+    /// The metadata of `doc` from the cache, extracted again when its file
+    /// changed since.
     fn cached_metadata(&self, doc: &Document) -> Result<Metadata> {
         let full = doc.path.resolve(self.root());
         let facts = FileFacts::read(&full)?;
@@ -70,7 +87,25 @@ impl Workspace {
             return Ok(cached);
         }
         let metadata = read_metadata(&full, doc.format, doc.id, MAX_DOCUMENT_BYTES)?;
-        store::save(&self.conn(), doc.id, &facts, &metadata).map_err(|e| self.db_error(e))?;
+        self.keep_extraction(doc.id, &facts, metadata)
+    }
+
+    /// Caches what was just extracted from the file of `id`, and returns what
+    /// the cache holds now.
+    /// The rows of a table are counted apart, maybe while the file was being
+    /// extracted: those already in the cache stay.
+    fn keep_extraction(
+        &self,
+        id: Uuid,
+        facts: &FileFacts,
+        mut metadata: Metadata,
+    ) -> Result<Metadata> {
+        let conn = self.conn();
+        let cached = store::load(&conn, id, facts).map_err(|e| self.db_error(e))?;
+        if let Some(rows) = cached.and_then(|mut cached| cached.extra.remove("rows")) {
+            metadata.extra.insert("rows".to_string(), rows);
+        }
+        store::save(&conn, id, facts, &metadata).map_err(|e| self.db_error(e))?;
         Ok(metadata)
     }
 }
@@ -78,7 +113,7 @@ impl Workspace {
 /// Whether Folio extracts metadata from `format`. The others always have
 /// empty metadata, never cached: when one of them gains an extractor, no
 /// stale empty entry hides what it extracts.
-fn has_extractor(format: Format) -> bool {
+pub(crate) fn has_extractor(format: Format) -> bool {
     !matches!(format, Format::Txt)
 }
 

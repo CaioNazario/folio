@@ -3,6 +3,7 @@
 //! extraction that read it is the current one.
 
 use rusqlite::{Connection, OptionalExtension, Row, params};
+use serde_json::{Map, Value, json};
 use uuid::Uuid;
 
 use crate::documents::file_facts::FileFacts;
@@ -18,9 +19,13 @@ const EXTRACTION_KEY: &str = "folio:extraction";
 /// The cached metadata of `id`, when it was extracted from the file as it is
 /// now (`facts`) by the current extraction.
 pub fn load(conn: &Connection, id: Uuid, facts: &FileFacts) -> rusqlite::Result<Option<Metadata>> {
+    Ok(stored(conn, id, facts)?.and_then(of_current_extraction))
+}
+
+/// The row of `id` for the file as `facts` say, whatever it holds.
+fn stored(conn: &Connection, id: Uuid, facts: &FileFacts) -> rusqlite::Result<Option<Metadata>> {
     let stamp = (id.to_string(), facts.size as i64, facts.modified_at);
-    let row = conn.query_row(LOAD, stamp, metadata_row).optional()?;
-    Ok(row.and_then(of_current_extraction))
+    conn.query_row(LOAD, stamp, metadata_row).optional()
 }
 
 /// `metadata` without its version mark; `None` when an older extraction
@@ -28,6 +33,45 @@ pub fn load(conn: &Connection, id: Uuid, facts: &FileFacts) -> rusqlite::Result<
 fn of_current_extraction(mut metadata: Metadata) -> Option<Metadata> {
     let version = metadata.extra.remove(EXTRACTION_KEY)?.as_u64()?;
     (version >= EXTRACTION).then_some(metadata)
+}
+
+/// Marks, in `extra`, the row of a file whose content could not be read. It
+/// holds the extraction that failed, under another name than [`EXTRACTION_KEY`],
+/// so the row never counts as metadata.
+const FAILED_KEY: &str = "folio:failed";
+
+/// Counts, in `extra`, the readings of the file that began and never ended: the
+/// process went down, or the app was closed, while they ran. It holds the
+/// `count` and the `extraction` that made them.
+const ATTEMPTS_KEY: &str = "folio:attempts";
+
+/// The unfinished readings after which the background queue gives a file up.
+const MAX_INTERRUPTED: u64 = 2;
+
+/// Whether the file of a row of [`FRESH_JOIN`] is still to be read: it has no
+/// current metadata, did not fail and was not given up, as it is.
+pub fn unread(row: &Row<'_>) -> rusqlite::Result<bool> {
+    let first = row.as_ref().column_index("title")?;
+    let metadata = metadata_at(row, first)?;
+    let failed = is_current(metadata.extra.get(FAILED_KEY));
+    let given_up = attempts(&metadata) >= MAX_INTERRUPTED;
+    Ok(!failed && !given_up && of_current_extraction(metadata).is_none())
+}
+
+/// Whether the version a mark holds is the current extraction: a newer one may
+/// read what an older one could not.
+fn is_current(version: Option<&Value>) -> bool {
+    version
+        .and_then(Value::as_u64)
+        .is_some_and(|version| version >= EXTRACTION)
+}
+
+/// The unfinished readings by the current extraction.
+fn attempts(metadata: &Metadata) -> u64 {
+    let mark = metadata.extra.get(ATTEMPTS_KEY);
+    let mark = mark.filter(|mark| is_current(mark.get("extraction")));
+    let count = mark.and_then(|mark| mark.get("count")?.as_u64());
+    count.unwrap_or(0)
 }
 
 /// The columns [`metadata_at`] reads, in its order.
@@ -85,6 +129,45 @@ pub fn save(
 ) -> rusqlite::Result<()> {
     let mut extra = metadata.extra.clone();
     extra.insert(EXTRACTION_KEY.to_string(), EXTRACTION.into());
+    write(conn, id, facts, metadata, &extra)
+}
+
+/// Remembers that the file of `id`, as `facts` say, could not be read.
+pub fn save_failure(conn: &Connection, id: Uuid, facts: &FileFacts) -> rusqlite::Result<()> {
+    let extra = Map::from_iter([(FAILED_KEY.to_string(), EXTRACTION.into())]);
+    write(conn, id, facts, &Metadata::default(), &extra)
+}
+
+/// Remembers that a reading of the file of `id` begins, unless its metadata
+/// is already current. What the reading saves replaces this row.
+pub fn save_attempt(conn: &Connection, id: Uuid, facts: &FileFacts) -> rusqlite::Result<()> {
+    let row = stored(conn, id, facts)?;
+    let count = row.as_ref().map_or(0, attempts) + 1;
+    if row.and_then(of_current_extraction).is_some() {
+        return Ok(());
+    }
+    let mark = json!({ "extraction": EXTRACTION, "count": count });
+    let extra = Map::from_iter([(ATTEMPTS_KEY.to_string(), mark)]);
+    write(conn, id, facts, &Metadata::default(), &extra)
+}
+
+/// Drops the row of [`save_attempt`] of a reading that ended without saying
+/// anything about the content of the file.
+pub fn forget_attempt(conn: &Connection, id: Uuid) -> rusqlite::Result<()> {
+    conn.execute(FORGET_ATTEMPT, [id.to_string()])?;
+    Ok(())
+}
+
+const FORGET_ATTEMPT: &str = "DELETE FROM document_metadata
+     WHERE document_id = ?1 AND json_extract(extra, '$.\"folio:attempts\"') IS NOT NULL";
+
+fn write(
+    conn: &Connection,
+    id: Uuid,
+    facts: &FileFacts,
+    metadata: &Metadata,
+    extra: &Map<String, Value>,
+) -> rusqlite::Result<()> {
     conn.execute(
         SAVE,
         params![
@@ -96,7 +179,7 @@ pub fn save(
             metadata.created_at,
             metadata.modified_at,
             metadata.pages,
-            to_json(&extra),
+            to_json(extra),
             facts.size as i64,
             facts.modified_at,
         ],

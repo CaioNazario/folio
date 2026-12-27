@@ -388,3 +388,20 @@ fn cached_rows(workspace: &Workspace, id: Uuid) -> u32 {
         .query_row(sql, [id.to_string()], |row| row.get(0))
         .unwrap()
 }
+
+#[test]
+fn rows_counted_during_the_extraction_are_kept() {
+    let env = TestEnv::new();
+    let workspace = env.open_workspace();
+    let doc = indexed(&workspace, "Notas.csv", b"a,b\n1,2\n");
+    let path = workspace.root().join("Notas.csv");
+    let facts = FileFacts::read(&path).unwrap();
+
+    let extracted = read_metadata(&path, Format::Csv, doc, MAX_DOCUMENT_BYTES).unwrap();
+    workspace.record_table_rows(doc, &facts, 1).unwrap();
+    let kept = workspace.keep_extraction(doc, &facts, extracted).unwrap();
+
+    let cached = workspace.document_metadata(doc).unwrap().unwrap();
+    let rows = [kept.extra.get("rows"), cached.extra.get("rows")];
+    assert_eq!(rows, [Some(&1.into()); 2]);
+}

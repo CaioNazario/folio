@@ -2,7 +2,7 @@
 //! background (spec 05).
 
 use std::path::PathBuf;
-use std::sync::Once;
+use std::sync::{Arc, Once};
 use std::thread;
 use std::time::Duration;
 
@@ -17,6 +17,8 @@ use crate::state::AppState;
 const SCAN_PROGRESS: &str = "scan-progress";
 /// Emitted when the scan and the hash pass are over; the UI reloads.
 const SCAN_FINISHED: &str = "scan-finished";
+/// Emitted while the metadata the library lacks is read; it asks again.
+const LIBRARY_CHANGED: &str = "library-changed";
 
 /// The directory the first-run dialog suggests: `Folio/` in the system's
 /// documents directory. It is also the one path `open_workspace` and
@@ -173,8 +175,8 @@ fn purge_open_workspace(app: &AppHandle) {
     }
 }
 
-/// The scan on opening, then the hash pass (spec 05). Failures are logged:
-/// the next scan catches up.
+/// The scan on opening, then the hash pass (spec 05), then the metadata the
+/// library still lacks (spec 17). Failures are logged: the next scan catches up.
 fn index(app: &AppHandle, workspace: &Workspace) {
     let options = ScanOptions {
         remove_temp_files: true,
@@ -187,4 +189,19 @@ fn index(app: &AppHandle, workspace: &Workspace) {
         log::warn!("hash pass failed: {error}");
     }
     _ = app.emit(SCAN_FINISHED, ());
+    read_library_metadata(app, workspace);
+}
+
+/// Stops as soon as `workspace` is no longer the open one. Closing the app
+/// ends the thread; each row is written by one statement, so none is left half.
+fn read_library_metadata(app: &AppHandle, workspace: &Workspace) {
+    let replaced = || {
+        let open = app.state::<AppState>().workspace();
+        !open.is_some_and(|open| std::ptr::eq(Arc::as_ptr(&open), workspace))
+    };
+    let report = || _ = app.emit(LIBRARY_CHANGED, ());
+    if let Err(error) = workspace.read_missing_metadata(&replaced, &report) {
+        log::warn!("metadata pass failed: {error}");
+    }
+    crate::memory::release_free_memory();
 }
