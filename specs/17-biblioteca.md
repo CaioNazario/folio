@@ -80,7 +80,7 @@ O filtro roda em memória, sobre a lista já montada, que o core guarda até alg
 | JPEG, PNG | A própria imagem, com a orientação do EXIF aplicada (spec 13) |
 | Outros | Sem imagem: a interface desenha o modelo do formato (`Design/v9/specs/04-previas.md`) |
 
-- Sai em JPEG, com até 480px de largura, sem ampliar.
+- Sai em JPEG de qualidade 85, com até 480px de largura e 1440px de altura, sem ampliar: uma página ou imagem muito comprida é reduzida inteira, sem corte, e fica mais estreita que 480px.
 - **Sem capa** também para documento protegido ou inválido, EPUB sem capa declarada, imagem de capa em outro formato (SVG, GIF, WebP), arquivo acima dos limites da spec 07 ou ilegível. Nada disso é erro para a interface.
 - **Uma geração por vez**, fora da thread principal: a renderização de um PDF custa memória.
 

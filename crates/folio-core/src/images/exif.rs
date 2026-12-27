@@ -2,7 +2,7 @@
 //! camera. The GPS tags are never asked for.
 
 use std::fs::File;
-use std::io::BufReader;
+use std::io::{BufRead, BufReader, Seek};
 use std::path::Path;
 
 use exif::{Exif, In, Reader, Tag, Value};
@@ -21,7 +21,12 @@ pub(crate) fn read_exif(path: &Path) -> ExifFacts {
     let Ok(file) = File::open(path) else {
         return ExifFacts::default();
     };
-    let Ok(exif) = Reader::new().read_from_container(&mut BufReader::new(file)) else {
+    exif_of(&mut BufReader::new(file))
+}
+
+/// [`read_exif`] of a JPEG already in memory or open.
+pub(crate) fn exif_of(jpeg: &mut (impl BufRead + Seek)) -> ExifFacts {
+    let Ok(exif) = Reader::new().read_from_container(jpeg) else {
         return ExifFacts::default();
     };
     ExifFacts {

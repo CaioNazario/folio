@@ -132,7 +132,7 @@ fn flatten(color: ColorType, pixels: Vec<u8>) -> (ExtendedColorType, Vec<u8>) {
 
 /// Pixels of `stride` bytes (colors, then alpha) mixed with white and
 /// stripped of the alpha, in the same buffer.
-fn over_white(mut pixels: Vec<u8>, stride: usize) -> Vec<u8> {
+pub(crate) fn over_white(mut pixels: Vec<u8>, stride: usize) -> Vec<u8> {
     let mut written = 0;
     for at in (0..pixels.len()).step_by(stride) {
         let alpha = u32::from(pixels[at + stride - 1]);

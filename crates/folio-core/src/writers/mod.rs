@@ -17,8 +17,8 @@ pub use epub::{
     write_epub_with, write_paged_epub,
 };
 pub(crate) use image::{
-    ImageFacts, ImageWriteError, PageImage, image_facts, jpeg_to_png, png_to_jpeg, write_page_jpeg,
-    write_page_png,
+    ImageFacts, ImageWriteError, PageImage, image_facts, jpeg_to_png, over_white, png_to_jpeg,
+    write_page_jpeg, write_page_png,
 };
 pub(crate) use md::model_tree;
 pub use md::{MdDocument, MdImage, write_md};

@@ -112,3 +112,31 @@ fn image_metadata_is_cached_and_reextracted_when_file_changes() {
     assert_eq!(first.extra["width"], json!(4));
     assert_eq!(again.extra["width"], json!(6));
 }
+
+#[cfg(unix)]
+#[test]
+fn an_image_that_cannot_be_opened_keeps_no_metadata() {
+    use std::fs::Permissions;
+    use std::os::unix::fs::PermissionsExt;
+
+    let env = TestEnv::new();
+    let workspace = env.open_workspace();
+    let path = write_doc(&workspace, "Foto.png", &png(3, 2));
+    let id = workspace.index_file(&path).unwrap().unwrap().id;
+    let full = path.resolve(workspace.root());
+    let mode = |mode| std::fs::set_permissions(&full, Permissions::from_mode(mode)).unwrap();
+
+    mode(0o000);
+    let closed = workspace.document_metadata(id);
+    mode(0o600);
+    let reopened = workspace.document_metadata(id).unwrap().unwrap();
+
+    assert!(
+        matches!(&closed, Err(Error::Io { path: failed, .. }) if *failed == full),
+        "{closed:?}"
+    );
+    // The same size and date as before: an empty entry kept by the failure
+    // would still be answered here.
+    assert_eq!(reopened.extra["width"], json!(3));
+    assert_eq!(reopened.extra["height"], json!(2));
+}

@@ -142,7 +142,9 @@ fn read_metadata(path: &Path, format: Format, id: Uuid, limit: u64) -> Result<Me
 /// path, so the size limit does not apply; `None` for the other formats.
 fn read_by_path(path: &Path, format: Format) -> Option<Result<Metadata>> {
     match format {
-        Format::Jpeg | Format::Png => Some(Ok(image_metadata(path, format))),
+        Format::Jpeg | Format::Png => {
+            Some(image_metadata(path, format).map_err(|e| Error::io(path, e)))
+        }
         Format::Csv => {
             let tsv = path
                 .extension()

@@ -1,5 +1,7 @@
 //! The metadata of a JPEG or PNG, read from its header by path (spec 13).
 
+use std::fs::File;
+use std::io;
 use std::path::Path;
 
 use serde_json::json;
@@ -11,15 +13,18 @@ use crate::documents::Format;
 use crate::model::Metadata;
 
 /// The metadata of the image at `path`: none of it when the header cannot
-/// be read. It does not depend on the limits that refuse to open an image.
-pub(crate) fn image_metadata(path: &Path, format: Format) -> Metadata {
+/// be understood. It does not depend on the limits that refuse to open an
+/// image. A file that does not open is an error, so that the emptiness of a
+/// passing failure is never kept.
+pub(crate) fn image_metadata(path: &Path, format: Format) -> io::Result<Metadata> {
+    File::open(path)?;
     let Some((width, height)) = read_size(path) else {
-        return Metadata::default();
+        return Ok(Metadata::default());
     };
     if format == Format::Png {
-        return png_metadata(path, width, height);
+        return Ok(png_metadata(path, width, height));
     }
-    jpeg_metadata(path, width, height)
+    Ok(jpeg_metadata(path, width, height))
 }
 
 fn jpeg_metadata(path: &Path, width: u32, height: u32) -> Metadata {

@@ -37,7 +37,7 @@ Lidos do cabeçalho, sem decodificar a imagem, e guardados em `document_metadata
 
 **Privacidade:** a localização (EXIF GPS) não é lida nem mostrada.
 
-O EXIF só é lido de JPEG. Uma imagem com o cabeçalho corrompido tem metadados vazios, sem erro, e abre sem dimensões. Os metadados não têm os limites da exibição: as dimensões de uma imagem acima de 100 megapixels ou de 128 MiB aparecem em Propriedades.
+O EXIF só é lido de JPEG. Uma imagem com o cabeçalho corrompido tem metadados vazios, sem erro, e abre sem dimensões. Um arquivo que não abre no disco é um erro de I/O, e nada dele é guardado no cache; Propriedades mostra o resto do documento sem os metadados. Os metadados não têm os limites da exibição: as dimensões de uma imagem acima de 100 megapixels ou de 128 MiB aparecem em Propriedades.
 
 Bibliotecas: `imagesize` (dimensões) e `kamadak-exif` (EXIF), ambas Rust puro; a licença passa pelo `cargo deny check`.
 

@@ -8,6 +8,7 @@ pub mod bridge_error;
 mod captions;
 pub mod clock;
 pub mod conversion;
+pub mod covers;
 pub mod db;
 pub mod display;
 pub mod documents;

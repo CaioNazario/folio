@@ -20,8 +20,11 @@ mod svg;
 mod toc;
 mod types;
 
+pub(crate) use files::BookFiles;
+pub(crate) use fonts::Fonts;
 pub use layout::Layout;
 pub(crate) use metadata::{CHAPTERS_KEY, read_epub_metadata};
+pub(crate) use package::opf_path;
 pub use reading::{EpubReading, Flow, FontFamily, LineHeight, ReadingStyle, TextWidth};
 pub(crate) use session::EpubSessions;
 pub use toc::TocEntry;

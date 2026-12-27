@@ -1870,6 +1870,7 @@ dependencies = [
  "comrak",
  "csv",
  "encoding_rs",
+ "flate2",
  "fontdb",
  "hayro 0.10.0",
  "hayro-font",

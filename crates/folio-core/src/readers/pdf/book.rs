@@ -5,12 +5,16 @@ use hayro_interpret::hayro_syntax::Pdf;
 use hayro_interpret::hayro_syntax::object::{Dict, String as PdfString};
 
 use super::super::ReadError;
+use super::cover::CoverSize;
 use super::glyphs::PageContent;
 use super::hyphens::{self, Vocabulary};
 use super::mono::mark_mono;
 use super::outline::{self, OutlineEntry};
 use super::{blocks, cover, figures, glyphs, labels, metadata, open, running, text_string};
 use crate::model::DocumentModel;
+
+/// The height of the cover of a book, in pixels (spec 08, "Capa").
+const BOOK_COVER_HEIGHT: f64 = 1600.0;
 
 /// A PDF read to be turned into a book.
 pub struct PdfBook {
@@ -33,7 +37,7 @@ pub fn read_pdf_book(
 ) -> Result<PdfBook, ReadError> {
     let pdf = open::open(bytes, password)?;
     // Drawn before the rest is read, so its pixels never add to the book's.
-    let cover = cover::cover_of(&pdf);
+    let cover = cover::cover_of(&pdf, CoverSize::Height(BOOK_COVER_HEIGHT));
     let mut pages = marked(glyphs::pages_with_strokes(&pdf, on_page))?;
     let outline = outline::outline_of(&pdf);
     let mut labels = labels::labels_of(&pdf);

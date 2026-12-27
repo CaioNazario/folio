@@ -34,6 +34,7 @@ mod text_string;
 mod typography;
 
 pub use book::{PdfBook, read_pdf_book};
+pub(crate) use cover::{CoverSize, first_page};
 pub(crate) use metadata::metadata_of;
 pub use metadata::read_pdf_metadata;
 pub use open::needs_password;

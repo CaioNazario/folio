@@ -1,6 +1,8 @@
 //! Everything Folio knows about a document, for the Properties dialog (spec
 //! 07, "Propriedades").
 
+use std::io::ErrorKind;
+
 use serde::Serialize;
 use ts_rs::TS;
 use uuid::Uuid;
@@ -54,6 +56,11 @@ impl Workspace {
         }
         match self.document_metadata(document.id) {
             Err(Error::ReadFailed(_)) => Ok(None),
+            // The dialog still shows the rest; a file that vanished does not.
+            Err(Error::Io { path, source }) if source.kind() != ErrorKind::NotFound => {
+                log::warn!("cannot read the metadata of {}: {source}", path.display());
+                Ok(None)
+            }
             other => other,
         }
     }
@@ -61,6 +68,9 @@ impl Workspace {
 
 #[cfg(test)]
 mod tests {
+    #[cfg(unix)]
+    use std::path::Path;
+
     use super::*;
     use crate::documents::Format;
     use crate::documents::test_docs::{MTIME, write_doc};
@@ -184,5 +194,47 @@ mod tests {
 
         assert_eq!(properties.document.name, "Contrato.docx");
         assert_eq!(properties.metadata, None);
+    }
+
+    /// The Properties of the document `id` while its file at `full` refuses to
+    /// be read.
+    #[cfg(unix)]
+    fn properties_while_closed(workspace: &Workspace, id: Uuid, full: &Path) -> DocumentProperties {
+        use std::fs::Permissions;
+        use std::os::unix::fs::PermissionsExt;
+
+        let mode = |mode| std::fs::set_permissions(full, Permissions::from_mode(mode)).unwrap();
+        mode(0o000);
+        let closed = workspace.document_properties(id).unwrap();
+        mode(0o600);
+        closed
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn properties_of_an_image_that_cannot_be_read_still_show_the_rest() {
+        let env = TestEnv::new();
+        let workspace = env.open_workspace();
+        let png = crate::images::test_images::png(3, 2);
+        let doc = indexed(&workspace, "Fotos/Foto.png", &png);
+        let full = workspace.root().join("Fotos/Foto.png");
+
+        let closed = properties_while_closed(&workspace, doc, &full);
+        let reopened = workspace.document_properties(doc).unwrap();
+        std::fs::remove_file(&full).unwrap();
+        let vanished = workspace.document_properties(doc);
+
+        assert_eq!(
+            (closed.document.name.as_str(), closed.document.size),
+            ("Foto.png", png.len() as u64)
+        );
+        assert_eq!(closed.location, ["Fotos"]);
+        assert_eq!(closed.metadata, None);
+        // Nothing was kept of the failure.
+        assert_eq!(reopened.metadata.unwrap().extra["width"], 3);
+        assert!(
+            matches!(&vanished, Err(Error::Io { source, .. }) if source.kind() == std::io::ErrorKind::NotFound),
+            "{vanished:?}"
+        );
     }
 }
