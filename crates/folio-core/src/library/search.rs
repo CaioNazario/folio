@@ -3,27 +3,24 @@
 
 use std::collections::BTreeMap;
 
-use super::document::{Entry, Listed};
+use super::document::Entry;
 use super::language::primary_language;
-use super::{LibraryQuery, LibraryScope};
+use super::{LibraryDocument, LibraryQuery, LibraryScope};
 use crate::search::normalize_name;
 
 /// The documents of `entries` that hold the text of `query`, in the same order.
-pub(super) fn search<E: Listed>(
-    entries: impl IntoIterator<Item = E>,
-    query: &LibraryQuery,
-) -> Vec<E::Document> {
+pub(super) fn search<'a>(entries: &'a [Entry], query: &LibraryQuery) -> Vec<&'a LibraryDocument> {
     let text = normalize_name(&query.text);
     let words: Vec<&str> = text.split_whitespace().collect();
-    let entries = entries.into_iter();
+    let entries = entries.iter();
     if words.is_empty() {
-        return entries.map(Listed::into_document).collect();
+        return entries.map(|entry| &entry.document).collect();
     }
     let found = entries.filter(|entry| {
-        let fields = searched(entry.entry(), query);
+        let fields = searched(entry, query);
         holds(&fields, &words)
     });
-    found.map(Listed::into_document).collect()
+    found.map(|entry| &entry.document).collect()
 }
 
 /// The fields the scope of `query` looks the text in, normalized.
@@ -108,8 +105,8 @@ mod tests {
     }
 
     fn found(entries: Vec<Entry>, query: &LibraryQuery) -> Vec<String> {
-        let documents = search(entries, query).into_iter();
-        documents.map(|document| document.name).collect()
+        let documents = search(&entries, query).into_iter();
+        documents.map(|document| document.name.clone()).collect()
     }
 
     #[test]

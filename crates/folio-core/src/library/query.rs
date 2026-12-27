@@ -80,7 +80,7 @@ impl Workspace {
     pub fn query_library(&self, query: &LibraryQuery) -> Result<LibraryResult> {
         let entries = self.library_entries()?;
         let now = self.clock.now_millis();
-        Ok(filter(entries.iter(), query, now, &TimeZone::system()))
+        Ok(filter(&entries, query, now, &TimeZone::system()))
     }
 }
 

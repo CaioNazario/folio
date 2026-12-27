@@ -1,6 +1,5 @@
 //! A document as the library shows it (spec 17, "O documento da biblioteca").
 
-use std::borrow::Borrow;
 use std::collections::HashSet;
 use std::ffi::OsStr;
 use std::path::Path;
@@ -73,44 +72,6 @@ impl Entry {
             description,
             publisher,
         }
-    }
-}
-
-/// An entry as the filters take it: their own, or one of the list the
-/// workspace keeps, of which only what is answered gets copied.
-pub(super) trait Listed {
-    type Document: Borrow<LibraryDocument> + Into<LibraryDocument>;
-    fn entry(&self) -> &Entry;
-    fn into_document(self) -> Self::Document;
-}
-
-impl Listed for Entry {
-    type Document = LibraryDocument;
-
-    fn entry(&self) -> &Entry {
-        self
-    }
-
-    fn into_document(self) -> LibraryDocument {
-        self.document
-    }
-}
-
-impl<'a> Listed for &'a Entry {
-    type Document = &'a LibraryDocument;
-
-    fn entry(&self) -> &Entry {
-        self
-    }
-
-    fn into_document(self) -> &'a LibraryDocument {
-        &self.document
-    }
-}
-
-impl From<&LibraryDocument> for LibraryDocument {
-    fn from(document: &LibraryDocument) -> Self {
-        document.clone()
     }
 }
 

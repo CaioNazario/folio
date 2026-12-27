@@ -45,7 +45,7 @@ fn strings(values: &[&str]) -> Vec<String> {
 
 /// The names `query` finds, at the epoch in UTC.
 fn found(entries: Vec<Entry>, query: &LibraryQuery) -> Vec<String> {
-    let result = filter(entries, query, 0, &TimeZone::UTC);
+    let result = filter(&entries, query, 0, &TimeZone::UTC);
     let documents = result.documents.into_iter();
     documents.map(|document| document.name).collect()
 }
@@ -155,7 +155,7 @@ fn year_comes_from_the_document_date_or_the_modification() {
         ..LibraryQuery::default()
     };
     let west = TimeZone::fixed(offset(-3));
-    let result = filter(entries, &query, 0, &west);
+    let result = filter(&entries, &query, 0, &west);
     let names: Vec<_> = result.documents.iter().map(|d| d.name.as_str()).collect();
     assert_eq!(names, ["declarada.pdf", "sem data.pdf"]);
 }
@@ -209,7 +209,7 @@ fn modified_in(period: ModifiedPeriod) -> Vec<String> {
     };
     let west = TimeZone::fixed(offset(-3));
     let now = at("2025-01-01T01:00:00Z");
-    let result = filter(around_the_edges(), &query, now, &west);
+    let result = filter(&around_the_edges(), &query, now, &west);
     let documents = result.documents.into_iter();
     documents.map(|document| document.name).collect()
 }
@@ -254,7 +254,7 @@ fn modified_period_combines_with_the_years() {
         ..LibraryQuery::default()
     };
     let now = at("2024-12-31T12:00:00Z");
-    let result = filter(entries, &query, now, &TimeZone::UTC);
+    let result = filter(&entries, &query, now, &TimeZone::UTC);
     let names: Vec<_> = result.documents.iter().map(|d| d.name.as_str()).collect();
     assert_eq!(names, ["antigo mexido.pdf"]);
 }
@@ -359,7 +359,7 @@ fn texts(values: &[(&str, usize)]) -> Vec<ValueCount<String>> {
 
 #[test]
 fn counts_of_a_filter_use_the_other_filters_and_the_text() {
-    let result = filter(to_count(), &query_of_the_counts(), 0, &TimeZone::UTC);
+    let result = filter(&to_count(), &query_of_the_counts(), 0, &TimeZone::UTC);
     let expected = FilterCounts {
         authors: texts(&[("", 1), ("Ana", 2), ("Bia", 1)]),
         subjects: texts(&[("", 1), ("Bancos", 1), ("Grafos", 1), ("Redes", 2)]),
@@ -381,7 +381,7 @@ fn a_chosen_value_stays_with_a_zero_count() {
         projects: strings(&[""]),
         ..LibraryQuery::default()
     };
-    let result = filter(entries, &query, 0, &TimeZone::UTC);
+    let result = filter(&entries, &query, 0, &TimeZone::UTC);
     let expected = FilterCounts {
         authors: texts(&[("Zeca", 0)]),
         subjects: texts(&[("Bancos", 0)]),
@@ -407,7 +407,7 @@ fn an_undetermined_language_counts_as_no_language() {
         languages: strings(&[""]),
         ..LibraryQuery::default()
     };
-    let result = filter(undetermined_languages(), &query, 0, &TimeZone::UTC);
+    let result = filter(&undetermined_languages(), &query, 0, &TimeZone::UTC);
     let names: Vec<_> = result.documents.iter().map(|d| d.name.as_str()).collect();
     assert_eq!(names, ["und.epub", "und com escrita.epub"]);
     let expected = FilterCounts {
