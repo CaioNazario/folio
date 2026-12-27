@@ -46,6 +46,12 @@ impl SharedConnection {
         }
     }
 
+    /// The connection of a workspace being closed, which nobody else can use.
+    pub(crate) fn closing(&mut self) -> &mut Connection {
+        let slot = self.slot.get_mut();
+        &mut slot.unwrap_or_else(PoisonError::into_inner).conn
+    }
+
     /// The connection, after the batch of another thread ends.
     pub(crate) fn lock(&self) -> ConnectionGuard<'_> {
         let current = thread::current().id();

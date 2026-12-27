@@ -60,6 +60,15 @@ pub(super) fn create_dir_if_missing(dir: &Path) -> Result<()> {
     tighten_dir(dir).map_err(|e| Error::io(dir, e))
 }
 
+/// Refuses a link in any part of `<root>/.folio` a workspace reads or writes,
+/// as each opening does, the return to a held one included.
+pub(super) fn refuse_linked_state(root: &Path) -> Result<()> {
+    let folio = root.join(FOLIO_DIR);
+    refuse_symlink(&folio)?;
+    let mut entries = STATE_FILES.iter().chain(&["trash"]);
+    entries.try_for_each(|name| refuse_symlink(&folio.join(name)))
+}
+
 pub(crate) fn refuse_symlink(path: &Path) -> Result<()> {
     match fs::symlink_metadata(path) {
         Ok(meta) if meta.file_type().is_symlink() => Err(Error::UnsafeStateDir(path.to_path_buf())),

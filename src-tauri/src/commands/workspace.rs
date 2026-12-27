@@ -145,9 +145,9 @@ fn start(app: &AppHandle, opened: Opened) {
         return;
     }
     purge_trash_daily(app);
-    let workspace = opened.workspace;
+    let (workspace, scan) = (opened.workspace, opened.scan);
     let app = app.clone();
-    thread::spawn(move || index(&app, &workspace));
+    thread::spawn(move || index(&app, &workspace, scan));
 }
 
 /// Once a day, while the app stays open, deletes the trash items past their
@@ -177,10 +177,7 @@ fn purge_open_workspace(app: &AppHandle) {
 
 /// The scan on opening, then the hash pass (spec 05), then the metadata the
 /// library still lacks (spec 17). Failures are logged: the next scan catches up.
-fn index(app: &AppHandle, workspace: &Arc<Workspace>) {
-    let options = ScanOptions {
-        remove_temp_files: true,
-    };
+fn index(app: &AppHandle, workspace: &Arc<Workspace>, options: ScanOptions) {
     let mut report = |progress| _ = app.emit(SCAN_PROGRESS, progress);
     if let Err(error) = workspace.full_scan(options, &mut report) {
         log::warn!("scan failed: {error}");

@@ -32,7 +32,7 @@ struct State {
     claimed: bool,
     /// Something was asked for since the current pass began.
     again: bool,
-    /// The workspace was replaced: no pass is due anymore.
+    /// The workspace was replaced: no pass is due while it is away.
     stopped: bool,
     /// A batch of the index is open: requests are only noted.
     held: bool,
@@ -124,6 +124,12 @@ impl Passes {
     /// Cancels the pass under way and refuses the next ones.
     pub(crate) fn stop(&self) {
         self.state().stopped = true;
+    }
+
+    /// Accepts passes again: the workspace is back. Nothing is asked for
+    /// here; listening again does it.
+    pub(crate) fn resume(&self) {
+        self.state().stopped = false;
     }
 
     fn stopped(&self) -> bool {

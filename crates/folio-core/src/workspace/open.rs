@@ -1,5 +1,6 @@
 //! Opening a workspace (spec 03, "Passos da abertura").
 
+use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
@@ -9,6 +10,7 @@ use uuid::Uuid;
 use crate::clock::Clock;
 use crate::epub::EpubSessions;
 use crate::ids::IdGenerator;
+use crate::indexing::fs_id::FsId;
 use crate::integrity::WorkspaceGuard;
 use crate::paths::{Location, RelativePath};
 use crate::services::Services;
@@ -17,7 +19,7 @@ use crate::workspace::connection::{ConnectionGuard, ReadGuard, SharedConnection}
 use crate::workspace::icons;
 use crate::workspace::meta::{Meta, load_or_create_meta};
 use crate::workspace::schema::MIGRATIONS;
-use crate::workspace::store::{WorkspaceState, refuse_symlink};
+use crate::workspace::store::{WorkspaceState, refuse_linked_state};
 use crate::workspace::validate::{FOLIO_DIR, validate_root};
 use crate::{Error, Result};
 
@@ -31,6 +33,8 @@ pub struct Workspace {
     meta: Meta,
     recovered: bool,
     db_path: PathBuf,
+    /// The file at `db_path` when it was opened.
+    db_identity: Option<FsId>,
     pub(crate) ids: Arc<dyn IdGenerator>,
     pub(crate) clock: Arc<dyn Clock>,
     // Declared before the guard: fields drop in order, so the database
@@ -47,6 +51,28 @@ pub struct Workspace {
     guard: WorkspaceGuard,
 }
 
+/// Empties the write-ahead log of a database no longer at its path: SQLite
+/// leaves it behind for a file that moved, and would replay it into the one
+/// now there. Done on closing, after the last write of whoever held it.
+impl Drop for Workspace {
+    fn drop(&mut self) {
+        if self.keeps_its_database() {
+            return;
+        }
+        // Never waits: not even for a batch whose thread died holding it.
+        let conn = self.conn.closing();
+        let checkpoint = "PRAGMA wal_checkpoint(TRUNCATE)";
+        if let Err(error) = conn.query_row(checkpoint, [], |_| Ok(())) {
+            log::warn!("cannot empty the log of a replaced database: {error}");
+        }
+    }
+}
+
+fn identity_at(path: &Path) -> Option<FsId> {
+    let found = fs::symlink_metadata(path).ok()?;
+    Some(FsId::from_metadata(&found))
+}
+
 impl Workspace {
     /// Validates `root`, takes its lock, opens its database and records it in
     /// the global database.
@@ -54,7 +80,7 @@ impl Workspace {
         validate_root(root, &services.home)?;
         let WorkspaceState { db, guard } = services.store.open(root, MIGRATIONS)?;
         // Opening empties old trash items: never through a planted link.
-        refuse_symlink(&root.join(FOLIO_DIR).join("trash"))?;
+        refuse_linked_state(root)?;
         let meta = load_or_create_meta(&db.conn, &*services.clock, &*services.ids)
             .map_err(|e| Error::database(&db.path, e))?;
         services
@@ -67,6 +93,13 @@ impl Workspace {
         Ok(workspace)
     }
 
+    /// Whether the database opened is still the file at its path: `false`
+    /// once it was deleted or replaced, as with its folder. A link put there
+    /// is another file.
+    pub(crate) fn keeps_its_database(&self) -> bool {
+        self.db_identity.is_some() && identity_at(&self.db_path) == self.db_identity
+    }
+
     fn assemble(root: &Path, meta: Meta, state: WorkspaceState, services: &Services) -> Self {
         let WorkspaceState { db, guard } = state;
         Self {
@@ -74,6 +107,7 @@ impl Workspace {
             state_in_root: root.join(FOLIO_DIR).is_dir(),
             meta,
             recovered: db.recovered,
+            db_identity: identity_at(&db.path),
             db_path: db.path,
             ids: services.ids.clone(),
             clock: services.clock.clone(),

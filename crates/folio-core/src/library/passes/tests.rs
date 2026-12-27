@@ -133,6 +133,27 @@ fn a_replaced_workspace_receives_no_pass() {
 }
 
 #[test]
+fn a_workspace_returned_to_receives_passes_again() {
+    let env = TestEnv::new();
+    let (first, second) = (env.dir("Folio"), env.dir("Outra"));
+    let slot = WorkspaceSlot::default();
+    let held = slot.open(&first, &env.services).unwrap().workspace;
+    let due = listening(&held);
+
+    slot.open(&second, &env.services).unwrap();
+    arrive(&held, "a.md", NOTE);
+    let while_away = run_due(&held, &due);
+    slot.open(&first, &env.services).unwrap();
+    // As the app does on a fresh opening: it listens again.
+    let due_back = listening(&held);
+    arrive(&held, "b.md", NOTE);
+    let asked_back = run_due(&held, &due_back);
+
+    let read = vec!["Tese".to_string(), "Tese".to_string()];
+    assert_eq!(((while_away, asked_back), titles(&held)), ((0, 1), read));
+}
+
+#[test]
 fn documents_of_a_batch_ask_for_one_pass_when_it_ends() {
     let env = TestEnv::new();
     let workspace = env.open_workspace();

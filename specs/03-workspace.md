@@ -93,7 +93,7 @@ O segundo caso não bloqueia a abertura: o descendente pode surgir depois (um wo
 ### Trocar de workspace
 
 - Um workspace por janela, e a 0.1.0 tem uma janela só. Uma segunda execução do app foca a janela que já está aberta (`tauri-plugin-single-instance`).
-- "Abrir/trocar workspace" lista os recentes do banco global e oferece escolher outro diretório. Trocar fecha o banco e solta o lock do workspace atual antes de abrir o novo.
+- "Abrir/trocar workspace" lista os recentes do banco global e oferece escolher outro diretório. Trocar fecha o banco e solta o lock do workspace atual antes de abrir o novo. Voltar a um workspace que o próprio app ainda usa (uma leitura em segundo plano não terminou) reaproveita o que já está aberto, sem `WorkspaceInUse`, e o escaneia de novo sem apagar temporários, que podem estar em uso; o retorno recusa os mesmos links que a abertura. Se o banco do workspace não é mais o mesmo arquivo que foi aberto, o workspace é aberto do zero, mesmo que seja o atual.
 - "Esquecer" tira um workspace da lista de recentes. Não toca no disco nem em `.folio/`.
 
 ### Workspace no Android
