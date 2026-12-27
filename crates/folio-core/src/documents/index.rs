@@ -7,7 +7,7 @@ use uuid::Uuid;
 
 use super::file_facts::FileFacts;
 use super::{Format, check_signature, is_ignored_name};
-use crate::db::columns::uuid_column;
+use crate::db::columns::{WITHIN, uuid_column};
 use crate::db::rebase::SET_ASIDE_DIR;
 use crate::indexing::fs_id::FsId;
 use crate::paths::RelativePath;
@@ -202,6 +202,18 @@ pub(crate) fn mark_missing(conn: &mut Connection, id: Uuid, since: i64) -> rusql
         (id.to_string(), since),
     )
     .map(drop)
+}
+
+/// [`mark_missing`] for every document in the directory `dir`, at any depth.
+pub(crate) fn mark_missing_inside(
+    conn: &Connection,
+    dir: &RelativePath,
+    since: i64,
+) -> rusqlite::Result<()> {
+    let (lower, upper) = dir.descendant_bounds();
+    let sql =
+        format!("UPDATE documents SET missing_since = ?4 WHERE missing_since IS NULL AND {WITHIN}");
+    conn.execute(&sql, (dir, lower, upper, since)).map(drop)
 }
 
 #[cfg(test)]

@@ -79,7 +79,7 @@ A operação básica da indexação é **reconciliar um diretório**: comparar o
    - **Já indexado, mesmo `size` e `modified_at`:** nada a fazer. A assinatura não é relida.
    - **Já indexado, `size` ou `modified_at` diferentes:** atualiza os dois e checa a assinatura de novo (`valid`, `protected`). O hash e o cache de metadados passam a valer como velhos, porque `hash_of` e `extracted_from` não batem mais (spec 04).
    - **Não indexado:** candidato a documento novo (ver "Reconexão").
-3. Para cada documento indexado naquele diretório que não está mais no disco: candidato a ausente (ver "Reconexão").
+3. Para cada documento indexado naquele diretório que não está mais no disco, ou que o índice guarda sob um nome que não é de documento (deixado por uma versão anterior): candidato a ausente (ver "Reconexão").
 4. Grava a diferença numa transação.
 
 O escaneamento completo é a reconciliação de todos os diretórios do workspace, da raiz para baixo.
@@ -90,8 +90,8 @@ O workspace pode mudar enquanto o escaneamento anda, e uma pasta problemática n
 - **Pasta que some** no meio do escaneamento, ou é trocada por um arquivo, não o para: os documentos dela viram ausentes.
 - **A raiz do workspace que some ou fica ilegível** (renomeada por fora, disco desmontado) é erro e encerra o escaneamento. Nada vira ausente e nenhum ícone ou favorito de pasta sai: com o workspace fora, nada prova que algo sumiu. Reconciliar uma pasta só, nessa situação, também não marca nada. Um workspace aberto com `.folio/` na raiz passa a exigi-la, porque um disco desmontado pode deixar a pasta vazia no lugar.
 - **Só a falta do caminho prova que algo sumiu.** Um erro de disco ou de rede não marca ausente, não reconecta e não remove ícone nem favorito.
-- **Um arquivo que o usuário não pode ler** não faz pular a pasta dele: entra no índice sem reconexão pelo conteúdo. Um temporário do Folio que não dá para remover (pasta ou disco só de leitura) fica para a próxima abertura, com um aviso no log.
-- **Pasta que o usuário não pode ler** (`lost+found`, modo 000) é pulada, com um aviso no log. Os documentos que o índice tem ali e abaixo dali **não** viram ausentes nem são reconectados a outro arquivo, e os ícones e favoritos das pastas dali ficam: ninguém sabe se sumiram.
+- **Um arquivo que o usuário não pode ler** não faz pular a pasta dele: entra no índice sem reconexão pelo conteúdo. Um arquivo que responde com erro de disco também não para o escaneamento: fica um aviso no log, ele conta como presente e o índice mantém o que tem dele. Um temporário do Folio que não dá para remover (pasta ou disco só de leitura) fica para a próxima abertura, com um aviso no log.
+- **Pasta que o usuário não pode ler** (`lost+found`, modo 000), ou que responde com erro de disco (montagem FUSE quebrada), mesmo no meio da listagem, ou que lista os nomes e não deixa entrar (modo 644), é pulada, com um aviso no log. Os documentos que o índice tem ali e abaixo dali **não** viram ausentes nem são reconectados a outro arquivo, e os ícones e favoritos das pastas dali ficam: ninguém sabe se sumiram.
 
 **Idempotente:** reconciliar duas vezes seguidas não muda nada na segunda. Como o disco é a verdade, um índice atrasado por qualquer motivo (falha depois de uma operação, spec 01; operação do usuário no meio de um escaneamento) se corrige na próxima reconciliação.
 
@@ -112,6 +112,7 @@ O workspace pode mudar enquanto o escaneamento anda, e uma pasta problemática n
 - A árvore aparece na hora a partir do índice que já existe. Na primeira abertura, com o índice vazio, os documentos aparecem conforme são encontrados.
 - O core informa o progresso (diretórios e documentos vistos) a cada diretório, por um callback; o `src-tauri` o liga a um canal e repassa à interface como evento. O core não conhece o Tauri.
 - Gravação em lotes: uma transação por diretório (S6). Enquanto ela está aberta, só o escaneamento grava no índice: uma gravação de outra origem espera o fim do diretório em andamento, nunca mais que isso, porque quem já espera passa antes do lote seguinte. Renomear ou mover (documento ou pasta) espera antes de mexer no disco. Abrir um documento não espera, nem o que a interface lista (árvore, biblioteca, pesquisa, recentes, favoritos e lixeira). O lote lista o disco depois de aberto, e um arquivo que sai da pasta durante a leitura conta como sumido, sem interromper o escaneamento.
+- **Só arquivo comum é documento.** FIFO, socket e dispositivo com extensão de documento são ignorados: abrir um FIFO sem quem escreva não volta nunca. Num atalho, vale o destino.
 - **Não entra em** diretórios ocultos, links simbólicos para diretório e workspaces aninhados, que viram pasta bloqueada (spec 03).
 - **Ignora link simbólico para arquivo cujo alvo fica fora do workspace**, ou quebrado (spec 04). Se um atalho já indexado passa a apontar para fora, o escaneamento o trata como arquivo sumido do disco.
 - **Remove os temporários do Folio** que encontrar (spec 01): só os arquivos cujo nome é exatamente o que o Folio gera (`.folio-tmp-` e mais 6 letras ou dígitos aleatórios). Um arquivo do usuário que só começa com `.folio-tmp-` fica onde está. Só o escaneamento da abertura remove: nesse momento nenhuma conversão está em andamento.
@@ -133,6 +134,8 @@ Quando um arquivo é renomeado ou movido por fora, o escaneamento vê um ausente
 
 **Etapa 2, conteúdo:** entre os ausentes com o mesmo `size` do novo, o hash igual. Cobre mover entre filesystems e cópias seguidas de exclusão. Se mais de um ausente tiver o mesmo hash (arquivos idênticos), não reconecta nenhum: na dúvida, o novo ganha id novo.
 
+Só um nome de documento é reconectado: renomeado por fora para um nome que não é (`Nota.md.bak`, `.Nota.md`), o documento vira ausente.
+
 **Reconectar** atualiza o caminho e mantém o id, com tudo o que está ligado a ele. Um arquivo novo sem correspondência ganha id novo (spec 04).
 
 A coluna de identidade no filesystem (`fs_id`: dispositivo e inode) entra em `documents` por migração desta spec. Ela não vale entre máquinas: num workspace copiado para outro computador, só a etapa 2 reconecta.
@@ -141,13 +144,13 @@ A coluna de identidade no filesystem (`fs_id`: dispositivo e inode) entra em `do
 
 Um documento que sumiu do disco não sai do índice na hora: fica **ausente** por 30 dias.
 
-- Um ausente cujo caminho outro documento ou pasta tomou, ao ser renomeado ou movido pelo Folio, passa a um caminho reservado no índice (`.folio-missing/<id>`), que o Folio nunca cria no disco: continua ausente, com o mesmo id e relações, e é reconectado ou expira como os outros. Esse caminho não aparece na interface: enquanto está com ele, o documento não é encontrado pelo id.
+- Um documento cujo caminho outro documento ou pasta toma, ao ser renomeado ou movido pelo Folio (ausente, ou que saiu do disco sem um escaneamento ver, e que passa a ausente ali), passa a um caminho reservado no índice (`.folio-missing/<id>`), que o Folio nunca cria no disco: continua ausente, com o mesmo id e relações, e é reconectado ou expira como os outros. Esse caminho não aparece na interface: enquanto está com ele, o documento não é encontrado pelo id.
 - `documents` tem `missing_since` (ms UTC, opcional), criada na migração da spec 04, que já precisava dela para a lixeira.
 - **Ausente não aparece:** não está na árvore, na busca, nos favoritos, nos recentes nem nas contagens. As relações de conversão dele também ficam ocultas.
 - **Volta se reaparecer:** qualquer reconciliação que reconectar o arquivo (no mesmo caminho ou em outro) limpa `missing_since`, e favoritos, recentes e relações voltam junto.
 - **Um documento com anotações não sai** (spec 18): continua ausente e oculto, para o arquivo voltar com as notas dele.
 - **Os outros saem do índice depois de 30 dias**, na abertura do workspace, com as relações, o favorito e o recente dele (`ON DELETE CASCADE`). É uma consulta (`DELETE ... WHERE missing_since < agora - 30 dias`, com o `Clock` injetado), não uma tarefa agendada: o SQLite não tem agendador e o Folio não roda processo em segundo plano. O prazo não precisa ser exato, porque ausente já não aparece na interface. Os arquivos nunca são afetados.
-- **Excluir pelo Folio** (spec 01) marca o documento como ausente, como se tivesse sumido por fora. Restaurar da Lixeira do Folio (spec 11) devolve o arquivo ao disco e reconcilia a pasta onde ele voltou (uma pasta restaurada, com tudo dentro); voltando em até 30 dias, o documento recupera o mesmo id e tudo o que estava ligado a ele.
+- **Excluir pelo Folio** (spec 01) marca o documento como ausente, como se tivesse sumido por fora; excluir uma pasta marca, na mesma hora, todos os documentos dentro dela, e restaurá-la traz de volta os que essa exclusão marcou, no lugar em que a pasta voltou, mesmo os de uma subpasta que não pode ser lida. Restaurar da Lixeira do Folio (spec 11) devolve o arquivo ao disco e reconcilia a pasta onde ele voltou (uma pasta restaurada, com tudo dentro); voltando em até 30 dias, o documento recupera o mesmo id e tudo o que estava ligado a ele.
 
 Os 30 dias cobrem os casos em que o arquivo some e volta: lixeira restaurada, disco desmontado, projeto movido para fora do workspace e trazido de volta.
 

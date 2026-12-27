@@ -9,14 +9,14 @@ use rusqlite::Connection;
 use uuid::Uuid;
 
 use super::Document;
-use super::index::mark_missing;
+use super::index::{document_format, mark_missing};
 use crate::db::rebase::set_missing_aside;
 use crate::folio_trash::{Entry, TrashKind, TrashOrigin};
 use crate::integrity::{move_with_suffix, rename_no_replace};
 use crate::paths::RelativePath;
 use crate::workspace::connection::ConnectionGuard;
 use crate::workspace::ops::entry_path;
-use crate::workspace::{Workspace, validate_name};
+use crate::workspace::{InvalidName, Workspace, validate_name};
 use crate::{Error, Result};
 
 impl Workspace {
@@ -27,7 +27,7 @@ impl Workspace {
         // would take the old path for gone.
         let conn = self.conn();
         let doc = self.on_disk(self.select_document(&conn, id)?)?;
-        let new_name = with_extension_of(&validate_name(new_stem)?, &doc.path);
+        let new_name = renamed_file_name(new_stem, &doc.path)?;
         self.checked_dir(doc.path.parent().as_ref())?;
         let new_path = entry_path(doc.path.parent().as_ref(), &new_name)?;
         #[cfg(test)]
@@ -45,6 +45,7 @@ impl Workspace {
         let conn = self.conn();
         let doc = self.on_disk(self.select_document(&conn, id)?)?;
         self.ensure_movable(&doc, parent)?;
+        self.checked_dir(doc.path.parent().as_ref())?;
         let dest_dir = self.checked_dir(parent)?;
         #[cfg(test)]
         before_disk::run();
@@ -72,6 +73,8 @@ impl Workspace {
     /// (spec 05).
     pub fn trash_document(&self, id: Uuid) -> Result<()> {
         let doc = self.document_on_disk(id)?;
+        // A link on the way there may lead out of the workspace.
+        self.checked_dir(doc.path.parent().as_ref())?;
         let entry = Entry {
             kind: TrashKind::Document,
             origin: TrashOrigin::Workspace,
@@ -103,7 +106,8 @@ impl Workspace {
         id: Uuid,
         path: &RelativePath,
     ) -> Result<Document> {
-        self.log_index_failure(set_path(&mut conn, id, path));
+        let now = self.clock.now_millis();
+        self.log_index_failure(set_path(&mut conn, id, path, now));
         drop(conn);
         self.passes.request();
         self.shown_document(id)
@@ -122,6 +126,16 @@ impl Workspace {
     }
 }
 
+/// The file name of the document at `path` renamed to `new_stem`. It has to
+/// stay a document's: the scan would drop any other (`~$Nota.md`).
+fn renamed_file_name(new_stem: &str, path: &RelativePath) -> Result<OsString> {
+    let name = with_extension_of(&validate_name(new_stem)?, path);
+    if document_format(&name).is_none() {
+        return Err(InvalidName::Reserved.into());
+    }
+    Ok(name)
+}
+
 /// `stem` plus the extension of `path`, exactly as it is on disk.
 fn with_extension_of(stem: &str, path: &RelativePath) -> OsString {
     let mut name = OsString::from(stem);
@@ -132,11 +146,16 @@ fn with_extension_of(stem: &str, path: &RelativePath) -> OsString {
     name
 }
 
-/// Paths are unique, and a missing document may still hold the one the file
+/// Paths are unique, and another document may still hold the one the file
 /// took: it is set aside first.
-fn set_path(conn: &mut Connection, id: Uuid, path: &RelativePath) -> rusqlite::Result<()> {
+fn set_path(
+    conn: &mut Connection,
+    id: Uuid,
+    path: &RelativePath,
+    now: i64,
+) -> rusqlite::Result<()> {
     let change = conn.savepoint()?;
-    set_missing_aside(&change, path)?;
+    set_missing_aside(&change, path, now)?;
     change.execute(
         "UPDATE documents SET path = ?2 WHERE id = ?1",
         (id.to_string(), path),

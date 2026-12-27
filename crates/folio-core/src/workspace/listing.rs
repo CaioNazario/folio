@@ -38,7 +38,7 @@ impl Workspace {
         let mut entries = Vec::new();
         for entry in fs::read_dir(&dir).map_err(|e| Error::io(&dir, e))? {
             let entry = entry.map_err(|e| Error::io(&dir, e))?;
-            entries.extend(self.dir_entry(parent, &entry)?);
+            entries.extend(self.dir_entry(&dir, parent, &entry)?);
         }
         entries.sort_by(|a, b| a.path.cmp(&b.path));
         Ok(entries)
@@ -47,16 +47,14 @@ impl Workspace {
     /// `None` for anything that does not appear as a project or folder.
     fn dir_entry(
         &self,
+        dir: &Path,
         parent: Option<&RelativePath>,
         entry: &fs::DirEntry,
     ) -> Result<Option<DirEntry>> {
         let name = entry.file_name();
         // `file_type` does not follow symlinks: a link to a directory is left
         // out, since it may leave the workspace or form a cycle.
-        let is_dir = entry
-            .file_type()
-            .map_err(|e| Error::io(&entry.path(), e))?
-            .is_dir();
+        let is_dir = entry.file_type().map_err(|e| Error::io(dir, e))?.is_dir();
         if !is_dir || is_hidden(&name) {
             return Ok(None);
         }

@@ -10,6 +10,7 @@ use super::Passes;
 
 use crate::documents::test_docs::write_doc;
 use crate::library::LibraryQuery;
+use crate::paths::RelativePath;
 use crate::workspace::test_env::TestEnv;
 use crate::workspace::{Workspace, WorkspaceSlot};
 
@@ -328,4 +329,22 @@ fn a_due_pass_waits_for_the_open_batch() {
 
     let (unread, read) = (vec!["a".to_string()], vec!["Tese".to_string()]);
     assert_eq!((inside, asked, titles(&workspace)), (unread, 1, read));
+}
+
+#[test]
+fn a_restored_folder_asks_for_the_metadata_it_lacks() {
+    let env = TestEnv::new();
+    let workspace = env.open_workspace();
+    write_doc(&workspace, "Aula/a.md", NOTE);
+    let folder = RelativePath::from_bytes("Aula").unwrap();
+    workspace.reconcile_dir(Some(&folder)).unwrap();
+    // Deleted before any pass could read what is in it.
+    workspace.delete_dir(&folder).unwrap();
+    let due = listening(&workspace);
+
+    let item = workspace.list_trash().unwrap()[0].id.parse().unwrap();
+    workspace.restore_from_trash(item, None).unwrap();
+    let asked = run_due(&workspace, &due);
+
+    assert_eq!((asked, titles(&workspace)), (1, vec!["Tese".to_string()]));
 }

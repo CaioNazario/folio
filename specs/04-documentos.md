@@ -159,7 +159,7 @@ Todas seguem a spec 01: no disco primeiro, sem sobrescrita.
 
 | Operação | Observações |
 |---|---|
-| Renomear | Edita só o nome, sem a extensão: a extensão é preservada, para um renomear não mudar o formato. Validação de nome da spec 03. Nome já existente é erro |
+| Renomear | Edita só o nome, sem a extensão: a extensão é preservada, para um renomear não mudar o formato. Validação de nome da spec 03. Um nome que o escaneamento ignora (começando com `~$`) é recusado como reservado. Nome já existente é erro. Renomear, mover e enviar para a lixeira exigem a pasta do documento dentro do workspace (spec 01, garantia 8) |
 | Mover | Para outro projeto, pasta ou para a raiz. Nome já existente no destino gera sufixo (`Trabalho (1).pdf`, spec 01). Usado também pela Entrada (spec 09) |
 | Enviar para a lixeira | Spec 01. O documento sai da interface e fica ausente no índice por 30 dias (spec 05): restaurado da lixeira nesse prazo, volta com o mesmo id, favorito e relações |
 

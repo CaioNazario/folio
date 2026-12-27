@@ -54,23 +54,20 @@ impl Workspace {
             pending.extend(folders.into_iter().map(Some));
             visited.insert(dir);
         }
-        summary.missing += self.mark_unvisited_missing(&visited)?;
+        summary.missing += self.mark_unvisited_missing(None, &visited)?;
         self.remove_orphan_dirs()?;
         Ok(summary)
     }
 
     /// `None` for a folder the user cannot read: it is left as the index has
     /// it (spec 05). An unreadable root ends the scan.
-    fn scan_dir(
+    pub(crate) fn scan_dir(
         &self,
         dir: Option<&RelativePath>,
         options: ScanOptions,
     ) -> Result<Option<(ReconcileSummary, u64)>> {
         match self.clean_and_reconcile(dir, options) {
-            Err(error)
-                if error.is_permission_denied()
-                    && dir.is_some_and(|dir| self.is_unreadable(dir)) =>
-            {
+            Err(error) if dir.is_some_and(|dir| self.listing_failed(dir, &error)) => {
                 log::warn!("skipping a folder that cannot be read: {error}");
                 Ok(None)
             }
@@ -93,10 +90,16 @@ impl Workspace {
     /// as a blocked folder and is never entered (spec 03). `None` for a folder
     /// that left the disk since it was listed. One that stopped being readable
     /// since then has its subfolders left alone.
-    fn folders_in(&self, dir: Option<&RelativePath>) -> Result<Option<Vec<RelativePath>>> {
+    pub(crate) fn folders_in(
+        &self,
+        dir: Option<&RelativePath>,
+    ) -> Result<Option<Vec<RelativePath>>> {
         let children = match self.list_dirs(dir) {
             Err(error) if error.is_gone_from_disk() => return Ok(None),
-            Err(error) if error.is_permission_denied() => {
+            Err(error)
+                if error.is_permission_denied()
+                    || dir.is_some_and(|dir| self.listing_failed(dir, &error)) =>
+            {
                 log::warn!("skipping the folders of one that cannot be read: {error}");
                 return Ok(Some(Vec::new()));
             }

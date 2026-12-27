@@ -4,6 +4,7 @@ use std::fs;
 use std::io;
 use std::path::Path;
 
+use rusqlite::Connection;
 use uuid::Uuid;
 
 use super::{TrashKind, TrashOrigin};
@@ -30,6 +31,15 @@ impl Workspace {
     /// If the move fails nothing was deleted; if only the record fails the
     /// item stays in the trash and the orphan scan finds it (spec 11).
     pub(crate) fn send_to_trash(&self, from: &Path, entry: Entry<'_>) -> Result<Uuid> {
+        let moved = self.move_to_trash(from)?;
+        let now = self.clock.now_millis();
+        self.update_index_after_disk(|conn| self.record_trashed(conn, &moved, &entry, now));
+        Ok(moved.id)
+    }
+
+    /// The disk half of [`Self::send_to_trash`], for who holds the connection
+    /// across it: it does not take it.
+    pub(crate) fn move_to_trash(&self, from: &Path) -> Result<Moved> {
         let name = from
             .file_name()
             .ok_or_else(|| Error::io(from, io::ErrorKind::InvalidInput))?;
@@ -42,28 +52,38 @@ impl Workspace {
             let _ = fs::remove_dir(&dir);
             return Err(error);
         }
-        self.record_trashed(id, os_bytes_of(name), &entry);
-        Ok(id)
+        let name = os_bytes_of(name);
+        Ok(Moved { id, name })
     }
 
-    fn record_trashed(&self, id: Uuid, name: Vec<u8>, entry: &Entry<'_>) {
-        let now = self.clock.now_millis();
-        self.update_index_after_disk(|conn| {
-            conn.execute(
-                "INSERT INTO trash (id, original_path, kind, origin, name, deleted_at)
-                 VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
-                (
-                    id.to_string(),
-                    entry.original,
-                    entry.kind.as_str(),
-                    entry.origin.as_str(),
-                    name,
-                    now,
-                ),
-            )
-            .map(drop)
-        });
+    /// The index half: the row of the item already in the trash.
+    pub(crate) fn record_trashed(
+        &self,
+        conn: &Connection,
+        moved: &Moved,
+        entry: &Entry<'_>,
+        deleted_at: i64,
+    ) -> rusqlite::Result<()> {
+        conn.execute(
+            "INSERT INTO trash (id, original_path, kind, origin, name, deleted_at)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
+            (
+                moved.id.to_string(),
+                entry.original,
+                entry.kind.as_str(),
+                entry.origin.as_str(),
+                &moved.name,
+                deleted_at,
+            ),
+        )
+        .map(drop)
     }
+}
+
+/// What [`Workspace::move_to_trash`] put in the trash.
+pub(crate) struct Moved {
+    id: Uuid,
+    name: Vec<u8>,
 }
 
 /// Renames `from` into `dir`; a file on another filesystem is copied and

@@ -59,6 +59,18 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 - A file that cannot be read, or a leftover temporary file that cannot be removed, no longer stops the scan.
 - A workspace on a disk that was unmounted, or that returns read errors, no longer has its documents hidden nor its favorite folders and icons removed.
 - A folder that cannot be read, such as `lost+found`, no longer stops the scan, and the documents, favorites and icons Folio already knew there are kept.
+- Deleting a folder now removes its documents from the lists at once; restoring it after another folder took its name no longer loses their favorites and links.
+- A named pipe or other special file with a document extension no longer hangs the workspace scan.
+- A folder that answers with a disk error, such as a broken mount, is now skipped and what was known about it is kept, instead of stopping the whole scan.
+- A document renamed outside Folio to a name that is not a document, such as `Note.md.bak`, no longer stays in the library, including one kept there by an earlier version.
+- Security: deleting a folder or a document reached through a link that leads outside the workspace is now refused, instead of moving what is outside to the Folio trash; moving such a document is refused too.
+- Restoring a folder with a subfolder that cannot be read no longer stops halfway, and its documents come back with their favorites and links.
+- Renaming or moving something in Folio into a name that was just freed outside it no longer loses the favorites and links of what was there.
+- A single file that answers with a disk error no longer stops the workspace scan.
+- Shortcuts in a folder that can be listed but not entered stay in the library.
+- Restoring a folder no longer lists documents that had already left it before it was deleted.
+- Renaming a document to a name starting with `~$`, which made it disappear from the library, is now refused.
+- Restoring a folder no longer lists the documents of another workspace inside it.
 
 ## [0.7.0] - 2026-12-21
 

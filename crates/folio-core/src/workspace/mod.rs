@@ -7,6 +7,8 @@ mod chosen;
 pub(crate) mod connection;
 mod contents;
 mod default_dir;
+#[cfg(test)]
+mod delete_tests;
 pub(crate) mod icons;
 pub(crate) mod listing;
 mod meta;

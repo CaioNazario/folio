@@ -34,12 +34,13 @@ impl Workspace {
         Ok(())
     }
 
-    /// Whether the folder itself refuses to be listed, or to let what is in
-    /// it be reached. One file that refuses to be read says nothing about it.
-    pub(super) fn is_unreadable(&self, dir: &RelativePath) -> bool {
-        let full = dir.resolve(self.root());
-        let listed = fs::read_dir(&full).and_then(|_| fs::metadata(full.join(".")));
-        listed.is_err_and(|e| e.kind() == io::ErrorKind::PermissionDenied)
+    /// Whether `error` is the listing of `dir` failing on a folder that is
+    /// still there: refused, or a disk error.
+    pub(super) fn listing_failed(&self, dir: &RelativePath, error: &Error) -> bool {
+        let Error::Io { path, source } = error else {
+            return false;
+        };
+        *path == dir.resolve(self.root()) && !says_gone(source)
     }
 
     /// Whether a scan starting now would find the document at `path`.

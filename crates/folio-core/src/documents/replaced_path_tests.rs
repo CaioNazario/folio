@@ -141,7 +141,7 @@ fn a_trashed_folder_restored_after_losing_its_name_keeps_its_documents() {
     let trashed = used(&workspace, "Aulas/Um.md", b"# um");
     let other = used(&workspace, "Notas/Um.md", b"# nota maior");
     workspace.delete_dir(&rel("Aulas")).unwrap();
-    // The scan is what marks the documents of a trashed folder as missing.
+    // The folder is already missing from the index; a scan changes nothing.
     workspace.full_scan(LATER, &mut |_| {}).unwrap();
     workspace.rename_dir(&rel("Notas"), "Aulas").unwrap();
 
@@ -206,4 +206,48 @@ fn a_document_set_aside_is_not_found_by_its_id() {
     let viewed = viewed.map_err(|e| e.to_string());
     let described = described.is_err_and(|e| e.is_gone_from_disk());
     assert_eq!((viewed, described), (Ok(rel("Outra.md")), true));
+}
+
+#[test]
+fn documents_that_left_a_path_unnoticed_keep_their_identity() {
+    let env = TestEnv::new();
+    let workspace = env.open_workspace();
+    let in_folder = used(&workspace, "Aula/Um.md", b"# um");
+    let alone = used(&workspace, "Nota.md", b"# nota");
+    let folder_comer = used(&workspace, "Outra/Dois.md", b"# dois, maior");
+    let file_comer = used(&workspace, "Resumo.md", b"# resumo, bem maior");
+    let root = workspace.root();
+    // Outside Folio, and no scan sees it before the names are taken again.
+    std::fs::rename(root.join("Aula"), root.join("Arquivo")).unwrap();
+    std::fs::rename(root.join("Nota.md"), root.join("Antiga.md")).unwrap();
+
+    workspace.rename_dir(&rel("Outra"), "Aula").unwrap();
+    workspace.rename_document(file_comer, "Nota").unwrap();
+    workspace.full_scan(LATER, &mut |_| {}).unwrap();
+
+    let docs = vec![
+        ("Antiga.md".into(), alone),
+        ("Arquivo/Um.md".into(), in_folder),
+        ("Aula/Dois.md".into(), folder_comer),
+        ("Nota.md".into(), file_comer),
+    ];
+    let (found, favorites, _) = identities(&workspace);
+    assert_eq!((found, favorites.len()), (docs, 4));
+}
+
+#[test]
+fn a_document_is_never_renamed_to_a_name_the_scan_ignores() {
+    let env = TestEnv::new();
+    let workspace = env.open_workspace();
+    let id = indexed(&workspace, "Nota.md");
+
+    let renamed = workspace.rename_document(id, "~$Nota");
+
+    let found = (
+        format!("{:?}", renamed.map(|doc| doc.path.display())),
+        workspace.root().join("Nota.md").is_file(),
+        workspace.document(id).unwrap().path,
+    );
+    let refused = "Err(InvalidName(Reserved))".to_string();
+    assert_eq!(found, (refused, true, rel("Nota.md")));
 }

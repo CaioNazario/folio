@@ -1,5 +1,6 @@
 //! Restoring an item from the Folio trash (spec 11, "Restaurar").
 
+use std::collections::HashSet;
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -7,7 +8,9 @@ use rusqlite::Error::QueryReturnedNoRows;
 use uuid::Uuid;
 
 use super::{TrashKind, TrashOrigin};
+use crate::db::rebase::bring_back;
 use crate::inbox::check_plain_file_name;
+use crate::indexing::ScanOptions;
 use crate::integrity::move_with_suffix;
 use crate::paths::{RelativePath, os_bytes};
 use crate::workspace::Workspace;
@@ -70,22 +73,49 @@ impl Workspace {
         if stored.kind == TrashKind::Document {
             return self.reconcile_dir(target.parent.as_ref()).map(drop);
         }
-        self.reindex_tree(RelativePath::from_absolute(self.root(), moved)?)
+        let top = RelativePath::from_absolute(self.root(), moved)?;
+        // Before the walk: what it cannot read is back all the same.
+        self.bring_back_deleted(stored, &top);
+        self.reindex_tree(top)
     }
 
-    /// Reconciles `top` and every folder below it.
+    /// Lists again, under `top`, what the deletion of the folder marked missing.
+    fn bring_back_deleted(&self, stored: &Stored, top: &RelativePath) {
+        let Some(original) = &stored.original else {
+            return;
+        };
+        self.update_index_after_disk(|conn| {
+            let now = self.clock.now_millis();
+            bring_back(conn, original, top, stored.deleted_at, now)
+        });
+        // The walk finds them unchanged and reads none: some may never have been.
+        self.passes.request();
+    }
+
+    /// Reconciles `top` and the folders below it that a scan would walk and can
+    /// read.
     fn reindex_tree(&self, top: RelativePath) -> Result<()> {
-        let mut pending = vec![top];
+        let (mut pending, mut visited) = (vec![top.clone()], HashSet::new());
         while let Some(dir) = pending.pop() {
-            self.reconcile_dir(Some(&dir))?;
-            pending.extend(self.list_dirs(Some(&dir))?.into_iter().map(|d| d.path));
+            let options = ScanOptions {
+                remove_temp_files: false,
+            };
+            if self.scan_dir(Some(&dir), options)?.is_none() {
+                continue;
+            }
+            // As in the scan: another workspace in there is never entered.
+            let folders = self.folders_in(Some(&dir))?.unwrap_or_default();
+            pending.extend(folders);
+            visited.insert(Some(dir));
         }
-        Ok(())
+        // What had left before the deletion was brought back with the rest.
+        self.mark_unvisited_missing(Some(&top), &visited).map(drop)
     }
 
     /// The row of the trash item `id`.
     fn stored_item(&self, id: Uuid) -> Result<Stored> {
-        let sql = "SELECT original_path, kind, origin, name FROM trash WHERE id = ?1";
+        let sql = "SELECT original_path, kind, origin, name, deleted_at
+                   FROM trash WHERE id = ?1";
         let found = self.conn().query_row(sql, [id.to_string()], |row| {
             let (kind, origin): (String, String) = (row.get(1)?, row.get(2)?);
             Ok(Stored {
@@ -93,6 +123,7 @@ impl Workspace {
                 kind: TrashKind::from_db(&kind),
                 origin: TrashOrigin::from_db(&origin),
                 name: row.get(3)?,
+                deleted_at: row.get(4)?,
             })
         });
         found.map_err(|error| match error {
@@ -114,6 +145,7 @@ struct Stored {
     kind: TrashKind,
     origin: TrashOrigin,
     name: Vec<u8>,
+    deleted_at: i64,
 }
 
 /// The folder an item goes back into, and the project or folder it is in the

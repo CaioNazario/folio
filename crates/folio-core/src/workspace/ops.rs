@@ -6,6 +6,7 @@ use std::ffi::OsStr;
 use rusqlite::Connection;
 
 use crate::db::rebase::{PathTable, rebase_paths};
+use crate::documents::index::mark_missing_inside;
 use crate::folio_trash::{Entry, TrashKind, TrashOrigin};
 use crate::integrity::{create_dir_no_replace, rename_no_replace};
 use crate::paths::{RelativePath, os_bytes};
@@ -54,8 +55,20 @@ impl Workspace {
             origin: TrashOrigin::Workspace,
             original: Some(path),
         };
-        self.send_to_trash(&path.resolve(self.root()), entry)
-            .map(drop)
+        // A link on the way there may lead out of the workspace.
+        self.checked_dir(path.parent().as_ref())?;
+        // Held from before the disk until the index follows, as in `relocate`.
+        let mut conn = self.conn();
+        let moved = self.move_to_trash(&path.resolve(self.root()))?;
+        // The same instant in both: it tells a restore which ones to bring back.
+        let now = self.clock.now_millis();
+        let recorded = conn.transaction().and_then(|tx| {
+            self.record_trashed(&tx, &moved, &entry, now)?;
+            mark_missing_inside(&tx, path, now)?;
+            tx.commit()
+        });
+        self.log_index_failure(recorded);
+        Ok(())
     }
 
     /// Renames on disk without overwriting, once both parents are checked to be
@@ -68,7 +81,8 @@ impl Workspace {
         // would take the moved files for new ones, and the old paths for gone.
         let mut conn = self.conn();
         rename_no_replace(&from.resolve(self.root()), &to.resolve(self.root()))?;
-        self.log_index_failure(carry_paths(&mut conn, from, &to));
+        let now = self.clock.now_millis();
+        self.log_index_failure(carry_paths(&mut conn, from, &to, now));
         drop(conn);
         // A metadata pass may have looked for a file at the old path.
         self.passes.request();
@@ -91,6 +105,7 @@ fn carry_paths(
     conn: &mut Connection,
     from: &RelativePath,
     to: &RelativePath,
+    now: i64,
 ) -> rusqlite::Result<()> {
     let tx = conn.transaction()?;
     let tables = [
@@ -100,7 +115,7 @@ fn carry_paths(
         PathTable::LastDestination,
     ];
     for table in tables {
-        rebase_paths(&tx, table, from, to)?;
+        rebase_paths(&tx, table, from, to, now)?;
     }
     tx.commit()
 }

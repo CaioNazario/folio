@@ -11,19 +11,20 @@ use crate::paths::RelativePath;
 use crate::workspace::Workspace;
 
 impl Workspace {
-    /// Documents whose directory was not walked (deleted, renamed or now
-    /// hidden) are missing too: no reconciliation reached them. The disk has
-    /// the last word, since a folder may have arrived after its parent was
-    /// listed.
-    pub(super) fn mark_unvisited_missing(
+    /// Documents inside `top` (the whole workspace for `None`) whose
+    /// directory was not walked (deleted, renamed or now hidden) are missing
+    /// too: no reconciliation reached them. The disk has the last word, since a
+    /// folder may have arrived after its parent was listed.
+    pub(crate) fn mark_unvisited_missing(
         &self,
+        top: Option<&RelativePath>,
         visited: &HashSet<Option<RelativePath>>,
     ) -> Result<u64> {
         let now = self.clock.now_millis();
         // Open from the read to the last mark: no folder moves through Folio in
         // between, and the lists on the screen go on being read.
         let batch = self.begin_batch()?;
-        let mut gone = self.documents_inside(None)?;
+        let mut gone = self.documents_inside(top)?;
         gone.retain(|doc| {
             !visited.contains(&doc.path.parent()) && !self.scan_would_find(&doc.path)
         });

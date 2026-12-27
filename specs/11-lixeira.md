@@ -31,12 +31,13 @@ A ordem é a da garantia 5: o disco antes do banco. Se o banco falhar depois do 
 - **Projeto ou pasta:** vai inteiro, com tudo dentro. Para o índice, é o mesmo que o diretório sumir do disco (spec 05).
 - **Arquivo da Entrada:** também vai para a Lixeira do Folio, com `origin = inbox` e sem `original_path` (spec 09). Exige workspace aberto: sem workspace, a ação não existe.
 - **Falha:** se o `rename` ou a cópia falhar, nada é excluído e o erro de disco chega à interface (spec 01). Não há fallback para apagar de vez.
+- **Fora do workspace:** uma pasta ou um documento alcançado por um atalho que leva para fora do workspace não é excluído (`OutsideWorkspace`, spec 01, garantia 8).
 - **`.folio/trash` como link simbólico:** abrir o workspace recusa com `UnsafeStateDir` (spec 03), porque a abertura apaga os itens com mais de 30 dias e apagaria o que estiver no destino do link; excluir também recusa, antes de criar ou mover qualquer coisa, para o link plantado com o workspace já aberto: o item iria parar onde o link aponta, fora do workspace. Vale nas duas plataformas; no Android com `Documents/Folio` público, qualquer app com acesso a todos os arquivos poderia plantar o link.
 - Excluir um documento não pede confirmação; excluir uma pasta ou um projeto pede (`Design/specs/`).
 
 ## Restaurar, apagar e esvaziar
 
-- **Restaurar** devolve o item ao `original_path`. Se o nome estiver ocupado, o item volta com o sufixo ` (n)` (garantia 1). Se a pasta de origem não existir mais, volta para a raiz do workspace. Um arquivo da Entrada volta para a pasta da Entrada. O item restaurado é reindexado; voltando ao mesmo caminho em até 30 dias, mantém o id, o favorito e as relações (spec 05).
+- **Restaurar** devolve o item ao `original_path`. Se o nome estiver ocupado, o item volta com o sufixo ` (n)` (garantia 1). Se a pasta de origem não existir mais, volta para a raiz do workspace. Um arquivo da Entrada volta para a pasta da Entrada. O item restaurado é reindexado (numa pasta, como no escaneamento: o que não pode ser lido é pulado, com aviso no log, e outro workspace ali dentro não é percorrido; o que já tinha saído da pasta antes da exclusão fica ausente); voltando ao mesmo caminho em até 30 dias, mantém o id, o favorito e as relações (spec 05).
 - **Apagar de vez depois de 30 dias:** ao abrir o workspace, e uma vez por dia enquanto ele ficar aberto, o core apaga os itens com `deleted_at` acima de 30 dias. O `deleted_at` vem do `Clock`, nunca do relógio direto.
 - **Esvaziar a lixeira** apaga todos os itens de uma vez, com confirmação na interface.
 - **Reconhecimento de órfãos:** se o banco se perder (spec 01, garantia 6), as pastas `.folio/trash/<uuid>/` continuam no disco, e um escaneamento da lixeira as reconhece pelo uuid: cada uma volta a ser um item, com o `deleted_at` da data de modificação da pasta. O caminho original se perdeu, e Restaurar leva o item para a raiz.

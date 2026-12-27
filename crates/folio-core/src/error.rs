@@ -214,6 +214,11 @@ impl Error {
         matches!(self, Self::Io { source, .. } if source.kind() == io::ErrorKind::CrossesDevices)
     }
 
+    /// Whether it is the disk refusing to read or write `file`.
+    pub(crate) fn is_io_on(&self, file: &Path) -> bool {
+        matches!(self, Self::Io { path, .. } if path == file)
+    }
+
     /// True for an I/O error on something the user is not allowed to reach.
     pub fn is_permission_denied(&self) -> bool {
         matches!(self, Self::Io { source, .. } if source.kind() == io::ErrorKind::PermissionDenied)

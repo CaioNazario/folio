@@ -89,6 +89,11 @@ impl Workspace {
         for path in listed {
             match self.reconcile_file(&path, summary) {
                 Err(error) if error.is_gone_from_disk() => continue,
+                // One bad file says nothing about its folder: it is there all
+                // the same, and the index keeps what it has of it.
+                Err(error) if error.is_io_on(&path.resolve(self.root())) => {
+                    log::warn!("skipping a file that cannot be read: {error}");
+                }
                 done => done?,
             }
             present.insert(path);
@@ -106,7 +111,10 @@ impl Workspace {
         let now = self.clock.now_millis();
         let vanished: Vec<_> = direct_children(self.documents_inside(dir)?, dir)
             .into_iter()
-            .filter(|doc| !on_disk.contains(&doc.path))
+            // An older Folio could leave a document under a name that is not one.
+            .filter(|doc| {
+                !on_disk.contains(&doc.path) || document_format(doc.path.file_name()).is_none()
+            })
             .collect();
         let mut conn = self.conn();
         for doc in &vanished {
@@ -134,6 +142,10 @@ impl Workspace {
 
     /// Reconnects a new file to the document it was, if one matches.
     fn try_reconnect(&self, path: &RelativePath) -> Result<bool> {
+        // The index never takes a name that is not a document's (`Nota.md.bak`).
+        if document_format(path.file_name()).is_none() {
+            return Ok(false);
+        }
         let Some(id) = self.find_reconnection(path)? else {
             return Ok(false);
         };

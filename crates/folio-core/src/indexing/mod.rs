@@ -5,10 +5,14 @@ mod batch;
 mod disk;
 pub(crate) mod fs_id;
 mod hashing;
+#[cfg(all(test, unix))]
+mod odd_entries_tests;
 mod purge;
 mod reach;
 mod reconcile;
 mod reconnect;
+#[cfg(test)]
+mod renamed_tests;
 mod scan;
 #[cfg(test)]
 mod scan_changes_tests;
