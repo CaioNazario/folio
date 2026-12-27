@@ -11,7 +11,7 @@ use crate::model::Metadata;
 
 /// The version of what the readers extract. Raise it when they start to
 /// extract something new, so the cached rows are read again.
-const EXTRACTION: u64 = 2;
+const EXTRACTION: u64 = 3;
 
 /// Where `extra` keeps [`EXTRACTION`]; only this module sees it.
 const EXTRACTION_KEY: &str = "folio:extraction";

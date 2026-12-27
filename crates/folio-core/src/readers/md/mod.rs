@@ -7,6 +7,7 @@ mod front_matter;
 mod inlines;
 mod yaml_json;
 mod yaml_limits;
+mod yaml_scalar;
 
 use comrak::nodes::{AstNode, NodeValue};
 use comrak::{Arena, Options, parse_document};

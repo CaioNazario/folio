@@ -40,7 +40,9 @@ impl Nesting {
     fn read(&mut self, event: Event<'_>) -> usize {
         match event {
             Event::SequenceStart(anchor, tag) | Event::MappingStart(anchor, tag) => {
-                let size = self.count_tag(tag.as_deref());
+                // The loader drops a core schema tag of a list or a map.
+                let kept = tag.as_deref().filter(|tag| !tag.is_yaml_core_schema());
+                let size = self.count_tag(kept);
                 self.open.push((anchor, Extent { height: 0, size }));
                 self.open.len()
             }
@@ -55,13 +57,15 @@ impl Nesting {
     }
 
     /// What `tag` adds to the size of its node: every copy of the node takes
-    /// the handle and the suffix. Written once, only the handle's prefix is
-    /// repeated by the node itself. The loader drops the core schema tags.
+    /// the handle and the suffix. Written once, only the prefix of a handle of
+    /// the file is repeated by the node itself; the `!!` one is 18 bytes.
     fn count_tag(&mut self, tag: Option<&Tag>) -> usize {
-        let Some(tag) = tag.filter(|tag| !tag.is_yaml_core_schema()) else {
+        let Some(tag) = tag else {
             return 0;
         };
-        self.repeated += tag.handle.len();
+        if !tag.is_yaml_core_schema() {
+            self.repeated += tag.handle.len();
+        }
         tag.handle.len() + tag.suffix.len()
     }
 
@@ -140,6 +144,32 @@ mod tests {
         };
 
         assert_eq!(past([1023, 1024], repeated), [false, true]);
+    }
+
+    #[test]
+    fn core_tags_copied_by_aliases_past_the_size_limit_are_ignored() {
+        // The loader keeps the `!!` tag of a scalar, so a copy takes it too:
+        // the 18 bytes of the handle, the suffix and `x` make 1 KiB.
+        let tagged = |aliases| {
+            let suffix = "s".repeat(1004);
+            format!("a: &a !!{suffix} x\nb: [{}]\n", "*a,".repeat(aliases))
+        };
+
+        assert_eq!(past([1023, 1024], tagged), [false, true]);
+    }
+
+    #[test]
+    fn aliased_collections_past_the_size_limit_are_ignored() {
+        // The list and the map each weigh 1 KiB, nearly all of it in what they
+        // hold: with the copy for the anchor, 1023 aliases make 1 MiB.
+        let aliased = |collection: String| {
+            move |aliases| format!("a: &a {collection}\nb: [{}]\n", "*a,".repeat(aliases))
+        };
+        let list = aliased(format!("[{}]", "a".repeat(1022)));
+        let map = aliased(format!("{{k: {}}}", "a".repeat(1020)));
+
+        assert_eq!(past([1023, 1024], list), [false, true]);
+        assert_eq!(past([1023, 1024], map), [false, true]);
     }
 
     #[test]

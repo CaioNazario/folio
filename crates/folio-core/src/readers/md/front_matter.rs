@@ -3,11 +3,13 @@
 use jiff::Timestamp;
 use jiff::civil::Date;
 use jiff::tz::TimeZone;
-use saphyr::{LoadableYamlNode, Yaml};
+use saphyr::{Yaml, YamlLoader};
+use saphyr_parser::Parser;
 use serde_json::Value as JsonValue;
 
 use super::yaml_json::{key_text, to_json};
 use super::yaml_limits::exceeds_limits;
+use super::yaml_scalar::{field_text, repeats_a_key, resolved};
 use crate::model::Metadata;
 
 /// The metadata in a front matter block, delimiters included.
@@ -18,18 +20,29 @@ pub fn metadata_of(front_matter: &str) -> Metadata {
         return metadata;
     };
     for (key, value) in document.as_mapping().into_iter().flatten() {
-        let Some(key) = key_text(key) else { continue };
+        let Some(key) = key_text(&resolved(key)) else {
+            continue;
+        };
         apply(&mut metadata, &key, value);
     }
     metadata
 }
 
-/// The first YAML document of `yaml`: none when it is invalid or past the limits.
+/// The first YAML document of `yaml`, with each scalar as the text in the file:
+/// none when it is invalid or past the limits.
 fn first_document(yaml: &str) -> Option<Yaml<'_>> {
     if exceeds_limits(yaml) {
         return None;
     }
-    Yaml::load_from_str(yaml).ok()?.into_iter().next()
+    let mut loader = YamlLoader::<Yaml>::default();
+    loader.early_parse(false);
+    Parser::new_from_str(yaml).load(&mut loader, true).ok()?;
+    // What the loader rejects, such as a repeated key, is not a parser error.
+    if loader.error().is_some() {
+        return None;
+    }
+    let document = loader.into_documents().into_iter().next()?;
+    (!repeats_a_key(&document)).then_some(document)
 }
 
 /// The lines between the opening and the closing `---`.
@@ -41,13 +54,16 @@ fn yaml_body(front_matter: &str) -> String {
 
 /// Records the field `key` of the front matter in `metadata`.
 fn apply(metadata: &mut Metadata, key: &str, value: &Yaml<'_>) {
-    let text = value.as_str().map(str::to_string);
+    let text = field_text(value);
     match key {
         "title" => metadata.title = text,
         "author" => metadata.author = text,
-        "tags" | "keywords" => metadata.keywords = strings(value),
+        "tags" | "keywords" => metadata.keywords = texts(value),
         "date" => apply_date(metadata, text),
-        _ => _ = metadata.extra.insert(key.to_string(), to_json(value)),
+        _ => {
+            let value = to_json(&resolved(value));
+            metadata.extra.insert(key.to_string(), value);
+        }
     }
 }
 
@@ -64,13 +80,15 @@ fn apply_date(metadata: &mut Metadata, text: Option<String>) {
     }
 }
 
-/// The strings of a YAML sequence, or the single string given instead.
-fn strings(value: &Yaml<'_>) -> Vec<String> {
-    if let Some(single) = value.as_str() {
-        return vec![single.to_string()];
+/// The texts of a YAML sequence, or the single one given instead.
+fn texts(value: &Yaml<'_>) -> Vec<String> {
+    if let Yaml::Tagged(_, inner) = value {
+        return texts(inner);
     }
-    let items = value.as_sequence().into_iter().flatten();
-    items.filter_map(Yaml::as_str).map(str::to_string).collect()
+    let Some(items) = value.as_sequence() else {
+        return field_text(value).into_iter().collect();
+    };
+    items.iter().filter_map(field_text).collect()
 }
 
 /// An RFC 3339 instant, or a `YYYY-MM-DD` date as midnight UTC, in ms.
@@ -158,6 +176,96 @@ mod tests {
             "nested": { "list": [1, "x"] },
         });
         assert_eq!(serde_json::Value::Object(read.extra), expected);
+    }
+
+    #[test]
+    fn a_numeric_title_is_kept_as_text() {
+        let read = metadata("title: 007\nauthor: 1.10\ndate: 2026\n");
+
+        let date = ("date".to_string(), serde_json::json!("2026"));
+        assert_eq!(
+            read,
+            Metadata {
+                title: Some("007".to_string()),
+                author: Some("1.10".to_string()),
+                extra: serde_json::Map::from_iter([date]),
+                ..Metadata::default()
+            }
+        );
+    }
+
+    #[test]
+    fn an_empty_field_is_absent() {
+        assert_eq!(metadata("title:\nauthor:\ntags:\n"), Metadata::default());
+    }
+
+    #[test]
+    fn numeric_and_boolean_tags_are_kept_as_text() {
+        let read =
+            metadata("tags: [1984, 007, 1.10, 1_000, true, !x 5, null, ~, [a], {b: 1}, fim]\n");
+
+        let tags = ["1984", "007", "1.10", "1_000", "true", "5", "fim"];
+        assert_eq!(read.keywords, tags);
+    }
+
+    #[test]
+    fn a_key_with_a_tag_that_does_not_fit_keeps_the_other_fields() {
+        let read = metadata("!!int foo: title\nauthor: Ana\n");
+
+        let author = Some("Ana".to_string());
+        assert_eq!(
+            read,
+            Metadata {
+                author,
+                ..Metadata::default()
+            }
+        );
+    }
+
+    #[test]
+    fn an_explicit_null_is_absent() {
+        let read = metadata("title: !!null\nauthor: !!null Null\ntags: [!!null NULL, fim]\n");
+
+        let keywords = vec!["fim".to_string()];
+        assert_eq!(
+            read,
+            Metadata {
+                keywords,
+                ..Metadata::default()
+            }
+        );
+    }
+
+    #[test]
+    fn a_tagged_list_of_tags_is_kept() {
+        let read = metadata("tags: !set [a, b]\n");
+
+        assert_eq!(read.keywords, ["a", "b"]);
+    }
+
+    #[test]
+    fn a_front_matter_the_loader_rejects_gives_no_metadata() {
+        let two_documents = metadata("title: T\n...\na: 1\nb: 2\n");
+        assert_eq!(two_documents.title.as_deref(), Some("T"));
+
+        let read = metadata("title: T\n...\na: 1\na: 2\n");
+        assert_eq!(read, Metadata::default());
+    }
+
+    #[test]
+    fn a_key_repeated_once_resolved_is_rejected() {
+        let unrepeated = metadata("title: T\na: 1\nb: {a: 2}\n");
+        assert_eq!(unrepeated.title.as_deref(), Some("T"));
+
+        let repeated = [
+            "title: T\na: 1\na: 2\n",
+            "title: T\na: 1\n\"a\": 2\n",
+            "title: T\nm: {a: 1, \"a\": 2}\n",
+        ];
+        assert_eq!(
+            repeated.map(metadata),
+            [(); 3].map(|()| Metadata::default())
+        );
     }
 
     #[test]

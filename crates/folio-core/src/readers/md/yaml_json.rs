@@ -32,11 +32,12 @@ fn scalar_json(scalar: &Scalar<'_>) -> Value {
 }
 
 /// A mapping key as JSON object key: strings as they are, other scalars in
-/// their JSON form. A list or a map is no key: written as text, each level of
+/// their JSON form. A tag that does not fit its scalar leaves no key. A list or
+/// a map is no key: written as text, each level of
 /// keys inside keys would escape the one below and double its size.
 pub fn key_text(key: &Yaml<'_>) -> Option<String> {
     match key {
-        Yaml::Sequence(_) | Yaml::Mapping(_) => None,
+        Yaml::Sequence(_) | Yaml::Mapping(_) | Yaml::BadValue => None,
         Yaml::Tagged(_, inner) => key_text(inner),
         _ => Some(match key.as_str() {
             Some(text) => text.to_string(),
