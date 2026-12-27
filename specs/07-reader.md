@@ -303,7 +303,8 @@ O leitor de PDF é a peça de maior risco do Reader e da conversão: um PDF guar
 **Aninhamento do MD:** os limites abaixo existem porque alguns KB de marcadores estouram a pilha e derrubam o app. Um documento real fica em um dígito.
 
 - **Corpo:** o que aninha além de 64 níveis no modelo (citação, lista, negrito, itálico, tachado, link, imagem) entra sem a marcação, só com o conteúdo. Além do limite, o endereço de um link e a imagem também saem, e fica o texto. Nenhum texto se perde e o documento abre.
-- **Front matter:** com sequências ou mapas aninhados além de 64 níveis (contando o que um alias repete), não é interpretado e não gera metadados, como o YAML inválido.
+- **Front matter:** com sequências ou mapas aninhados além de 64 níveis (contando o que um alias repete), não é interpretado e não gera metadados, como o YAML inválido. O mesmo vale quando o que âncoras, aliases e tags repetem passa de 1 MiB (o texto, mais um byte por valor, lista ou mapa copiado, o prefixo do `%TAG` em cada nó que usa o apelido, e a tag inteira, com o sufixo, em cada cópia do nó; as tags do esquema do YAML, como `!!str`, não contam); o que está escrito sem repetição não tem limite. Uma chave que é lista ou mapa é ignorada, com o valor dela, no primeiro nível e nos de dentro; as outras chaves que não são texto entram como texto.
+- **Conversão para PDF:** esses limites garantem que o documento abre; a conversão para PDF ainda pode falhar em aninhamentos abaixo de 64 níveis.
 
 ### Código no PDF
 

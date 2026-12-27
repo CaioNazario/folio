@@ -11,7 +11,7 @@ pub fn to_json(value: &Yaml<'_>) -> Value {
         Yaml::Sequence(items) => Value::Array(items.iter().map(to_json).collect()),
         Yaml::Mapping(map) => Value::Object(
             map.iter()
-                .map(|(key, value)| (key_text(key), to_json(value)))
+                .filter_map(|(key, value)| Some((key_text(key)?, to_json(value))))
                 .collect(),
         ),
         Yaml::Tagged(_, inner) => to_json(inner),
@@ -31,11 +31,16 @@ fn scalar_json(scalar: &Scalar<'_>) -> Value {
     }
 }
 
-/// A mapping key as JSON object key: strings as they are, anything else in
-/// its JSON form.
-fn key_text(key: &Yaml<'_>) -> String {
-    match key.as_str() {
-        Some(text) => text.to_string(),
-        None => to_json(key).to_string(),
+/// A mapping key as JSON object key: strings as they are, other scalars in
+/// their JSON form. A list or a map is no key: written as text, each level of
+/// keys inside keys would escape the one below and double its size.
+pub fn key_text(key: &Yaml<'_>) -> Option<String> {
+    match key {
+        Yaml::Sequence(_) | Yaml::Mapping(_) => None,
+        Yaml::Tagged(_, inner) => key_text(inner),
+        _ => Some(match key.as_str() {
+            Some(text) => text.to_string(),
+            None => to_json(key).to_string(),
+        }),
     }
 }

@@ -6,8 +6,8 @@ use jiff::tz::TimeZone;
 use saphyr::{LoadableYamlNode, Yaml};
 use serde_json::Value as JsonValue;
 
-use super::yaml_depth::nests_too_deep;
-use super::yaml_json::to_json;
+use super::yaml_json::{key_text, to_json};
+use super::yaml_limits::exceeds_limits;
 use crate::model::Metadata;
 
 /// The metadata in a front matter block, delimiters included.
@@ -18,14 +18,15 @@ pub fn metadata_of(front_matter: &str) -> Metadata {
         return metadata;
     };
     for (key, value) in document.as_mapping().into_iter().flatten() {
-        apply(&mut metadata, key.as_str().unwrap_or_default(), value);
+        let Some(key) = key_text(key) else { continue };
+        apply(&mut metadata, &key, value);
     }
     metadata
 }
 
-/// The first YAML document of `yaml`: none when it is invalid or nests too deep.
+/// The first YAML document of `yaml`: none when it is invalid or past the limits.
 fn first_document(yaml: &str) -> Option<Yaml<'_>> {
-    if nests_too_deep(yaml) {
+    if exceeds_limits(yaml) {
         return None;
     }
     Yaml::load_from_str(yaml).ok()?.into_iter().next()
@@ -198,6 +199,43 @@ mod tests {
         assert_eq!(
             [title(&nested(63)), title(&nested(64)), title(&aliased)],
             [kept, None, None]
+        );
+    }
+
+    #[test]
+    fn a_key_nested_in_keys_does_not_grow_at_each_level() {
+        let read = metadata("x:\n  ? ? ? ? a\n");
+
+        assert_eq!(
+            serde_json::Value::Object(read.extra),
+            serde_json::json!({ "x": {} })
+        );
+    }
+
+    #[test]
+    fn a_common_front_matter_keeps_all_its_fields() {
+        let read = metadata(concat!(
+            "title: T\ntags: [a, b]\n",
+            "revisions:\n  1: draft\n  true: [x, 2]\n  2026-11-15: {by: Ana}\n",
+            "authors:\n  - {name: Ana, age: 30}\n",
+        ));
+        let extra = serde_json::json!({
+            "revisions": { "1": "draft", "true": ["x", 2], "2026-11-15": { "by": "Ana" } },
+            "authors": [{ "name": "Ana", "age": 30 }],
+        });
+
+        assert_eq!(read.title.as_deref(), Some("T"));
+        assert_eq!(read.keywords, ["a", "b"]);
+        assert_eq!(serde_json::Value::Object(read.extra), extra);
+    }
+
+    #[test]
+    fn top_level_keys_follow_the_same_rule_as_nested_ones() {
+        let read = metadata("1: draft\n2: final\n? [a, b]\n: list\n");
+
+        assert_eq!(
+            serde_json::Value::Object(read.extra),
+            serde_json::json!({ "1": "draft", "2": "final" })
         );
     }
 }

@@ -5,8 +5,8 @@ mod blocks;
 mod depth;
 mod front_matter;
 mod inlines;
-mod yaml_depth;
 mod yaml_json;
+mod yaml_limits;
 
 use comrak::nodes::{AstNode, NodeValue};
 use comrak::{Arena, Options, parse_document};
@@ -417,23 +417,38 @@ mod tests {
         assert_eq!(blocks(&quotes), [quoted(depth::MAX_DEPTH, paragraph("a"))]);
     }
 
-    #[test]
-    fn every_nested_mark_past_the_limit_becomes_plain_text() {
-        // The blocks of `marked` inside `quotes` quotes, with every image found.
-        let read = |quotes: usize, marked: &str| {
-            let markdown = format!("{}{marked}\n", "> ".repeat(quotes));
-            read_md_with(markdown.as_bytes(), &mut |_| ImageLookup::Found {
-                bytes: vec![1],
-                mime: "image/png".to_string(),
-            })
-            .blocks
-        };
-        let full = depth::MAX_DEPTH;
-        let plain = |quotes, content| [quoted(quotes, paragraph(content))];
+    /// The blocks of `marked` inside `quotes` quotes, with every image found.
+    fn read_quoted(quotes: usize, marked: &str) -> Vec<Block> {
+        blocks_with_images(&format!("{}{marked}\n", "> ".repeat(quotes)))
+    }
 
-        assert_eq!(read(full, "*a*"), plain(full, "a"));
-        // The strikethrough takes the last level, which leaves none to the bold.
-        assert_eq!(read(full - 1, "~~**a**~~"), plain(full - 1, "a"));
-        assert_eq!(read(full, "![alt](u)"), plain(full, "alt"));
+    /// `content` as the only paragraph inside `quotes` quotes.
+    fn plain_quoted(quotes: usize, content: &str) -> [Block; 1] {
+        [quoted(quotes, paragraph(content))]
+    }
+
+    #[test]
+    fn italic_past_the_limit_becomes_plain_text() {
+        let full = depth::MAX_DEPTH;
+        assert_eq!(read_quoted(full, "*a*"), plain_quoted(full, "a"));
+    }
+
+    #[test]
+    fn strikethrough_counts_as_a_level() {
+        // It takes the last level, which leaves none to the bold.
+        let below = depth::MAX_DEPTH - 1;
+        assert_eq!(read_quoted(below, "~~**a**~~"), plain_quoted(below, "a"));
+    }
+
+    #[test]
+    fn image_past_the_limit_becomes_its_alt_text() {
+        let full = depth::MAX_DEPTH;
+        assert_eq!(read_quoted(full, "![alt](u)"), plain_quoted(full, "alt"));
+    }
+
+    #[test]
+    fn link_past_the_limit_becomes_its_text() {
+        let full = depth::MAX_DEPTH;
+        assert_eq!(read_quoted(full, "[a](u)"), plain_quoted(full, "a"));
     }
 }
