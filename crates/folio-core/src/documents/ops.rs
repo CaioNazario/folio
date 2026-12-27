@@ -29,7 +29,7 @@ impl Workspace {
             &doc.path.resolve(self.root()),
             &new_path.resolve(self.root()),
         )?;
-        self.update_index_after_disk(|conn| set_path(conn, id, &new_path));
+        self.update_paths_after_disk(|conn| set_path(conn, id, &new_path));
         self.document(id)
     }
 
@@ -41,7 +41,7 @@ impl Workspace {
         let dest_dir = self.checked_dir(parent)?;
         let moved = move_with_suffix(&doc.path.resolve(self.root()), &dest_dir)?;
         let new_path = RelativePath::from_absolute(self.root(), &moved)?;
-        self.update_index_after_disk(|conn| set_path(conn, id, &new_path));
+        self.update_paths_after_disk(|conn| set_path(conn, id, &new_path));
         self.document(id)
     }
 

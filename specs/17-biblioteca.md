@@ -31,7 +31,9 @@ A listagem **nunca lê arquivos**: usa só o que já está em `document_metadata
 2. A cada lote, no máximo uma vez por segundo, emite `library-changed`, e a interface pede a lista de novo.
 3. Um arquivo que falha (corrompido, grande demais, em pânico no leitor) não para a fila: vai para o log e só é tentado de novo quando mudar ou quando a versão da extração subir. Um arquivo que não abre (sem permissão, por exemplo), ou uma falha do banco, não é marcado: o problema não está no conteúdo, e a abertura seguinte tenta de novo. A tentativa é gravada antes da leitura, porque um arquivo que estoura a pilha ou a memória derruba o app sem deixar erro: uma leitura interrompida é repetida na abertura seguinte e, depois de duas, o arquivo é pulado até mudar ou até a versão da extração subir.
 
-Trocar de workspace ou fechar o app interrompe a fila.
+**Quando a fila roda:** depois do escaneamento e, com o app aberto, sempre que o índice registra um documento novo ou alterado (reconciliação, importação, Entrada, conversão, restauração da lixeira). Mover e renomear também pedem: o cache é do documento e continua valendo, mas uma passada pode ter procurado no caminho antigo um arquivo ainda não lido, mesmo tendo terminado antes de o índice mudar. Durante um lote de escritas no índice nenhuma passada começa: os pedidos viram um só, no fim dele. Um arquivo que mudou no disco e ainda não foi reindexado é pulado, e é lido depois de reindexado. Há no máximo uma passada por vez; o que chega durante uma passada é lido por uma única passada extra, no fim dela. Sem nada a ler, a passada custa uma consulta, não grava nada e não emite `library-changed`. Um arquivo que não abriu (item 3) também é tentado de novo na passada seguinte.
+
+Trocar de workspace ou fechar o app interrompe a fila, e o workspace que saiu não recebe outra passada.
 
 ### Progresso
 

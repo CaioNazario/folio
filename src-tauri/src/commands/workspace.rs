@@ -2,7 +2,7 @@
 //! background (spec 05).
 
 use std::path::PathBuf;
-use std::sync::{Arc, Once};
+use std::sync::{Arc, Once, Weak};
 use std::thread;
 use std::time::Duration;
 
@@ -177,7 +177,7 @@ fn purge_open_workspace(app: &AppHandle) {
 
 /// The scan on opening, then the hash pass (spec 05), then the metadata the
 /// library still lacks (spec 17). Failures are logged: the next scan catches up.
-fn index(app: &AppHandle, workspace: &Workspace) {
+fn index(app: &AppHandle, workspace: &Arc<Workspace>) {
     let options = ScanOptions {
         remove_temp_files: true,
     };
@@ -192,16 +192,24 @@ fn index(app: &AppHandle, workspace: &Workspace) {
     read_library_metadata(app, workspace);
 }
 
-/// Stops as soon as `workspace` is no longer the open one. Closing the app
-/// ends the thread; each row is written by one statement, so none is left half.
-fn read_library_metadata(app: &AppHandle, workspace: &Workspace) {
-    let replaced = || {
-        let open = app.state::<AppState>().workspace();
-        !open.is_some_and(|open| std::ptr::eq(Arc::as_ptr(&open), workspace))
+/// Reads the metadata the library lacks now, and again each time the core says
+/// a pass is due, on a thread per pass. Closing the app ends it; each row is
+/// written by one statement, so none is left half.
+fn read_library_metadata(app: &AppHandle, workspace: &Arc<Workspace>) {
+    let app = app.clone();
+    // Weak: the workspace keeps this closure and must still be dropped.
+    let weak = Arc::downgrade(workspace);
+    workspace.on_metadata_due(move || {
+        let (app, weak) = (app.clone(), weak.clone());
+        let run = move || run_metadata_passes(&app, &weak);
+        thread::Builder::new().spawn(run).map(drop)
+    });
+}
+
+fn run_metadata_passes(app: &AppHandle, workspace: &Weak<Workspace>) {
+    let Some(workspace) = workspace.upgrade() else {
+        return;
     };
-    let report = || _ = app.emit(LIBRARY_CHANGED, ());
-    if let Err(error) = workspace.read_missing_metadata(&replaced, &report) {
-        log::warn!("metadata pass failed: {error}");
-    }
+    workspace.run_metadata_passes(&|| _ = app.emit(LIBRARY_CHANGED, ()));
     crate::memory::release_free_memory();
 }

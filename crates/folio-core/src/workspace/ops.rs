@@ -65,7 +65,7 @@ impl Workspace {
         self.checked_dir(from.parent().as_ref())?;
         self.checked_dir(to.parent().as_ref())?;
         rename_no_replace(&from.resolve(self.root()), &to.resolve(self.root()))?;
-        self.update_index_after_disk(|conn| carry_paths(conn, from, &to));
+        self.update_paths_after_disk(|conn| carry_paths(conn, from, &to));
         Ok(to)
     }
 

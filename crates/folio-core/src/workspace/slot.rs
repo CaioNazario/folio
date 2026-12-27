@@ -81,7 +81,9 @@ impl WorkspaceSlot {
         }
         // Switching closes the open one (database and lock) before opening
         // the other (spec 03, "Trocar de workspace").
-        *current = None;
+        if let Some(replaced) = current.take() {
+            replaced.passes.stop();
+        }
         let workspace = Arc::new(Workspace::open(root, services)?);
         *current = Some(workspace.clone());
         Ok(Opened {

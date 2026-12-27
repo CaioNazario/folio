@@ -54,6 +54,8 @@ impl Workspace {
             created_at: facts.created_at,
         };
         let id = upsert(&self.conn(), &doc, facts.fs_id).map_err(|e| self.db_error(e))?;
+        // Every new or changed document is recorded here.
+        self.passes.request();
         Ok(Some(Document { id, ..doc }))
     }
 

@@ -38,6 +38,8 @@ pub struct Workspace {
     pub(crate) epubs: EpubSessions,
     /// The list of the library (spec 17).
     pub(crate) library: crate::library::LibraryCache,
+    /// The reading of the metadata the library lacks (spec 17).
+    pub(crate) passes: crate::library::Passes,
     guard: WorkspaceGuard,
 }
 
@@ -74,6 +76,7 @@ impl Workspace {
             tables: TableSessions::default(),
             epubs: EpubSessions::default(),
             library: Default::default(),
+            passes: Default::default(),
             guard,
         }
     }

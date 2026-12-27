@@ -52,6 +52,10 @@ impl Workspace {
         // Taken before the reading: a file that changes meanwhile is read again.
         let facts = self.file_facts_of(id);
         if let Ok(facts) = &facts {
+            // Its row would never match the index: it waits to be indexed again.
+            if self.changed_since_index(id, facts) {
+                return false;
+            }
             self.record_attempt_of(id, facts);
         }
         match catch_unwind(AssertUnwindSafe(|| read(id))) {
@@ -63,6 +67,12 @@ impl Workspace {
             }
         }
         false
+    }
+
+    fn changed_since_index(&self, id: Uuid, facts: &FileFacts) -> bool {
+        let on_disk = (facts.size, facts.modified_at);
+        self.document(id)
+            .is_ok_and(|doc| (doc.size, doc.modified_at) != on_disk)
     }
 
     fn note_failure(&self, id: Uuid, facts: Result<FileFacts>, error: &Error) {
