@@ -1890,6 +1890,7 @@ dependencies = [
  "rusqlite",
  "rustix",
  "saphyr",
+ "saphyr-parser",
  "serde",
  "serde_json",
  "sha1 0.11.0",

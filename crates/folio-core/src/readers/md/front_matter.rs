@@ -6,22 +6,29 @@ use jiff::tz::TimeZone;
 use saphyr::{LoadableYamlNode, Yaml};
 use serde_json::Value as JsonValue;
 
+use super::yaml_depth::nests_too_deep;
 use super::yaml_json::to_json;
 use crate::model::Metadata;
 
 /// The metadata in a front matter block, delimiters included.
 pub fn metadata_of(front_matter: &str) -> Metadata {
     let mut metadata = Metadata::default();
-    let Some(document) = Yaml::load_from_str(&yaml_body(front_matter))
-        .ok()
-        .and_then(|documents| documents.into_iter().next())
-    else {
+    let body = yaml_body(front_matter);
+    let Some(document) = first_document(&body) else {
         return metadata;
     };
     for (key, value) in document.as_mapping().into_iter().flatten() {
         apply(&mut metadata, key.as_str().unwrap_or_default(), value);
     }
     metadata
+}
+
+/// The first YAML document of `yaml`: none when it is invalid or nests too deep.
+fn first_document(yaml: &str) -> Option<Yaml<'_>> {
+    if nests_too_deep(yaml) {
+        return None;
+    }
+    Yaml::load_from_str(yaml).ok()?.into_iter().next()
 }
 
 /// The lines between the opening and the closing `---`.
@@ -175,6 +182,22 @@ mod tests {
                 text(" "),
                 text("+++"),
             ])
+        );
+    }
+
+    #[test]
+    fn front_matter_nested_past_the_limit_is_ignored() {
+        // The top mapping is one level, each `- ` another.
+        let nested = |dashes: usize| format!("title: T\nx:\n{}a\n", "- ".repeat(dashes));
+        // Each alias adds the 40 levels of the anchor it repeats.
+        let (open, close) = ("[".repeat(40), "]".repeat(40));
+        let aliased = format!("title: T\na: &a {open}{close}\nb: {open}*a{close}\n");
+        let title = |yaml: &str| metadata(yaml).title;
+        let kept = Some("T".to_string());
+
+        assert_eq!(
+            [title(&nested(63)), title(&nested(64)), title(&aliased)],
+            [kept, None, None]
         );
     }
 }

@@ -2,8 +2,10 @@
 //! and the YAML front matter into metadata (spec 07, "Leitores").
 
 mod blocks;
+mod depth;
 mod front_matter;
 mod inlines;
+mod yaml_depth;
 mod yaml_json;
 
 use comrak::nodes::{AstNode, NodeValue};
@@ -33,6 +35,7 @@ pub fn read_md_with(bytes: &[u8], images: &mut dyn FnMut(&str) -> ImageLookup) -
     let text = decode_text(bytes);
     let arena = Arena::new();
     let root = parse_document(&arena, &text, &options());
+    depth::cap_depth(root);
     DocumentModel {
         metadata: front_matter_of(root).map_or_else(Metadata::default, |yaml| metadata_of(&yaml)),
         blocks: blocks::blocks_of(root, &Images::new(images)),
@@ -330,5 +333,107 @@ mod tests {
             blocks_with_images("Veja ![sumiu](sumiu.png)\n"),
             [Block::Paragraph(vec![text("Veja "), text("sumiu")])]
         );
+    }
+
+    /// `pairs` bold spans around one letter, each inside the previous one.
+    fn nested_bold(pairs: usize) -> String {
+        format!("{}x{}\n", "**a ".repeat(pairs), " a**".repeat(pairs))
+    }
+
+    fn bold_levels(inlines: &[Inline]) -> usize {
+        let levels = inlines.iter().map(|inline| match inline {
+            Inline::Bold(content) => 1 + bold_levels(content),
+            _ => 0,
+        });
+        levels.max().unwrap_or(0)
+    }
+
+    /// The bold levels and the text of a document of a single paragraph.
+    fn levels_and_text(markdown: &str) -> (usize, String) {
+        match blocks(markdown).as_slice() {
+            [Block::Paragraph(inlines)] => (bold_levels(inlines), plain_text(inlines)),
+            other => panic!("expected one paragraph, got {} blocks", other.len()),
+        }
+    }
+
+    #[test]
+    fn emphasis_nested_past_the_limit_becomes_plain_text() {
+        let pairs = depth::MAX_DEPTH + 36;
+        let text = format!("{}x{}", "a ".repeat(pairs), " a".repeat(pairs));
+        assert_eq!(
+            levels_and_text(&nested_bold(pairs)),
+            (depth::MAX_DEPTH, text)
+        );
+    }
+
+    #[test]
+    fn emphasis_nested_within_the_limit_is_kept() {
+        let pairs = depth::MAX_DEPTH;
+        let text = format!("{}x{}", "a ".repeat(pairs), " a".repeat(pairs));
+        assert_eq!(levels_and_text(&nested_bold(pairs)), (pairs, text));
+    }
+
+    /// `block` inside `quotes` quotes.
+    fn quoted(quotes: usize, block: Block) -> Block {
+        (0..quotes).fold(block, |inner, _| Block::Quote(vec![inner]))
+    }
+
+    fn paragraph(content: &str) -> Block {
+        Block::Paragraph(vec![text(content)])
+    }
+
+    #[test]
+    fn quote_nested_past_the_limit_becomes_plain_text() {
+        let markdown = format!("{}a\n", "> ".repeat(depth::MAX_DEPTH + 36));
+        assert_eq!(
+            blocks(&markdown),
+            [quoted(depth::MAX_DEPTH, paragraph("a"))]
+        );
+    }
+
+    #[test]
+    fn list_nested_past_the_limit_becomes_plain_text() {
+        // comrak stops lists at 50 levels: only inside quotes do they pass the limit.
+        let quotes = depth::MAX_DEPTH - 1;
+        let prefix = "> ".repeat(quotes);
+        let markdown = format!("{prefix}- a\n{prefix}  - b\n");
+        let list = Block::List {
+            ordered: false,
+            items: vec![vec![paragraph("a"), paragraph("b")]],
+        };
+        assert_eq!(blocks(&markdown), [quoted(quotes, list)]);
+    }
+
+    #[test]
+    fn a_markdown_nested_thousands_of_levels_deep_is_read() {
+        // Run on the 2 MB of a test thread: a recursive walk would overflow it.
+        let levels = 20_000;
+        let text = format!("{}x{}", "a ".repeat(levels), " a".repeat(levels));
+        assert_eq!(
+            levels_and_text(&nested_bold(levels)),
+            (depth::MAX_DEPTH, text)
+        );
+        let quotes = format!("{}a\n", "> ".repeat(levels));
+        assert_eq!(blocks(&quotes), [quoted(depth::MAX_DEPTH, paragraph("a"))]);
+    }
+
+    #[test]
+    fn every_nested_mark_past_the_limit_becomes_plain_text() {
+        // The blocks of `marked` inside `quotes` quotes, with every image found.
+        let read = |quotes: usize, marked: &str| {
+            let markdown = format!("{}{marked}\n", "> ".repeat(quotes));
+            read_md_with(markdown.as_bytes(), &mut |_| ImageLookup::Found {
+                bytes: vec![1],
+                mime: "image/png".to_string(),
+            })
+            .blocks
+        };
+        let full = depth::MAX_DEPTH;
+        let plain = |quotes, content| [quoted(quotes, paragraph(content))];
+
+        assert_eq!(read(full, "*a*"), plain(full, "a"));
+        // The strikethrough takes the last level, which leaves none to the bold.
+        assert_eq!(read(full - 1, "~~**a**~~"), plain(full - 1, "a"));
+        assert_eq!(read(full, "![alt](u)"), plain(full, "alt"));
     }
 }

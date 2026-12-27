@@ -300,6 +300,11 @@ O leitor de PDF é a peça de maior risco do Reader e da conversão: um PDF guar
 
 **Senha:** os leitores de PDF e DOCX recebem uma senha opcional. Sem ela, um documento protegido falha com `PasswordRequired`; com a errada, `WrongPassword` (spec 04). O leitor de DOCX decifra com `office-crypto`, em memória; a senha é ignorada num DOCX sem proteção. O `office-crypto` não confere a senha: com a errada, o resultado não é um ZIP, e isso vira `WrongPassword`. Um contêiner cifrado malformado é `ReadFailed`, inclusive quando o `office-crypto` entra em pânico com ele (o pânico é contido, e por isso o build falha se algum perfil usar `panic = "abort"`, que impediria contê-lo). O leitor de PDF tenta primeiro a senha vazia, que abre um PDF sem senha de usuário (só com senha de dono), e a senha recebida é ignorada nesse caso; senão, `PasswordProtected` do hayro vira `PasswordRequired` sem senha e `WrongPassword` com ela. Os bytes que o palco recebe (`document_bytes`) seguem a mesma regra: DOCX protegido sai decifrado; PDF sai como está, porque quem pede a senha é o pdf.js.
 
+**Aninhamento do MD:** os limites abaixo existem porque alguns KB de marcadores estouram a pilha e derrubam o app. Um documento real fica em um dígito.
+
+- **Corpo:** o que aninha além de 64 níveis no modelo (citação, lista, negrito, itálico, tachado, link, imagem) entra sem a marcação, só com o conteúdo. Além do limite, o endereço de um link e a imagem também saem, e fica o texto. Nenhum texto se perde e o documento abre.
+- **Front matter:** com sequências ou mapas aninhados além de 64 níveis (contando o que um alias repete), não é interpretado e não gera metadados, como o YAML inválido.
+
 ### Código no PDF
 
 Um PDF não diz o que é código, mas os livros técnicos o compõem em fonte de largura fixa, e a posição de cada glifo guarda a indentação. O leitor de PDF reconhece os dois e produz `Code` (bloco e inline). Vale para toda conversão que sai do PDF.
@@ -362,7 +367,7 @@ Os leitores também extraem os metadados que vão para o cache `document_metadat
 |---|---|
 | PDF | Dicionário Info (título, autor, assunto, palavras-chave, datas, criador, produtor) e versão do cabeçalho; páginas exatas. Os textos são decodificados como UTF-16BE quando começam pela marca de ordem, senão como PDFDocEncoding; as palavras-chave são separadas por vírgula ou ponto e vírgula; as datas (`D:AAAAMMDDHHmmSS` com fuso) viram ms UTC; o criador, o produtor e a versão (`1.4`, `2.0`) vão para `extra` como `creator`, `producer` e `version`, e o `/Lang` do catálogo, aparado e como o arquivo o declara, como `language`. Propriedade em branco é ignorada |
 | DOCX | `docProps/core.xml` (título, autor, assunto, palavras-chave, comentários, revisão, datas); páginas: o total que o Word grava ao salvar (`<Pages>` em `docProps/app.xml`); sem ele, ou se não for um número, aproximadas: uma, mais uma por quebra de página explícita (um DOCX do Google Docs não tem `app.xml`). As palavras-chave são separadas por vírgula ou ponto e vírgula; as datas vêm em W3CDTF; comentários (`dc:description`), revisão e idioma (`dc:language`, aparado) vão para `extra` como `comments`, `revision` e `language`. Propriedade vazia é ignorada, e um DOCX sem `core.xml` só tem as páginas |
-| MD | Front matter: `title`, `author`, `tags` (ou `keywords`; lista ou um texto só), `date`; os demais campos vão para `extra`, convertidos de YAML para JSON. `date` vira a data de criação interna: instante RFC 3339 ou `AAAA-MM-DD` (meia-noite UTC); uma data ilegível fica em `extra` como texto. Front matter com YAML inválido continua fora do corpo e não gera metadados |
+| MD | Front matter: `title`, `author`, `tags` (ou `keywords`; lista ou um texto só), `date`; os demais campos vão para `extra`, convertidos de YAML para JSON. `date` vira a data de criação interna: instante RFC 3339 ou `AAAA-MM-DD` (meia-noite UTC); uma data ilegível fica em `extra` como texto. Front matter com YAML inválido, ou aninhado além do limite (ver "Leitores"), continua fora do corpo e não gera metadados |
 | TXT | Nenhum: só o filesystem |
 | CSV, XLSX, ODS | Spec 12 |
 | JPEG, PNG | Spec 13 |

@@ -24,6 +24,7 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 
 ### Fixed
 
+- A small Markdown file with formatting, quotes or front matter nested hundreds of levels deep no longer crashes the app when its data is read or when it is converted to a format other than PDF. Past 64 levels the text of the body is kept without the markup, and the front matter gives no metadata.
 - Turning the page, resizing or zooming while the previous chapter of an EPUB book is still loading no longer changes where it opens.
 - Pressing next or previous twice at the edge of an EPUB chapter, before the neighbour chapter is on the screen, no longer skips a chapter.
 - The trash shows the format of every document, not only of PDF, DOCX, Markdown and plain text files.
