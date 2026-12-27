@@ -57,12 +57,13 @@ Sem um total confiável, o progresso é vazio. No DOCX e no ODT, o total só val
 | `languageNames` | Do código da língua principal (`pt`) para o nome no idioma da interface ("português"), usado pelo escopo `language`. Sem nome para a língua, o texto é comparado com o que o arquivo declara |
 | `authors`, `subjects`, `languages`, `formats`, `projects` | Valores escolhidos em cada filtro |
 | `yearFrom`, `yearTo` | Intervalo de anos, inclusivo; cada ponta é opcional |
-| `modified` | Período da modificação: `any`, `last7Days`, `last30Days`, `thisYear` ou `earlierYears`, pelo `Clock` e no fuso local. Combina com o intervalo de anos |
+| `modified` | Período da modificação: `any`, `last7Days`, `last30Days`, `thisYear` ou `earlierYears`, pelo `Clock` e no fuso local (ver "Modificado"). Combina com o intervalo de anos |
 
 - **Dentro de um filtro, os valores somam** (qualquer um dos autores); **filtros diferentes se combinam** (o autor e o idioma).
-- **Ano:** o de `documentDate`; sem ele, o de `modifiedAt`.
-- **Idioma:** comparado pela língua principal. `pt`, `pt-BR` e `por` são o mesmo valor, `pt`.
-- **Sem valor:** autor, assunto, idioma e projeto aceitam o valor vazio, que acha os documentos sem aquele dado.
+- **Ano:** o de `documentDate`; sem ele, o de `modifiedAt`. O `documentDate` é lido em UTC, como é gravado, e o `modifiedAt`, no fuso local.
+- **Idioma:** comparado pela língua principal. `pt`, `pt-BR` e `por` são o mesmo valor, `pt`. `und` (língua indeterminada, com ou sem escrita, como `und-Latn`) conta como sem idioma.
+- **Modificado:** contado em dias de calendário no fuso local, com hoje. `last7Days` é hoje mais os 6 dias anteriores; `last30Days`, hoje mais os 29 anteriores; `thisYear`, o ano atual; `earlierYears`, os anos menores que o atual. Uma data no futuro entra em `last7Days` e `last30Days`, entra em `thisYear` só se for do ano atual e nunca entra em `earlierYears`.
+- **Sem valor:** autor, assunto, idioma e projeto aceitam o valor vazio, `""`, que acha os documentos sem aquele dado. Nas contagens, esses documentos aparecem com o mesmo valor.
 
 A resposta, `LibraryResult`, traz os documentos, do modificado mais recente para o mais antigo, e as **contagens** de cada filtro: os valores existentes com o número de documentos, contados com o texto e os **outros** filtros aplicados. Um valor escolhido continua na lista mesmo com contagem zero.
 

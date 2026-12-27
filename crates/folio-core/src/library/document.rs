@@ -7,6 +7,7 @@ use std::path::Path;
 use serde_json::{Map, Value};
 use uuid::Uuid;
 
+use super::FilterCounts;
 use crate::documents::{Document, Format};
 use crate::metadata::section;
 use crate::model::Metadata;
@@ -94,6 +95,7 @@ fn descriptions(format: Format, extra: &Map<String, Value>) -> Vec<String> {
 pub struct LibraryResult {
     /// From the newest change to the oldest.
     pub documents: Vec<LibraryDocument>,
+    pub counts: FilterCounts,
 }
 
 impl LibraryDocument {

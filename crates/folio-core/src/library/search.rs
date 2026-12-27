@@ -4,6 +4,7 @@
 use std::collections::BTreeMap;
 
 use super::document::Entry;
+use super::language::primary_language;
 use super::{LibraryDocument, LibraryQuery, LibraryScope};
 use crate::search::normalize_name;
 
@@ -52,12 +53,6 @@ fn language_name<'a>(declared: &'a str, names: &'a BTreeMap<String, String>) -> 
     name.map_or(declared, String::as_str)
 }
 
-/// The primary language of a tag: `pt` for `pt-BR`.
-fn primary_language(tag: &str) -> String {
-    let primary = tag.split_once('-').map_or(tag, |(primary, _)| primary);
-    primary.to_ascii_lowercase()
-}
-
 /// Whether every word is in some of `fields`.
 fn holds(fields: &[String], words: &[&str]) -> bool {
     words
@@ -71,6 +66,7 @@ mod tests {
 
     use uuid::Uuid;
 
+    use super::super::ModifiedPeriod;
     use super::*;
     use crate::documents::Document;
     use crate::documents::index::document_format;
@@ -318,6 +314,23 @@ mod tests {
         }
     }
 
+    /// The query of `{}`, field by field.
+    fn blank_query() -> LibraryQuery {
+        LibraryQuery {
+            text: String::new(),
+            scope: LibraryScope::All,
+            language_names: BTreeMap::new(),
+            authors: Vec::new(),
+            subjects: Vec::new(),
+            languages: Vec::new(),
+            formats: Vec::new(),
+            projects: Vec::new(),
+            year_from: None,
+            year_to: None,
+            modified: ModifiedPeriod::Any,
+        }
+    }
+
     #[test]
     fn the_query_is_read_from_the_interface_names() {
         let read = |json: &str| serde_json::from_str::<LibraryQuery>(json).unwrap();
@@ -326,13 +339,24 @@ mod tests {
             text: "redes".into(),
             scope: LibraryScope::Subject,
             language_names: BTreeMap::from([("pt".into(), "português".into())]),
+            ..blank_query()
         };
         assert_eq!(read(sent), expected);
-        let empty = LibraryQuery {
-            text: String::new(),
-            scope: LibraryScope::All,
-            language_names: BTreeMap::new(),
+        assert_eq!(read("{}"), blank_query());
+    }
+
+    #[test]
+    fn scope_language_names_three_letter_and_underscore_tags() {
+        let entries = vec![
+            with_extra("tres.epub", "language", "por"),
+            with_extra("sublinhado.epub", "language", "PT_br"),
+            with_extra("ingles.epub", "language", "eng"),
+            named("portugues.pdf"),
+        ];
+        let query = LibraryQuery {
+            language_names: BTreeMap::from([("pt".into(), "Português".into())]),
+            ..in_scope(LibraryScope::Language, "portugues")
         };
-        assert_eq!(read("{}"), empty);
+        assert_eq!(found(entries, &query), ["tres.epub", "sublinhado.epub"]);
     }
 }

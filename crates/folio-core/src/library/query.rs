@@ -2,18 +2,20 @@
 
 use std::collections::BTreeMap;
 
+use jiff::tz::TimeZone;
 use rusqlite::Row;
 
 use super::LibraryResult;
 use super::document::Entry;
-use super::search::search;
+use super::filter::filter;
 use crate::Result;
+use crate::documents::Format;
 use crate::documents::index::{COLUMNS, document_row};
 use crate::metadata::{FIELDS, FRESH_JOIN, joined};
 use crate::recents::read_position;
 use crate::workspace::Workspace;
 
-/// What to list. The filters are not part of it yet.
+/// What to list.
 #[derive(Debug, Clone, Default, PartialEq, Eq, serde::Deserialize, ts_rs::TS)]
 #[serde(default, rename_all = "camelCase")]
 #[ts(export)]
@@ -23,6 +25,35 @@ pub struct LibraryQuery {
     pub scope: LibraryScope,
     /// Name of each language in the interface's own, by primary code (`pt`).
     pub language_names: BTreeMap<String, String>,
+    /// Chosen authors; any of them matches.
+    pub authors: Vec<String>,
+    pub subjects: Vec<String>,
+    /// Primary codes, as `pt`.
+    pub languages: Vec<String>,
+    pub formats: Vec<Format>,
+    /// Project names.
+    pub projects: Vec<String>,
+    /// First year, inclusive.
+    pub year_from: Option<i32>,
+    /// Last year, inclusive.
+    pub year_to: Option<i32>,
+    /// When the file was last modified.
+    pub modified: ModifiedPeriod,
+}
+
+/// Days and years are those of the local calendar.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, serde::Deserialize, ts_rs::TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub enum ModifiedPeriod {
+    #[default]
+    Any,
+    /// Today and the 6 days before.
+    Last7Days,
+    /// Today and the 29 days before.
+    Last30Days,
+    ThisYear,
+    EarlierYears,
 }
 
 /// Where the text of a [`LibraryQuery`] is looked for.
@@ -59,9 +90,8 @@ impl Workspace {
         };
         let entries = rows().map_err(|e| self.db_error(e))?;
         drop(conn);
-        Ok(LibraryResult {
-            documents: search(entries, query),
-        })
+        let now = self.clock.now_millis();
+        Ok(filter(entries, query, now, &TimeZone::system()))
     }
 }
 
