@@ -48,6 +48,8 @@ pub struct Workspace {
     pub(crate) library: crate::library::LibraryCache,
     /// The reading of the metadata the library lacks (spec 17).
     pub(crate) passes: crate::library::Passes,
+    /// `covers/`, next to the database, wherever the store keeps it.
+    pub(crate) covers: PathBuf,
     guard: WorkspaceGuard,
 }
 
@@ -108,6 +110,7 @@ impl Workspace {
             meta,
             recovered: db.recovered,
             db_identity: identity_at(&db.path),
+            covers: db.path.with_file_name("covers"),
             db_path: db.path,
             ids: services.ids.clone(),
             clock: services.clock.clone(),

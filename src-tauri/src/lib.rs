@@ -7,7 +7,7 @@ mod state;
 mod storage;
 
 use tauri::ipc::Invoke;
-use tauri::{App, Manager};
+use tauri::{App, Manager, RunEvent};
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -25,8 +25,16 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .setup(setup)
         .invoke_handler(commands())
-        .run(context)
-        .expect("error while building tauri application");
+        .build(context)
+        .expect("error while building tauri application")
+        .run(on_run_event);
+}
+
+/// A cover still being drawn must not count against its document (spec 17).
+fn on_run_event(_app: &tauri::AppHandle, event: RunEvent) {
+    if let RunEvent::Exit = event {
+        folio_core::covers::stop_making_covers();
+    }
 }
 
 /// The plugins only one platform has.

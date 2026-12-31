@@ -56,6 +56,7 @@ impl Workspace {
         }
         summary.missing += self.mark_unvisited_missing(None, &visited)?;
         self.remove_orphan_dirs()?;
+        self.remove_stale_covers();
         Ok(summary)
     }
 

@@ -9,6 +9,7 @@ use folio_core::recents::RecentDocument;
 use folio_core::search::SearchQuery;
 use folio_core::workspace::{DirContents, WorkspaceSummary};
 use tauri::State;
+use tauri::ipc::Response;
 use uuid::Uuid;
 
 use super::{CommandResult, with_workspace};
@@ -48,6 +49,15 @@ pub fn query_library(
     query: LibraryQuery,
 ) -> CommandResult<LibraryResult> {
     with_workspace(&state, |workspace| workspace.query_library(&query))
+}
+
+/// The JPEG of the cover of a document, empty when it has none. The wait for
+/// it stays off the threads that run the commands.
+#[tauri::command]
+pub async fn document_cover(state: State<'_, AppState>, id: Uuid) -> CommandResult<Response> {
+    let request = with_workspace(&state, |workspace| workspace.cover_request(id))?;
+    let cover = tauri::async_runtime::spawn_blocking(move || request.cover()).await;
+    Ok(Response::new(cover.ok().flatten().unwrap_or_default()))
 }
 
 #[tauri::command]

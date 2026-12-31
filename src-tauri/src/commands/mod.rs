@@ -24,6 +24,7 @@ macro_rules! command_list {
             $crate::commands::library::list_dir,
             $crate::commands::library::search_documents,
             $crate::commands::library::query_library,
+            $crate::commands::library::document_cover,
             $crate::commands::library::get_favorites,
             $crate::commands::library::toggle_favorite_document,
             $crate::commands::library::toggle_favorite_dir,

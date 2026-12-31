@@ -3,6 +3,7 @@
 
 mod batch;
 mod disk;
+pub(crate) use disk::is_document_file;
 pub(crate) mod fs_id;
 mod hashing;
 #[cfg(all(test, unix))]
