@@ -24,6 +24,7 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 
 ### Fixed
 
+- A deleted folder now leaves the favorites at once, and a new folder with the same name no longer inherits its favorite or icon. Restoring the folder from the trash brings both back.
 - An image that cannot be opened at that moment is no longer recorded as having no details: the library and Properties read it again later.
 - Renaming a folder while the workspace was being scanned could leave its documents at the old path.
 - A title, author, date or tag of a Markdown front matter written as a number or a boolean, such as `title: 1984`, is no longer lost.

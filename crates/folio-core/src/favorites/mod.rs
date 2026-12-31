@@ -6,6 +6,7 @@ use rusqlite::Row;
 use uuid::Uuid;
 
 use crate::db::columns::uuid_column;
+use crate::db::rebase::set_aside_bounds;
 use crate::documents::Format;
 use crate::paths::RelativePath;
 use crate::workspace::Workspace;
@@ -80,7 +81,8 @@ impl Workspace {
     pub fn favorites(&self) -> Result<Vec<Favorite>> {
         let conn = self.read_conn();
         let query = || -> rusqlite::Result<Vec<Favorite>> {
-            conn.prepare(LIST)?.query_map([], favorite_row)?.collect()
+            let mut list = conn.prepare(LIST)?;
+            list.query_map(set_aside_bounds(), favorite_row)?.collect()
         };
         query().map_err(|e| self.db_error(e))
     }
@@ -117,6 +119,8 @@ const INSERT: &str = "INSERT INTO favorites (id, document_id, path, added_at)
 const LIST: &str = "SELECT f.id, f.document_id, coalesce(d.path, f.path), d.format
      FROM favorites f LEFT JOIN documents d ON d.id = f.document_id
      WHERE d.missing_since IS NULL
+       -- Not the ones set aside with a folder in the trash (spec 06).
+       AND (f.path IS NULL OR f.path < ?1 OR f.path >= ?2)
      ORDER BY f.added_at, f.rowid";
 
 fn favorite_row(row: &Row<'_>) -> rusqlite::Result<Favorite> {

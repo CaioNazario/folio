@@ -5,7 +5,7 @@ use std::fs;
 
 use super::reach::has_left;
 use crate::Result;
-use crate::db::rebase::{PathTable, delete_path, table_paths};
+use crate::db::rebase::{PathTable, delete_path, is_set_aside, table_paths};
 use crate::documents::index::mark_missing;
 use crate::paths::RelativePath;
 use crate::workspace::Workspace;
@@ -54,7 +54,8 @@ impl Workspace {
     fn remove_orphans_in(&self, table: PathTable) -> Result<()> {
         // The connection is not held while the disk is looked at.
         let mut orphans = table_paths(&self.conn(), table).map_err(|e| self.db_error(e))?;
-        orphans.retain(|path| self.is_orphan_dir(path));
+        // The set aside ones go with their trash item, not by looking at the disk.
+        orphans.retain(|path| !is_set_aside(path) && self.is_orphan_dir(path));
         #[cfg(test)]
         before_writes::run();
         self.ensure_root()?;

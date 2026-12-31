@@ -4,9 +4,10 @@ use std::fs;
 use std::path::PathBuf;
 
 use crate::documents::test_docs::write_doc;
+use crate::indexing::ScanOptions;
 use crate::paths::RelativePath;
-use crate::workspace::Workspace;
 use crate::workspace::test_env::TestEnv;
+use crate::workspace::{Workspace, icons};
 
 fn rel(text: &str) -> RelativePath {
     RelativePath::from_bytes(text).unwrap()
@@ -245,4 +246,182 @@ fn a_document_outside_the_workspace_is_never_moved() {
     );
     let refused = "Err(OutsideWorkspace)".to_string();
     assert_eq!(found, (refused, Some(b"# nota".to_vec())));
+}
+
+fn favorite_names(workspace: &Workspace) -> Vec<String> {
+    let favorites = workspace.favorites().unwrap();
+    favorites.into_iter().map(|f| f.name).collect()
+}
+
+#[test]
+fn a_deleted_folder_leaves_the_favorites_at_once() {
+    let env = TestEnv::new();
+    let workspace = env.open_workspace();
+    for path in ["Aula/Semana/Um.md", "Aulas/Outra.md"] {
+        indexed(&workspace, path);
+    }
+    for path in ["Aula", "Aula/Semana", "Aulas"] {
+        workspace.add_favorite_dir(&rel(path)).unwrap();
+    }
+
+    workspace.delete_dir(&rel("Aula")).unwrap();
+
+    assert_eq!(favorite_names(&workspace), ["Aulas"]);
+}
+
+/// The favorite names and the icon of `Aula`.
+fn marks_of_aula(workspace: &Workspace) -> (Vec<String>, Option<String>) {
+    (favorite_names(workspace), icon(workspace, "Aula"))
+}
+
+fn favorite_with_icon(workspace: &Workspace, path: &str, icon: &str) {
+    workspace.add_favorite_dir(&rel(path)).unwrap();
+    workspace.set_icon(&rel(path), Some(icon)).unwrap();
+}
+
+#[test]
+fn a_new_folder_with_the_name_of_a_deleted_one_starts_clean() {
+    let env = TestEnv::new();
+    let workspace = env.open_workspace();
+    workspace.create_project("Aula").unwrap();
+    favorite_with_icon(&workspace, "Aula", "book");
+    let before = marks_of_aula(&workspace);
+    workspace.delete_dir(&rel("Aula")).unwrap();
+
+    workspace.create_project("Aula").unwrap();
+
+    let marked = (vec!["Aula".to_string()], Some("book".to_string()));
+    assert_eq!(
+        (before, marks_of_aula(&workspace)),
+        (marked, (vec![], None))
+    );
+}
+
+fn icon(workspace: &Workspace, path: &str) -> Option<String> {
+    icons::icon_of(&workspace.conn(), &rel(path)).unwrap()
+}
+
+#[test]
+fn a_restored_folder_gets_its_favorite_and_icon_back() {
+    let env = TestEnv::new();
+    let workspace = env.open_workspace();
+    indexed(&workspace, "Aula/Semana/Um.md");
+    favorite_with_icon(&workspace, "Aula", "book");
+    favorite_with_icon(&workspace, "Aula/Semana", "code");
+    workspace.delete_dir(&rel("Aula")).unwrap();
+
+    restore_the_folder(&workspace);
+
+    let found = (
+        favorite_names(&workspace),
+        icon(&workspace, "Aula"),
+        icon(&workspace, "Aula/Semana"),
+    );
+    let names = vec!["Aula".to_string(), "Semana".to_string()];
+    let back = (names, Some("book".to_string()), Some("code".to_string()));
+    assert_eq!(found, back);
+}
+
+#[test]
+fn a_folder_restored_under_another_name_gets_them_back() {
+    let env = TestEnv::new();
+    let workspace = env.open_workspace();
+    workspace.create_project("Aula").unwrap();
+    favorite_with_icon(&workspace, "Aula", "book");
+    workspace.delete_dir(&rel("Aula")).unwrap();
+    workspace.create_project("Aula").unwrap();
+
+    restore_the_folder(&workspace);
+
+    let found = (
+        favorite_names(&workspace),
+        icon(&workspace, "Aula (1)"),
+        icon(&workspace, "Aula"),
+    );
+    let back = (vec!["Aula (1)".to_string()], Some("book".to_string()), None);
+    assert_eq!(found, back);
+}
+
+#[test]
+fn a_scan_keeps_the_favorite_of_a_folder_in_the_trash() {
+    let env = TestEnv::new();
+    let workspace = env.open_workspace();
+    workspace.create_project("Aula").unwrap();
+    favorite_with_icon(&workspace, "Aula", "book");
+    workspace.delete_dir(&rel("Aula")).unwrap();
+
+    let options = ScanOptions {
+        remove_temp_files: false,
+    };
+    workspace.full_scan(options, &mut |_| {}).unwrap();
+
+    let hidden = favorite_names(&workspace);
+    restore_the_folder(&workspace);
+    let back = (vec!["Aula".to_string()], Some("book".to_string()));
+    assert_eq!((hidden, marks_of_aula(&workspace)), (vec![], back));
+}
+
+/// How many favorites and icons the index holds, listed or not.
+fn stored_marks(workspace: &Workspace) -> (i64, i64) {
+    let sql = "SELECT (SELECT count(*) FROM favorites), (SELECT count(*) FROM icons)";
+    let counts = |row: &rusqlite::Row<'_>| Ok((row.get(0)?, row.get(1)?));
+    workspace.conn().query_row(sql, [], counts).unwrap()
+}
+
+#[test]
+fn emptying_the_trash_forgets_the_favorite_and_icon() {
+    let env = TestEnv::new();
+    let workspace = env.open_workspace();
+    workspace.create_project("Aula").unwrap();
+    workspace.create_project("Fica").unwrap();
+    favorite_with_icon(&workspace, "Aula", "book");
+    favorite_with_icon(&workspace, "Fica", "code");
+    workspace.delete_dir(&rel("Aula")).unwrap();
+    let before = stored_marks(&workspace);
+
+    workspace.empty_trash().unwrap();
+
+    assert_eq!((before, stored_marks(&workspace)), ((2, 2), (1, 1)));
+}
+
+#[test]
+fn a_restored_folder_does_not_take_the_marks_of_one_that_vanished() {
+    let env = TestEnv::new();
+    let workspace = env.open_workspace();
+    workspace.create_project("Aula").unwrap();
+    favorite_with_icon(&workspace, "Aula", "book");
+    workspace.delete_dir(&rel("Aula")).unwrap();
+    // Gone outside Folio and not scanned yet: its marks are still there.
+    workspace.create_project("Aula").unwrap();
+    workspace.set_icon(&rel("Aula"), Some("code")).unwrap();
+    fs::remove_dir(workspace.root().join("Aula")).unwrap();
+
+    restore_the_folder(&workspace);
+
+    let back = (vec!["Aula".to_string()], Some("book".to_string()));
+    assert_eq!(
+        (marks_of_aula(&workspace), stored_marks(&workspace)),
+        (back, (1, 1))
+    );
+}
+
+#[test]
+fn a_stray_file_in_the_trash_does_not_cost_a_restored_folder_its_marks() {
+    let env = TestEnv::new();
+    let workspace = env.open_workspace();
+    workspace.create_project("Aula").unwrap();
+    favorite_with_icon(&workspace, "Aula", "book");
+    workspace.delete_dir(&rel("Aula")).unwrap();
+    let item = workspace.list_trash().unwrap().remove(0).id;
+    let stray = workspace.trash_dir().join(&item).join(".directory");
+    fs::write(&stray, b"of the file manager").unwrap();
+
+    let restored = workspace.restore_from_trash(uuid::Uuid::parse_str(&item).unwrap(), None);
+
+    let restored = restored.map_err(|e| e.to_string());
+    let back = (vec!["Aula".to_string()], Some("book".to_string()));
+    assert_eq!(
+        (restored, marks_of_aula(&workspace), fs::read(stray).ok()),
+        (Ok(()), back, Some(b"of the file manager".to_vec()))
+    );
 }

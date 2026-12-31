@@ -8,6 +8,7 @@ use std::path::Path;
 use rusqlite::Params;
 use uuid::Uuid;
 
+use crate::db::rebase::drop_marks;
 use crate::workspace::Workspace;
 use crate::{Error, Result};
 
@@ -60,11 +61,19 @@ impl Workspace {
     fn delete_item(&self, id: &str) -> Result<()> {
         // Only a canonical uuid names a folder of the trash: any other id is a
         // damaged row, and it must not steer a deletion out of the trash.
-        if Uuid::parse_str(id).is_ok_and(|uuid| uuid.to_string() == id) {
+        let canonical = Uuid::parse_str(id).is_ok_and(|uuid| uuid.to_string() == id);
+        if canonical {
             remove_entry(&self.trash_dir().join(id))?;
         }
-        let deleted = self.conn().execute("DELETE FROM trash WHERE id = ?1", [id]);
-        deleted.map(drop).map_err(|e| self.db_error(e))
+        let mut conn = self.conn();
+        let deleted = conn.transaction().and_then(|tx| {
+            if canonical {
+                drop_marks(&tx, id)?;
+            }
+            tx.execute("DELETE FROM trash WHERE id = ?1", [id])?;
+            tx.commit()
+        });
+        deleted.map_err(|e| self.db_error(e))
     }
 }
 

@@ -8,12 +8,13 @@ use rusqlite::Error::QueryReturnedNoRows;
 use uuid::Uuid;
 
 use super::{TrashKind, TrashOrigin};
-use crate::db::rebase::bring_back;
+use crate::db::rebase::{bring_back, bring_marks_back};
 use crate::inbox::check_plain_file_name;
 use crate::indexing::ScanOptions;
 use crate::integrity::move_with_suffix;
 use crate::paths::{RelativePath, os_bytes};
 use crate::workspace::Workspace;
+use crate::workspace::connection::ConnectionGuard;
 use crate::{Error, Result};
 
 impl Workspace {
@@ -23,10 +24,22 @@ impl Workspace {
         let stored = self.stored_item(id)?;
         let (dir, item) = self.entry_on_disk(id, &stored)?;
         let target = self.restore_target(&stored, inbox)?;
-        let moved = move_with_suffix(&item, &target.dir)?;
-        fs::remove_dir(&dir).map_err(|e| Error::io(&dir, e))?;
-        self.forget_trashed(id)?;
+        let moved = self.take_out(id, (&dir, &item), &target.dir)?;
         self.reindex_restored(&stored, &target, &moved)
+    }
+
+    /// Moves the item out of its folder of the trash into `dest` and drops
+    /// its row. Returns where it is now.
+    fn take_out(&self, id: Uuid, (dir, item): (&Path, &Path), dest: &Path) -> Result<PathBuf> {
+        // Held from before the disk until the index follows, as in `delete_dir`:
+        // a purge or a rename in between would decide where the marks go.
+        let conn = self.conn();
+        let moved = move_with_suffix(item, dest)?;
+        remove_item_folder(dir);
+        // Outside the workspace (the inbox) there is no folder to give back.
+        let top = RelativePath::from_absolute(self.root(), &moved).ok();
+        self.forget_trashed(conn, id, top.as_ref())?;
+        Ok(moved)
     }
 
     /// The item's folder in the trash and the item inside it, once both are
@@ -132,10 +145,31 @@ impl Workspace {
         })
     }
 
-    fn forget_trashed(&self, id: Uuid) -> Result<()> {
-        let sql = "DELETE FROM trash WHERE id = ?1";
-        let deleted = self.conn().execute(sql, [id.to_string()]);
-        deleted.map(drop).map_err(|e| self.db_error(e))
+    /// Drops the row of the item that left the trash for `back_at`. In the
+    /// same transaction its marks follow it: a scan never sees them ownerless.
+    fn forget_trashed(
+        &self,
+        mut conn: ConnectionGuard<'_>,
+        id: Uuid,
+        back_at: Option<&RelativePath>,
+    ) -> Result<()> {
+        let (id, now) = (id.to_string(), self.clock.now_millis());
+        let forgotten = conn.transaction().and_then(|tx| {
+            if let Some(top) = back_at {
+                bring_marks_back(&tx, &id, top, now)?;
+            }
+            tx.execute("DELETE FROM trash WHERE id = ?1", [&id])?;
+            tx.commit()
+        });
+        forgotten.map_err(|e| self.db_error(e))
+    }
+}
+
+/// Removes the folder the restored item left. The item is back by now, so
+/// something else in there is no reason to leave the index behind.
+fn remove_item_folder(dir: &Path) {
+    if let Err(error) = fs::remove_dir(dir) {
+        log::warn!("a restored item left {} behind: {error}", dir.display());
     }
 }
 

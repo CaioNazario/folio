@@ -5,7 +5,7 @@ use std::ffi::OsStr;
 
 use rusqlite::Connection;
 
-use crate::db::rebase::{PathTable, rebase_paths};
+use crate::db::rebase::{PathTable, rebase_paths, set_marks_aside};
 use crate::documents::index::mark_missing_inside;
 use crate::folio_trash::{Entry, TrashKind, TrashOrigin};
 use crate::integrity::{create_dir_no_replace, rename_no_replace};
@@ -65,6 +65,7 @@ impl Workspace {
         let recorded = conn.transaction().and_then(|tx| {
             self.record_trashed(&tx, &moved, &entry, now)?;
             mark_missing_inside(&tx, path, now)?;
+            set_marks_aside(&tx, path, &moved.item(), now)?;
             tx.commit()
         });
         self.log_index_failure(recorded);

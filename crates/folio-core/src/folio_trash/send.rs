@@ -86,6 +86,13 @@ pub(crate) struct Moved {
     name: Vec<u8>,
 }
 
+impl Moved {
+    /// The id of the trash item, as the index stores it.
+    pub(crate) fn item(&self) -> String {
+        self.id.to_string()
+    }
+}
+
 /// Renames `from` into `dir`; a file on another filesystem is copied and
 /// checked first (guarantee 3).
 fn move_into(from: &Path, dir: &Path) -> Result<()> {

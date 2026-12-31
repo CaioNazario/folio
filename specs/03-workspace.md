@@ -198,6 +198,8 @@ Todas seguem a spec 01: operação real no disco, sem sobrescrita, disco antes d
 
 - Renomear ou mover pelo Folio atualiza o caminho dessas ligações na mesma transação do índice.
 - Renomear ou mover por fora do Folio perde a ligação: o diretório volta ao ícone padrão. O diretório e os documentos dentro dele ficam intactos.
+- Excluir pelo Folio tira do diretório, na mesma transação do índice, o ícone e o favorito dele e dos diretórios de dentro: um diretório novo com o mesmo nome começa limpo. Enquanto o item está na lixeira (spec 11), as linhas ficam sob o caminho reservado `.folio-missing/<id do item>`, que a interface não mostra e o escaneamento não remove.
+- Restaurar devolve o ícone e o favorito ao lugar onde o diretório voltou, também com outro nome ou na raiz. A restauração nunca sobrescreve uma pasta, então um ícone ou favorito que ainda esteja nesse lugar é de uma pasta que sumiu por fora, e é removido antes. Apagar o item de vez (à mão, ao esvaziar a lixeira ou depois de 30 dias) remove essas linhas.
 
 ## Erros
 

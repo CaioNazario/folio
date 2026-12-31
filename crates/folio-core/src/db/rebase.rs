@@ -29,8 +29,10 @@ impl PathTable {
     }
 }
 
-/// Where the index keeps a missing document whose path was taken, followed by
-/// its id (spec 05). A hidden folder, so the scan never walks into it and
+/// Where the index keeps what has no place on disk for now: a missing document
+/// whose path was taken, followed by its id (spec 05), and the icons and
+/// favorites of a folder in the trash, under the id of its item (spec 03). A
+/// hidden folder, so the scan never walks into it and
 /// Folio creates none; a valid path, so an older version still reads the index.
 pub const SET_ASIDE_DIR: &str = ".folio-missing/";
 
@@ -48,6 +50,72 @@ pub fn set_missing_aside(conn: &Connection, path: &RelativePath, now: i64) -> ru
     );
     conn.execute(&sql, (path, lower, upper, SET_ASIDE_DIR, now))
         .map(drop)
+}
+
+/// Whether `path` is one of the reserved ones: no folder is expected there.
+pub fn is_set_aside(path: &RelativePath) -> bool {
+    path.as_bytes().starts_with(SET_ASIDE_DIR.as_bytes())
+}
+
+/// [`RelativePath::descendant_bounds`] of [`SET_ASIDE_DIR`], for the queries
+/// that leave the reserved paths out.
+pub fn set_aside_bounds() -> (Vec<u8>, Vec<u8>) {
+    let lower = SET_ASIDE_DIR.as_bytes().to_vec();
+    let mut upper = lower.clone();
+    // `0` is the byte right after the final `/`.
+    upper.last_mut().into_iter().for_each(|last| *last = b'0');
+    (lower, upper)
+}
+
+/// What a folder carries besides its documents.
+const FOLDER_MARKS: [PathTable; 2] = [PathTable::Icons, PathTable::Favorites];
+
+/// Where the marks of the folder in the trash item `item` wait for it: under
+/// [`SET_ASIDE_DIR`], so no folder on disk can show or inherit them.
+fn trashed_folder(item: &str) -> rusqlite::Result<RelativePath> {
+    RelativePath::from_bytes(format!("{SET_ASIDE_DIR}{item}"))
+        .map_err(|e| rusqlite::Error::ToSqlConversionFailure(Box::new(e)))
+}
+
+/// Sets aside the icons and favorites of the folder at `dir`, and of the ones
+/// inside it, for as long as the trash item `item` exists (specs 03 and 06).
+pub fn set_marks_aside(
+    conn: &Connection,
+    dir: &RelativePath,
+    item: &str,
+    now: i64,
+) -> rusqlite::Result<()> {
+    let aside = trashed_folder(item)?;
+    for table in FOLDER_MARKS {
+        rebase_paths(conn, table, dir, &aside, now)?;
+    }
+    Ok(())
+}
+
+/// Gives the marks of the trash item `item` to the folder that is back at
+/// `top`. The restoration never overwrites, so no folder was there: a mark
+/// found at `top` or inside it is stale and is dropped first.
+pub fn bring_marks_back(
+    conn: &Connection,
+    item: &str,
+    top: &RelativePath,
+    now: i64,
+) -> rusqlite::Result<()> {
+    let aside = trashed_folder(item)?;
+    for table in FOLDER_MARKS {
+        rebase_paths(conn, table, &aside, top, now)?;
+    }
+    Ok(())
+}
+
+/// Forgets the marks set aside for the trash item `item`.
+pub fn drop_marks(conn: &Connection, item: &str) -> rusqlite::Result<()> {
+    let aside = trashed_folder(item)?;
+    for table in FOLDER_MARKS {
+        let sql = format!("DELETE FROM {} WHERE {WITHIN}", table.name());
+        conn.execute(&sql, within_params(&aside))?;
+    }
+    Ok(())
 }
 
 /// Brings back the documents marked missing at `since` inside `from`, a folder
