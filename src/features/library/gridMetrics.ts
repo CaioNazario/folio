@@ -1,0 +1,40 @@
+// The sizes of the grid (Design/v9/specs/telas/biblioteca.md): columns of at
+// least 146px fill the width, 28px apart in height and 22px in width.
+const MIN_COLUMN = 146
+const COLUMN_GAP = 22
+const ROW_GAP = 28
+// Below the 2:3 cover: its 10px margin, the title and two lines of 18.2px.
+const TEXT_HEIGHT = 10 + 21 + 18.2 + 18.2
+const OVERSCAN_ROWS = 2
+
+export type GridMetrics = { columns: number; columnWidth: number; rowHeight: number; pitch: number; height: number }
+
+export function gridMetrics(width: number, count: number): GridMetrics {
+  const columns = Math.max(1, Math.floor((width + COLUMN_GAP) / (MIN_COLUMN + COLUMN_GAP)))
+  const columnWidth = (width - (columns - 1) * COLUMN_GAP) / columns
+  const rowHeight = columnWidth * 1.5 + TEXT_HEIGHT
+  const pitch = rowHeight + ROW_GAP
+  const height = Math.max(0, Math.ceil(count / columns) * pitch - ROW_GAP)
+  return { columns, columnWidth, rowHeight, pitch, height }
+}
+
+/** Where item `index` sits in the grid. */
+export function itemPlace(index: number, { columns, columnWidth, pitch }: GridMetrics) {
+  const left = (index % columns) * (columnWidth + COLUMN_GAP)
+  return { top: Math.floor(index / columns) * pitch, left, width: columnWidth }
+}
+
+/**
+ * The indexes to draw: those of the rows near the view, which starts `top`
+ * pixels into the grid, plus the focused item and its neighbours, so that
+ * scrolling away never drops the keyboard focus.
+ */
+export function shownIndexes(top: number, viewport: number, metrics: GridMetrics, count: number, focused: number): number[] {
+  const { columns, pitch } = metrics
+  const first = Math.max(0, Math.floor(top / pitch) - OVERSCAN_ROWS) * columns
+  const end = Math.max(0, Math.ceil((top + viewport) / pitch) + OVERSCAN_ROWS) * columns
+  const shown = new Set<number>()
+  for (let index = first; index < Math.min(end, count); index++) shown.add(index)
+  if (focused >= 0) [focused - 1, focused, focused + 1].filter((i) => i >= 0 && i < count).forEach((i) => shown.add(i))
+  return [...shown].sort((a, b) => a - b)
+}

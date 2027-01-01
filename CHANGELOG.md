@@ -14,6 +14,7 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 
 ### Changed
 
+- The Home is now the library: a grid with every document of the workspace, with cover, author, format and reading progress or year, opened from the new All documents row of the sidebar. It replaces the action cards, the project cards, the recent documents and the Recents page.
 - The interface is set in Cantarell and the reading in Literata, both shipped with the app, with a new type scale. The monospaced font is used only for code inside documents.
 - Both themes have new colors: a sidebar in its own tone and cards told apart by their background and border instead of a shadow. The row focused by the keyboard in the sidebar has an outline.
 - Buttons, fields, menus, dialogs and notices have a new shape, every item of the menus has an icon, and keyboard focus is an outline. The format of a file is plain colored text.
@@ -24,6 +25,7 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 
 ### Fixed
 
+- On Android, the back button in the trash goes to the Home instead of minimizing the app.
 - Files and folders added, changed or removed outside Folio while it is open now show up in the sidebar tree when you come back to the window or expand a folder, instead of only after reopening the workspace.
 - A deleted folder now leaves the favorites at once, and a new folder with the same name no longer inherits its favorite or icon. Restoring the folder from the trash brings both back.
 - An image that cannot be opened at that moment is no longer recorded as having no details: the library and Properties read it again later.

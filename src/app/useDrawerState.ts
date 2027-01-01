@@ -2,12 +2,7 @@ import { useCallback, useMemo, useState } from 'react'
 import type { Drawer } from '@/components/ui/drawer-context'
 import { useAndroidBack } from './useAndroidBack'
 
-type ViewState = {
-  openRef: unknown
-  inbox: unknown
-  recents: boolean
-  goHome: () => void
-}
+type ViewState = { atHome: boolean; goHome: () => void }
 
 type Fullscreen = { on: boolean; exit: () => void }
 
@@ -23,8 +18,7 @@ export function useDrawerState(layout: boolean, view: ViewState, fullscreen: Ful
   const open = openedIn === fullscreen.on
   if (openedIn !== null && !open) setOpenedIn(null)
   const available = layout || fullscreen.on
-  const atHome = !view.openRef && !view.inbox && !view.recents
-  const state = { drawerOpen: open, fullscreen: fullscreen.on, atHome }
+  const state = { drawerOpen: open, fullscreen: fullscreen.on, atHome: view.atHome }
   useAndroidBack(layout, state, { closeDrawer: close, exitFullscreen: fullscreen.exit, goHome: view.goHome })
   return useMemo(() => ({ enabled: layout, open: available && open, show, close }), [layout, available, open, show, close])
 }

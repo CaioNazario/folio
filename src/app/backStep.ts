@@ -6,7 +6,7 @@ export type BackState = {
   layerOpen: boolean
   drawerOpen: boolean
   fullscreen: boolean
-  /** The Home shows: no document, inbox or list of recents. */
+  /** The Home shows: no document, inbox or trash. */
   atHome: boolean
 }
 

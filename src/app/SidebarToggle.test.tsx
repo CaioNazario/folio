@@ -29,16 +29,16 @@ test('the sidebar collapses out of the window and comes back as it was', async (
   expect(screen.queryByRole('button', { name: pt.shell.expandSidebar })).toBeNull()
 })
 
-test('a project card on the home brings back the collapsed sidebar with the project open', async () => {
+test('the collapsed sidebar comes back with the open project still open', async () => {
   const user = await renderApp()
+  const tree = () => within(within(sidebar() as HTMLElement).getByRole('region', { name: pt.sidebar.projects }))
+  await user.click(tree().getByRole('button', { name: 'Faculdade' }))
   await user.click(screen.getByRole('button', { name: pt.shell.collapseSidebar }))
 
-  const homeProjects = screen.getByRole('region', { name: pt.home.projects })
-  await user.click(within(homeProjects).getByRole('button', { name: /Faculdade/ }))
+  await user.click(screen.getByRole('button', { name: pt.shell.expandSidebar }))
 
-  const tree = within(sidebar() as HTMLElement).getByRole('region', { name: pt.sidebar.projects })
-  expect(within(tree).getByRole('button', { name: 'Faculdade' })).toHaveAttribute('aria-expanded', 'true')
-  expect(await within(tree).findByText('Trabalho v3.txt')).toBeInTheDocument()
+  expect(tree().getByRole('button', { name: 'Faculdade' })).toHaveAttribute('aria-expanded', 'true')
+  expect(await tree().findByText('Trabalho v3.txt')).toBeInTheDocument()
 })
 
 test('Ctrl+B toggles the sidebar', async () => {

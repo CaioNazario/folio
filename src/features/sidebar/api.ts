@@ -9,8 +9,6 @@ import type { ShownFolder } from '@/lib/bindings/ShownFolder'
 import type { WorkspaceSummary } from '@/lib/bindings/WorkspaceSummary'
 
 export const RECENTS_LIMIT = 7
-/** The whole list the core keeps (specs/06-busca-favoritos-recentes.md). */
-export const ALL_RECENTS = 100
 
 // What is directly inside `parent`; null is the workspace root.
 export function listDir(parent: RelativePath | null): Promise<DirContents> {
@@ -40,8 +38,8 @@ export function toggleFavoriteDir(path: RelativePath): Promise<boolean> {
   return invoke<boolean>('toggle_favorite_dir', { path })
 }
 
-export function getRecentDocuments(limit = RECENTS_LIMIT): Promise<RecentDocument[]> {
-  return invoke<RecentDocument[]>('get_recent_documents', { limit })
+export function getRecentDocuments(): Promise<RecentDocument[]> {
+  return invoke<RecentDocument[]>('get_recent_documents', { limit: RECENTS_LIMIT })
 }
 
 export function getWorkspaceSummary(): Promise<WorkspaceSummary> {

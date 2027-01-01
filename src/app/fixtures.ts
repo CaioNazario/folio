@@ -51,6 +51,8 @@ const INBOX_COMMANDS = {
   list_inbox: () => [],
 }
 
+const LISTINGS = { ...INBOX_COMMANDS, query_library: () => ({ documents: [] }) }
+
 export function workspaceCommands(overrides: Record<string, (args: unknown) => unknown> = {}) {
   return {
     open_last_workspace: () => true,
@@ -67,7 +69,7 @@ export function workspaceCommands(overrides: Record<string, (args: unknown) => u
     toggle_favorite_document: () => true,
     follow_link: (args: unknown) => LINKS[(args as { href: string }).href] ?? { kind: 'Ignored' },
     open_external_link: () => null,
-    ...INBOX_COMMANDS,
+    ...LISTINGS,
     ...overrides,
   }
 }

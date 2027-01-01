@@ -270,38 +270,43 @@ test('reloads the sidebar when a scan finishes', async () => {
   expect(calls.filter((call) => call.cmd === 'get_workspace_summary')).toHaveLength(before + 1)
 })
 
+const LIBRARY_WORK = { id: 'd-v3', path: [1], name: 'Trabalho v3.txt', title: 'Trabalho v3', format: 'txt', valid: true, protected: false, size: 43008, modifiedAt: Date.UTC(2024, 5, 1), section: null, author: null, subjects: [], language: null, documentDate: null, project: 'Faculdade', openedAt: null, progress: null }
+const withLibrary = { query_library: () => ({ documents: [LIBRARY_WORK] }) }
+const libraryWork = async () => within(await home().findByRole('list', { name: pt.library.all })).getByRole('button', { name: /^Trabalho v3/ })
+
 test('shows the home when no document is open', async () => {
   await renderApp()
 
   expect(home().getByRole('heading', { name: pt.home.title, level: 1 })).toBeInTheDocument()
-  expect(home().getByRole('button', { name: /Importar arquivos/ })).toBeInTheDocument()
+  expect(home().getByRole('button', { name: pt.document.convert })).toBeInTheDocument()
+  expect(home().getByRole('button', { name: pt.home.actions.newProject.title })).toBeInTheDocument()
 })
 
-test('the home lists the recent documents with project, size and time', async () => {
-  await renderApp()
-  const recent = home().getByRole('button', { name: /Trabalho v3\.txt/ })
+test('the home lists the documents with author, format and year', async () => {
+  await renderApp(withLibrary)
+  const work = await libraryWork()
 
-  expect(recent).toHaveTextContent('Faculdade · 42 KB')
-  expect(recent).toHaveTextContent('há 2 d')
+  expect(work).toHaveTextContent(pt.library.noAuthor)
+  expect(work).toHaveTextContent('txt· 2024')
 })
 
-test('opening a recent document from the home shows it in the reader', async () => {
-  const { calls, user } = await renderApp()
-  await user.click(home().getByRole('button', { name: /Trabalho v3\.txt/ }))
+test('opening a document from the home shows it in the reader', async () => {
+  const { calls, user } = await renderApp(withLibrary)
+  await user.click(await libraryWork())
 
   expect(await screen.findByText('Conteúdo do trabalho')).toBeInTheDocument()
   expect(calls).toContainEqual({ cmd: 'open_document', args: { id: 'd-v3' } })
 })
 
-test('the home lists the projects with their document count', async () => {
+test('the sidebar of the home lists the projects with their document count', async () => {
   await renderApp()
 
-  expect(home().getByRole('button', { name: /^Faculdade/ })).toHaveTextContent('2 documentos')
+  expect(within(projects()).getByRole('button', { name: 'Faculdade' }).parentElement).toHaveTextContent('2')
 })
 
-test('a project card opens the project in the sidebar and stays on the home', async () => {
+test('a project of the sidebar opens there and the home stays', async () => {
   const { user } = await renderApp()
-  await user.click(home().getByRole('button', { name: /^Faculdade/ }))
+  await user.click(within(projects()).getByRole('button', { name: 'Faculdade' }))
 
   expect(within(projects()).getByRole('button', { name: 'Faculdade' })).toHaveAttribute('aria-expanded', 'true')
   expect(home().getByRole('heading', { name: pt.home.title, level: 1 })).toBeInTheDocument()

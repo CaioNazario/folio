@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 
 // The content column of the full-page views (Design/specs/02-layout.md,
-// "Área principal"): Home, Recentes, Entrada and Lixeira. The narrow margins
+// "Área principal"): Home, Entrada and Lixeira. The narrow margins
 // follow the width of the main area, not of the window, hence the container.
 // "Up to 680px" includes 680, and max-[…] stops short of its value.
 export function Page({ children }: { children: ReactNode }) {

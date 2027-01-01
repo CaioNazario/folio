@@ -1,4 +1,5 @@
 import type { ErrorMessages } from './errors'
+import { ptLibrary } from './ptLibrary'
 
 // Portuguese resources: the reference shape for every other language
 // (Design/specs/11-i18n.md).
@@ -49,20 +50,9 @@ export const pt = {
   },
   home: {
     title: 'Documentos',
-    subtitle: 'Leia e converta localmente neste dispositivo.',
-    actions: {
-      import: { title: 'Importar arquivos', description: 'Arraste ou selecione do disco' },
-      convert: { title: 'Converter arquivo', description: 'PDF, Markdown, TXT ou DOCX' },
-      newProject: { title: 'Novo projeto', description: 'Agrupe documentos por contexto' },
-    },
-    continue: 'Onde você parou',
-    allRecents: 'Recentes',
-    seeAll: 'Ver tudo',
-    projects: 'Projetos',
-    documents_one: '{{count, number}} documento',
-    documents_other: '{{count, number}} documentos',
-    recentMeta: '{{project}} · {{size}}',
+    actions: { newProject: { title: 'Novo projeto' } },
   },
+  library: ptLibrary,
   trash: {
     title: 'Lixeira',
     subtitle: 'Os itens ficam aqui por 30 dias e depois são apagados de vez.',

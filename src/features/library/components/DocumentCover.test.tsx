@@ -1,28 +1,8 @@
 import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { LibraryDocument } from '@/lib/bindings/LibraryDocument'
-import { mockCommands } from '@/test-utils'
+import { mockCommands, stubIntersection } from '@/test-utils'
 import { DocumentCover } from './DocumentCover'
-
-// Every observer says `near` as it starts watching; views[i] moves cover i.
-function stubView(near: boolean) {
-  const views: ((near: boolean) => void)[] = []
-  vi.stubGlobal(
-    'IntersectionObserver',
-    class {
-      report: (near: boolean) => void
-      constructor(callback: IntersectionObserverCallback) {
-        this.report = (next) => callback([{ isIntersecting: next } as IntersectionObserverEntry], this as never)
-      }
-      observe() {
-        views.push(this.report)
-        this.report(near)
-      }
-      disconnect() {}
-    },
-  )
-  return views
-}
 
 const urls = { createObjectURL: vi.fn(() => 'blob:cover'), revokeObjectURL: vi.fn() }
 const image = () => new Uint8Array([0xff, 0xd8]).buffer
@@ -49,7 +29,7 @@ const baselines = (root: Element) => [...root.querySelectorAll('text')].map((tex
 
 describe('DocumentCover', () => {
   beforeEach(() => {
-    stubView(true)
+    stubIntersection(true)
     Object.assign(URL, urls)
     vi.clearAllMocks()
   })
@@ -103,7 +83,7 @@ describe('DocumentCover', () => {
   })
 
   it('a cover far from the view is not asked for', () => {
-    const views = stubView(false)
+    const views = stubIntersection(false)
     const calls = mockCommands({ document_cover: image })
     const { container } = render(<DocumentCover document={entry()} />)
     expect(views).toHaveLength(1)
@@ -112,7 +92,7 @@ describe('DocumentCover', () => {
   })
 
   it('a cover that leaves the view before its turn is not asked for', async () => {
-    const views = stubView(true)
+    const views = stubIntersection(true)
     const { calls, finish } = heldCovers()
     render(
       <>

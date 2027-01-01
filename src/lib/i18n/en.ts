@@ -1,4 +1,5 @@
 import type { Resources } from './pt'
+import { enLibrary } from './enLibrary'
 
 // English resources, checked against the Portuguese shape.
 export const en = {
@@ -48,20 +49,9 @@ export const en = {
   },
   home: {
     title: 'Documents',
-    subtitle: 'Read and convert locally on this device.',
-    actions: {
-      import: { title: 'Import files', description: 'Drag or select from disk' },
-      convert: { title: 'Convert file', description: 'PDF, Markdown, TXT or DOCX' },
-      newProject: { title: 'New project', description: 'Group documents by context' },
-    },
-    continue: 'Where you left off',
-    allRecents: 'Recents',
-    seeAll: 'See all',
-    projects: 'Projects',
-    documents_one: '{{count, number}} document',
-    documents_other: '{{count, number}} documents',
-    recentMeta: '{{project}} · {{size}}',
+    actions: { newProject: { title: 'New project' } },
   },
+  library: enLibrary,
   trash: {
     title: 'Trash',
     subtitle: 'Items stay here for 30 days and are then deleted for good.',

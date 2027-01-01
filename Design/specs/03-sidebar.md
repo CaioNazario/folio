@@ -117,7 +117,7 @@ Lista fechada do `specs/03-workspace.md` ("Ícones"): o core guarda o nome Lucid
 | `wallet` | Finanças |
 
 - **Escolha:** o item "Ícone" do menu de pasta abre um submenu ao lado (chevron `chevron-right` 13px `--tx-5` no item), com a grade 4×4: células 30×30, raio 12, ícone 15px `--icon`, hover e foco `--hover-3`, rótulo como `title` e nome acessível. O ícone atual tem borda 1px `--nav-accent`. A escolha vale na hora e fecha o menu; "Pasta" volta ao padrão.
-- **Onde aparece:** na linha da árvore, no lugar do ícone de pasta, com as mesmas cores (aberto `--nav-accent`, fechado a cor do texto da linha) e sem o crossfade; e no card do projeto na Home (`04-home.md`). Um nome fora da lista aparece como a pasta padrão.
+- **Onde aparece:** na linha da árvore, no lugar do ícone de pasta, com as mesmas cores (aberto `--nav-accent`, fechado a cor do texto da linha) e sem o crossfade. Um nome fora da lista aparece como a pasta padrão.
 
 ### Recentes
 

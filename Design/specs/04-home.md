@@ -51,6 +51,7 @@ Os **3** documentos abertos por último. Some quando não há nenhum, e enquanto
 - **Lista:** capa, título e autor, assuntos (somem numa janela estreita), formato e ano.
 - **Ações:** clicar abre o documento. O botão `ellipsis-vertical` e o botão direito abrem o menu de contexto do documento (`specs/10-compartilhamento.md`).
 - Só as linhas perto da área visível ficam no DOM, para a biblioteca continuar fluida com milhares de documentos.
+- Quando a largura muda (janela, sidebar), o primeiro documento visível continua visível.
 
 ## Capa
 
@@ -72,7 +73,7 @@ Regras do Folio para o que a referência não mostra:
 ## Estados
 
 - **Carregando:** "Carregando documentos…", só depois de 300 ms.
-- **Workspace vazio:** "Nenhum documento ainda. Importe um para começar."
+- **Workspace vazio:** "Nenhum documento ainda. Importe um para começar." Só com o escaneamento terminado: enquanto ele roda, os documentos aparecem conforme são achados (a lista é pedida de novo no máximo uma vez por segundo) e a lista ainda vazia mostra "Carregando documentos…".
 - **Nada encontrado:** "Nenhum documento combina com esta pesquisa." e o botão "Limpar filtros".
 - **Falha:** "Não foi possível listar os documentos." e o botão "Tentar de novo".
 

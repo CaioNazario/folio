@@ -45,11 +45,15 @@ function useRefreshedTree(lists: () => void) {
 
 // Sidebar data from the workspace commands. Everything reloads when a scan
 // finishes, an opened document turns out gone or the disk changed outside
-// Folio; favorites after a pin, recents after a document opens.
-export function useSidebar() {
+// Folio; favorites after a pin, recents after a document opens. `onReload`
+// hears of each of the first three, for what else lists the workspace.
+export function useSidebar(onReload: () => void) {
   const report = useReportError()
   const { data, reloadFavorites, reloadRecents, reloadSummary } = useSidebarLists()
-  const reloadAll = useCallback(() => void Promise.all([reloadFavorites(), reloadRecents(), reloadSummary()]), [reloadFavorites, reloadRecents, reloadSummary])
+  const reloadAll = useCallback(() => {
+    onReload()
+    void Promise.all([reloadFavorites(), reloadRecents(), reloadSummary()])
+  }, [onReload, reloadFavorites, reloadRecents, reloadSummary])
   const tree = useRefreshedTree(reloadAll)
   const { reload: reloadTree } = tree
   const reload = useCallback(() => {

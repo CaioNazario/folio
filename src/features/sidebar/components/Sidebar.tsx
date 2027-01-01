@@ -15,6 +15,8 @@ import { SidebarHeader } from './SidebarHeader'
 type SidebarProps = {
   data: SidebarData
   tree: TreeView
+  /** The Home is the view of the main area. */
+  atHome: boolean
   /** Null while the inbox folder is inside the workspace. */
   inbox: SidebarInbox | null
   /** Absent in the shells that have no trash. */
@@ -25,7 +27,7 @@ type SidebarProps = {
 }
 
 // Sidebar column (Design/specs/02-layout.md and 03-sidebar.md).
-export function Sidebar({ data, tree, inbox, trash, actions, selectedId, onCollapse }: SidebarProps) {
+export function Sidebar({ data, tree, atHome, inbox, trash, actions, selectedId, onCollapse }: SidebarProps) {
   const { t } = useTranslation()
   const pinnedKeys = useMemo(() => new Set(data.favorites.map((item) => item.key)), [data.favorites])
   const scrollArea = useRef<HTMLDivElement>(null)
@@ -45,7 +47,7 @@ export function Sidebar({ data, tree, inbox, trash, actions, selectedId, onColla
           {search.active ? (
             <SearchResults search={search} selectedId={selectedId} onOpenDocument={actions.onOpenDocument} />
           ) : (
-            <BrowseSections data={data} tree={tree} inbox={inbox} trash={trash} actions={actions} pinnedKeys={pinnedKeys} selectedId={selectedId} />
+            <BrowseSections data={data} tree={tree} atHome={atHome} inbox={inbox} trash={trash} actions={actions} pinnedKeys={pinnedKeys} selectedId={selectedId} />
           )}
         </div>
       </RowContexts>

@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { formatDateTime, formatFullDateTime, formatFullDateTimeUtc, formatNumber, formatPercent, formatRelativeTime, formatSize } from './format'
+import { formatDateTime, formatFullDateTime, formatFullDateTimeUtc, formatNumber, formatPercent, formatRelativeTime, formatSize, formatYear } from './format'
 
 // Formatters bound to the active language; re-render on language change.
 export function useFormat() {
@@ -8,6 +8,7 @@ export function useFormat() {
   return {
     number: (value: number) => formatNumber(value, language),
     percent: (ratio: number) => formatPercent(ratio, language),
+    year: (date: Date, timeZone?: 'UTC') => formatYear(date, language, timeZone),
     size: (bytes: number) => formatSize(bytes, language),
     relativeTime: (date: Date, now: Date) => formatRelativeTime(date, now, language),
     dateTime: (date: Date) => formatDateTime(date, language),

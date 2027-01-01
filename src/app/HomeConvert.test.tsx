@@ -7,21 +7,21 @@ import { mockCommands } from '@/test-utils'
 import { App } from './App'
 import { workspaceCommands } from './fixtures'
 
-// "Converter arquivo" on the Home (Design/specs/04-home.md, "Ações rápidas").
+// "Converter" on the Home (Design/specs/04-home.md, "Cabeçalho").
 
 async function openPicker(overrides: Parameters<typeof workspaceCommands>[0] = {}) {
   const calls = mockCommands(workspaceCommands({ convert_document: () => 1, ...overrides }))
   render(<App preferences={DEFAULT_PREFERENCES} />)
   await screen.findByText('1.284 arquivos · 3,2 GB')
   const user = userEvent.setup()
-  await user.click(screen.getByRole('button', { name: new RegExp(pt.home.actions.convert.title) }))
+  await user.click(screen.getByRole('button', { name: pt.document.convert }))
   const dialog = within(await screen.findByRole('dialog', { name: pt.conversion.picker.title }))
   return { calls, user, dialog }
 }
 
 const contents = (dialog: ReturnType<typeof within>) => within(dialog.getByRole('list', { name: pt.conversion.picker.contents }))
 
-test('the card opens the workspace root, folders and documents', async () => {
+test('the button opens the workspace root, folders and documents', async () => {
   const { dialog } = await openPicker()
 
   expect(await contents(dialog).findByRole('button', { name: 'Faculdade' })).toBeInTheDocument()

@@ -1,6 +1,6 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, beforeEach, expect, test } from 'vitest'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { DEFAULT_PREFERENCES } from '@/features/preferences/api'
 import { pt } from '@/lib/i18n/pt'
 import { mockCommands } from '@/test-utils'
@@ -193,4 +193,17 @@ test('the buttons of the first run have a touch height on Android', async () => 
   await userEvent.click(notNow)
 
   expect(await screen.findByRole('button', { name: pt.workspace.setup.create })).toHaveClass('android:min-h-11')
+})
+
+test('the back button leaves the trash for the home', async () => {
+  const presses: { onmessage: (event: unknown) => void }[] = []
+  const user = await renderApp({ 'plugin:app|register_listener': (args) => void presses.push((args as { handler: (typeof presses)[number] }).handler) })
+  await user.click(menuButton())
+  await user.click(within(sidebar()).getByRole('button', { name: new RegExp(`^${pt.sidebar.trash}`) }))
+  await screen.findByRole('heading', { name: pt.trash.title })
+
+  await vi.waitFor(() => expect(presses.length).toBeGreaterThan(0))
+  act(() => presses.at(-1)!.onmessage({}))
+
+  expect(await screen.findByRole('heading', { name: pt.home.title })).toBeInTheDocument()
 })

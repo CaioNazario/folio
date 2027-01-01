@@ -8,13 +8,13 @@ import { useHomeConvert } from './useHomeConvert'
 import { DocumentView } from '@/features/document/components/DocumentView'
 import { PropertiesDialog } from '@/features/document/components/PropertiesDialog'
 import { useProperties } from '@/features/document/properties/useProperties'
-import type { DocumentRef, FolderRef, TreeView } from '@/features/sidebar/types'
+import type { DocumentRef } from '@/features/sidebar/types'
 import { useDocument } from '@/features/document/useDocument'
 import { useLinkHandler } from '@/features/document/useLinkHandler'
 import { useReaderState } from '@/features/document/useReaderState'
 import { useWindowFullscreen } from '@/features/document/useWindowFullscreen'
-import { Home } from '@/features/home/components/Home'
-import { RecentsPage } from '@/features/home/components/RecentsPage'
+import { LibraryHome } from '@/features/library/components/LibraryHome'
+import { useLibrary } from '@/features/library/useLibrary'
 import { ImportDialog } from '@/features/inbox/components/ImportDialog'
 import { InboxArea } from '@/features/inbox/components/InboxArea'
 import { inboxCount } from '@/features/inbox/inboxData'
@@ -32,10 +32,9 @@ import { useTrashArea } from './useTrashArea'
 import { forDocument, useDocumentFiles } from './useDocumentFiles'
 import { useFolderMenu } from './useFolderMenu'
 import { useCopyShortcut } from './useCopyShortcut'
-import type { Drawer } from '@/components/ui/drawer-context'
 import { SidebarSlot } from './SidebarSlot'
 import { ShellContexts } from './ShellContexts'
-import { type SidebarToggle, useSidebarToggle } from './useSidebarToggle'
+import { useSidebarToggle } from './useSidebarToggle'
 import { TopBar } from './TopBar'
 import { useDrawerLayout } from './useDrawerLayout'
 import { useDrawerState } from './useDrawerState'
@@ -52,22 +51,13 @@ const SHELL = 'relative flex h-screen w-full overflow-hidden bg-bg font-sans tex
 // 8px more, so the bar under the status bar breathes (12-android.md).
 const SYSTEM_BARS = 'android:pt-[calc(env(safe-area-inset-top)+8px)] android:pb-[env(safe-area-inset-bottom)]'
 
-// A project card of the Home toggles the project in the sidebar; with the
-// sidebar out of sight (in the drawer), it opens the project and shows the
-// drawer (Design/specs/04-home.md, "Projetos").
-// A collapsed desktop sidebar comes back the same way.
-function projectOpener(drawer: Drawer, sidebar: SidebarToggle, tree: TreeView) {
-  if (drawer.enabled) return (project: FolderRef) => (tree.openFolder(project.path), drawer.show())
-  if (!sidebar.open) return (project: FolderRef) => (tree.openFolder(project.path), sidebar.show())
-  return tree.toggle
-}
-
 // Window shell (Design/specs/02-layout.md): sidebar + main area, with the
 // toast over both, centred in the window. The main area shows the open document,
 // the inbox, or the Home when neither is open. On Android the sidebar moves
 // into a drawer, inside the system bars (Design/specs/12-android.md).
 export function Shell() {
-  const sidebar = useSidebar()
+  const library = useLibrary()
+  const sidebar = useSidebar(library.refresh)
   const view = useMainView()
   const { openRef, openDocument, openInbox, goHome } = view
   const inbox = useInbox()
@@ -110,20 +100,18 @@ export function Shell() {
   const now = new Date()
   const documentMenu = { onRename: files.onRename, onShowInFolder: files.onShowInFolder, onCopyFile: files.onCopyFile, onProperties: ({ id }: DocumentRef) => properties.open(id), onTrash: files.onTrash }
   const actions = { documentMenu, folderMenu: folders.menu, documentDrag: files.drag, onHome: goHome, onImport: importing.pick, onOpenInbox: openInbox, onOpenTrash: view.openTrash, onOpenDocument: openDocument, onTogglePin: sidebar.togglePin }
-  const homeActions = { onSeeAllRecents: view.openRecents, onConvert: homeConvert.picker.start, onImport: importing.pick, onNewProject: () => newProject.start(), onOpenDocument: openDocument, onToggleProject: projectOpener(drawer, sidebarToggle, sidebar.tree) }
+  const libraryActions = { onOpenDocument: openDocument, onConvert: homeConvert.picker.start, onNewProject: () => newProject.start() }
   const inboxActions = useInboxArea(view, trash.reloadAll)
   const inboxRow = inbox.hidden ? null : { count: inboxCount(inbox.listing), active: view.inbox !== null }
-  const homeData = { recents: sidebar.data.recents, projects: sidebar.tree.root.folders }
-  let idle = <Home data={homeData} actions={homeActions} now={now} />
-  if (view.recents) idle = <RecentsPage now={now} onOpenDocument={openDocument} />
+  let idle = <LibraryHome library={library} documentMenu={documentMenu} actions={libraryActions} />
   if (view.trash) idle = <TrashArea items={trash.items} actions={trash.actions} now={now} />
   if (view.inbox) idle = <InboxArea inbox={inbox} preview={view.inbox.preview} reader={reader} actions={inboxActions} now={now} />
   return (
     <ShellContexts drawer={drawer} sidebar={sidebarToggle} fullscreen={reader.fullscreen}>
       <div className={cn(SHELL, !reader.fullscreen && SYSTEM_BARS)}>
-      <SidebarSlot fullscreen={reader.fullscreen} toggle={sidebarToggle} data={sidebar.data} tree={sidebar.tree} inbox={inboxRow} trash={trash.row} actions={actions} selectedId={view.selectedId} />
+      <SidebarSlot fullscreen={reader.fullscreen} toggle={sidebarToggle} data={sidebar.data} tree={sidebar.tree} atHome={view.atHome} inbox={inboxRow} trash={trash.row} actions={actions} selectedId={view.selectedId} />
       <main inert={sidebarToggle.overlay} className="relative flex min-w-0 flex-1 flex-col">
-        {!document && !view.inbox?.preview && <TopBar inbox={view.inbox !== null} recents={view.recents} trash={view.trash} />}
+        {!document && !view.inbox?.preview && <TopBar inbox={view.inbox !== null} trash={view.trash} />}
         {document ? (
           <DocumentView document={document} content={content} reader={reader} actions={{ onCopyFile: forDocument(document, files.onCopyFile), onRename: forDocument(document, files.onRename), onTrash: forDocument(document, files.onTrash), onShowInFolder: forDocument(document, files.onShowInFolder), onConvert: conversion.onConvert, onRetry: retry, onLink, onPassword: submitPassword, onProperties: forDocument(document, ({ id }) => properties.open(id)) }} />
         ) : (

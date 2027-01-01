@@ -227,7 +227,7 @@ test('widening the window keeps the focus inside the sidebar', async () => {
   const resize = fakeWindowWidth(830)
   const user = await renderApp()
   // Opened from a control of the view that stays on screen when widened.
-  main().getByRole('button', { name: new RegExp(pt.home.actions.newProject.description) }).focus()
+  main().getByRole('button', { name: new RegExp(pt.home.actions.newProject.title) }).focus()
   await user.keyboard('{Control>}b{/Control}')
   const search = screen.getByRole('searchbox', { name: pt.sidebar.search })
   search.focus()
@@ -266,7 +266,7 @@ test('Ctrl+B does nothing while a dialog or a menu is open', async () => {
   await user.keyboard('{Escape}')
 
   resize(830)
-  await user.click(main().getByRole('button', { name: new RegExp(pt.home.actions.newProject.description) }))
+  await user.click(main().getByRole('button', { name: new RegExp(pt.home.actions.newProject.title) }))
   await screen.findByRole('dialog')
   await user.keyboard('{Tab}{Control>}b{/Control}')
   expect(column()).toHaveAttribute('inert')
@@ -303,7 +303,7 @@ test('collapsing and showing the sidebar move the focus to the button that undoe
   await user.keyboard('{Control>}b{/Control}')
   expect(collapseButton()).toHaveFocus()
   await user.keyboard('{Control>}b{/Control}')
-  const elsewhere = main().getByRole('button', { name: new RegExp(pt.home.actions.newProject.description) })
+  const elsewhere = main().getByRole('button', { name: new RegExp(pt.home.actions.newProject.title) })
   elsewhere.focus()
   await user.keyboard('{Control>}b{/Control}')
   expect(elsewhere).toHaveFocus()
@@ -312,7 +312,7 @@ test('collapsing and showing the sidebar move the focus to the button that undoe
 test('collapsing after widening goes to the show button, not to who opened the sidebar', async () => {
   const resize = fakeWindowWidth(830)
   const user = await renderApp()
-  main().getByRole('button', { name: new RegExp(pt.home.actions.newProject.description) }).focus()
+  main().getByRole('button', { name: new RegExp(pt.home.actions.newProject.title) }).focus()
   await user.keyboard('{Control>}b{/Control}')
   resize(1200)
 

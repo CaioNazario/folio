@@ -80,3 +80,8 @@ export function formatFullDateTime(date: Date, language: ActiveLanguage): string
 export function formatFullDateTimeUtc(date: Date, language: ActiveLanguage): string {
   return new Intl.DateTimeFormat(language, { ...FULL_DATE_TIME_OPTIONS, timeZone: 'UTC' }).format(date)
 }
+
+/** The year of a date, in the local calendar or, for a declared date, in UTC. */
+export function formatYear(date: Date, language: ActiveLanguage, timeZone?: 'UTC'): string {
+  return new Intl.DateTimeFormat(language, { year: 'numeric', timeZone }).format(date)
+}

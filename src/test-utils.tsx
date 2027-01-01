@@ -61,3 +61,24 @@ export function stubStage(size: Size) {
   Object.assign(URL, urls)
   return { resize: (next: Size) => report?.(next), ...urls }
 }
+
+// Every observer says `near` as it starts watching; views[i] moves cover i.
+export function stubIntersection(near: boolean) {
+  const views: ((near: boolean) => void)[] = []
+  vi.stubGlobal(
+    'IntersectionObserver',
+    class {
+      report: (near: boolean) => void
+      constructor(callback: IntersectionObserverCallback) {
+        this.report = (next) => callback([{ isIntersecting: next } as IntersectionObserverEntry], this as never)
+      }
+      observe() {
+        views.push(this.report)
+        this.report(near)
+      }
+      disconnect() {}
+    },
+  )
+  return views
+}
+
