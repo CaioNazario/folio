@@ -1,4 +1,5 @@
 import type { LibraryScope } from '@/lib/bindings/LibraryScope'
+import type { ModifiedPeriod } from '@/lib/bindings/ModifiedPeriod'
 import { type Chosen, type Filter, NO_SEARCH, toggled } from './chosen'
 import { type Found, librarySearcher } from './librarySearcher'
 
@@ -39,12 +40,21 @@ function choices({ snapshot, publish }: ReturnType<typeof observable>, { typed, 
     ask(chosen)
   }
   return {
-    setText: (text: string) => choose({ text }, typed),
+    setText: (text: string) => choose({ text }, (chosen) => typed(chosen, text)),
+    setYear: (end: 'yearFrom' | 'yearTo', year: string) => choose({ [end]: year }, (chosen) => typed(chosen, year)),
+    setModified: (modified: ModifiedPeriod) => choose({ modified }),
     setScope: (scope: LibraryScope) => choose({ scope }),
     toggle: <F extends Filter>(filter: F, value: Chosen[F][number]) => choose(toggled(snapshot().chosen, filter, value)),
     clearText: () => choose({ text: '' }),
     /** Text and filters; where the text is looked for stays. */
     clear: () => choose({ ...NO_SEARCH, scope: snapshot().chosen.scope }),
+  }
+}
+
+// The periods are counted from today: the core is asked again on another day.
+function dayChanged({ snapshot }: ReturnType<typeof observable>, ask: () => void) {
+  return () => {
+    if (snapshot().chosen.modified !== 'any') ask()
   }
 }
 
@@ -69,6 +79,7 @@ export function librarySearchStore(language: () => string) {
     takeNewResults: newResults(snapshot),
     retry: retrying(state, searcher.run),
     askAgain: searcher.run,
+    dayChanged: dayChanged(state, searcher.run),
     listed: searcher.listed,
     stop: searcher.stop,
   }

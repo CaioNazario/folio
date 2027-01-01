@@ -32,6 +32,12 @@ Linha que quebra quando não cabe: Autor (`user-round`), Data (`calendar`), Assu
 - **Ativo:** destacado (`biblioteca-filtrada`). Com um valor, o botão mostra o valor ("Machado de Assis"); com vários, o nome e a quantidade ("Autor · 2").
 - **Menu:** popover com rolagem própria. Uma linha por valor, com checkbox, nome e contagem; os mais frequentes primeiro. Acima de 8 valores, um campo de busca no topo. Fica aberto ao marcar. Uma lista longa aparece em blocos de 100, e o bloco seguinte entra quando a rolagem ou o foco chega perto do fim; a busca procura em todos os valores, e reabrir ou mudar o texto volta ao primeiro bloco.
 - **Data:** popover com duas partes: "Modificado" ("Qualquer data", "Últimos 7 dias", "Últimos 30 dias", "Este ano", "Anos anteriores") e "Ano de publicação ou criação", com os campos "De" e "Até". As duas se combinam.
+  - "Modificado" é escolha única e vale na hora. Um ano vale 150 ms depois da última tecla, como o texto; um campo esvaziado vale na hora.
+  - Um campo vazio deixa aquela ponta aberta. Só quatro dígitos, o primeiro de 1 a 9, são um ano: um ano incompleto, começado por zero ou que não é número é ignorado (não vai ao core nem deixa o botão ativo), e o que foi digitado fica no campo. Colar substitui o campo pelos quatro primeiros caracteres do texto, sem os espaços das pontas.
+  - "De" maior que "Até" não tem resultado; os campos não são trocados nem corrigidos.
+  - O botão ativo mostra o período ("Últimos 7 dias") ou os anos ("2010–2020", "Desde 2010", "Até 2020" ou, com as duas pontas iguais, "2015"); com período e anos, "Data · 2".
+  - Com o teclado, `↑` e `↓` andam entre o período marcado e os dois campos; dentro do período, as setas trocam a escolha, como em qualquer grupo de radio, e `↓` no último período vai para "De". Uma seta segurada não troca o período: para antes dos radios e, dentro deles, não anda. `Tab` dá a volta pelo menu passando só pelo período marcado.
+  - Com um período escolhido, a virada do dia com o app aberto repete a pesquisa, sem voltar ao topo.
 - **Idioma:** o nome da língua no idioma da interface (`Intl.DisplayNames`).
 - **Sem valor:** "Sem autor", "Sem assunto", "Sem idioma" e "Sem projeto", quando existem documentos assim.
 - **Limpar:** com qualquer filtro ou texto, um botão sem borda com o ícone `x`, no fim da linha. Limpa tudo, menos o escopo.

@@ -56,13 +56,14 @@ function asking(set: Setter, language: () => string) {
   return { state, run }
 }
 
-// What was typed waits for a pause; only the last of it is asked for.
+// What was typed waits for a pause; only the last of it is asked for. A field
+// left empty does not wait.
 function pausing(commit: (chosen: Chosen) => void) {
   let timer: ReturnType<typeof setTimeout> | undefined
   const stop = () => clearTimeout(timer)
-  const typed = (chosen: Chosen) => {
+  const typed = (chosen: Chosen, field: string) => {
     stop()
-    if (chosen.text.trim() === '') return commit(chosen)
+    if (field.trim() === '') return commit(chosen)
     timer = setTimeout(() => commit(chosen), TYPING_PAUSE_MS)
   }
   return { typed, stop }

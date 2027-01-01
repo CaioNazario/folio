@@ -9,6 +9,7 @@ import { useSearchActions, useSearchValue } from '../librarySearch-context'
 import { useBlocks } from '../useBlocks'
 import { useFilterOptions } from '../useFilterOptions'
 import { useKeptFocus } from '../useKeptFocus'
+import { FILTER_LINE } from './filterLine'
 import { FilterSearch } from './FilterSearch'
 
 // Above this many values the menu has a search field (Design/specs/04-home.md).
@@ -43,7 +44,7 @@ export function FilterValues({ filter, name, counts, pending }: FilterValuesProp
       {(options.length > SEARCHED_ABOVE || text !== '') && <FilterSearch name={name} text={text} onType={search} />}
       <div {...listProps} className="min-h-0 overflow-y-auto">
         {found.slice(0, limit).map(({ value, label, count }) => (
-          <label key={value} className="flex min-h-[38px] cursor-pointer items-center gap-[11px] rounded-8 px-[11px] py-1 hover:bg-surf-3 drawer:min-h-12 android:min-h-11">
+          <label key={value} className={FILTER_LINE}>
             <Checkbox checked={chosen.includes(value)} onChange={() => toggle(filter, value as Chosen[Filter][number])} />
             <span className="min-w-0 flex-1 wrap-anywhere">{label}</span>
             <small className="text-caption leading-[18.2px] text-tx-8 tabular-nums">{number(count)}</small>

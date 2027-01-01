@@ -6,11 +6,12 @@ import { isNarrowed } from '../chosen'
 import { useSearchActions, useSearchValue } from '../librarySearch-context'
 import { useClearedFocus } from '../useClearedFocus'
 import type { Library } from '../useLibrary'
+import { DateFilterMenu } from './DateFilterMenu'
 import { FilterMenu } from './FilterMenu'
 import type { FilterSource } from './FilterValues'
 
-const MENUS = [
-  { filter: 'authors', icon: UserRound },
+// The dates come between the authors and the other filters of values.
+const MENUS_AFTER_DATES = [
   { filter: 'subjects', icon: Tag },
   { filter: 'languages', icon: Languages },
   { filter: 'formats', icon: File },
@@ -38,7 +39,9 @@ export function LibraryFilters({ library, fieldRef, filtersRef }: LibraryFilters
   }
   return (
     <div ref={filtersRef} role="group" tabIndex={-1} aria-label={t('library.filter.label')} className="outline-none mt-3 mb-1.5 flex flex-wrap gap-2">
-      {MENUS.map(({ filter, icon }) => (
+      <FilterMenu filter="authors" icon={UserRound} source={source} />
+      <DateFilterMenu />
+      {MENUS_AFTER_DATES.map(({ filter, icon }) => (
         <FilterMenu key={filter} filter={filter} icon={icon} source={source} />
       ))}
       {narrowed && (
