@@ -27,7 +27,7 @@ export function LibraryGrid({ documents, labelledBy, keptRef, onOpen }: LibraryG
   const [focusedId, setFocusedId] = useState<string | null>(null)
   const width = view?.width
   const metrics = useMemo(() => (width === undefined ? null : metricsOf(width, documents.length)), [metricsOf, width, documents.length])
-  useKeptPlace(list, keptRef, metrics)
+  useKeptPlace(list, keptRef, metrics, view?.start)
   const focused = focusedId === null ? -1 : documents.findIndex((document) => document.id === focusedId)
   const shown = view && metrics ? shownIndexes(view.top, view.viewport, metrics, documents.length, focused) : []
   return (

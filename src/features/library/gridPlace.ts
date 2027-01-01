@@ -4,7 +4,7 @@ import type { GridMetrics } from './gridMetrics'
 // width changes which document each pixel shows.
 type Anchor = { index: number; ratio: number }
 
-/** `layout` names the columns and row height that `top` was measured with. */
+/** `layout` names the columns, row height and start of the grid that `top` was measured with. */
 export type KeptPlace = { top: number; layout: string; anchor: Anchor | null }
 
 export const NEW_PLACE: KeptPlace = { top: 0, layout: '', anchor: null }
@@ -25,19 +25,20 @@ const gridTopOf = (area: Element, grid: Element) => area.getBoundingClientRect()
 
 // Where the area goes for the grid as it is now: the same document when the
 // layout changed, else the same pixels on coming back, else nowhere.
-function wantedTop(area: Element, grid: Element, kept: KeptPlace, metrics: GridMetrics, mounting: boolean) {
-  const changed = kept.layout !== layoutOf(metrics)
+function wantedTop(area: Element, grid: HTMLElement, kept: KeptPlace, metrics: GridMetrics, mounting: boolean) {
+  const changed = kept.layout !== layoutOf(grid, metrics)
   if (changed && kept.anchor) return area.scrollTop - gridTopOf(area, grid) + anchorTop(kept.anchor, metrics)
   return mounting ? kept.top : null
 }
 
-export const layoutOf = ({ columns, pitch }: GridMetrics) => `${columns}:${pitch}`
+// Where the grid starts counts too: what stands above it may grow.
+export const layoutOf = (grid: HTMLElement, { columns, pitch }: GridMetrics) => `${columns}:${pitch}:${grid.offsetTop}`
 
 /** Puts the area in its place and returns what to keep. */
-export function place(area: Element, grid: Element, kept: KeptPlace, metrics: GridMetrics, mounting: boolean): KeptPlace {
+export function place(area: Element, grid: HTMLElement, kept: KeptPlace, metrics: GridMetrics, mounting: boolean): KeptPlace {
   const top = wantedTop(area, grid, kept, metrics, mounting)
   if (top !== null) area.scrollTop = top
-  return { ...kept, top: area.scrollTop, layout: layoutOf(metrics) }
+  return { ...kept, top: area.scrollTop, layout: layoutOf(grid, metrics) }
 }
 
 // A scroll to where the area was put is not the reader's: the anchor stays, so

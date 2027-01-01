@@ -42,6 +42,9 @@ Os **3** documentos abertos por último. Some quando não há nenhum, e enquanto
 
 - **Card:** capa à esquerda. À direita: título, autor, barra de progresso e "34% · hoje".
 - **Sem progresso,** a barra não aparece e a linha tem só o tempo.
+- **Tempo:** dias de calendário desde a última abertura, no idioma da interface: "hoje", "ontem", "há 2 dias" (até 30), depois meses (de 30 dias) e, a partir de 365 dias, anos. Uma data no futuro conta como hoje. O dia muda à meia-noite local, também com a janela aberta.
+- **Progresso:** abaixo do fim do documento, no máximo "99%", no card e na grade.
+- **Menu:** botão direito ou toque longo no card abrem o menu do documento. O card não tem botão de três pontos.
 
 ## Todos os documentos
 

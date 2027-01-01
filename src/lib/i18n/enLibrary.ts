@@ -2,6 +2,7 @@ import type { ptLibrary } from './ptLibrary'
 
 export const enLibrary: typeof ptLibrary = {
   all: 'All documents',
+  continueReading: 'Continue reading',
   noAuthor: 'No author',
   loading: 'Loading documents…',
   empty: 'No documents yet. Import one to get started.',

@@ -26,5 +26,5 @@ export function yearLabel(document: LibraryDocument, format: ReturnType<typeof u
 // What follows the format of a document in the grid: how far it was read or,
 // without that, its year.
 export function documentMeta(document: LibraryDocument, format: ReturnType<typeof useFormat>): string | null {
-  return document.progress !== null ? format.percent(document.progress) : yearLabel(document, format)
+  return document.progress !== null ? format.readingProgress(document.progress) : yearLabel(document, format)
 }

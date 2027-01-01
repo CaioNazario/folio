@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { formatDateTime, formatFullDateTime, formatRelativeTime, formatSize } from './format'
+import { formatCalendarAge, formatDateTime, formatFullDateTime, formatRelativeTime, formatSize } from './format'
 
 const NOW = new Date(2026, 2, 20, 12, 0)
 const ago = (seconds: number) => new Date(NOW.getTime() - seconds * 1000)
@@ -28,6 +28,30 @@ describe('formatRelativeTime', () => {
   ])('%d seconds ago', (seconds, ptText, enText) => {
     expect(formatRelativeTime(ago(seconds), NOW, 'pt-BR')).toBe(ptText)
     expect(formatRelativeTime(ago(seconds), NOW, 'en')).toBe(enText)
+  })
+})
+
+describe('formatCalendarAge', () => {
+  const at1am = new Date(2026, 2, 20, 1, 0)
+
+  test.each([
+    [new Date(2026, 2, 20, 0, 10), 'hoje', 'today'],
+    [new Date(2026, 2, 19, 23, 0), 'ontem', 'yesterday'],
+    [new Date(2026, 2, 18, 12, 0), 'há 2 dias', '2 days ago'],
+    [new Date(2026, 1, 18, 12, 0), 'há 30 dias', '30 days ago'],
+    [new Date(2026, 1, 17, 12, 0), 'há 1 mês', '1 month ago'],
+    [new Date(2026, 1, 3, 12, 0), 'há 1 mês', '1 month ago'],
+    [new Date(2025, 2, 21, 12, 0), 'há 12 meses', '12 months ago'],
+    [new Date(2025, 2, 20, 12, 0), 'há 1 ano', '1 year ago'],
+    [new Date(2023, 2, 1, 12, 0), 'há 3 anos', '3 years ago'],
+    [new Date(2026, 2, 25, 12, 0), 'hoje', 'today'],
+  ])('counts calendar days: %s', (date, ptText, enText) => {
+    expect(formatCalendarAge(date, at1am, 'pt-BR')).toBe(ptText)
+    expect(formatCalendarAge(date, at1am, 'en')).toBe(enText)
+  })
+
+  test('says nothing of an impossible date', () => {
+    expect(formatCalendarAge(new Date(9e15), at1am, 'pt-BR')).toBeNull()
   })
 })
 

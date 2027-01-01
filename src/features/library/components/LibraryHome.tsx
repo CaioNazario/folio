@@ -6,6 +6,7 @@ import type { DocumentMenuActions, DocumentRef } from '@/features/sidebar/types'
 import { sortedDocuments } from '../sortDocuments'
 import type { Library } from '../useLibrary'
 import { useSortOrder } from '../sortOrder-context'
+import { ContinueReading } from './ContinueReading'
 import { LibraryGrid } from './LibraryGrid'
 import { LibraryHeader } from './LibraryHeader'
 import { LibraryNotice } from './LibraryNotice'
@@ -32,8 +33,9 @@ export function LibraryHome({ library, documentMenu, actions }: LibraryHomeProps
     <div data-scroller className="relative min-h-0 flex-1 overflow-y-scroll android:overflow-y-auto">
       <Page>
         <LibraryHeader onConvert={actions.onConvert} onNewProject={actions.onNewProject} />
-        <LibrarySectionHeader id="library-all" sortable={listed} />
         <DocumentMenuContext.Provider value={documentMenu}>
+          {listed && <ContinueReading documents={documents} onOpen={actions.onOpenDocument} />}
+          <LibrarySectionHeader id="library-all" sortable={listed} />
           {listed && <LibraryGrid documents={sortedDocuments(documents, order, i18n.language)} labelledBy="library-all" keptRef={library.scroll} onOpen={actions.onOpenDocument} />}
         </DocumentMenuContext.Provider>
         {!listed && <LibraryNotice loading={!failed && (documents === null || scanning)} failed={failed} onRetry={library.retry} />}

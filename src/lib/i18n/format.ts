@@ -14,6 +14,11 @@ export function formatPercent(ratio: number, language: ActiveLanguage): string {
 
 const SIZE_UNITS = ['B', 'KB', 'MB', 'GB', 'TB']
 
+// How far a document was read: 100% only once it was read to the end.
+export function formatReadingProgress(ratio: number, language: ActiveLanguage): string {
+  return formatPercent(ratio < 1 ? Math.min(ratio, 0.99) : ratio, language)
+}
+
 export function formatSize(bytes: number, language: ActiveLanguage): string {
   const exponent = bytes < 1024 ? 0 : Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), SIZE_UNITS.length - 1)
   const value = bytes / 1024 ** exponent
@@ -84,4 +89,24 @@ export function formatFullDateTimeUtc(date: Date, language: ActiveLanguage): str
 /** The year of a date, in the local calendar or, for a declared date, in UTC. */
 export function formatYear(date: Date, language: ActiveLanguage, timeZone?: 'UTC'): string {
   return new Intl.DateTimeFormat(language, { year: 'numeric', timeZone }).format(date)
+}
+
+const calendarDay = (date: Date) => Date.UTC(date.getFullYear(), date.getMonth(), date.getDate())
+
+function calendarStep(days: number): [number, Intl.RelativeTimeFormatUnit] {
+  if (days < 31) return [days, 'day']
+  if (days < 365) return [Math.floor(days / 30), 'month']
+  return [Math.floor(days / 365), 'year']
+}
+
+// "hoje", "ontem", "há 2 dias", then months and years: how many calendar days
+// ago, not how many hours (Design/specs/04-home.md, "Continuar lendo"). The
+// future counts as today; null for a date past what a Date holds.
+export function formatCalendarAge(date: Date, now: Date, language: ActiveLanguage): string | null {
+  const days = Math.max(0, Math.round((calendarDay(now) - calendarDay(date)) / (DAY * 1000)))
+  if (Number.isNaN(days)) return null
+  const [count, unit] = calendarStep(days)
+  // Words only for today and yesterday: "auto" would also say "anteontem".
+  const numeric = days < 2 ? 'auto' : 'always'
+  return new Intl.RelativeTimeFormat(language, { numeric }).format(0 - count, unit)
 }

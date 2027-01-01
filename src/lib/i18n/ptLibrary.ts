@@ -1,6 +1,7 @@
 // The texts of the library (Design/specs/04-home.md).
 export const ptLibrary = {
   all: 'Todos os documentos',
+  continueReading: 'Continuar lendo',
   noAuthor: 'Sem autor',
   loading: 'Carregando documentos…',
   empty: 'Nenhum documento ainda. Importe um para começar.',
