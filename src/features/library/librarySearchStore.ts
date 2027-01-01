@@ -1,0 +1,71 @@
+import type { LibraryScope } from '@/lib/bindings/LibraryScope'
+import { type Chosen, type Found, librarySearcher, NO_SEARCH } from './librarySearcher'
+
+/** `chosen` follows each key; `found` is null without a search and until its first answer. */
+export type SearchState = { chosen: Chosen; found: Found | null }
+
+// Holds the state outside React, so that a key renders only who reads it.
+function observable() {
+  let state: SearchState = { chosen: NO_SEARCH, found: null }
+  const listeners = new Set<() => void>()
+  const publish = (change: Partial<SearchState>) => {
+    state = { ...state, ...change }
+    listeners.forEach((listener) => listener())
+  }
+  const subscribe = (listener: () => void) => {
+    listeners.add(listener)
+    return () => void listeners.delete(listener)
+  }
+  return { snapshot: () => state, publish, subscribe }
+}
+
+function newResults(snapshot: () => SearchState) {
+  let taken: Chosen | null = null
+  /** True once for each new search answered, and once when it is cleared. */
+  return () => {
+    const query = snapshot().found?.query ?? null
+    if (taken === query) return false
+    taken = query
+    return true
+  }
+}
+
+// What the reader chose shows at once; `ask` takes it to the core.
+function choosing({ snapshot, publish }: ReturnType<typeof observable>) {
+  return (change: Partial<Chosen>, ask: (chosen: Chosen) => void) => {
+    const chosen = { ...snapshot().chosen, ...change }
+    publish({ chosen })
+    ask(chosen)
+  }
+}
+
+// A failed search shows as loading until it answers again.
+function retrying({ snapshot, publish }: ReturnType<typeof observable>, ask: () => void) {
+  return () => {
+    const { found } = snapshot()
+    if (found) publish({ found: { ...found, retrying: true } })
+    ask()
+  }
+}
+
+// The search of the library. It is kept while the Home is away.
+export function librarySearchStore(language: () => string) {
+  const state = observable()
+  const { snapshot, publish, subscribe } = state
+  const searcher = librarySearcher((next) => publish({ found: typeof next === 'function' ? next(snapshot().found) : next }), language)
+  const choose = choosing(state)
+  return {
+    snapshot,
+    subscribe,
+    takeNewResults: newResults(snapshot),
+    setText: (text: string) => choose({ text }, searcher.typed),
+    setScope: (scope: LibraryScope) => choose({ scope }, searcher.commit),
+    clear: () => choose({ text: '' }, searcher.commit),
+    retry: retrying(state, searcher.run),
+    askAgain: searcher.run,
+    listed: searcher.listed,
+    stop: searcher.stop,
+  }
+}
+
+export type LibrarySearchStore = ReturnType<typeof librarySearchStore>

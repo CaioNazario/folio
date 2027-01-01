@@ -2,6 +2,17 @@ import type { ptLibrary } from './ptLibrary'
 
 export const enLibrary: typeof ptLibrary = {
   all: 'All documents',
+  search: 'Search the library',
+  clearSearch: 'Clear search',
+  searchIn: 'Search in',
+  searchingIn: 'Search in: {{scope}}',
+  scope: { all: 'All', title: 'Title', author: 'Author', subject: 'Subject', description: 'Description', publisher: 'Publisher', language: 'Language' },
+  results_zero: '{{count, number}} results',
+  results_one: '{{count, number}} result',
+  results_other: '{{count, number}} results',
+  resultsTitle: 'Results',
+  noMatch: 'No document matches this search.',
+  clearFilters: 'Clear filters',
   continueReading: 'Continue reading',
   noAuthor: 'No author',
   loading: 'Loading documents…',

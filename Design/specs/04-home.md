@@ -21,6 +21,8 @@ Importar fica só na sidebar (`03-sidebar.md`).
 - Ícone `search` e campo com o placeholder "Pesquisar na biblioteca" e, com texto, um botão `x` "Limpar pesquisa".
 - À direita, o botão de **escopo** com `chevron-down`: "Tudo", "Título", "Autor", "Assunto", "Descrição", "Editora" ou "Idioma".
 - Filtra 150 ms depois da última tecla. `Esc` limpa o texto.
+- Trocar o escopo com texto filtra na hora, e a escolha devolve o foco ao campo. Só espaços é como sem pesquisa.
+- Com pesquisa, o título da seção é "{n} resultados", mesmo com zero (se ela falha, "Resultados", com o aviso e o botão de tentar de novo), e a ordenação e a troca de grade e lista valem para os resultados. Até a primeira resposta, fica o que estava na tela. Uma pesquisa nova começa do topo. "Limpar filtros" limpa o texto e mantém o escopo.
 
 ## Filtros
 

@@ -1,6 +1,18 @@
 // The texts of the library (Design/specs/04-home.md).
 export const ptLibrary = {
   all: 'Todos os documentos',
+  search: 'Pesquisar na biblioteca',
+  clearSearch: 'Limpar pesquisa',
+  searchIn: 'Pesquisar em',
+  searchingIn: 'Pesquisar em: {{scope}}',
+  scope: { all: 'Tudo', title: 'Título', author: 'Autor', subject: 'Assunto', description: 'Descrição', publisher: 'Editora', language: 'Idioma' },
+  // Portuguese counts zero as one: the zero has its own text.
+  results_zero: '{{count, number}} resultados',
+  results_one: '{{count, number}} resultado',
+  results_other: '{{count, number}} resultados',
+  resultsTitle: 'Resultados',
+  noMatch: 'Nenhum documento combina com esta pesquisa.',
+  clearFilters: 'Limpar filtros',
   continueReading: 'Continuar lendo',
   noAuthor: 'Sem autor',
   loading: 'Carregando documentos…',

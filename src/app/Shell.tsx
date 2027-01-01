@@ -107,7 +107,7 @@ export function Shell() {
   if (view.trash) idle = <TrashArea items={trash.items} actions={trash.actions} now={now} />
   if (view.inbox) idle = <InboxArea inbox={inbox} preview={view.inbox.preview} reader={reader} actions={inboxActions} now={now} />
   return (
-    <ShellContexts drawer={drawer} sidebar={sidebarToggle} fullscreen={reader.fullscreen} library={library}>
+    <ShellContexts drawer={drawer} sidebar={sidebarToggle} fullscreen={reader.fullscreen} library={library} search={library.search}>
       <div className={cn(SHELL, !reader.fullscreen && SYSTEM_BARS)}>
       <SidebarSlot fullscreen={reader.fullscreen} toggle={sidebarToggle} data={sidebar.data} tree={sidebar.tree} atHome={view.atHome} inbox={inboxRow} trash={trash.row} actions={actions} selectedId={view.selectedId} />
       <main inert={sidebarToggle.overlay} className="relative flex min-w-0 flex-1 flex-col">
