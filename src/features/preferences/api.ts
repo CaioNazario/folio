@@ -1,6 +1,7 @@
 import { invoke } from '@tauri-apps/api/core'
 import type { EpubReading } from '@/lib/bindings/EpubReading'
 import type { Language } from '@/lib/bindings/Language'
+import type { LibraryView } from '@/lib/bindings/LibraryView'
 import type { Preferences } from '@/lib/bindings/Preferences'
 import type { Theme } from '@/lib/bindings/Theme'
 
@@ -20,6 +21,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
   epub_reading: DEFAULT_EPUB_READING,
   interface_font: null,
   reading_font: null,
+  library_view: 'grid',
 }
 
 export function getPreferences(): Promise<Preferences> {
@@ -37,6 +39,10 @@ export async function loadPreferences(): Promise<Preferences> {
 
 export function saveLanguage(language: Language): Promise<void> {
   return invoke('set_language', { language })
+}
+
+export function saveLibraryView(view: LibraryView): Promise<void> {
+  return invoke('set_library_view', { view })
 }
 
 export function saveTheme(theme: Theme): Promise<void> {

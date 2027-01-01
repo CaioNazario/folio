@@ -1,5 +1,6 @@
 //! The app's preferences kept in the global database (spec 02):
-//! interface language, theme, the fonts and the reading of EPUB.
+//! interface language, theme, the fonts, the reading of EPUB and the view
+//! of the library.
 
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
@@ -31,6 +32,15 @@ pub enum Theme {
     Light,
 }
 
+/// How the library of the Home shows its documents.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "lowercase")]
+#[ts(export)]
+pub enum LibraryView {
+    Grid,
+    List,
+}
+
 impl Default for Preferences {
     /// Follow the system language; dark theme, as in the design.
     fn default() -> Self {
@@ -40,6 +50,7 @@ impl Default for Preferences {
             epub_reading: EpubReading::default(),
             interface_font: None,
             reading_font: None,
+            library_view: LibraryView::Grid,
         }
     }
 }
@@ -56,6 +67,7 @@ pub struct Preferences {
     pub interface_font: Option<String>,
     /// The installed family of the reading; `None` is Folio's default.
     pub reading_font: Option<String>,
+    pub library_view: LibraryView,
 }
 
 impl GlobalDb {
@@ -68,6 +80,7 @@ impl GlobalDb {
             epub_reading: self.epub_reading()?,
             interface_font: self.stored_font(INTERFACE_FONT)?,
             reading_font: self.stored_font(READING_FONT)?,
+            library_view: self.stored(LIBRARY_VIEW)?.unwrap_or(defaults.library_view),
         })
     }
 
@@ -79,6 +92,11 @@ impl GlobalDb {
     /// Stores the color theme.
     pub fn set_theme(&self, theme: Theme) -> Result<()> {
         self.set_preference(THEME, &json!(theme))
+    }
+
+    /// Stores how the library shows its documents.
+    pub fn set_library_view(&self, view: LibraryView) -> Result<()> {
+        self.set_preference(LIBRARY_VIEW, &json!(view))
     }
 
     /// Stores the interface font; `None` goes back to Folio's default.
@@ -135,6 +153,7 @@ const LANGUAGE: &str = "language";
 const THEME: &str = "theme";
 const INTERFACE_FONT: &str = "interfaceFont";
 const READING_FONT: &str = "readingFont";
+const LIBRARY_VIEW: &str = "library.view";
 
 #[cfg(test)]
 mod tests {
@@ -165,6 +184,7 @@ mod tests {
                 epub_reading: EpubReading::default(),
                 interface_font: None,
                 reading_font: None,
+                library_view: LibraryView::Grid,
             }
         );
     }
@@ -357,5 +377,24 @@ mod tests {
             .unwrap();
 
         assert_eq!(fonts(&db), (None, None));
+    }
+
+    #[test]
+    fn library_view_is_grid_until_chosen() {
+        let dir = tempfile::tempdir().unwrap();
+
+        let preferences = open(&dir).preferences().unwrap();
+
+        assert_eq!(preferences.library_view, LibraryView::Grid);
+    }
+
+    #[test]
+    fn library_view_survives_reopening_the_database() {
+        let dir = tempfile::tempdir().unwrap();
+        open(&dir).set_library_view(LibraryView::List).unwrap();
+
+        let preferences = open(&dir).preferences().unwrap();
+
+        assert_eq!(preferences.library_view, LibraryView::List);
     }
 }

@@ -46,9 +46,9 @@ Os **3** documentos abertos por último. Some quando não há nenhum, e enquanto
 ## Todos os documentos
 
 - **Cabeçalho:** "Todos os documentos" ou, com pesquisa ou filtro, "{n} resultados". À direita, a ordenação ("Recentes", "Título", "Autor", "Ano") e o botão que alterna entre grade (`layout-grid`) e lista (`list`). A escolha de grade ou lista é lembrada neste dispositivo.
-- **Recentes:** pelo último acesso e, sem ele, pela modificação. Por autor, os sem autor ficam no fim. Título e autor seguem a ordem alfabética do idioma da interface.
+- **Recentes:** pelo último acesso e, sem ele, pela modificação; um documento recém-aberto passa para o começo da lista. Por autor, os sem autor ficam no fim. Título e autor seguem a ordem alfabética do idioma da interface, com os números pelo valor ("Aula 2" antes de "Aula 10"). "Ano" é o ano que o item mostra quando não há progresso, do mais novo para o mais antigo. Uma data fora do que o app representa conta como sem ano: o item mostra só o formato e, na ordem por "Ano", fica no fim. Autor e ano empatam pelo título. A ordem escolhida vale até o app ser fechado, e ele reabre em "Recentes".
 - **Grade:** cada item tem a capa, o título em uma linha, o autor ou "Sem autor" e a linha "EPUB · 34%", com o formato na cor dele. Sem progresso, o ano no lugar da porcentagem.
-- **Lista:** capa, título e autor, assuntos (somem numa janela estreita), formato e ano.
+- **Lista:** capa, título e autor, assuntos, formato e ano (numa janela estreita, os assuntos, o formato e o ano somem, como na referência).
 - **Ações:** clicar abre o documento. O botão `ellipsis-vertical` e o botão direito abrem o menu de contexto do documento (`specs/10-compartilhamento.md`).
 - Só as linhas perto da área visível ficam no DOM, para a biblioteca continuar fluida com milhares de documentos.
 - Quando a largura muda (janela, sidebar), o primeiro documento visível continua visível.

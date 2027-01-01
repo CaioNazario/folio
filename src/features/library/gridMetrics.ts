@@ -7,7 +7,12 @@ const ROW_GAP = 28
 const TEXT_HEIGHT = 10 + 21 + 18.2 + 18.2
 const OVERSCAN_ROWS = 2
 
-export type GridMetrics = { columns: number; columnWidth: number; rowHeight: number; pitch: number; height: number }
+// A row of the list, its line included (Design/v9/specs/telas/biblioteca-lista.md).
+// Rows are short, so more of them are drawn ahead of a scroll.
+const LIST_ROW = 71
+const LIST_OVERSCAN_ROWS = 6
+
+export type GridMetrics = { columns: number; columnWidth: number; rowHeight: number; pitch: number; height: number; overscan: number }
 
 export function gridMetrics(width: number, count: number): GridMetrics {
   const columns = Math.max(1, Math.floor((width + COLUMN_GAP) / (MIN_COLUMN + COLUMN_GAP)))
@@ -15,7 +20,12 @@ export function gridMetrics(width: number, count: number): GridMetrics {
   const rowHeight = columnWidth * 1.5 + TEXT_HEIGHT
   const pitch = rowHeight + ROW_GAP
   const height = Math.max(0, Math.ceil(count / columns) * pitch - ROW_GAP)
-  return { columns, columnWidth, rowHeight, pitch, height }
+  return { columns, columnWidth, rowHeight, pitch, height, overscan: OVERSCAN_ROWS }
+}
+
+/** The list is a grid of one column and rows of a fixed height. */
+export function listMetrics(width: number, count: number): GridMetrics {
+  return { columns: 1, columnWidth: width, rowHeight: LIST_ROW, pitch: LIST_ROW, height: count * LIST_ROW, overscan: LIST_OVERSCAN_ROWS }
 }
 
 /** Where item `index` sits in the grid. */
@@ -30,9 +40,9 @@ export function itemPlace(index: number, { columns, columnWidth, pitch }: GridMe
  * scrolling away never drops the keyboard focus.
  */
 export function shownIndexes(top: number, viewport: number, metrics: GridMetrics, count: number, focused: number): number[] {
-  const { columns, pitch } = metrics
-  const first = Math.max(0, Math.floor(top / pitch) - OVERSCAN_ROWS) * columns
-  const end = Math.max(0, Math.ceil((top + viewport) / pitch) + OVERSCAN_ROWS) * columns
+  const { columns, pitch, overscan } = metrics
+  const first = Math.max(0, Math.floor(top / pitch) - overscan) * columns
+  const end = Math.max(0, Math.ceil((top + viewport) / pitch) + overscan) * columns
   const shown = new Set<number>()
   for (let index = first; index < Math.min(end, count); index++) shown.add(index)
   if (focused >= 0) [focused - 1, focused, focused + 1].filter((i) => i >= 0 && i < count).forEach((i) => shown.add(i))

@@ -6,6 +6,7 @@ export type PreferencesContextValue = Preferences & {
   setTheme: (theme: Preferences['theme']) => void
   setLanguage: (language: Preferences['language']) => void
   setEpubReading: (reading: EpubReading) => void
+  setLibraryView: (view: Preferences['library_view']) => void
   setInterfaceFont: (name: string | null) => void
   setReadingFont: (name: string | null) => void
 }

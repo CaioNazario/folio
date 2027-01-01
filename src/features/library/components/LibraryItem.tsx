@@ -17,13 +17,14 @@ type ItemProps = { document: LibraryDocument; onOpen: (document: DocumentRef) =>
 function ItemText({ document }: { document: LibraryDocument }) {
   const { t } = useTranslation()
   const format = useFormat()
+  const meta = documentMeta(document, format)
   return (
     <>
       <span className="block truncate font-semibold leading-[21px] text-tx-1">{document.title}</span>
       <span className="block truncate text-caption leading-[18.2px] text-tx-8">{document.author ?? t('library.noAuthor')}</span>
       <span className="flex items-center gap-1 pr-8 text-caption leading-[18.2px] text-tx-8 tabular-nums">
         <b className={`text-micro leading-[16.8px] font-semibold uppercase ${FORMAT_COLORS[document.format]}`}>{document.format}</b>
-        {`· ${documentMeta(document, format)}`}
+        {meta && `· ${meta}`}
       </span>
     </>
   )

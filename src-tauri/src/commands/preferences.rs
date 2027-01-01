@@ -1,6 +1,6 @@
-//! Interface language, theme and fonts (spec 02, `preferences`).
+//! Interface language, theme, fonts and library view (spec 02, `preferences`).
 
-use folio_core::preferences::{Language, Preferences, Theme};
+use folio_core::preferences::{Language, LibraryView, Preferences, Theme};
 use tauri::State;
 
 use super::{CommandResult, bridged};
@@ -23,6 +23,15 @@ pub fn set_language(state: State<'_, AppState>, language: Language) -> CommandRe
 #[tauri::command]
 pub fn set_theme(state: State<'_, AppState>, theme: Theme) -> CommandResult<()> {
     state.services.global.set_theme(theme).map_err(bridged)
+}
+
+#[tauri::command]
+pub fn set_library_view(state: State<'_, AppState>, view: LibraryView) -> CommandResult<()> {
+    state
+        .services
+        .global
+        .set_library_view(view)
+        .map_err(bridged)
 }
 
 #[tauri::command]

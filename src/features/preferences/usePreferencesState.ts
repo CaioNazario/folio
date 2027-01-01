@@ -4,7 +4,7 @@ import type { EpubReading } from '@/lib/bindings/EpubReading'
 import type { Preferences } from '@/lib/bindings/Preferences'
 import { applyLanguagePreference } from '@/lib/i18n'
 import { errorMessage, isBridgeError } from '@/lib/i18n/errors'
-import { saveEpubReading, saveInterfaceFont, saveLanguage, saveReadingFont, saveTheme } from './api'
+import { saveEpubReading, saveInterfaceFont, saveLanguage, saveLibraryView, saveReadingFont, saveTheme } from './api'
 import { applyFonts, type FontChoices } from './fonts'
 import type { PreferencesContextValue } from './preferences-context'
 import { applyTheme, resolveTheme } from './theme'
@@ -46,5 +46,6 @@ export function usePreferencesState(initial: Preferences): PreferencesContextVal
     change({ language }, saveLanguage(language))
   }
   const setEpubReading = (reading: EpubReading) => change({ epub_reading: reading }, saveEpubReading(reading))
-  return { ...preferences, setTheme, setLanguage, setEpubReading, ...fontSetters(change) }
+  const setLibraryView = (view: Preferences['library_view']) => change({ library_view: view }, saveLibraryView(view))
+  return { ...preferences, setTheme, setLanguage, setEpubReading, setLibraryView, ...fontSetters(change) }
 }

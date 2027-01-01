@@ -10,6 +10,7 @@ macro_rules! command_list {
             $crate::commands::preferences::get_preferences,
             $crate::commands::preferences::set_language,
             $crate::commands::preferences::set_theme,
+            $crate::commands::preferences::set_library_view,
             $crate::commands::preferences::set_interface_font,
             $crate::commands::preferences::set_reading_font,
             $crate::commands::preferences::list_fonts,

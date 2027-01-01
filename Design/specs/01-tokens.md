@@ -151,6 +151,7 @@ Sem escala formal: cada peça usa os valores da tela dela em `Design/v9/specs/te
 | Onde | Raio |
 |---|---|
 | Capa | 7 |
+| Capa pequena, na linha da lista | 5 |
 | Linha da sidebar, item de menu, segmento, etiqueta | 8 |
 | Botão de ícone, filtro, aba | 9 |
 | Botão, página de MD, TXT e RTF | 10 |

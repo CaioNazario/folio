@@ -6,4 +6,9 @@ export const ptLibrary = {
   empty: 'Nenhum documento ainda. Importe um para começar.',
   loadFailed: 'Não foi possível listar os documentos.',
   moreActions: 'Mais ações de {{name}}',
+  sortBy: 'Ordenar por',
+  sortedBy: 'Ordenar por: {{order}}',
+  sort: { recents: 'Recentes', title: 'Título', author: 'Autor', year: 'Ano' },
+  showAsList: 'Ver em lista',
+  showAsGrid: 'Ver em grade',
 }

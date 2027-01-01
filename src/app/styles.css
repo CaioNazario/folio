@@ -394,6 +394,7 @@
   --font-weight-semibold: 700;
 
   /* Design/specs/01-tokens.md, "Raios". */
+  --radius-5: 5px;
   --radius-7: 7px;
   --radius-8: 8px;
   --radius-9: 9px;
