@@ -1,6 +1,7 @@
 //! The layout of the chapters of an EPUB (spec 14, "Tipo de layout"):
 //! reflowable or fixed, and the size of a fixed page.
 
+use super::package::optional_package_head;
 use crate::readers::{Element, Package};
 
 /// How a chapter is laid out (spec 14, "Tipo de layout").
@@ -15,9 +16,9 @@ pub enum Layout {
 
 /// The page size of the fixed-layout chapter at `path`: the `width` and
 /// `height` of its viewport `<meta>`, or of the `viewBox` (else `width` and
-/// `height`) of an SVG chapter.
+/// `height`) of an SVG chapter. Read up to the node limit of the package.
 pub fn page_size(package: &mut Package, path: &str) -> Option<(u32, u32)> {
-    let chapter = package.optional_xml(path).ok()??;
+    let chapter = optional_package_head(package, path).ok()??;
     if chapter.name == "svg" {
         return svg_size(&chapter);
     }

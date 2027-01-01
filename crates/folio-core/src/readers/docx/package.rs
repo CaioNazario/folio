@@ -20,17 +20,46 @@ impl<'a> Package<'a> {
 
     /// The part `name` as an XML tree; failing when it is missing.
     pub fn xml(&mut self, name: &str) -> Result<Element, ReadError> {
-        self.optional_xml(name)?
+        self.xml_within(name, usize::MAX)
+    }
+
+    /// [`Self::xml`], failing past `max_nodes` nodes.
+    pub fn xml_within(&mut self, name: &str, max_nodes: usize) -> Result<Element, ReadError> {
+        self.optional_xml_within(name, max_nodes)?
             .ok_or_else(|| ReadError::Failed(format!("missing part {name}")))
     }
 
     /// The part `name` as an XML tree, or `None` when it is missing.
     pub fn optional_xml(&mut self, name: &str) -> Result<Option<Element>, ReadError> {
-        let Some(bytes) = self.bytes(name)? else {
-            return Ok(None);
-        };
-        let text = String::from_utf8(bytes).map_err(failed)?;
-        xml::parse(&text).map(Some)
+        self.optional_xml_within(name, usize::MAX)
+    }
+
+    /// [`Self::optional_xml`], failing past `max_nodes` nodes.
+    pub fn optional_xml_within(
+        &mut self,
+        name: &str,
+        max_nodes: usize,
+    ) -> Result<Option<Element>, ReadError> {
+        let text = self.optional_text(name)?;
+        text.map(|text| xml::parse_within(&text, max_nodes))
+            .transpose()
+    }
+
+    /// [`Self::optional_xml_within`], cut short at the limit instead of
+    /// failing ([`xml::parse_head`]).
+    pub fn optional_xml_head(
+        &mut self,
+        name: &str,
+        max_nodes: usize,
+    ) -> Result<Option<Element>, ReadError> {
+        let text = self.optional_text(name)?;
+        text.map(|text| xml::parse_head(&text, max_nodes))
+            .transpose()
+    }
+
+    fn optional_text(&mut self, name: &str) -> Result<Option<String>, ReadError> {
+        let bytes = self.bytes(name)?;
+        bytes.map(String::from_utf8).transpose().map_err(failed)
     }
 
     /// The raw bytes of the part `name`, or `None` when it is missing.

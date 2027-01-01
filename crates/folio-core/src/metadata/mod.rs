@@ -131,7 +131,7 @@ fn read_metadata(path: &Path, format: Format, id: Uuid, limit: u64) -> Result<Me
     };
     if matches!(
         format,
-        Format::Docx | Format::Xlsx | Format::Ods | Format::Odt
+        Format::Docx | Format::Xlsx | Format::Ods | Format::Odt | Format::Epub
     ) {
         check_inflated(&bytes, limit).map_err(|e| Error::read(id, e))?;
     }

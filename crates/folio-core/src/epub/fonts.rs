@@ -5,7 +5,7 @@ use std::collections::HashMap;
 
 use sha1::{Digest, Sha1};
 
-use super::package::resolve;
+use super::package::{optional_package_part, resolve};
 use crate::readers::{Element, Package};
 
 /// A font larger than this is not embedded.
@@ -45,7 +45,7 @@ pub struct Fonts {
 impl Fonts {
     /// The fonts of the book whose OPF is `opf`.
     pub fn read(package: &mut Package, opf: &Element) -> Self {
-        let encryption = package.optional_xml(ENCRYPTION).ok().flatten();
+        let encryption = optional_package_part(package, ENCRYPTION).ok().flatten();
         Self {
             idpf: unique_identifier(opf).map(|id| Sha1::digest(id.as_bytes()).into()),
             adobe: uuid_identifier(opf),

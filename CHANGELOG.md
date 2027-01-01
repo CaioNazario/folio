@@ -76,6 +76,10 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 - Restoring a folder no longer lists the documents of another workspace inside it.
 - Tags, dates, titles and authors written in a Markdown front matter are no longer lost or changed, and blank tags and unnamed fields no longer show up.
 
+### Security
+
+- A small EPUB built to blow up in memory (millions of elements, parts that inflate far past their size or huge lists of chapter paths) can no longer exhaust it when the library reads its details or cover.
+
 ## [0.7.0] - 2026-12-21
 
 ### Added

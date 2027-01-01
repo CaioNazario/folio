@@ -405,3 +405,25 @@ fn rows_counted_during_the_extraction_are_kept() {
     let rows = [kept.extra.get("rows"), cached.extra.get("rows")];
     assert_eq!(rows, [Some(&1.into()); 2]);
 }
+
+#[test]
+fn epub_metadata_of_inflating_package_is_read_failed() {
+    use crate::epub::test_books::{Book, epub, xhtml};
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("Bomba.epub");
+    let book = epub(&Book {
+        chapters: vec![xhtml("um.xhtml", "Um", "")],
+        files: vec![("OEBPS/filler.bin", vec![b' '; 1 << 20])],
+        ..Book::default()
+    });
+    std::fs::write(&path, &book).unwrap();
+    let limit = 64 * 1024;
+    assert!(
+        (book.len() as u64) < limit,
+        "the file itself is under the limit"
+    );
+
+    let result = read_metadata(&path, Format::Epub, Uuid::nil(), limit);
+
+    assert!(matches!(result, Err(Error::ReadFailed(_))), "{result:?}");
+}

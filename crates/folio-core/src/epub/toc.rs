@@ -2,7 +2,7 @@
 
 use std::cell::Cell;
 
-use super::package::Opf;
+use super::package::{Opf, optional_package_head, optional_package_part};
 use crate::readers::{Element, Node, Package};
 
 /// An entry of the table of contents.
@@ -33,10 +33,11 @@ pub fn read_toc(package: &mut Package, opf: &Opf) -> Vec<TocEntry> {
 }
 
 /// The chapters in order, by the `<title>` of each; an empty label when it
-/// has none (the frontend shows "Capítulo N").
+/// has none (the frontend shows "Capítulo N") or cannot be read. A chapter is
+/// read up to the node limit of the package.
 fn chapter_titles(package: &mut Package, opf: &Opf) -> Vec<TocEntry> {
     let entries = (1..).zip(&opf.chapters).map(|(number, chapter)| {
-        let document = package.optional_xml(&chapter.path).ok().flatten();
+        let document = optional_package_head(package, &chapter.path).ok().flatten();
         let title = document
             .as_ref()
             .and_then(|d| d.descendants("title").first().copied().map(label_of));
@@ -52,7 +53,7 @@ fn chapter_titles(package: &mut Package, opf: &Opf) -> Vec<TocEntry> {
 
 /// The `<nav epub:type="toc">` of the navigation document at `path`.
 fn nav_toc(package: &mut Package, opf: &Opf, path: &str) -> Option<Vec<TocEntry>> {
-    let document = package.optional_xml(path).ok()??;
+    let document = optional_package_part(package, path).ok()??;
     let navs = document.descendants("nav");
     let toc = navs
         .into_iter()
@@ -62,7 +63,7 @@ fn nav_toc(package: &mut Package, opf: &Opf, path: &str) -> Option<Vec<TocEntry>
 
 /// The `navMap` of the NCX at `path`.
 fn ncx_toc(package: &mut Package, opf: &Opf, path: &str) -> Option<Vec<TocEntry>> {
-    let document = package.optional_xml(path).ok()??;
+    let document = optional_package_part(package, path).ok()??;
     let map = document.child("navMap")?;
     Some(Links::new(opf, path).entries(map, 1))
 }

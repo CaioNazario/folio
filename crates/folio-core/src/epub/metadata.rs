@@ -8,7 +8,7 @@ use jiff::tz::TimeZone;
 use serde_json::{Map, Value};
 
 use super::layout::Layout;
-use super::package::{Opf, opf_path, read_opf};
+use super::package::{Opf, opf_path, package_part, read_opf};
 use crate::model::Metadata;
 use crate::readers::{Element, Package, ReadError};
 
@@ -19,8 +19,11 @@ pub const CHAPTERS_KEY: &str = "chapters";
 pub fn read_epub_metadata(bytes: &[u8]) -> Result<Metadata, ReadError> {
     let mut package = Package::open(bytes)?;
     let path = opf_path(&mut package)?;
-    let opf = package.xml(&path)?;
-    let mut found = opf.child("metadata").map(metadata_of).unwrap_or_default();
+    // The tree is dropped here, before `read_opf` builds it again.
+    let found = package_part(&mut package, &path)?
+        .child("metadata")
+        .map(metadata_of);
+    let mut found = found.unwrap_or_default();
     let book = read_opf(&mut package, &path)?;
     found
         .extra

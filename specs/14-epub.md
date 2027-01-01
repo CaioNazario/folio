@@ -124,8 +124,10 @@ O core entrega cada capítulo pronto para o palco: um HTML sanitizado e o CSS do
 Como no DOCX (spec 07, "Arquivos grandes"):
 
 - **Tamanho do arquivo:** até 128 MiB (`MAX_DOCUMENT_BYTES`): acima disso, `TooLarge`, conferido antes de ler.
-- **Descompactado (ZIP-bomba):** a soma das entradas do ZIP depois de descompactadas não passa de 128 MiB, conferida ao abrir, antes de ler qualquer capítulo. Acima disso, `ReadFailed`.
+- **Descompactado (ZIP-bomba):** a soma das entradas do ZIP depois de descompactadas não passa de 128 MiB, conferida ao abrir, antes de ler qualquer capítulo, e também pela capa e pela leitura de metadados em segundo plano. Acima disso, `ReadFailed`.
 - **XML:** 256 níveis de aninhamento no `container.xml`, no OPF, no NCX, no documento de navegação e em cada capítulo.
+- **Nós do pacote:** `container.xml`, OPF, NCX, documento de navegação e `encryption.xml` têm no máximo 1.000.000 de nós cada um (elementos, atributos e trechos de texto): a memória da árvore cresce com eles, não com o tamanho do XML. Acima disso a parte conta como ilegível: no `container.xml` e no OPF, `ReadFailed`, e a biblioteca mostra o nome do arquivo e nenhuma capa; no NCX e na navegação, o sumário cai para a opção seguinte; no `encryption.xml`, nenhuma fonte é desofuscada. Os capítulos lidos para achar o tamanho da página (fixed-layout) ou o título (sumário sem navegação nem NCX) não são recusados: a leitura para no limite e usa o que já leu, e o que vem depois não conta. Mostrar um capítulo não tem esse limite.
+- **Caminhos do spine:** os caminhos dos capítulos, um por `itemref`, somam no máximo 16 MiB; acima disso, `ReadFailed`.
 - **Imagens:** 10 MB cada e 50 MB por capítulo (somando as do CSS), como no MD. **Fontes:** 10 MB cada.
 - **Sumário:** no máximo 10.000 entradas e 16 níveis; o que passar é descartado.
 

@@ -2,7 +2,7 @@
 //! (spec 14) and within its limits.
 
 use crate::display::ImageOutcome;
-use crate::epub::{BookFiles, Fonts, opf_path};
+use crate::epub::{BookFiles, Fonts, opf_path, package_part};
 use crate::readers::{Element, Package, ReadError, check_inflated};
 use crate::size_limit::MAX_DOCUMENT_BYTES;
 
@@ -12,7 +12,7 @@ pub(super) fn cover_image(bytes: &[u8]) -> Result<Option<Vec<u8>>, ReadError> {
     check_inflated(bytes, MAX_DOCUMENT_BYTES)?;
     let mut package = Package::open(bytes)?;
     let path = opf_path(&mut package)?;
-    let opf = package.xml(&path)?;
+    let opf = package_part(&mut package, &path)?;
     let Some(href) = cover_href(&opf) else {
         return Ok(None);
     };

@@ -44,10 +44,46 @@ pub struct SpineChapter {
     pub page: Option<(u32, u32)>,
 }
 
+/// The most nodes (elements, attributes and texts) a part of the package may
+/// give when read for what it says of the book. Past it, the container, the
+/// OPF, the NCX, the navigation and the encryption are refused; a chapter read
+/// for a page size or a title is cut short. A chapter read to be shown has no
+/// such limit.
+pub const MAX_PACKAGE_NODES: usize = 1_000_000;
+
+/// The part `path` of the package as an XML tree, within the node limit.
+pub fn package_part(package: &mut Package, path: &str) -> Result<Element, ReadError> {
+    package.xml_within(path, MAX_PACKAGE_NODES)
+}
+
+/// [`package_part`], or `None` when the part is missing.
+pub fn optional_package_part(
+    package: &mut Package,
+    path: &str,
+) -> Result<Option<Element>, ReadError> {
+    package.optional_xml_within(path, MAX_PACKAGE_NODES)
+}
+
+/// The start of the part `path`, up to the node limit: for what sits there, a
+/// page size or a title, which a part too large still gives. `None` when the
+/// part is missing.
+pub fn optional_package_head(
+    package: &mut Package,
+    path: &str,
+) -> Result<Option<Element>, ReadError> {
+    package.optional_xml_head(path, MAX_PACKAGE_NODES)
+}
+
+/// The most bytes the paths of the chapters may add up to: each `itemref`
+/// keeps its own copy, so one long `href` listed many times costs far more
+/// than the OPF that holds it. Ten thousand chapters with paths of 200 bytes
+/// take 2 MB.
+pub const MAX_SPINE_PATH_BYTES: usize = 16 * 1024 * 1024;
+
 /// Reads the OPF at `path`.
 pub fn read_opf(package: &mut Package, path: &str) -> Result<Opf, ReadError> {
-    let opf = package.xml(path)?;
-    let mut chapters = spine_chapters(&opf, path);
+    let opf = package_part(package, path)?;
+    let mut chapters = spine_chapters(&opf, path, MAX_SPINE_PATH_BYTES)?;
     if chapters.is_empty() {
         return Err(ReadError::Failed("the spine has no chapter".into()));
     }
@@ -82,8 +118,13 @@ fn navigation(opf: &Element, path: &str) -> (Option<String>, Option<String>) {
     (href(nav), href(ncx))
 }
 
-/// The chapters of the spine of `opf`, at `path`, with their layout.
-fn spine_chapters(opf: &Element, path: &str) -> Vec<SpineChapter> {
+/// The chapters of the spine of `opf`, at `path`, with their layout; failing
+/// as soon as their paths add up past `max_path_bytes`.
+pub(super) fn spine_chapters(
+    opf: &Element,
+    path: &str,
+    max_path_bytes: usize,
+) -> Result<Vec<SpineChapter>, ReadError> {
     let manifest = Manifest {
         items: opf.descendants("item"),
     };
@@ -97,7 +138,28 @@ fn spine_chapters(opf: &Element, path: &str) -> Vec<SpineChapter> {
             page: None,
         })
     });
-    chapters.collect()
+    within_path_bytes(chapters, max_path_bytes)
+}
+
+/// Collects `chapters`, stopping at the one that takes their paths past
+/// `max_path_bytes`.
+fn within_path_bytes(
+    chapters: impl Iterator<Item = SpineChapter>,
+    max_path_bytes: usize,
+) -> Result<Vec<SpineChapter>, ReadError> {
+    let mut left = max_path_bytes;
+    let counted = chapters.map(|chapter| {
+        left = left
+            .checked_sub(chapter.path.len())
+            .ok_or_else(spine_too_long)?;
+        Ok(chapter)
+    });
+    counted.collect()
+}
+
+fn spine_too_long() -> ReadError {
+    log::warn!("the paths of the spine are too long");
+    ReadError::Failed("spine paths too long".into())
 }
 
 /// The items of the OPF manifest.
@@ -168,7 +230,7 @@ fn has_scheme(href: &str) -> bool {
 
 /// The path of the OPF in the package, from `META-INF/container.xml`.
 pub fn opf_path(package: &mut Package) -> Result<String, ReadError> {
-    let container = package.xml("META-INF/container.xml")?;
+    let container = package_part(package, "META-INF/container.xml")?;
     let rootfiles = container.descendants("rootfile");
     let is_opf = |r: &&Element| r.attribute("media-type") == Some(OPF_MEDIA_TYPE);
     let rootfile = rootfiles.into_iter().find(is_opf);

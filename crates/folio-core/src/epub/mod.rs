@@ -10,6 +10,8 @@ mod fonts;
 #[cfg(test)]
 mod image_tests;
 mod layout;
+#[cfg(test)]
+mod limit_tests;
 mod links;
 mod metadata;
 mod package;
@@ -24,7 +26,7 @@ pub(crate) use files::BookFiles;
 pub(crate) use fonts::Fonts;
 pub use layout::Layout;
 pub(crate) use metadata::{CHAPTERS_KEY, read_epub_metadata};
-pub(crate) use package::opf_path;
+pub(crate) use package::{opf_path, package_part};
 pub use reading::{EpubReading, Flow, FontFamily, LineHeight, ReadingStyle, TextWidth};
 pub(crate) use session::EpubSessions;
 pub use toc::TocEntry;
