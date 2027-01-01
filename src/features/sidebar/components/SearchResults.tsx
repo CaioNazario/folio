@@ -25,10 +25,11 @@ export function SearchResults({ search, selectedId, onOpenDocument }: SearchResu
         {FORMATS.map((format) => (
           <FilterButton
             key={format}
+            compact
             active={search.formats.includes(format)}
             aria-pressed={search.formats.includes(format)}
             onClick={() => search.toggleFormat(format)}
-            className="uppercase drawer:min-w-11"
+            className="uppercase"
           >
             {format}
           </FilterButton>

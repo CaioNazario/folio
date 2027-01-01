@@ -49,7 +49,7 @@ Linha de navegação logo abaixo da Entrada, com o ícone `trash-2` e a contagem
 Comportamento e ordem dos resultados em `specs/06-busca-favoritos-recentes.md`. A apresentação:
 
 - **Ao digitar:** 150 ms depois da última tecla, a área rolável mostra só os resultados. Apagar o texto, `Esc` no campo ou o `x` voltam às seções.
-- **Filtros de formato:** botões PDF, DOCX, MD, TXT, CSV, JPEG, PNG, XLSX, ODS, EPUB e RTF logo acima dos resultados, com a aparência do filtro da Home (`04-home.md`), que quebram em mais de uma linha quando não cabem. Combinam entre si; nenhum ligado é todos. Os filtros de projeto e pasta do core ficam sem tela.
+- **Filtros de formato:** botões PDF, DOCX, MD, TXT, CSV, JPEG, PNG, XLSX, ODS, EPUB e RTF logo acima dos resultados, com as cores e os estados do filtro da Home (`04-home.md`) num tamanho menor (texto de 12px, 23px de altura; na gaveta e no Android a área de toque continua com 44px, `12-android.md`), que quebram em mais de uma linha quando não cabem. Combinam entre si; nenhum ligado é todos. Os filtros de projeto e pasta do core ficam sem tela.
 - **Resultados:** rótulo de seção "Resultados", e cada documento numa linha de navegação: miniatura, o nome e, abaixo, em texto discreto, onde ele está ("Faculdade/TCC"; nada na raiz). O documento aberto fica selecionado. Clique abre; os resultados continuam até a busca ser limpa.
 - **Sem resultado:** "Nenhum documento encontrado", em texto discreto.
 - `Enter` no campo abre o primeiro resultado.
