@@ -6,6 +6,7 @@ use super::numbering::Numbering;
 use super::package::Package;
 use super::rels::Relationships;
 use super::styles::Styles;
+use super::xml::MAX_PACKAGE_NODES;
 use crate::readers::ReadError;
 
 pub struct Context {
@@ -17,12 +18,17 @@ pub struct Context {
 }
 
 impl Context {
-    /// The parts `document.xml` refers to; each one is optional.
-    pub fn of(package: &mut Package) -> Result<Self, ReadError> {
-        let relationships = Relationships::of(package.optional_xml(RELS)?.as_ref());
+    /// The parts `document.xml` refers to; each one is optional. A
+    /// `numbering.xml` takes up to `max_numbering_nodes` nodes.
+    pub fn of(package: &mut Package, max_numbering_nodes: usize) -> Result<Self, ReadError> {
+        let mut part = |name| package.optional_xml_within(name, MAX_PACKAGE_NODES);
+        let relationships = Relationships::of(part(RELS)?.as_ref());
+        let styles = Styles::of(part("word/styles.xml")?.as_ref());
+        let numbering = package.optional_xml_within("word/numbering.xml", max_numbering_nodes)?;
+        let numbering = Numbering::of(numbering.as_ref());
         Ok(Self {
-            styles: Styles::of(package.optional_xml("word/styles.xml")?.as_ref()),
-            numbering: Numbering::of(package.optional_xml("word/numbering.xml")?.as_ref()),
+            styles,
+            numbering,
             media: media_of(package, &relationships)?,
             relationships,
         })

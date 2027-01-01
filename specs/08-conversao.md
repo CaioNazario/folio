@@ -505,6 +505,8 @@ Além dos da spec 04 (`InvalidDocument`, `PasswordRequired`, `WrongPassword`) e 
 | `TooLarge` | O original passa do limite de 128 MiB de leitura (spec 07, "Arquivos grandes"); a conversão nem começa |
 | `ConversionCancelled` | O usuário cancelou; a interface mostra só o toast de cancelamento, sem tom de erro |
 
+Um DOCX ou ODT com mais nós de XML que o limite (spec 07, "Arquivos grandes") falha com `ReadFailed`.
+
 Erros de disco (cheio, sem permissão) seguem a spec 01.
 
 ## Critérios de aceite

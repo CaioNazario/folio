@@ -49,14 +49,22 @@ pub fn read_odt(bytes: &[u8]) -> Result<DocumentModel, ReadError> {
 fn read_odt_within(bytes: &[u8], limit: u64) -> Result<DocumentModel, ReadError> {
     check_inflated(bytes, limit)?;
     let mut package = Package::open(bytes)?;
-    let content = package.xml("content.xml")?;
-    let document_styles = package.optional_xml("styles.xml")?;
-    let parts = std::iter::once(&content).chain(document_styles.iter());
-    layout_budget::check(parts, layout_budget::COMPOSITION)?;
+    let (content, document_styles) = layout_parts(&mut package)?;
     let styles = Styles::of(&content, document_styles.as_ref());
     let media = frames::media_of(&mut package, &content)?;
     let blocks = body_of(&content, &styles, &media)?;
     model(&mut package, &styles, blocks)
+}
+
+/// `content.xml` and `styles.xml`, within what composing them takes. The
+/// parser stops at the node limit, so a huge tree is never built; the far
+/// lower budget of composition is checked on the tree.
+fn layout_parts(package: &mut Package) -> Result<(Element, Option<Element>), ReadError> {
+    let content = package.xml_within("content.xml", MAX_PACKAGE_NODES)?;
+    let document_styles = package.optional_xml_within("styles.xml", MAX_PACKAGE_NODES)?;
+    let parts = std::iter::once(&content).chain(document_styles.iter());
+    layout_budget::check(parts, layout_budget::COMPOSITION)?;
+    Ok((content, document_styles))
 }
 
 fn model(
@@ -64,7 +72,7 @@ fn model(
     styles: &Styles,
     blocks: Vec<Block>,
 ) -> Result<DocumentModel, ReadError> {
-    let mut metadata = metadata_of(package, usize::MAX)?;
+    let mut metadata = metadata_of(package)?;
     metadata.pages = metadata.pages.or(Some(pages_of(&blocks)));
     Ok(DocumentModel {
         metadata,
@@ -89,10 +97,7 @@ fn body_text(content: &Element) -> Option<&Element> {
 pub(crate) fn read_odt_paged_source(bytes: &[u8]) -> Result<OdtPagedSource, ReadError> {
     check_inflated(bytes, MAX_DOCUMENT_BYTES)?;
     let mut package = Package::open(bytes)?;
-    let content = package.xml("content.xml")?;
-    let document_styles = package.optional_xml("styles.xml")?;
-    let parts = std::iter::once(&content).chain(document_styles.iter());
-    layout_budget::check(parts, layout_budget::COMPOSITION)?;
+    let (content, document_styles) = layout_parts(&mut package)?;
     let styles = Styles::of(&content, document_styles.as_ref());
     let media = frames::media_in(
         &mut package,
@@ -146,7 +151,7 @@ pub fn read_odt_metadata(bytes: &[u8]) -> Result<Metadata, ReadError> {
 /// page breaks instead of read from the file.
 pub(crate) fn read_odt_paged_metadata(bytes: &[u8]) -> Result<(Metadata, bool), ReadError> {
     let mut package = Package::open(bytes)?;
-    let mut metadata = metadata_of(&mut package, MAX_PACKAGE_NODES)?;
+    let mut metadata = metadata_of(&mut package)?;
     let counted = metadata.pages.is_none();
     if counted {
         // A body that cannot be read costs the estimate, not the properties.
@@ -156,10 +161,11 @@ pub(crate) fn read_odt_paged_metadata(bytes: &[u8]) -> Result<(Metadata, bool), 
 }
 
 /// The `meta.xml` properties and the page count the editor saved, if any; a
-/// saved zero counts as none. Fails on a `meta.xml` past `max_nodes`.
-fn metadata_of(package: &mut Package, max_nodes: usize) -> Result<Metadata, ReadError> {
-    let mut metadata = odf_metadata(package, max_nodes)?;
-    let meta = package.optional_xml_within("meta.xml", max_nodes)?;
+/// saved zero counts as none. Fails on a `meta.xml` past
+/// [`MAX_PACKAGE_NODES`].
+fn metadata_of(package: &mut Package) -> Result<Metadata, ReadError> {
+    let mut metadata = odf_metadata(package, MAX_PACKAGE_NODES)?;
+    let meta = package.optional_xml_within("meta.xml", MAX_PACKAGE_NODES)?;
     let statistic = meta
         .as_ref()
         .and_then(|m| m.child("meta")?.child("document-statistic"));
@@ -179,6 +185,7 @@ fn estimated_pages(package: &mut Package) -> Result<u32, ReadError> {
     // Both the styles and the body expand far past the parts they come from.
     let parts = std::iter::once(&content).chain(document_styles.iter());
     layout_budget::check(parts, layout_budget::PAGE_COUNT)?;
+    layout_budget::check_styles(&content, document_styles.as_ref())?;
     let styles = Styles::of(&content, document_styles.as_ref());
     Ok(pages_of(&body_of(&content, &styles, &Media::default())?))
 }

@@ -20,11 +20,13 @@ impl<'a> Package<'a> {
     }
 
     /// The part `name` as an XML tree; failing when it is missing.
+    #[cfg(test)]
     pub fn xml(&mut self, name: &str) -> Result<Element, ReadError> {
         self.xml_within(name, usize::MAX)
     }
 
-    /// [`Self::xml`], failing past `max_nodes` nodes.
+    /// The part `name` as an XML tree, failing when it is missing or has more
+    /// than `max_nodes` nodes.
     pub fn xml_within(&mut self, name: &str, max_nodes: usize) -> Result<Element, ReadError> {
         self.optional_xml_within(name, max_nodes)?
             .ok_or_else(|| ReadError::Failed(format!("missing part {name}")))
@@ -41,11 +43,13 @@ impl<'a> Package<'a> {
     }
 
     /// The part `name` as an XML tree, or `None` when it is missing.
+    #[cfg(test)]
     pub fn optional_xml(&mut self, name: &str) -> Result<Option<Element>, ReadError> {
         self.optional_xml_within(name, usize::MAX)
     }
 
-    /// [`Self::optional_xml`], failing past `max_nodes` nodes.
+    /// The part `name` as an XML tree, or `None` when it is missing; failing
+    /// past `max_nodes` nodes.
     pub fn optional_xml_within(
         &mut self,
         name: &str,

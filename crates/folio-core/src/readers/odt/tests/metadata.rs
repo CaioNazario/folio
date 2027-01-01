@@ -91,3 +91,28 @@ fn an_odt_whose_parts_add_up_past_the_limit_keeps_its_properties() {
 
     assert_eq!(read_odt_metadata(&bytes).unwrap().pages, Some(1));
 }
+
+#[test]
+fn an_odt_with_too_many_styles_keeps_its_properties() {
+    let meta = meta_xml("<dc:title>Ata</dc:title>");
+    let meta = ("meta.xml", meta.as_bytes());
+    let body = r#"<text:p>um</text:p><text:p text:style-name="PB">dois</text:p>"#;
+    let filler = |count| r#"<style:style style:name="s"/>"#.repeat(count);
+    // `PB` is one of the 50,000 styles the count takes.
+    let at = BEFORE.to_string() + &filler(49_999);
+    let past = BEFORE.to_string() + &filler(50_000);
+    let named = styles_xml(&filler(50_000));
+    let books = [
+        odt_with(body, &at, &[meta]),
+        odt_with(body, &past, &[meta]),
+        odt_with(body, BEFORE, &[meta, ("styles.xml", named.as_bytes())]),
+    ];
+
+    let read = books.map(|bytes| {
+        let metadata = read_odt_metadata(&bytes).unwrap();
+        (metadata.title, metadata.pages)
+    });
+
+    let ata = |pages| (Some("Ata".to_string()), Some(pages));
+    assert_eq!(read, [ata(2), ata(1), ata(1)]);
+}

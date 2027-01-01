@@ -22,6 +22,24 @@ pub(super) const PAGE_COUNT: Limits = Limits {
     bytes: 32 * 1024 * 1024,
 };
 
+/// The most styles a page count builds the table of: each one takes about a
+/// kilobyte there, however few bytes declare it.
+const MAX_PAGE_COUNT_STYLES: usize = 50_000;
+
+/// Refuses, before the style table is built, more styles than a page count
+/// takes. Composing is held far lower by its node budget.
+pub(super) fn check_styles(content: &Element, styles: Option<&Element>) -> Result<(), ReadError> {
+    let containers = [
+        content.child("automatic-styles"),
+        styles.and_then(|styles| styles.child("styles")),
+    ];
+    let declared = containers.into_iter().flatten().flat_map(Element::elements);
+    if declared.filter(|element| element.name == "style").count() > MAX_PAGE_COUNT_STYLES {
+        return Err(ReadError::Failed("ODT style limit exceeded".into()));
+    }
+    Ok(())
+}
+
 pub(super) fn check<'a>(
     parts: impl IntoIterator<Item = &'a Element>,
     limits: Limits,
