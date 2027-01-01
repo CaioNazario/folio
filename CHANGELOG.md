@@ -85,6 +85,7 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 - Opening a small ODT, or converting a small DOCX or ODT, built with millions of XML elements can no longer take all the memory. Such a file now fails to open or convert.
 - A small EPUB with a huge manifest, long `fallback` chains or the same page listed over and over can no longer stall the reading of details in the background for minutes, and reading a book with a very large package takes less memory.
 - The `zbus` and `zvariant` dependencies were updated to 5.19.3 and 5.15.3, which fixes published security advisories (RUSTSEC-2026-0724, RUSTSEC-2026-0740, RUSTSEC-2026-0741, RUSTSEC-2026-0752).
+- The `ammonia` dependency was updated to 4.2.9, which fixes a published security advisory (RUSTSEC-2026-0756).
 
 ## [0.7.0] - 2026-12-21
 
