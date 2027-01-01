@@ -1,5 +1,5 @@
-import { BookOpen, File, Folder, Image, Sheet, type LucideIcon } from 'lucide-react'
-import type { Format } from '@/lib/bindings/Format'
+import { Folder } from 'lucide-react'
+import { COVER_ROW, RowCover } from '@/features/library/components/RowCover'
 import { useTranslation } from 'react-i18next'
 import type { FavoriteItem, FolderRef } from '../types'
 import { DocumentContextMenu } from './DocumentContextMenu'
@@ -16,10 +16,6 @@ type FavoritesSectionProps = {
   onTogglePin: (target: FavoriteItem['target']) => void
 }
 
-const FORMAT_ICONS: Partial<Record<Format, LucideIcon>> = { csv: Sheet, xlsx: Sheet, ods: Sheet, jpeg: Image, png: Image, epub: BookOpen }
-
-const documentIcon = (format: FavoriteItem['format']) => (format && FORMAT_ICONS[format]) || File
-
 // Favorites (Design/specs/03-sidebar.md, 3.3), in insertion order.
 export function FavoritesSection({ favorites, onOpenFile, onToggleFolder, onTogglePin }: FavoritesSectionProps) {
   const { t } = useTranslation()
@@ -28,12 +24,11 @@ export function FavoritesSection({ favorites, onOpenFile, onToggleFolder, onTogg
       <SidebarHeading id="sidebar-favorites">{t('sidebar.favorites.title')}</SidebarHeading>
       {favorites.length === 0 && <EmptyNote>{t('sidebar.favorites.empty')}</EmptyNote>}
       {favorites.map(({ key, name, target, format }) => {
-        const Icon = target.kind === 'folder' ? Folder : documentIcon(format)
         const open = () => (target.kind === 'folder' ? onToggleFolder({ path: target.path, name }) : onOpenFile(target.id, name))
         const pin = { pinned: true, onToggle: () => onTogglePin(target) }
         const row = (
-          <NavRow key={key} label={name} onClick={open} trailing={<PinButton pinned onToggle={pin.onToggle} />}>
-            <Icon className="shrink-0" />
+          <NavRow key={key} label={name} onClick={open} trailing={<PinButton pinned onToggle={pin.onToggle} />} className={target.kind === 'folder' ? undefined : COVER_ROW}>
+            {target.kind === 'folder' ? <Folder className="shrink-0" /> : <RowCover id={target.id} name={name} format={format} />}
             <RowName>{name}</RowName>
           </NavRow>
         )

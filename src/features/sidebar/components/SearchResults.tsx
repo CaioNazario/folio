@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
-import { FormatChip } from '@/components/ui/format-chip'
 import { SectionLabel } from '@/components/ui/section-label'
 import type { Format } from '@/lib/bindings/Format'
+import { COVER_ROW, RowCover } from '@/features/library/components/RowCover'
 import { locationOf } from '../sidebarData'
 import type { SidebarActions } from '../types'
 import type { Search } from '../useSearch'
@@ -41,9 +41,9 @@ export function SearchResults({ search, selectedId, onOpenDocument }: SearchResu
       {search.results?.length === 0 && <p className="m-0 px-[10px] text-meta text-tx-8">{t('sidebar.searchResults.empty')}</p>}
       {results.map((document) => (
         <DocumentContextMenu key={document.id} document={document}>
-          <NavRow label={document.name} current={document.id === selectedId} onClick={() => onOpenDocument({ id: document.id, name: document.name })}>
-            <FormatChip format={document.format} />
-            <span className="flex min-w-0 flex-1 flex-col">
+          <NavRow label={document.name} current={document.id === selectedId} onClick={() => onOpenDocument({ id: document.id, name: document.name })} className={COVER_ROW}>
+            <RowCover id={document.id} name={document.name} format={document.format} />
+            <span className="flex min-w-0 flex-1 flex-col *:leading-[17px] drawer:*:leading-[21px]">
               <RowName>{document.name}</RowName>
               {locationOf(document.path) && <span className="truncate text-micro text-tx-8">{locationOf(document.path)}</span>}
             </span>

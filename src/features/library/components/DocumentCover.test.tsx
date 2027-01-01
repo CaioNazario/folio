@@ -82,6 +82,18 @@ describe('DocumentCover', () => {
     await finish()
   })
 
+  it('the same cover on two places is asked for once', async () => {
+    const calls = mockCommands({ document_cover: image })
+    const { container } = render(
+      <>
+        <DocumentCover document={entry({ id: 'twice' })} />
+        <DocumentCover document={entry({ id: 'twice' })} />
+      </>,
+    )
+    await waitFor(() => expect(container.querySelectorAll('img[src="blob:cover"]')).toHaveLength(2))
+    expect(calls).toHaveLength(1)
+  })
+
   it('a cover far from the view is not asked for', () => {
     const views = stubIntersection(false)
     const calls = mockCommands({ document_cover: image })

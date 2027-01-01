@@ -1,45 +1,29 @@
-import { documentCover } from './api'
-import { enqueueCover } from './coverLoader'
+import type { CoverStore, Cover } from './coverStore'
 import { watchNearView } from './nearView'
 
-/** `pending` until the answer arrives; `none` draws the template of the format. */
-export type Cover = { url: string } | 'pending' | 'none'
-
-type Show = (cover: Cover) => void
-
-// One request for the cover of a document and the blob URL of its answer.
-function coverJob(id: string, show: Show) {
-  let url: string | undefined
-  let discarded = false
-  const run = async () => {
-    // A failed request is a document without cover, with no message.
-    const bytes = await documentCover(id).catch(() => null)
-    if (discarded) return
-    if (!bytes?.byteLength) return show('none')
-    url = URL.createObjectURL(new Blob([bytes], { type: 'image/jpeg' }))
-    show({ url })
-  }
-  const discard = () => {
-    discarded = true
-    if (url) URL.revokeObjectURL(url)
-  }
-  return { run, discard }
-}
+type CoverReader = { store: CoverStore; key: string; id: string; show: (cover: Cover) => void }
 
 /**
- * Asks for the cover when `node` comes near the view; leaving before its turn
- * takes it out of the queue. The function returned discards the request.
+ * Asks for the cover once `node` is near the view and its place is shown;
+ * leaving either before its turn takes it out of the queue. A cover already
+ * asked for is kept until `release`.
  */
-export function requestCoverWhenNear(node: Element, id: string, show: Show): () => void {
-  const job = coverJob(id, show)
-  let leave: (() => boolean) | undefined
-  const stop = watchNearView(node, (near) => {
-    if (near) leave ??= enqueueCover(job.run)
-    else if (leave?.()) leave = undefined
-  })
-  return () => {
-    stop()
-    leave?.()
-    job.discard()
+export function coverRequest(node: Element, { store, key, id, show }: CoverReader) {
+  let watched: ReturnType<CoverStore['watch']> | undefined
+  let near = false
+  let shown = false
+  const sync = () => {
+    if (near && shown) watched ??= store.watch(key, id, show)
+    else if (watched?.leaveQueue()) watched = undefined
   }
+  const setShown = (value: boolean) => {
+    shown = value
+    sync()
+  }
+  const stop = watchNearView(node, (value) => { near = value; sync() })
+  const release = () => {
+    stop()
+    watched?.release()
+  }
+  return { setShown, release }
 }

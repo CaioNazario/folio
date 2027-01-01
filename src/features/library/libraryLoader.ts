@@ -14,6 +14,20 @@ const answer = () =>
     () => ({ failed: true }),
   )
 
+// Compared one by one, to leave at the first difference.
+function sameDocuments(old: Listing['documents'], next: Listing['documents']) {
+  if (old === next) return true
+  if (old?.length !== next?.length) return false
+  return !!old?.every((document, at) => JSON.stringify(document) === JSON.stringify(next?.[at]))
+}
+
+// An answer that changes nothing keeps the listing: the whole window renders
+// for a new one.
+function changed(old: Listing, next: Listing) {
+  if (old.failed !== next.failed || old.scanning !== next.scanning) return next
+  return sameDocuments(old.documents, next.documents) ? old : next
+}
+
 // Asks for the list: on request, and while a scan of the workspace runs, as it
 // finds documents. A scan counts as running from its first notice of progress
 // until an answer asked for after it ended.
@@ -22,7 +36,7 @@ export function libraryLoader(set: Dispatch<SetStateAction<Listing>>) {
   const refresh = coalesce(async () => {
     const last = over
     const next = await answer()
-    set((old) => ({ ...old, ...next, scanning: old.scanning && !last }))
+    set((old) => changed(old, { ...old, ...next, scanning: old.scanning && !last }))
   })
   const paced = throttle(refresh, SCAN_REFRESH_MS)
   const progressed = () => {

@@ -143,7 +143,10 @@ Popover (folha inferior no layout de gaveta) com duas partes, **Interface** e **
 
 ### Miniaturas
 
-Favoritos (documentos) e Recentes mostram a capa do documento (`04-home.md`, "Capa") no lugar do ícone.
+Favoritos (documentos), Recentes e os resultados da busca mostram a capa do documento (`04-home.md`, "Capa") no lugar do ícone, numa caixa de 24×34. Uma pasta fixada mantém o ícone.
+
+- A caixa fica vazia, no tamanho dela, enquanto o documento não está na lista da biblioteca. Se a biblioteca falhou, entra o modelo do formato, com o nome do arquivo.
+- Com a sidebar escondida (coluna recolhida ou gaveta fechada), as capas não são pedidas; as já recebidas continuam.
 
 ### Critérios de aceite do seletor e das miniaturas
 

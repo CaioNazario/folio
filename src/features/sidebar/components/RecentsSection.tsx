@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { COVER_ROW, RowCover } from '@/features/library/components/RowCover'
 import type { RecentItem, SidebarActions } from '../types'
 import { pinKey } from '../sidebarData'
 import { DocumentContextMenu } from './DocumentContextMenu'
@@ -29,7 +30,9 @@ export function RecentsSection({ recents, loaded, pinnedKeys, onOpenDocument, on
               label={item.name}
               onClick={() => onOpenDocument({ id: item.id, name: item.name })}
               trailing={<PinButton pinned={pin.pinned} onToggle={pin.onToggle} />}
+              className={COVER_ROW}
             >
+              <RowCover id={item.id} name={item.name} format={item.format} />
               <RowName>{item.name}</RowName>
             </NavRow>
           </DocumentContextMenu>

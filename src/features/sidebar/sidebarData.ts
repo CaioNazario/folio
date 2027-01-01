@@ -50,8 +50,8 @@ export function toFavoriteItem({ name, target, format }: Favorite): FavoriteItem
 }
 
 export function toRecentItem(recent: RecentDocument): RecentItem {
-  const { id, name, project, size, openedAt } = recent
-  return { id, name, project, size, openedAt: new Date(openedAt) }
+  const { id, name, project, format, size, openedAt } = recent
+  return { id, name, project, format, size, openedAt: new Date(openedAt) }
 }
 
 export function toWorkspaceSummary({ location, userName, totals }: SummaryBinding): WorkspaceSummary {

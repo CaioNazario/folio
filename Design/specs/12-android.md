@@ -62,7 +62,7 @@ O Android 15 desenha o app atrás da barra de status e da barra de navegação (
 ## Toque
 
 - **Alvos:** todo controle tocável tem pelo menos 44×44 px de área de toque. O desenho pode ser menor, com a área crescendo por padding.
-- **Linhas da gaveta:** padding vertical de 10px em vez de 5 ou 6, e nome em 15px em vez de 13. Ícones, cores e recuos da árvore não mudam.
+- **Linhas da gaveta:** padding vertical de 10px em vez de 5 ou 6, e nome em 15px em vez de 13. A linha com capa (`03-sidebar.md`, "Miniaturas") usa 5px, porque a capa já dá os 44px de toque. Ícones, cores e recuos da árvore não mudam.
 - **Sem barras de rolagem:** a rolagem por toque dispensa as barras, que ficam escondidas no Android em qualquer largura (`scrollbar-width: none` e, porque o WebView ignora essa propriedade e desenha o `::-webkit-scrollbar` de 11px da base, `::-webkit-scrollbar { display: none }`). Uma barra clássica ocupa largura e, em certos zooms, fazia a página do PDF ajustada à largura piscar: a barra aparecia, a página encolhia, a barra sumia.
 - **Sem hover:** os estados de hover não valem no toque. O fundo de toque (`:active`) usa a mesma cor do hover de cada componente.
 - **Botão de pin:** só aparece em quem é favorito (opacidade 1, `--nav-accent`), porque a revelação por hover (`06-components.md`) não existe no toque. Fixar e desafixar ficam no menu de toque longo.

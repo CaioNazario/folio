@@ -63,6 +63,7 @@ A prévia do documento, igual na Home, na sidebar, no leitor de livros e na jane
 - Os modelos são desenhados pela interface, com o título real do documento (`title`). O do MD usa também a primeira seção (`section`, `specs/17-biblioteca.md`).
 - A imagem só é pedida quando a capa chega perto da área visível, no máximo 4 por vez. Enquanto não chega, a caixa fica vazia, com o tamanho reservado. Se não houver imagem, entra o modelo.
 - É decorativa para o leitor de tela: o nome do documento já está ao lado.
+- Um pedido e uma imagem para cada versão do documento (id, tamanho e data), divididos por quem a mostra. As 200 últimas que saíram da tela ficam guardadas, das quais a mais antiga sai primeiro; fechar o workspace solta todas. Uma resposta sem imagem (vazia ou falha) só vale enquanto alguém a mostra: quem chega pede de novo, com o modelo ainda na tela, e a resposta vai para todos.
 
 Regras do Folio para o que a referência não mostra:
 

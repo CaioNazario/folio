@@ -51,27 +51,29 @@ test('loads the tree, favorites, recents and footer of the open workspace', asyn
   expect(screen.getByText('~/Documentos/Folio')).toBeInTheDocument()
 })
 
-test('a pinned document shows the icon of its format', async () => {
+test('a pinned document the library failed to list shows the template of its format', async () => {
   const pinned = (id: string, name: string, format: string) => ({ id, name, target: { kind: 'Document', id }, format })
-  const favorites = [pinned('d-csv', 'Notas.csv', 'csv'), pinned('d-png', 'Foto.png', 'png'), pinned('d-txt', 'Leia.txt', 'txt')]
-  await renderApp({ get_favorites: () => favorites })
+  const favorites = [pinned('d-csv', 'Notas.csv', 'csv'), pinned('d-md', 'Fichamento.md', 'md'), pinned('d-txt', 'Leia.txt', 'txt')]
+  const query_library = () => {
+    throw { kind: 'NoWorkspaceOpen' }
+  }
+  await renderApp({ get_favorites: () => favorites, query_library })
 
-  const icon = (name: string) => within(section(pt.sidebar.favorites.title)).getByRole('button', { name }).parentElement?.querySelector('svg')
-  expect(icon('Notas.csv')).toHaveClass('lucide-sheet')
-  expect(icon('Foto.png')).toHaveClass('lucide-image')
-  expect(icon('Leia.txt')).toHaveClass('lucide-file')
+  const row = (name: string) => within(section(pt.sidebar.favorites.title)).getByRole('button', { name }).parentElement as HTMLElement
+  await waitFor(() => expect(row('Notas.csv').querySelector('rect.fill-cover-csv')).not.toBeNull())
+  expect(row('Fichamento.md').querySelector('text')).toHaveTextContent('# Fichamento.md')
+  expect(row('Leia.txt').querySelector('svg')).not.toBeNull()
+  expect(row('Leia.txt').querySelector('text')).toBeNull()
 })
 
-test('pinned spreadsheets show the sheet icon, an epub the book icon and an rtf the file icon', async () => {
+test('a pinned document the library does not list keeps the box of its cover empty', async () => {
   const pinned = (id: string, name: string, format: string) => ({ id, name, target: { kind: 'Document', id }, format })
-  const names = { xlsx: 'Notas.xlsx', ods: 'Notas.ods', epub: 'Livro.epub', rtf: 'Carta.rtf' }
-  await renderApp({ get_favorites: () => Object.entries(names).map(([format, name]) => pinned(`d-${format}`, name, format)) })
+  await renderApp({ get_favorites: () => [pinned('d-xlsx', 'Notas.xlsx', 'xlsx')] })
 
-  const icon = (name: string) => within(section(pt.sidebar.favorites.title)).getByRole('button', { name }).parentElement?.querySelector('svg')
-  expect(icon(names.xlsx)).toHaveClass('lucide-sheet')
-  expect(icon(names.ods)).toHaveClass('lucide-sheet')
-  expect(icon(names.epub)).toHaveClass('lucide-book-open')
-  expect(icon(names.rtf)).toHaveClass('lucide-file')
+  const row = within(section(pt.sidebar.favorites.title)).getByRole('button', { name: 'Notas.xlsx' }).parentElement
+  const box = row?.querySelector('[aria-hidden="true"]')
+  expect(box).toBeEmptyDOMElement()
+  expect(box).toHaveClass('h-[34px]', 'w-6')
 })
 
 test('a folder loads its documents when opened', async () => {

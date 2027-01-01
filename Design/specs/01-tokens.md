@@ -150,6 +150,8 @@ Sem escala formal: cada peça usa os valores da tela dela em `Design/v9/specs/te
 
 | Onde | Raio |
 |---|---|
+| Miniatura da sidebar, a imagem | 3 |
+| Miniatura da sidebar, a caixa | 4 |
 | Capa | 7 |
 | Capa pequena, na linha da lista | 5 |
 | Linha da sidebar, item de menu, segmento, etiqueta | 8 |

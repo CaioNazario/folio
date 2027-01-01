@@ -22,7 +22,7 @@ export type TreeDocument = DocumentRef & { valid: boolean }
 export type TreeLevel = { folders: TreeFolder[]; documents: TreeDocument[] }
 
 /** `project` is null at the workspace root. */
-export type RecentItem = DocumentRef & { project: string | null; size: number; openedAt: Date }
+export type RecentItem = DocumentRef & { project: string | null; format: Format; size: number; openedAt: Date }
 
 export type WorkspaceSummary = { path: string; userName: string; fileCount: number; totalBytes: number }
 
