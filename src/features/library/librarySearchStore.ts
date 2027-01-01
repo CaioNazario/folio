@@ -1,5 +1,6 @@
 import type { LibraryScope } from '@/lib/bindings/LibraryScope'
-import { type Chosen, type Found, librarySearcher, NO_SEARCH } from './librarySearcher'
+import { type Chosen, type Filter, NO_SEARCH, toggled } from './chosen'
+import { type Found, librarySearcher } from './librarySearcher'
 
 /** `chosen` follows each key; `found` is null without a search and until its first answer. */
 export type SearchState = { chosen: Chosen; found: Found | null }
@@ -30,12 +31,20 @@ function newResults(snapshot: () => SearchState) {
   }
 }
 
-// What the reader chose shows at once; `ask` takes it to the core.
-function choosing({ snapshot, publish }: ReturnType<typeof observable>) {
-  return (change: Partial<Chosen>, ask: (chosen: Chosen) => void) => {
+// What the reader chooses: it shows at once and is taken to the core.
+function choices({ snapshot, publish }: ReturnType<typeof observable>, { typed, commit }: ReturnType<typeof librarySearcher>) {
+  const choose = (change: Partial<Chosen>, ask = commit) => {
     const chosen = { ...snapshot().chosen, ...change }
     publish({ chosen })
     ask(chosen)
+  }
+  return {
+    setText: (text: string) => choose({ text }, typed),
+    setScope: (scope: LibraryScope) => choose({ scope }),
+    toggle: <F extends Filter>(filter: F, value: Chosen[F][number]) => choose(toggled(snapshot().chosen, filter, value)),
+    clearText: () => choose({ text: '' }),
+    /** Text and filters; where the text is looked for stays. */
+    clear: () => choose({ ...NO_SEARCH, scope: snapshot().chosen.scope }),
   }
 }
 
@@ -53,14 +62,11 @@ export function librarySearchStore(language: () => string) {
   const state = observable()
   const { snapshot, publish, subscribe } = state
   const searcher = librarySearcher((next) => publish({ found: typeof next === 'function' ? next(snapshot().found) : next }), language)
-  const choose = choosing(state)
   return {
+    ...choices(state, searcher),
     snapshot,
     subscribe,
     takeNewResults: newResults(snapshot),
-    setText: (text: string) => choose({ text }, searcher.typed),
-    setScope: (scope: LibraryScope) => choose({ scope }, searcher.commit),
-    clear: () => choose({ text: '' }, searcher.commit),
     retry: retrying(state, searcher.run),
     askAgain: searcher.run,
     listed: searcher.listed,

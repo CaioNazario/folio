@@ -1,10 +1,11 @@
 import type { Dispatch, SetStateAction } from 'react'
+import type { FilterCounts } from '@/lib/bindings/FilterCounts'
 import type { LibraryDocument } from '@/lib/bindings/LibraryDocument'
 import { queryLibrary } from './api'
 import { coalesce, throttle } from './coalesce'
 
 /** `documents` is null until the first answer; a later failure keeps them. */
-export type Listing = { documents: LibraryDocument[] | null; failed: boolean; scanning: boolean }
+export type Listing = { documents: LibraryDocument[] | null; counts?: FilterCounts; failed: boolean; scanning: boolean }
 
 const SCAN_REFRESH_MS = 1000
 
@@ -15,7 +16,7 @@ const answer = (heard: Heard) =>
   queryLibrary().then(
     ({ documents, counts }) => {
       heard(counts?.languages.map(({ value }) => value))
-      return { documents, failed: false }
+      return { documents, counts, failed: false }
     },
     () => {
       heard()

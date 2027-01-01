@@ -87,6 +87,7 @@ No layout de gaveta, todo menu (Mais, Converter, menu de contexto, idioma) abre 
 
 - Barra superior: "Abrir menu" e o título "Documentos". Padding `16px 16px 32px` mais a área segura.
 - Pesquisa e filtros continuam no topo; os filtros quebram em mais de uma linha e abrem como folha inferior.
+- Limpar, tentar de novo a pesquisa ou abrir um menu de filtro não abre o teclado: o foco vai para a linha de filtros ou para o painel do menu.
 - "Continuar lendo" em uma coluna. Na grade, capas de pelo menos 146px, com espaço de 16px entre as colunas.
 - Botões, filtros e linhas têm altura de toque de pelo menos 44px. O toque longo abre o menu do documento.
 

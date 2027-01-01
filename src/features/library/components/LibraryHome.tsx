@@ -6,6 +6,7 @@ import { useSearchValue } from '../librarySearch-context'
 import type { Library } from '../useLibrary'
 import { useTopOfResults } from '../useTopOfResults'
 import { ContinueReading } from './ContinueReading'
+import { LibraryFilters } from './LibraryFilters'
 import { LibraryHeader } from './LibraryHeader'
 import { LibraryListing } from './LibraryListing'
 import { LibrarySearchBar } from './LibrarySearchBar'
@@ -26,6 +27,7 @@ export function LibraryHome({ library, documentMenu, actions }: LibraryHomeProps
   const found = useSearchValue((state) => state.found)
   const fieldRef = useRef<HTMLInputElement>(null)
   const scroller = useRef<HTMLDivElement>(null)
+  const filtersRef = useRef<HTMLDivElement>(null)
   useTopOfResults(scroller, library.scroll, found)
   useEffect(refresh, [refresh])
   return (
@@ -33,9 +35,10 @@ export function LibraryHome({ library, documentMenu, actions }: LibraryHomeProps
       <Page>
         <LibraryHeader onConvert={actions.onConvert} onNewProject={actions.onNewProject} />
         <LibrarySearchBar fieldRef={fieldRef} />
+        <LibraryFilters library={library} fieldRef={fieldRef} filtersRef={filtersRef} />
         <DocumentMenuContext.Provider value={documentMenu}>
           {!found && documents !== null && <ContinueReading documents={documents} onOpen={actions.onOpenDocument} />}
-          <LibraryListing library={library} fieldRef={fieldRef} onOpen={actions.onOpenDocument} />
+          <LibraryListing library={library} fieldRef={fieldRef} filtersRef={filtersRef} onOpen={actions.onOpenDocument} />
         </DocumentMenuContext.Provider>
       </Page>
     </div>

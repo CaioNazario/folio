@@ -22,7 +22,7 @@ Importar fica só na sidebar (`03-sidebar.md`).
 - À direita, o botão de **escopo** com `chevron-down`: "Tudo", "Título", "Autor", "Assunto", "Descrição", "Editora" ou "Idioma".
 - Filtra 150 ms depois da última tecla. `Esc` limpa o texto.
 - Trocar o escopo com texto filtra na hora, e a escolha devolve o foco ao campo. Só espaços é como sem pesquisa.
-- Com pesquisa, o título da seção é "{n} resultados", mesmo com zero (se ela falha, "Resultados", com o aviso e o botão de tentar de novo), e a ordenação e a troca de grade e lista valem para os resultados. Até a primeira resposta, fica o que estava na tela. Uma pesquisa nova começa do topo. "Limpar filtros" limpa o texto e mantém o escopo.
+- Com pesquisa, o título da seção é "{n} resultados", mesmo com zero (se ela falha, "Resultados", com o aviso e o botão de tentar de novo), e a ordenação e a troca de grade e lista valem para os resultados. Até a primeira resposta, fica o que estava na tela. Uma pesquisa nova começa do topo. "Limpar filtros" limpa o texto e os filtros, mantendo o escopo.
 
 ## Filtros
 
@@ -30,7 +30,7 @@ Linha que quebra quando não cabe: Autor (`user-round`), Data (`calendar`), Assu
 
 - **Botão:** ícone antes e `chevron-down` depois; um valor longo termina em reticências.
 - **Ativo:** destacado (`biblioteca-filtrada`). Com um valor, o botão mostra o valor ("Machado de Assis"); com vários, o nome e a quantidade ("Autor · 2").
-- **Menu:** popover com rolagem própria. Uma linha por valor, com checkbox, nome e contagem; os mais frequentes primeiro. Acima de 8 valores, um campo de busca no topo. Fica aberto ao marcar.
+- **Menu:** popover com rolagem própria. Uma linha por valor, com checkbox, nome e contagem; os mais frequentes primeiro. Acima de 8 valores, um campo de busca no topo. Fica aberto ao marcar. Uma lista longa aparece em blocos de 100, e o bloco seguinte entra quando a rolagem ou o foco chega perto do fim; a busca procura em todos os valores, e reabrir ou mudar o texto volta ao primeiro bloco.
 - **Data:** popover com duas partes: "Modificado" ("Qualquer data", "Últimos 7 dias", "Últimos 30 dias", "Este ano", "Anos anteriores") e "Ano de publicação ou criação", com os campos "De" e "Até". As duas se combinam.
 - **Idioma:** o nome da língua no idioma da interface (`Intl.DisplayNames`).
 - **Sem valor:** "Sem autor", "Sem assunto", "Sem idioma" e "Sem projeto", quando existem documentos assim.

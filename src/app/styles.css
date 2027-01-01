@@ -418,8 +418,8 @@ html:root {
   color-scheme: normal;
 }
 
-/* The menus' native radios follow the theme, as in the reference. */
-[data-theme='dark'] input[type='radio'] {
+/* The menus' native radios and checkboxes follow the theme, as in the reference. */
+[data-theme='dark'] input:is([type='radio'], [type='checkbox']) {
   color-scheme: dark;
 }
 

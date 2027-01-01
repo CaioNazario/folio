@@ -9,17 +9,17 @@ import { SearchScopeMenu } from './SearchScopeMenu'
 export function LibrarySearchBar({ fieldRef }: { fieldRef: RefObject<HTMLInputElement | null> }) {
   const { t } = useTranslation()
   const text = useSearchValue(({ chosen }) => chosen.text)
-  const { setText, clear } = useSearchActions()
+  const { setText, clearText } = useSearchActions()
   const focus = () => fieldRef.current?.focus()
   const clearAndStay = () => {
-    clear()
+    clearText()
     focus()
   }
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.key !== 'Escape' || text === '') return
     event.preventDefault()
     event.stopPropagation()
-    clear()
+    clearText()
   }
   return (
     <label className="flex h-12 items-center gap-[9px] rounded-13 border border-line-3 bg-surf-2 pr-1.5 pl-[15px] text-subheading leading-[22.4px] focus-within:border-tx-8">

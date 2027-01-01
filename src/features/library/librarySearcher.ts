@@ -1,34 +1,31 @@
 import type { Dispatch, SetStateAction } from 'react'
+import type { FilterCounts } from '@/lib/bindings/FilterCounts'
 import type { LibraryDocument } from '@/lib/bindings/LibraryDocument'
-import type { LibraryQuery } from '@/lib/bindings/LibraryQuery'
+import type { LibraryResult } from '@/lib/bindings/LibraryResult'
 import { queryLibrary } from './api'
+import { asked, type Chosen, isNarrowed, question } from './chosen'
 import { coalesce } from './coalesce'
 import { languageNames } from './languageNames'
 import { sameDocuments } from './libraryLoader'
 
-/** What the reader chose of the query. */
-export type Chosen = Pick<LibraryQuery, 'text' | 'scope'>
-
 /**
  * The answer to a search; `documents` is null when it could not be listed, and
- * `retrying` while it is asked for again at the reader's request.
+ * `retrying` while it is asked for again at the reader's request. `counts` are
+ * those of the last answer that had them.
  */
-export type Found = { query: Chosen; documents: LibraryDocument[] | null; retrying?: boolean }
-
-export const NO_SEARCH: Chosen = { text: '', scope: 'all' }
-
-export const isSearch = ({ text }: Chosen) => text.trim() !== ''
+export type Found = { query: Chosen; documents: LibraryDocument[] | null; counts?: FilterCounts; retrying?: boolean }
 
 const TYPING_PAUSE_MS = 150
 
-// Spaces around the text change nothing of what is asked.
-const question = (chosen: Chosen) => JSON.stringify({ ...chosen, text: chosen.text.trim() })
-
-// A failure keeps what the same search had found.
-function answered(old: Found | null, query: Chosen, documents: LibraryDocument[] | null): Found {
-  if (old?.query !== query || old.retrying) return { query, documents }
-  if (documents === null || sameDocuments(old.documents, documents)) return old
-  return { query, documents }
+// A failure keeps what the same search had found. Documents that did not change
+// are kept as they were, so that they are not sorted again.
+function answered(old: Found | null, query: Chosen, result: LibraryResult | null): Found {
+  const documents = result?.documents ?? null
+  const counts = result?.counts ?? old?.counts
+  if (old?.query !== query || old.retrying) return { query, documents, counts }
+  if (!result) return old
+  if (!sameDocuments(old.documents, documents)) return { query, documents, counts }
+  return JSON.stringify(old.counts) === JSON.stringify(counts) ? old : { ...old, counts }
 }
 
 type Setter = Dispatch<SetStateAction<Found | null>>
@@ -40,10 +37,10 @@ type State = { wanted: Chosen | null; codes?: string[] }
 // answer to a search only counts those of what it found. A search changed while
 // they were being asked for is not asked.
 async function ask(state: State, query: Chosen, language: () => string) {
-  if (query.scope !== 'language') return (await queryLibrary(query)).documents
+  if (query.scope !== 'language' || query.text.trim() === '') return queryLibrary(asked(query))
   state.codes ??= (await queryLibrary()).counts?.languages.map(({ value }) => value) ?? []
   if (state.wanted !== query) return null
-  return (await queryLibrary({ ...query, languageNames: languageNames(state.codes, language()) })).documents
+  return queryLibrary({ ...asked(query), languageNames: languageNames(state.codes, language()) })
 }
 
 // The search to ask for; one call at a time, and an answer to a search that was
@@ -53,8 +50,8 @@ function asking(set: Setter, language: () => string) {
   const run = coalesce(async () => {
     const query = state.wanted
     if (!query) return
-    const documents = await ask(state, query, language).catch(() => null)
-    if (state.wanted === query) set((old) => answered(old, query, documents))
+    const result = await ask(state, query, language).catch(() => null)
+    if (state.wanted === query) set((old) => answered(old, query, result))
   })
   return { state, run }
 }
@@ -65,20 +62,20 @@ function pausing(commit: (chosen: Chosen) => void) {
   const stop = () => clearTimeout(timer)
   const typed = (chosen: Chosen) => {
     stop()
-    if (!isSearch(chosen)) return commit(chosen)
+    if (chosen.text.trim() === '') return commit(chosen)
     timer = setTimeout(() => commit(chosen), TYPING_PAUSE_MS)
   }
   return { typed, stop }
 }
 
-// Asks for the documents of the search that is on.
+// Asks for the documents of the search and the filters that are on.
 export function librarySearcher(set: Setter, language: () => string) {
   const { state, run } = asking(set, language)
-  /** Asks at once, unless it is what is asked already; without text there is no search. */
+  /** Asks at once, unless it is what is asked already; with nothing chosen there is no search. */
   const commit = (chosen: Chosen) => {
     pause.stop()
-    if (state.wanted && isSearch(chosen) && question(state.wanted) === question(chosen)) return
-    state.wanted = isSearch(chosen) ? { ...chosen } : null
+    if (state.wanted && isNarrowed(chosen) && question(state.wanted) === question(chosen)) return
+    state.wanted = isNarrowed(chosen) ? { ...chosen } : null
     if (!state.wanted) return set(null)
     run()
   }

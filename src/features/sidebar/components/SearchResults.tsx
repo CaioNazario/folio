@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { FilterButton } from '@/components/ui/filter-button'
 import { SectionLabel } from '@/components/ui/section-label'
 import type { Format } from '@/lib/bindings/Format'
 import { COVER_ROW, RowCover } from '@/features/library/components/RowCover'
@@ -21,18 +22,16 @@ export function SearchResults({ search, selectedId, onOpenDocument }: SearchResu
   return (
     <section aria-labelledby="sidebar-search-results">
       <div role="group" aria-label={t('sidebar.searchResults.formats')} className="flex flex-wrap gap-1 px-[10px] pt-1 pb-2">
-        {/* The chip is drawn inside the button, which grows to a touch target in the
-            drawer (Design/specs/12-android.md, "Alvos"). */}
         {FORMATS.map((format) => (
-          <button
+          <FilterButton
             key={format}
-            type="button"
+            active={search.formats.includes(format)}
             aria-pressed={search.formats.includes(format)}
             onClick={() => search.toggleFormat(format)}
-            className="group flex cursor-pointer items-center justify-center rounded-10 drawer:min-h-11 drawer:min-w-11"
+            className="uppercase drawer:min-w-11"
           >
-            <span className="rounded-10 border border-line-6 px-2 py-0.5 text-micro text-tx-8 uppercase group-hover:text-tx-1 group-aria-pressed:border-nav-accent group-aria-pressed:text-tx-1">{format}</span>
-          </button>
+            {format}
+          </FilterButton>
         ))}
       </div>
       <SectionLabel id="sidebar-search-results" tone="sidebar" className="px-[10px] pt-2 pb-1.5">
