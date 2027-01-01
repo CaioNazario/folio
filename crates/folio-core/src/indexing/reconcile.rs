@@ -67,6 +67,12 @@ impl Workspace {
         let on_disk: HashSet<RelativePath> = file_paths(self.root(), dir)?.into_iter().collect();
         #[cfg(test)]
         after_listing::run(dir);
+        // Asked here, after the wait for the batch and the listing: the folder
+        // may have become a link or another workspace since it was chosen.
+        // Dropping the batch leaves the index as it was.
+        if dir.is_some_and(|dir| self.scan_would_skip(dir)) {
+            return Ok((summary, 0));
+        }
         let on_disk = self.reconcile_files(on_disk, &mut summary)?;
         summary.missing = self.mark_vanished(dir, &on_disk)?;
         // With the root away, all of the above looked gone: nothing is written.

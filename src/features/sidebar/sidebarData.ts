@@ -2,6 +2,7 @@ import type { DirContents } from '@/lib/bindings/DirContents'
 import type { Favorite } from '@/lib/bindings/Favorite'
 import type { RecentDocument } from '@/lib/bindings/RecentDocument'
 import type { RelativePath } from '@/lib/bindings/RelativePath'
+import type { ShownFolder } from '@/lib/bindings/ShownFolder'
 import type { WorkspaceSummary as SummaryBinding } from '@/lib/bindings/WorkspaceSummary'
 import type { FavoriteItem, PinTarget, RecentItem, TreeLevel, WorkspaceSummary } from './types'
 
@@ -55,4 +56,12 @@ export function toRecentItem(recent: RecentDocument): RecentItem {
 
 export function toWorkspaceSummary({ location, userName, totals }: SummaryBinding): WorkspaceSummary {
   return { path: location, userName, fileCount: totals.documents, totalBytes: totals.size }
+}
+
+// What the tree shows in a folder, for the core to compare with the disk; a
+// level not listed yet has nothing to compare.
+export function toShownFolder(dir: RelativePath | null, level: TreeLevel | null | undefined): ShownFolder {
+  const folders = level?.folders.map(({ path, otherWorkspace }) => ({ path, otherWorkspace }))
+  const documents = level?.documents.map(({ id }) => id)
+  return { dir, folders: folders ?? null, documents: documents ?? null }
 }

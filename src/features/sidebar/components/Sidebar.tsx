@@ -1,5 +1,6 @@
 import { useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useHold } from '@/lib/hold'
 import type { SidebarActions, SidebarData, SidebarInbox, SidebarTrash, TreeView } from '../types'
 import { useDocumentDrag } from '../useDocumentDrag'
 import { useSearch } from '../useSearch'
@@ -29,6 +30,7 @@ export function Sidebar({ data, tree, inbox, trash, actions, selectedId, onColla
   const pinnedKeys = useMemo(() => new Set(data.favorites.map((item) => item.key)), [data.favorites])
   const scrollArea = useRef<HTMLDivElement>(null)
   const drag = useDocumentDrag({ ...actions.documentDrag, onHoverOpen: (folder) => tree.openFolder(folder.path) }, scrollArea)
+  useHold(drag.view !== null)
   const search = useSearch()
   const openFirst = () => search.results?.[0] && actions.onOpenDocument(search.results[0])
   return (

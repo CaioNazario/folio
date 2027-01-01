@@ -106,6 +106,8 @@ O workspace pode mudar enquanto o escaneamento anda, e uma pasta problemática n
 | Janela volta ao foco | Os diretórios expandidos na árvore |
 | Operação do próprio Folio (renomear, mover, converter, excluir) | Nada: a operação já atualiza o índice (spec 01) |
 
+Na árvore, a raiz entra junto com os diretórios expandidos, porque o conteúdo dela sempre aparece. Pasta criada ou apagada por fora também atualiza a árvore: quem pede informa as subpastas e os documentos que está mostrando, e o core compara as subpastas com as do disco e os documentos com os do índice, que pode já os ter antes do pedido. Pasta recém-lida, ainda não carregada ou que não pode ser listada não é comparada. Uma pasta em que o escaneamento não entraria (outro workspace, link, oculta, ou dentro de uma dessas) não é comparada, e nada dela é indexado nem marcado como ausente. Isso é conferido depois da listagem, com o lote aberto, para valer também para a pasta trocada enquanto o pedido esperava, no escaneamento completo inclusive. Um arquivo no lugar da pasta não conta: ela sumiu.
+
 ## Escaneamento completo
 
 - **Em segundo plano**, numa thread própria; a interface não espera por ele (só uma gravação espera o diretório em andamento, ver o item dos lotes). O core expõe o escaneamento como função bloqueante, e o `src-tauri` a roda na própria thread.

@@ -67,6 +67,8 @@ Uma árvore. As linhas têm a aparência da linha de projeto da referência, que
 
 **Outro workspace dentro deste:** a pasta aparece na árvore e, aberta, mostra "Esta pasta é outro workspace", em texto discreto, no lugar do conteúdo.
 
+**Mudança por fora:** a árvore se atualiza ao voltar à janela e ao expandir uma pasta (`specs/05-indexacao.md`, "Quando a indexação roda"), sem fechar as pastas abertas. Durante um arraste ou com um diálogo de nome aberto, a atualização espera. Falhas seguidas mostram um aviso só: o próximo vem depois de um pedido que dê certo.
+
 **Abrir e fechar pastas:** o conteúdo da pasta cresce e encolhe em altura, do zero até o tamanho dele e de volta, em 320ms com a curva do Folio (`cubic-bezier(.32,.72,.34,1)`: começa rápida e desacelera no fim), com um fade de opacidade no mesmo tempo. Ao abrir, o conteúdo entra montado e fechado e se expande no quadro seguinte; ao fechar, encolhe e só sai da árvore quando a animação termina. Enquanto encolhe, não recebe foco nem clique (`inert`). Com "reduzir movimento" ligado no sistema, abre e fecha na hora. A altura anima por `grid-template-rows` (`0fr` ↔ `1fr`), não por `height` fixa: a pasta pode ter qualquer número de linhas.
 
 Estado inicial: todas as pastas fechadas.

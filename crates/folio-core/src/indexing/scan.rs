@@ -8,6 +8,7 @@ use std::path::Path;
 
 use super::ReconcileSummary;
 use super::disk::file_paths;
+use crate::Error;
 use crate::Result;
 use crate::integrity::is_hidden_temp_name;
 use crate::paths::{RelativePath, os_bytes};
@@ -97,10 +98,7 @@ impl Workspace {
     ) -> Result<Option<Vec<RelativePath>>> {
         let children = match self.list_dirs(dir) {
             Err(error) if error.is_gone_from_disk() => return Ok(None),
-            Err(error)
-                if error.is_permission_denied()
-                    || dir.is_some_and(|dir| self.listing_failed(dir, &error)) =>
-            {
+            Err(error) if self.cannot_list(dir, &error) => {
                 log::warn!("skipping the folders of one that cannot be read: {error}");
                 return Ok(Some(Vec::new()));
             }
@@ -109,6 +107,11 @@ impl Workspace {
         let children = children.into_iter();
         let folders = children.filter(|child| child.kind == DirKind::Folder);
         Ok(Some(folders.map(|child| child.path).collect()))
+    }
+
+    /// Whether `error`, from listing `dir`, says only that it cannot be read.
+    pub(super) fn cannot_list(&self, dir: Option<&RelativePath>, error: &Error) -> bool {
+        error.is_permission_denied() || dir.is_some_and(|dir| self.listing_failed(dir, error))
     }
 
     /// Deletes the `.folio-tmp-*` files directly in `dir`. They are Folio's

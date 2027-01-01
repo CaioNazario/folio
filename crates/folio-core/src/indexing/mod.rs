@@ -12,6 +12,7 @@ mod purge;
 mod reach;
 mod reconcile;
 mod reconnect;
+mod refresh;
 #[cfg(test)]
 mod renamed_tests;
 mod scan;
@@ -21,4 +22,5 @@ mod sweep;
 
 pub use purge::MISSING_RETENTION_MS;
 pub use reconcile::ReconcileSummary;
+pub use refresh::{ShownFolder, ShownSubfolder};
 pub use scan::{ScanOptions, ScanProgress};

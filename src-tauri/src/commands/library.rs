@@ -3,6 +3,7 @@
 
 use folio_core::documents::{Document, Format};
 use folio_core::favorites::Favorite;
+use folio_core::indexing::ShownFolder;
 use folio_core::library::{LibraryQuery, LibraryResult};
 use folio_core::paths::{RelativePath, tilde_path};
 use folio_core::recents::RecentDocument;
@@ -23,6 +24,16 @@ pub fn list_dir(
     parent: Option<RelativePath>,
 ) -> CommandResult<DirContents> {
     with_workspace(&state, |workspace| workspace.dir_contents(parent.as_ref()))
+}
+
+/// Catches the index up with the disk in the root and in `folders`, off the
+/// UI thread; true when what the tree shows is out of date.
+#[tauri::command(async)]
+pub fn refresh_folders(
+    state: State<'_, AppState>,
+    folders: Vec<ShownFolder>,
+) -> CommandResult<bool> {
+    with_workspace(&state, |workspace| workspace.refresh_folders(&folders))
 }
 
 /// Documents whose name has every word of `text`, in the order of spec 06,

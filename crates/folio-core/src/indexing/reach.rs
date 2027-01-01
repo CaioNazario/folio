@@ -43,6 +43,23 @@ impl Workspace {
         *path == dir.resolve(self.root()) && !says_gone(source)
     }
 
+    /// Whether a scan would not go into `dir` although it is there: from the
+    /// root down, the first folder it does not walk is a link or a directory.
+    /// Anything else in its place means the folder left: it is not skipped, so
+    /// its documents can turn out missing.
+    pub(super) fn scan_would_skip(&self, dir: &RelativePath) -> bool {
+        let chain: Vec<_> = successors(Some(dir.clone()), RelativePath::parent).collect();
+        let mut downwards = chain.iter().rev();
+        let stop = downwards.find(|dir| !is_walked_folder(self.root(), dir));
+        stop.is_some_and(|dir| {
+            match fs::symlink_metadata(dir.resolve(self.root())) {
+                Ok(found) => found.is_dir() || found.is_symlink(),
+                // Nobody knows if it left.
+                Err(e) => !says_gone(&e),
+            }
+        })
+    }
+
     /// Whether a scan starting now would find the document at `path`.
     pub(super) fn scan_would_find(&self, path: &RelativePath) -> bool {
         let full = path.resolve(self.root());

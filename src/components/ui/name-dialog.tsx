@@ -1,4 +1,5 @@
 import { type SubmitEvent, useId } from 'react'
+import { useHold } from '@/lib/hold'
 import { Button } from './button'
 import { Dialog } from './dialog'
 import { Input } from './input'
@@ -24,6 +25,7 @@ type NameDialogProps = {
 // field, the reason a name was refused below it, and the button that sends it.
 export function NameDialog({ open, title, label, submitLabel, closeLabel, name, suffix, error, onNameChange, onSubmit, onClose }: NameDialogProps) {
   const errorId = useId()
+  useHold(open)
   const submit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault()
     onSubmit()

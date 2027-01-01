@@ -5,6 +5,7 @@ import type { Favorite } from '@/lib/bindings/Favorite'
 import type { Format } from '@/lib/bindings/Format'
 import type { RecentDocument } from '@/lib/bindings/RecentDocument'
 import type { RelativePath } from '@/lib/bindings/RelativePath'
+import type { ShownFolder } from '@/lib/bindings/ShownFolder'
 import type { WorkspaceSummary } from '@/lib/bindings/WorkspaceSummary'
 
 export const RECENTS_LIMIT = 7
@@ -14,6 +15,12 @@ export const ALL_RECENTS = 100
 // What is directly inside `parent`; null is the workspace root.
 export function listDir(parent: RelativePath | null): Promise<DirContents> {
   return invoke<DirContents>('list_dir', { parent })
+}
+
+// Catches the index up with the disk in the root and in `folders`; true when
+// the tree is out of date (specs/05-indexacao.md, "Quando a indexação roda").
+export function refreshFolders(folders: ShownFolder[]): Promise<boolean> {
+  return invoke<boolean>('refresh_folders', { folders })
 }
 
 // Search by name (specs/06-busca-favoritos-recentes.md, "Busca").
