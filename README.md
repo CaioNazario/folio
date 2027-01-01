@@ -1,6 +1,6 @@
 # Folio
 
-![Folio's home screen, with the projects and recent documents](https://raw.githubusercontent.com/CaioNazario/folio/dev/docs/screenshots/home.png)
+![Folio's library, with reading progress, favorites and a grid of document covers](https://raw.githubusercontent.com/CaioNazario/folio/dev/docs/screenshots/home.png)
 
 **Folio is a free and open-source, local-first document manager.** Organize, read and convert your documents in a single app — quickly, privately and entirely offline, with a Rust core and Tauri 2.
 
