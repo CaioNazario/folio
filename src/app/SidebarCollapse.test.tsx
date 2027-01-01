@@ -353,3 +353,40 @@ test('a held Esc stops the search and leaves the sidebar open', async () => {
   expect(search).toHaveValue('')
   expect(sidebar()).toBeInTheDocument()
 })
+
+// jsdom never scrolls on focus: what keeps the page still is how it is asked for.
+test('collapsing the sidebar keeps the library where it was', async () => {
+  const resize = fakeWindowWidth(1200)
+  const user = await renderApp()
+  const focus = vi.spyOn(HTMLElement.prototype, 'focus')
+  const askedOfShowButton = () => focus.mock.calls.filter((_, call) => focus.mock.contexts[call] === showButton()).at(-1)
+  const expectFocusWithoutScroll = () => {
+    expect(showButton()).toHaveFocus()
+    expect(askedOfShowButton()).toEqual([{ preventScroll: true }])
+  }
+
+  await collapse(user)
+  expectFocusWithoutScroll()
+  await user.click(showButton())
+  await user.keyboard('{Control>}b{/Control}')
+  expectFocusWithoutScroll()
+
+  // Choosing a view: its button mounts only after the sidebar asked for it.
+  resize(830)
+  await user.click(showButton())
+  await user.click(nav(pt.sidebar.inbox))
+  await main().findByRole('heading', { name: pt.inbox.title })
+  expectFocusWithoutScroll()
+  await user.click(showButton())
+  await user.click(nav(pt.sidebar.home))
+  await main().findByRole('heading', { name: pt.home.title })
+  expectFocusWithoutScroll()
+  // A view that changes under the focused button: the next view's one takes it.
+  resize(1200)
+  const row = await readme()
+  await collapse(user)
+  fireEvent.click(row)
+  await main().findByRole('heading', { name: 'Leia-me.txt' })
+  expectFocusWithoutScroll()
+  focus.mockRestore()
+})

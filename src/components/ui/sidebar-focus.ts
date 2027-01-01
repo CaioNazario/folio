@@ -21,7 +21,7 @@ export function useViewButton() {
   return useCallback(
     (node: HTMLButtonElement | null) => {
       if (!node) return
-      if (owedRef.current && document.activeElement === document.body) node.focus()
+      if (owedRef.current && document.activeElement === document.body) node.focus({ preventScroll: true })
       owedRef.current = false
       return () => {
         owedRef.current = document.activeElement === node
@@ -56,7 +56,7 @@ function giveBack({ node, openerRef, owedRef }: Change) {
   const stays = opener instanceof HTMLElement && opener !== document.body && opener.isConnected && !node.contains(opener)
   const target = stays ? opener : find(document, VIEW_BUTTON)
   if (!target) owedRef.current = true
-  target?.focus()
+  target?.focus({ preventScroll: true })
   openerRef.current = null
 }
 
