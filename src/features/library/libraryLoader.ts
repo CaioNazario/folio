@@ -2,7 +2,9 @@ import type { Dispatch, SetStateAction } from 'react'
 import type { FilterCounts } from '@/lib/bindings/FilterCounts'
 import type { LibraryDocument } from '@/lib/bindings/LibraryDocument'
 import { queryLibrary } from './api'
-import { coalesce, throttle } from './coalesce'
+import { throttle } from './coalesce'
+import { heldQueue } from './heldQueue'
+import type { ScrollStillness } from './scrollStillness'
 
 /** `documents` is null until the first answer; a later failure keeps them. */
 export type Listing = { documents: LibraryDocument[] | null; counts?: FilterCounts; failed: boolean; scanning: boolean }
@@ -12,16 +14,11 @@ const SCAN_REFRESH_MS = 1000
 /** Told of each answer to the list, with the language codes it counted. */
 export type Heard = (languages?: string[]) => void
 
-const answer = (heard: Heard) =>
+// The list as it came, and the language codes it counted.
+const answer = () =>
   queryLibrary().then(
-    ({ documents, counts }) => {
-      heard(counts?.languages.map(({ value }) => value))
-      return { documents, counts, failed: false }
-    },
-    () => {
-      heard()
-      return { failed: true }
-    },
+    ({ documents, counts }) => ({ languages: counts?.languages.map(({ value }) => value), listing: { documents, counts, failed: false } }),
+    () => ({ languages: undefined, listing: { failed: true } as Partial<Listing> }),
   )
 
 // Compared one by one, to leave at the first difference.
@@ -38,16 +35,31 @@ function changed(old: Listing, next: Listing) {
   return sameDocuments(old.documents, next.documents) ? old : next
 }
 
+// The query, noting whether a scan had ended when it was asked for.
+const asking = (over: () => boolean) => () => {
+  const ended = over()
+  return answer().then((answered) => ({ ...answered, ended }))
+}
+
+// Draws an answer, and says whether a list is on screen with it. A scan ends
+// with an answer asked for after it ended, unless another one started since.
+function showing(set: Dispatch<SetStateAction<Listing>>, heard: Heard, over: () => boolean) {
+  return ({ listing, languages, ended }: Awaited<ReturnType<ReturnType<typeof asking>>>) => {
+    const done = ended && over()
+    // A search on screen is asked again only now, after the wait.
+    heard(languages)
+    set((old) => changed(old, { ...old, ...listing, scanning: old.scanning && !done }))
+    return Boolean(listing.documents?.length)
+  }
+}
+
 // Asks for the list: on request, and while a scan of the workspace runs, as it
 // finds documents. A scan counts as running from its first notice of progress
 // until an answer asked for after it ended.
-export function libraryLoader(set: Dispatch<SetStateAction<Listing>>, heard: Heard) {
+export function libraryLoader(set: Dispatch<SetStateAction<Listing>>, heard: Heard, stillness: ScrollStillness) {
   let over = false
-  const refresh = coalesce(async () => {
-    const last = over
-    const next = await answer(heard)
-    set((old) => changed(old, { ...old, ...next, scanning: old.scanning && !last }))
-  })
+  const isOver = () => over
+  const { request: refresh, stop: drop } = heldQueue(stillness, asking(isOver), showing(set, heard, isOver))
   const paced = throttle(refresh, SCAN_REFRESH_MS)
   const progressed = () => {
     over = false
@@ -59,7 +71,8 @@ export function libraryLoader(set: Dispatch<SetStateAction<Listing>>, heard: Hea
     paced.cancel()
     refresh()
   }
-  return { refresh, progressed, finished, stop: paced.cancel }
+  const stop = () => (paced.cancel(), drop())
+  return { refresh, progressed, finished, stop }
 }
 
 export type LibraryLoader = ReturnType<typeof libraryLoader>

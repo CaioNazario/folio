@@ -34,6 +34,8 @@ export function itemPlace(index: number, { columns, columnWidth, pitch }: GridMe
   return { top: Math.floor(index / columns) * pitch, left, width: columnWidth }
 }
 
+const focusedIndexes = (focused: number, count: number) => (focused < 0 ? [] : [focused - 1, focused, focused + 1].filter((i) => i >= 0 && i < count))
+
 /**
  * The indexes to draw: those of the rows near the view, which starts `top`
  * pixels into the grid, plus the focused item and its neighbours, so that
@@ -45,6 +47,24 @@ export function shownIndexes(top: number, viewport: number, metrics: GridMetrics
   const end = Math.max(0, Math.ceil((top + viewport) / pitch) + overscan) * columns
   const shown = new Set<number>()
   for (let index = first; index < Math.min(end, count); index++) shown.add(index)
-  if (focused >= 0) [focused - 1, focused, focused + 1].filter((i) => i >= 0 && i < count).forEach((i) => shown.add(i))
+  focusedIndexes(focused, count).forEach((i) => shown.add(i))
   return [...shown].sort((a, b) => a - b)
+}
+
+// Screens drawn ahead of a fast scroll: plain items cost little.
+const AHEAD_SCREENS = 1
+
+type Sight = { top: number; viewport: number; fast: number }
+
+/**
+ * What to draw: whole items for the rows near the view. In a fast scroll, only
+ * the focused item and its neighbours stay whole, and the rows near the view
+ * and ahead of it are plain.
+ */
+export function drawnIndexes({ top, viewport, fast }: Sight, metrics: GridMetrics, count: number, focused: number) {
+  if (!fast) return { whole: shownIndexes(top, viewport, metrics, count, focused), plain: [] }
+  const ahead = viewport * AHEAD_SCREENS
+  const whole = focusedIndexes(focused, count)
+  const near = shownIndexes(fast < 0 ? top - ahead : top, viewport + ahead, metrics, count, -1)
+  return { whole, plain: near.filter((index) => !whole.includes(index)) }
 }

@@ -62,6 +62,8 @@ Os **3** documentos abertos por último. Some quando não há nenhum, e enquanto
 - **Lista:** capa, título e autor, assuntos, formato e ano (numa janela estreita, os assuntos, o formato e o ano somem, como na referência).
 - **Ações:** clicar abre o documento. O botão `ellipsis-vertical` e o botão direito abrem o menu de contexto do documento (`specs/10-compartilhamento.md`).
 - Só as linhas perto da área visível ficam no DOM, para a biblioteca continuar fluida com milhares de documentos.
+- **Rolagem rápida:** de mais de 1.700 px em 100 ms, somados nos dois sentidos, ou de mais de 1.500 px num passo só (arrasto da barra; a roda rápida fica abaixo), em que os itens completos não são desenhados a tempo, a grade e a lista mostram itens simples: o contorno da capa e das linhas de texto, parados, sem menu, capa nem texto, também uma tela à frente no sentido da rolagem. Um salto único desse tamanho (`Home`, `End`) também conta; voltar a uma posição guardada não conta. Os itens completos voltam quando a rolagem cai para menos da metade disso ou para por 150 ms. O item com o foco e os vizinhos continuam completos. Os itens simples são ignorados pelo leitor de tela, e um item que só passou por eles não pede capa.
+- **Atualização durante a rolagem:** com a lista na tela, uma atualização dela (escaneamento, metadados, importação) espera a rolagem parar por 250 ms, e no máximo 10 s, contados do pedido mais antigo ainda não atendido; uma resposta que ficou esperando enquanto chegava outro pedido é descartada, e a lista é pedida de novo. A primeira lista e as respostas de uma pesquisa ou filtro não esperam.
 - Quando a largura muda (janela, sidebar), o primeiro documento visível continua visível.
 
 ## Capa

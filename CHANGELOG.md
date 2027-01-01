@@ -13,6 +13,7 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 - PDF conversions mark code in the middle of a sentence as inline code, with its bold and italic, also when it takes a whole line of the paragraph.
 - Search the library from the Home: the text looks at title, author and subject, or only at the field you pick (title, author, subject, description, publisher or language), and the results keep the order and the grid or list you chose. Opening a document and coming back keeps the search.
 - Filter the library from the Home by author, date, subject, language, format and project, with how many documents each value has. The date filter narrows by when the file was modified and by the publication or creation year. The filters add to the search, and "Clear" removes both.
+- Scrolling a very large library stays fluid: dragging the scrollbar fast shows outlines of the documents instead of an empty area, and updates of the list wait for the scroll to stop.
 
 ### Changed
 

@@ -1,26 +1,29 @@
-import { type RefObject, useLayoutEffect, useRef, useState } from 'react'
+import { type Dispatch, type RefObject, type SetStateAction, useLayoutEffect, useRef, useState } from 'react'
+import { followScroll } from './followScroll'
+import { tellPlaced } from './placedScroll'
 import type { GridMetrics } from './gridMetrics'
 import { type KeptPlace, place, scrolled } from './gridPlace'
+import type { Fast } from './scrollPace'
 
 // Used until the element is measured: the reference window.
 const FALLBACK = { width: 1042, viewport: 898 }
 
-type View = { width: number; viewport: number; top: number; start: number }
+type View = { width: number; viewport: number; top: number; start: number; fast: Fast }
 
 // The area that scrolls the Home. Looked up from the grid, as the grid can
 // mount together with it, before a ref of the area is set.
 const scrollerOf = (grid: HTMLElement) => grid.closest<HTMLElement>('[data-scroller]')
 
-function measure(scroller: HTMLElement, grid: HTMLElement): View {
+function measure(scroller: HTMLElement, grid: HTMLElement, fast: Fast): View {
   const top = scroller.getBoundingClientRect().top - grid.getBoundingClientRect().top
-  return { width: grid.clientWidth || FALLBACK.width, viewport: scroller.clientHeight || FALLBACK.viewport, top, start: grid.offsetTop }
+  return { width: grid.clientWidth || FALLBACK.width, viewport: scroller.clientHeight || FALLBACK.viewport, top, start: grid.offsetTop, fast }
 }
 
-const same = (a: View, b: View) => a.width === b.width && a.viewport === b.viewport && a.top === b.top && a.start === b.start
+const same = (a: View, b: View) => a.width === b.width && a.viewport === b.viewport && a.top === b.top && a.start === b.start && a.fast === b.fast
 
-function watch(area: HTMLElement, list: HTMLElement, update: () => void) {
+function watch(area: HTMLElement, list: HTMLElement, update: (event?: unknown) => void) {
   area.addEventListener('scroll', update, { passive: true })
-  const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(update)
+  const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => update())
   observer?.observe(area)
   observer?.observe(list)
   // The column of the page: it grows when something appears above the grid.
@@ -28,6 +31,20 @@ function watch(area: HTMLElement, list: HTMLElement, update: () => void) {
   return () => {
     area.removeEventListener('scroll', update)
     observer?.disconnect()
+  }
+}
+
+function follow(area: HTMLElement, list: HTMLElement, setView: Dispatch<SetStateAction<View | null>>) {
+  const draw = (fast: Fast) => {
+    const next = measure(area, list, fast)
+    setView((old) => (old && same(old, next) ? old : next))
+  }
+  const { update, stop } = followScroll(area, draw)
+  update()
+  const unwatch = watch(area, list, update)
+  return () => {
+    stop()
+    unwatch()
   }
 }
 
@@ -39,12 +56,7 @@ export function useGridView(grid: RefObject<HTMLElement | null>): View | null {
     const list = grid.current
     const area = list && scrollerOf(list)
     if (!list || !area) return
-    const update = () => {
-      const next = measure(area, list)
-      setView((old) => (old && same(old, next) ? old : next))
-    }
-    update()
-    return watch(area, list, update)
+    return follow(area, list, setView)
   }, [grid])
   return view
 }
@@ -58,11 +70,14 @@ export function useKeptPlace(grid: RefObject<HTMLElement | null>, keptRef: RefOb
     const list = grid.current
     const area = list && scrollerOf(list)
     if (!list || !area || !metrics) return
+    const before = area.scrollTop
     keptRef.current = place(area, list, keptRef.current, metrics, mounting.current)
     mounting.current = false
-    area.dispatchEvent(new Event('scroll'))
+    tellPlaced(area, area.scrollTop !== before)
     const remember = () => (keptRef.current = scrolled(area, list, keptRef.current, metrics))
-    area.addEventListener('scroll', remember, { passive: true })
-    return () => area.removeEventListener('scroll', remember)
+    // Captured, so that it runs before the view draws on the same scroll: a new
+    // width or start found there would put the area back at the old place.
+    area.addEventListener('scroll', remember, { capture: true, passive: true })
+    return () => area.removeEventListener('scroll', remember, { capture: true })
   }, [grid, keptRef, metrics, start])
 }

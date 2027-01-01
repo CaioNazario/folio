@@ -3,6 +3,7 @@ import { onScanFinished, onScanProgress } from '@/features/workspace/api'
 import { onLibraryChanged } from './api'
 import { type Heard, type Listing, type LibraryLoader, libraryLoader } from './libraryLoader'
 import { type KeptPlace, NEW_PLACE } from './gridPlace'
+import { type ScrollStillness, scrollStillness } from './scrollStillness'
 import { useSearchStore } from './useSearchStore'
 
 function watch({ refresh, progressed, finished, stop }: LibraryLoader) {
@@ -17,14 +18,15 @@ function watch({ refresh, progressed, finished, stop }: LibraryLoader) {
   }
 }
 
-function useListing(heard: Heard) {
+function useListing(heard: Heard, stillness: ScrollStillness) {
   const [listing, setListing] = useState<Listing>({ documents: null, failed: false, scanning: false })
-  const [loader] = useState(() => libraryLoader(setListing, heard))
+  const [loader] = useState(() => libraryLoader(setListing, heard, stillness))
   const retry = useCallback(() => {
     setListing((old) => ({ ...old, failed: false }))
     loader.refresh()
   }, [loader])
   useEffect(() => watch(loader), [loader])
+  useEffect(() => stillness.watch(), [stillness])
   return { ...listing, refresh: loader.refresh, retry }
 }
 
@@ -34,7 +36,8 @@ function useListing(heard: Heard) {
 // document.
 export function useLibrary() {
   const search = useSearchStore()
-  const listing = useListing(search.listed)
+  const [stillness] = useState(scrollStillness)
+  const listing = useListing(search.listed, stillness)
   const scroll = useRef<KeptPlace>(NEW_PLACE)
   return { ...listing, scroll, search }
 }
