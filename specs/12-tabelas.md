@@ -145,6 +145,7 @@ Lidos das propriedades do pacote, sem carregar as abas, e guardados em `document
 - `pages`: ausente.
 - `extra.sheets`: o número de abas visíveis.
 - Um arquivo sem as propriedades só tem `extra.sheets`.
+- `xl/workbook.xml`, `xl/_rels/workbook.xml.rels`, `docProps/core.xml` e `meta.xml` além de 1.000.000 de nós: `ReadFailed` (spec 07, "Arquivos grandes"). As palavras-chave seguem o limite da spec 04.
 
 ---
 

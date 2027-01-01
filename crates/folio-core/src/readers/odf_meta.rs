@@ -7,9 +7,10 @@ use serde_json::{Map, Value};
 use super::{Element, Package, ReadError};
 use crate::model::Metadata;
 
-/// The properties in the `meta.xml` of an OpenDocument package (spec 12).
-pub(crate) fn odf_metadata(package: &mut Package) -> Result<Metadata, ReadError> {
-    let document = package.optional_xml("meta.xml")?;
+/// The properties in the `meta.xml` of an OpenDocument package (spec 12), of
+/// no more than `max_nodes` nodes.
+pub(crate) fn odf_metadata(package: &mut Package, max_nodes: usize) -> Result<Metadata, ReadError> {
+    let document = package.optional_xml_within("meta.xml", max_nodes)?;
     let meta = document.as_ref().and_then(|d| d.child("meta"));
     Ok(meta.map(meta_metadata).unwrap_or_default())
 }

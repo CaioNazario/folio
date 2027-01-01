@@ -3,7 +3,7 @@
 use std::cell::Cell;
 
 use super::super::{Element, ReadError};
-use super::frames::{self, Media, Part};
+use super::frames::{self, Copies, Media, Part};
 use super::inlines::{inlines_of, is_blank, is_left_out};
 use super::lists;
 use super::styles::{Look, Styles};
@@ -30,6 +30,7 @@ pub fn blocks_of(
 ) -> Result<Vec<Block>, ReadError> {
     let cells = Cell::new(0);
     let bytes = Cell::new(0);
+    let copies = Copies::default();
     let ctx = Ctx {
         styles,
         media,
@@ -37,6 +38,7 @@ pub fn blocks_of(
         depth: 0,
         cells: &cells,
         bytes: &bytes,
+        copies: &copies,
     };
     Ok(without_stray_breaks(merge(flow_of(parent, ctx)?)))
 }
@@ -54,6 +56,8 @@ pub struct Ctx<'a> {
     pub cells: &'a Cell<u64>,
     /// The bytes of text those cells hold, repetitions counted.
     pub bytes: &'a Cell<u64>,
+    /// What cut paragraphs may still copy.
+    pub(super) copies: &'a Copies,
 }
 
 /// The blocks of a list item, cell or text box: page breaks only exist at
@@ -150,7 +154,7 @@ fn paragraph_parts(p: &Element, ctx: Ctx) -> Result<Vec<Flow>, ReadError> {
         return Ok(vec![paragraph_flow(p, ctx.styles)]);
     }
     let mut flow = Vec::new();
-    for part in frames::split(p) {
+    for part in frames::split(p, ctx.copies)? {
         match part {
             Part::Content(piece) => flow.push(piece_flow(&piece, ctx.styles)),
             Part::Frame(frame) => flow.extend(frame_flow(frame, ctx)?),

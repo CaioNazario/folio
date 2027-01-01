@@ -162,7 +162,9 @@ Do `meta.xml`, com a mesma regra do ODS (spec 12, "Metadados das planilhas"), gu
 - revisão (`meta:editing-cycles`, em `extra.revision`);
 - criação (`meta:creation-date`) e modificação (`dc:date`). Uma data sem fuso, como o LibreOffice grava, é tomada como UTC.
 
-**Páginas:** o `meta:page-count` de `meta:document-statistic`, que o editor grava ao salvar. Sem ele, ou se não for um número, a conta é aproximada: uma página, mais uma por quebra de página explícita, como no DOCX. Se o corpo não puder ser lido para a conta (limites, XML), as páginas são 1 e o resto dos metadados vem do `meta.xml` do mesmo jeito.
+**Páginas:** o `meta:page-count` de `meta:document-statistic`, que o editor grava ao salvar. Sem ele, ou se não for um número, a conta é aproximada: uma página, mais uma por quebra de página explícita, como no DOCX. Se o corpo não puder ser lido para a conta (limites, XML), as páginas são 1 e o resto dos metadados vem do `meta.xml` do mesmo jeito. Para essa conta, `content.xml` e `styles.xml` somados têm no máximo 1.000.000 de nós e 32 MiB de texto e atributos, com os espaços de `text:s` expandidos; o `meta.xml` tem o mesmo limite, e acima dele a leitura é `ReadFailed` (spec 07, "Arquivos grandes").
+
+**Parágrafo partido por quadros:** os pedaços só repetem o estilo e o destino do link. Se o que eles repetem passar de 128 MiB no documento, `ReadFailed`, também ao abrir e converter.
 
 Propriedade vazia é ignorada. Um ODT sem `meta.xml` só tem as páginas.
 

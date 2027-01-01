@@ -80,7 +80,7 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 
 ### Security
 
-- A small EPUB built to blow up in memory (millions of elements, parts that inflate far past their size or huge lists of chapter paths) can no longer exhaust it when the library reads its details or cover.
+- A small EPUB, DOCX, ODT or spreadsheet built to blow up in memory (millions of elements, repeated text, styles or keywords, and in an EPUB also parts that inflate far past their size or huge lists of chapter paths) can no longer exhaust it when the library reads its details or cover. An ODT paragraph cut by thousands of frames can no longer do it when opened or converted either.
 
 ## [0.7.0] - 2026-12-21
 

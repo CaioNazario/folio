@@ -1,8 +1,9 @@
 //! The parts of a DOCX package (a ZIP), read as XML trees.
 
-use std::io::{Cursor, Read};
+use std::io::{BufReader, Cursor, Read};
 
 use zip::ZipArchive;
+use zip::read::ZipFile;
 use zip::result::ZipError;
 
 use super::xml::{self, Element};
@@ -27,6 +28,16 @@ impl<'a> Package<'a> {
     pub fn xml_within(&mut self, name: &str, max_nodes: usize) -> Result<Element, ReadError> {
         self.optional_xml_within(name, max_nodes)?
             .ok_or_else(|| ReadError::Failed(format!("missing part {name}")))
+    }
+
+    /// The part `name` to read in sequence, without holding it whole; failing
+    /// when it is missing.
+    pub fn stream(
+        &mut self,
+        name: &str,
+    ) -> Result<BufReader<ZipFile<'_, Cursor<&'a [u8]>>>, ReadError> {
+        let file = self.zip.by_name(name).map_err(failed)?;
+        Ok(BufReader::new(file))
     }
 
     /// The part `name` as an XML tree, or `None` when it is missing.

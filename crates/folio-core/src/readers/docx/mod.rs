@@ -2,6 +2,7 @@
 //! model (spec 07, "Leitores").
 
 mod body;
+mod break_count;
 mod context;
 mod images;
 mod inlines;
@@ -23,11 +24,11 @@ use context::Context;
 pub(crate) use inlines::merge as merge_inlines;
 pub(crate) use lists::{Item, Numbered, Piece, group as group_lists};
 pub(crate) use metadata::core_metadata;
-use metadata::metadata_of;
 pub use metadata::read_docx_metadata;
 pub(crate) use metadata::read_docx_paged_metadata;
+use metadata::{metadata_of, pages_of};
 pub(crate) use package::Package;
-pub(crate) use xml::{Element, Node, parse_with_entities};
+pub(crate) use xml::{Element, MAX_PACKAGE_NODES, Node, parse_with_entities};
 
 use super::ReadError;
 use crate::model::DocumentModel;
@@ -54,7 +55,7 @@ fn read_docx_within(
         .child("body")
         .map(|body| body::blocks_of(body, &context));
     Ok(DocumentModel {
-        metadata: metadata_of(&mut package, &document)?.0,
+        metadata: metadata_of(&mut package, pages_of(&document), usize::MAX)?.0,
         blocks: blocks.unwrap_or_default(),
         ..DocumentModel::default()
     })

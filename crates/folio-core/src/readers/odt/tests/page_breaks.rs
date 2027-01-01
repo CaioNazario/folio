@@ -1,7 +1,7 @@
 use super::{blocks_styled, heading, para};
 use crate::model::Block;
 
-const BEFORE: &str = r#"<style:style style:name="PB" style:family="paragraph"><style:paragraph-properties fo:break-before="page"/></style:style>"#;
+pub(super) const BEFORE: &str = r#"<style:style style:name="PB" style:family="paragraph"><style:paragraph-properties fo:break-before="page"/></style:style>"#;
 const AFTER: &str = r#"<style:style style:name="PA" style:family="paragraph"><style:paragraph-properties fo:break-after="page"/></style:style>"#;
 
 fn blocks(styles: &str, body: &str) -> Vec<Block> {

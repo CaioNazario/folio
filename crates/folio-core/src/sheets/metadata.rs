@@ -1,16 +1,21 @@
 //! The metadata of a spreadsheet (spec 12, "Metadados das planilhas"), read
 //! from the properties of its package without loading its sheets.
 
+use std::collections::HashSet;
+
 use super::ods_count::ods_visible_sheets;
 use crate::documents::Format;
 use crate::model::Metadata;
-use crate::readers::{Element, Package, ReadError, core_metadata, odf_metadata};
+use crate::readers::{Element, MAX_PACKAGE_NODES, Package, ReadError, core_metadata, odf_metadata};
 
 /// The metadata of the spreadsheet `bytes`, of `format` (XLSX or ODS).
 pub fn read_sheet_metadata(bytes: &[u8], format: Format) -> Result<Metadata, ReadError> {
     let mut package = Package::open(bytes)?;
     let (mut metadata, sheets) = match format {
-        Format::Ods => (odf_metadata(&mut package)?, ods_visible_sheets(bytes)?),
+        Format::Ods => (
+            odf_metadata(&mut package, MAX_PACKAGE_NODES)?,
+            ods_visible_sheets(bytes)?,
+        ),
         _ => (
             xlsx_metadata(&mut package)?,
             xlsx_visible_sheets(&mut package)?,
@@ -22,23 +27,28 @@ pub fn read_sheet_metadata(bytes: &[u8], format: Format) -> Result<Metadata, Rea
 
 /// The sheets of an XLSX shown as tabs: worksheets that are not hidden.
 fn xlsx_visible_sheets(package: &mut Package) -> Result<u32, ReadError> {
-    let workbook = package.xml("xl/workbook.xml")?;
-    let rels = package.optional_xml("xl/_rels/workbook.xml.rels")?;
+    // One tree at a time: the workbook is dropped before its rels are read.
+    let shown = shown_sheet_ids(&package.xml_within("xl/workbook.xml", MAX_PACKAGE_NODES)?);
+    let rels = package.optional_xml_within("xl/_rels/workbook.xml.rels", MAX_PACKAGE_NODES)?;
     let worksheets = rels.as_ref().map(worksheet_ids).unwrap_or_default();
-    let shown = workbook.descendants("sheet").into_iter().filter(|sheet| {
-        let visible = sheet
+    let tabs = shown.iter().filter(|id| worksheets.contains(id.as_str()));
+    Ok(tabs.count() as u32)
+}
+
+/// The relationship ids of the sheets `workbook` does not hide.
+fn shown_sheet_ids(workbook: &Element) -> Vec<String> {
+    let visible = |sheet: &&Element| {
+        sheet
             .attribute("state")
-            .is_none_or(|state| state == "visible");
-        visible
-            && sheet
-                .attribute("id")
-                .is_some_and(|id| worksheets.contains(&id))
-    });
-    Ok(shown.count() as u32)
+            .is_none_or(|state| state == "visible")
+    };
+    let sheets = workbook.descendants("sheet").into_iter().filter(visible);
+    let ids = sheets.filter_map(|sheet| sheet.attribute("id"));
+    ids.map(str::to_string).collect()
 }
 
 /// The relationship ids of the worksheets, among the parts of a workbook.
-fn worksheet_ids(rels: &Element) -> Vec<&str> {
+fn worksheet_ids(rels: &Element) -> HashSet<&str> {
     let is_worksheet = |rel: &&Element| {
         rel.attribute("Type")
             .is_some_and(|t| t.ends_with("/worksheet"))
@@ -52,7 +62,7 @@ fn worksheet_ids(rels: &Element) -> Vec<&str> {
 
 /// The XLSX properties in `docProps/core.xml`, read as in a DOCX.
 fn xlsx_metadata(package: &mut Package) -> Result<Metadata, ReadError> {
-    let core = package.optional_xml("docProps/core.xml")?;
+    let core = package.optional_xml_within("docProps/core.xml", MAX_PACKAGE_NODES)?;
     Ok(core.as_ref().map(core_metadata).unwrap_or_default())
 }
 
@@ -60,10 +70,15 @@ fn xlsx_metadata(package: &mut Package) -> Result<Metadata, ReadError> {
 mod tests {
     use uuid::Uuid;
 
+    use super::read_sheet_metadata;
+    use crate::documents::Format;
     use crate::documents::test_docs::write_doc;
     use crate::model::Metadata;
     use crate::readers::test_docx::core;
-    use crate::sheets::test_books::{XlsxSheet, ods, ods_meta, ods_table, sheet, with_part, xlsx};
+    use crate::readers::{MAX_PACKAGE_NODES, ReadError};
+    use crate::sheets::test_books::{
+        XlsxSheet, map_parts, ods, ods_meta, ods_table, sheet, with_part, xlsx,
+    };
     use crate::workspace::test_env::TestEnv;
 
     /// The metadata the workspace gives for a file `name` holding `bytes`.
@@ -183,5 +198,39 @@ mod tests {
         let mut expected = Metadata::default();
         expected.extra.insert("sheets".into(), 1.into());
         assert_eq!(metadata, expected);
+    }
+
+    /// A one-sheet XLSX with `count` more elements at the end of `part`.
+    fn xlsx_padded(part: &str, root: &str, count: usize) -> Vec<u8> {
+        let end = format!("</{root}>");
+        let padded = "<a/>".repeat(count) + &end;
+        map_parts(&xlsx(&[sheet("A", "")]), |name, content| {
+            let content = match name == part {
+                true => content.replace(&end, &padded),
+                false => content,
+            };
+            (name.to_string(), content)
+        })
+    }
+
+    #[test]
+    fn a_workbook_with_too_many_elements_is_refused() {
+        let parts = [
+            ("xl/workbook.xml", "workbook"),
+            ("xl/_rels/workbook.xml.rels", "Relationships"),
+        ];
+        // The rest of each part takes far fewer than the 100 nodes left.
+        let counts = [MAX_PACKAGE_NODES - 100, MAX_PACKAGE_NODES];
+
+        let read = parts.map(|(part, root)| {
+            counts.map(|count| {
+                let book = xlsx_padded(part, root, count);
+                read_sheet_metadata(&book, Format::Xlsx).map(|m| m.extra["sheets"].as_u64())
+            })
+        });
+
+        let refused = Err(ReadError::Failed("too many XML nodes".into()));
+        let expected = [Ok(Some(1)), refused];
+        assert_eq!(read, [expected.clone(), expected]);
     }
 }

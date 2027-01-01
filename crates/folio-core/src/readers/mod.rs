@@ -11,11 +11,14 @@ mod odf_meta;
 mod odt;
 mod office_protection;
 mod pdf;
+#[cfg(test)]
+mod property_limit_tests;
 mod rtf;
 mod txt;
 mod zip_limits;
 
 pub use decode::{decode_text, decode_text_start};
+pub(crate) use docx::MAX_PACKAGE_NODES;
 pub(crate) use docx::read_docx_paged_metadata;
 #[cfg(test)]
 pub(crate) use docx::test_docx;

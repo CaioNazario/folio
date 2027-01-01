@@ -2,6 +2,7 @@
 //! file (spec 12, "Limites"): it builds every sheet of an ODS at once, as a
 //! dense grid.
 
+use std::collections::HashSet;
 use std::io::{Cursor, Read};
 
 use quick_xml::Reader;
@@ -71,7 +72,7 @@ pub fn ods_visible_sheets(bytes: &[u8]) -> Result<u32, ReadError> {
 /// tables shown so far.
 #[derive(Default)]
 struct Tabs {
-    hidden: Vec<String>,
+    hidden: HashSet<String>,
     style: Option<String>,
     shown: u32,
 }
@@ -81,7 +82,8 @@ impl Tabs {
         match element.name().as_ref() {
             "style:style" => self.style = attribute(element, "style:name")?,
             "style:table-properties" if is_hidden(element)? => {
-                self.hidden.extend(self.style.clone());
+                // Taken: a style is hidden once, however often it says so.
+                self.hidden.extend(self.style.take());
             }
             "table:table" => {
                 let style = attribute(element, "table:style-name")?;
@@ -225,4 +227,24 @@ fn content_xml(bytes: &[u8]) -> Result<Vec<u8>, ReadError> {
 
 fn failed(error: impl std::fmt::Display) -> ReadError {
     ReadError::Failed(error.to_string())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_style_hidden_many_times_is_kept_once() {
+        let mut tabs = Tabs::default();
+        let style = BytesStart::from_content(r#"style:style style:name="ta1""#, 11);
+        let hidden = r#"style:table-properties table:display="false""#;
+        let hidden = BytesStart::from_content(hidden, 22);
+
+        for _ in 0..2 {
+            tabs.element(&style).unwrap();
+            (0..50).for_each(|_| tabs.element(&hidden).unwrap());
+        }
+
+        assert_eq!(tabs.hidden.len(), 1);
+    }
 }

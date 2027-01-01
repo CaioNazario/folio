@@ -1,6 +1,6 @@
 //! The pictures of `draw:frame` in the body as visual blocks (spec 16).
 
-use super::super::Element;
+use super::super::{Element, ReadError};
 use super::frames::{self, Media, Part};
 use super::page_geometry::signed_length;
 use super::styles::Styles;
@@ -32,11 +32,11 @@ pub(super) fn paragraph_parts(
     element: &Element,
     styles: &Styles,
     place: Place,
-) -> Vec<VisualBlock> {
+) -> Result<Vec<VisualBlock>, ReadError> {
     if !frames::contains_frame(element) {
-        return vec![paragraph(element, styles, place)];
+        return Ok(vec![paragraph(element, styles, place)]);
     }
-    let parts = frames::split(element);
+    let parts = frames::split(element, place.copies)?;
     let last = parts.len() - 1;
     let mut blocks = Vec::new();
     for (index, part) in parts.iter().enumerate() {
@@ -48,7 +48,7 @@ pub(super) fn paragraph_parts(
             Part::Frame(frame) => blocks.extend(image_block(frame, place.media)),
         }
     }
-    blocks
+    Ok(blocks)
 }
 
 /// A piece of a cut paragraph: only the first keeps the break before and

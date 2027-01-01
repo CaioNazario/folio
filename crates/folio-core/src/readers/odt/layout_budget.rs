@@ -3,16 +3,39 @@
 use super::super::{Element, Node, ReadError};
 use super::inlines::space_count;
 
-const MAX_NODES: usize = 65_536;
-const MAX_TEXT_BYTES: usize = 2 * 1024 * 1024;
+/// The most a body may hold, once its `text:s` are expanded.
+#[derive(Debug, Clone, Copy)]
+pub(super) struct Limits {
+    nodes: usize,
+    bytes: usize,
+}
 
-pub(super) fn check<'a>(parts: impl IntoIterator<Item = &'a Element>) -> Result<(), ReadError> {
-    let mut budget = Budget::default();
+/// What paginated composition takes, to open and convert.
+pub(super) const COMPOSITION: Limits = Limits {
+    nodes: 65_536,
+    bytes: 2 * 1024 * 1024,
+};
+
+/// What counting the pages of an unopened file takes.
+pub(super) const PAGE_COUNT: Limits = Limits {
+    nodes: 1_000_000,
+    bytes: 32 * 1024 * 1024,
+};
+
+pub(super) fn check<'a>(
+    parts: impl IntoIterator<Item = &'a Element>,
+    limits: Limits,
+) -> Result<(), ReadError> {
+    let mut budget = Budget {
+        limits,
+        nodes: 0,
+        bytes: 0,
+    };
     parts.into_iter().try_for_each(|part| budget.element(part))
 }
 
-#[derive(Default)]
 struct Budget {
+    limits: Limits,
     nodes: usize,
     bytes: usize,
 }
@@ -37,7 +60,7 @@ impl Budget {
     fn add(&mut self, bytes: usize) -> Result<(), ReadError> {
         self.nodes += 1;
         self.bytes += bytes;
-        if self.nodes > MAX_NODES || self.bytes > MAX_TEXT_BYTES {
+        if self.nodes > self.limits.nodes || self.bytes > self.limits.bytes {
             return Err(ReadError::Failed("ODT layout input limit exceeded".into()));
         }
         Ok(())

@@ -92,7 +92,7 @@ Cache dos metadados do formato, preenchido pelos leitores (spec 07). Uma linha p
 |---|---|
 | `document_id` | PK e FK para `documents` |
 | `title`, `author`, `subject` | Texto, opcionais |
-| `keywords` | Lista em JSON (palavras-chave do PDF e do DOCX, tags do front matter do MD) |
+| `keywords` | Lista em JSON (palavras-chave do PDF e do DOCX, tags do front matter do MD). Do texto das palavras-chave (PDF, DOCX, XLSX e RTF), ficam só as primeiras 1.000 |
 | `doc_created_at`, `doc_modified_at` | Datas internas do documento, opcionais (diferentes das do filesystem) |
 | `pages` | Opcional: exato no PDF, aproximado no DOCX (spec 07), ausente em MD e TXT |
 | `extra` | JSON com o que é próprio do formato: criador, produtor e versão do PDF; comentários e revisão do DOCX; idioma do PDF, do DOCX, do XLSX e do EPUB; os demais campos do front matter do MD; e as chaves internas do Folio, com o prefixo `folio:`, que não aparecem na interface e não contam como metadado: `folio:section` (MD, o primeiro título de nível 2), `folio:pagesEstimated` (DOCX e ODT, total contado pelas quebras), `folio:extraction` (a versão da extração que gravou a linha) e `folio:failed` (a leitura em segundo plano do arquivo falhou, spec 17; guarda a versão da extração que falhou, e a linha não vale como metadado; um arquivo que não abre não recebe a marca). A mesma fila grava, antes de ler, `folio:attempts` (leituras começadas e não terminadas, com a versão da extração). Uma versão nova invalida as duas marcas. Uma chave com esse prefixo vinda do arquivo é descartada |
@@ -101,6 +101,8 @@ Cache dos metadados do formato, preenchido pelos leitores (spec 07). Uma linha p
 **Arquivo acima do limite** (`MAX_DOCUMENT_BYTES`, spec 07, "Arquivos grandes"): os metadados não são extraídos, porque extraí-los leria o arquivo inteiro, e isso roda para todo documento indexado e para tudo que cai na Entrada. O documento continua listado e indexado, com os metadados vazios (sem título nem autor), e o cache guarda esse vazio enquanto o arquivo não mudar. Um DOCX, XLSX, ODS, ODT ou EPUB cujas partes descompactadas passam do limite (ZIP-bomba) falha com `ReadFailed`, como no leitor, e continua listado. A assinatura de um PDF acima do limite não faz o teste de criptografia (`protected` fica `false`): quem decide é o leitor ao abrir, onde o `TooLarge` já aparece.
 
 O cache vale enquanto `extracted_from` bate com o arquivo e a linha foi gravada pela versão atual da extração (um número guardado em `extra` na chave interna `folio:extraction`, que não sai do cache e sobe quando os leitores passam a extrair algo novo); senão, é recalculado na próxima vez que alguém pedir os metadados. Apagar a tabela inteira não perde nada: tudo volta dos arquivos.
+
+A extração tem memória limitada também contra um arquivo feito para isso: o pacote é recusado quando passa do tamanho descompactado, e as partes XML lidas em árvore têm limite de nós (spec 07, "Arquivos grandes").
 
 ### `conversions`
 

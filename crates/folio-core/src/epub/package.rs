@@ -49,7 +49,7 @@ pub struct SpineChapter {
 /// OPF, the NCX, the navigation and the encryption are refused; a chapter read
 /// for a page size or a title is cut short. A chapter read to be shown has no
 /// such limit.
-pub const MAX_PACKAGE_NODES: usize = 1_000_000;
+pub(crate) use crate::readers::MAX_PACKAGE_NODES;
 
 /// The part `path` of the package as an XML tree, within the node limit.
 pub fn package_part(package: &mut Package, path: &str) -> Result<Element, ReadError> {

@@ -5,9 +5,11 @@
 use jiff::Timestamp;
 use serde_json::{Map, Value};
 
+use super::break_count::count_page_breaks;
 use super::inlines::is_page_break;
 use super::package::Package;
 use super::xml::Element;
+use super::xml::MAX_PACKAGE_NODES;
 use crate::model::Metadata;
 use crate::readers::ReadError;
 use crate::readers::keywords::split_keywords;
@@ -20,22 +22,39 @@ pub fn read_docx_metadata(bytes: &[u8]) -> Result<Metadata, ReadError> {
 /// [`read_docx_metadata`], and whether the page total was counted from the
 /// page breaks instead of read from the file.
 pub fn read_docx_paged_metadata(bytes: &[u8]) -> Result<(Metadata, bool), ReadError> {
-    let mut package = Package::open(bytes)?;
-    let document = package.xml("word/document.xml")?;
-    metadata_of(&mut package, &document)
+    read_docx_paged_metadata_within(bytes, MAX_PACKAGE_NODES)
 }
 
-/// The metadata of an open `package` whose `document.xml` is `document`.
-/// The flag is the one of [`read_docx_paged_metadata`].
+/// [`read_docx_paged_metadata`], reading no part as a tree past `max_nodes`.
+fn read_docx_paged_metadata_within(
+    bytes: &[u8],
+    max_nodes: usize,
+) -> Result<(Metadata, bool), ReadError> {
+    let mut package = Package::open(bytes)?;
+    // Read even when `app.xml` gives the pages: a broken body still fails.
+    let breaks = count_page_breaks(package.stream("word/document.xml")?, max_nodes)?;
+    metadata_of(&mut package, breaks.saturating_add(1), max_nodes)
+}
+
+/// The metadata of an open `package` whose page breaks make `counted` pages,
+/// reading its properties past no more than `max_nodes`. The flag is the one
+/// of [`read_docx_paged_metadata`].
 pub fn metadata_of(
     package: &mut Package,
-    document: &Element,
+    counted: u32,
+    max_nodes: usize,
 ) -> Result<(Metadata, bool), ReadError> {
-    let core = package.optional_xml("docProps/core.xml")?;
-    let app = package.optional_xml("docProps/app.xml")?;
-    let metadata = core.as_ref().map(core_metadata).unwrap_or_default();
-    let saved = app.as_ref().and_then(saved_pages);
-    let pages = saved.unwrap_or_else(|| pages_of(document));
+    // One tree at a time: each is dropped at the end of its statement.
+    let metadata = package
+        .optional_xml_within("docProps/core.xml", max_nodes)?
+        .as_ref()
+        .map(core_metadata)
+        .unwrap_or_default();
+    let saved = package
+        .optional_xml_within("docProps/app.xml", max_nodes)?
+        .as_ref()
+        .and_then(saved_pages);
+    let pages = saved.unwrap_or(counted);
     let metadata = Metadata {
         pages: Some(pages),
         ..metadata
@@ -52,7 +71,7 @@ fn saved_pages(app: &Element) -> Option<u32> {
 
 /// Approximate pages, without Word's count: one, plus one per explicit
 /// page break (a DOCX from Google Docs has no `app.xml`).
-fn pages_of(document: &Element) -> u32 {
+pub fn pages_of(document: &Element) -> u32 {
     let breaks = document
         .descendants("br")
         .into_iter()
@@ -107,7 +126,7 @@ fn extra(core: &Element) -> Map<String, Value> {
 
 #[cfg(test)]
 mod tests {
-    use super::super::test_docx::{app, core, docx, docx_with};
+    use super::super::test_docx::{app, core, docx, docx_with, zip_of};
     use super::*;
 
     /// The metadata of an empty document with `core.xml` holding
@@ -256,5 +275,35 @@ mod tests {
         let model = super::super::read_docx(&bytes, None).unwrap();
 
         assert_eq!(model.metadata, read_docx_metadata(&bytes).unwrap());
+    }
+
+    #[test]
+    fn a_docx_with_too_many_elements_keeps_its_metadata() {
+        let body = "<w:p><w:r><w:br w:type=\"page\"/></w:r></w:p>".repeat(100);
+        let core = core("<dc:title>Ata</dc:title><dc:creator>Ana</dc:creator>");
+        let bytes = docx_with(&body, &[("docProps/core.xml", core.as_bytes())]);
+
+        let read = read_docx_paged_metadata_within(&bytes, 100)
+            .map(|(metadata, _)| (metadata.title, metadata.author, metadata.pages));
+
+        let expected = (Some("Ata".into()), Some("Ana".into()), Some(101));
+        assert_eq!(read, Ok(expected));
+    }
+
+    #[test]
+    fn a_docx_with_a_broken_body_still_fails() {
+        let deep = "<w:p>".repeat(255) + &"</w:p>".repeat(255);
+        let bodies = ["<w:p></w:r>", "<w:p>", deep.as_str()];
+        let app = app("<Pages>36</Pages>");
+        let parts = [("docProps/app.xml", app.as_bytes())];
+
+        let read: Vec<bool> = bodies
+            .iter()
+            .flat_map(|body| [docx(body), docx_with(body, &parts)])
+            .chain([zip_of(&parts)])
+            .map(|bytes| matches!(read_docx_metadata(&bytes), Err(ReadError::Failed(_))))
+            .collect();
+
+        assert_eq!(read, [true; 7]);
     }
 }

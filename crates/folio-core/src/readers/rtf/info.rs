@@ -5,6 +5,7 @@ use jiff::tz::TimeZone;
 use serde_json::{Map, Value};
 
 use crate::model::Metadata;
+use crate::readers::keywords::split_keywords;
 
 /// A text field of `\info`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -105,7 +106,7 @@ impl Info {
             title,
             author,
             subject,
-            keywords: keywords.map(|k| split_keywords(&k)).unwrap_or_default(),
+            keywords: split_keywords(keywords),
             created_at: self.dates[InfoDate::Created as usize].millis(),
             modified_at: self.dates[InfoDate::Modified as usize].millis(),
             pages: self.pages,
@@ -117,13 +118,4 @@ impl Info {
 fn non_empty(text: String) -> Option<String> {
     let text = text.trim();
     (!text.is_empty()).then(|| text.to_string())
-}
-
-/// Keywords separated by commas or semicolons.
-fn split_keywords(keywords: &str) -> Vec<String> {
-    let words = keywords
-        .split([',', ';'])
-        .map(str::trim)
-        .filter(|w| !w.is_empty());
-    words.map(str::to_string).collect()
 }

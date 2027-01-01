@@ -103,24 +103,41 @@ pub fn frames_in(element: &Element) -> Vec<&Element> {
     frames
 }
 
+/// The attribute bytes the pieces of cut paragraphs may still copy, over a
+/// whole document: each piece repeats those of the element it was cut from.
+pub(super) struct Copies(Cell<u64>);
+
+impl Copies {
+    pub fn new(max_bytes: u64) -> Self {
+        Self(Cell::new(max_bytes))
+    }
+}
+
+impl Default for Copies {
+    fn default() -> Self {
+        Self::new(MAX_DOCUMENT_BYTES)
+    }
+}
+
 /// The paragraph `element` cut at each frame, the frames in their place.
-pub fn split(element: &Element) -> Vec<Part<'_>> {
+pub(super) fn split<'a>(element: &'a Element, copies: &Copies) -> Result<Vec<Part<'a>>, ReadError> {
     let mut parts = Vec::new();
-    let mut current = empty_like(element);
+    let mut current = empty_like(element, copies)?;
     for node in &element.children {
         match node {
             Node::Element(child) if child.name == "frame" => {
-                flush(&mut parts, &mut current, element);
+                flush(&mut parts, &mut current, element, copies)?;
                 parts.push(Part::Frame(child));
             }
             Node::Element(child) if !is_left_out(&child.name) && contains_frame(child) => {
-                join(split(child), &mut parts, &mut current, element);
+                let inner = split(child, copies)?;
+                join(inner, &mut parts, &mut current, element, copies)?;
             }
             other => current.children.push(other.clone()),
         }
     }
-    flush(&mut parts, &mut current, element);
-    parts
+    flush(&mut parts, &mut current, element, copies)?;
+    Ok(parts)
 }
 
 fn join<'a>(
@@ -128,31 +145,67 @@ fn join<'a>(
     parts: &mut Vec<Part<'a>>,
     current: &mut Element,
     outer: &Element,
-) {
+    copies: &Copies,
+) -> Result<(), ReadError> {
     for part in inner {
         match part {
             Part::Content(piece) => current.children.push(Node::Element(piece)),
             frame @ Part::Frame(_) => {
-                flush(parts, current, outer);
+                flush(parts, current, outer, copies)?;
                 parts.push(frame);
             }
         }
     }
+    Ok(())
 }
 
-fn empty_like(element: &Element) -> Element {
-    Element {
-        name: element.name.clone(),
-        attributes: element.attributes.clone(),
+/// What the readers look up in an element that holds a frame: the style of a
+/// paragraph or span, and the target of a link.
+const PIECE_ATTRIBUTES: [&str; 2] = ["style-name", "href"];
+
+/// Far past the name of any element the readers know: a longer one is left
+/// out of the pieces, which the readers treat the same.
+const LONGEST_PIECE_NAME: usize = 64;
+
+impl Copies {
+    fn take(&self, bytes: u64) -> Result<(), ReadError> {
+        let left = self.0.get().checked_sub(bytes);
+        let refused = || ReadError::Failed("cut paragraphs repeat too much".into());
+        self.0.set(left.ok_or_else(refused)?);
+        Ok(())
+    }
+}
+
+fn empty_like(element: &Element, copies: &Copies) -> Result<Element, ReadError> {
+    let read = |(name, _): &&(String, String)| PIECE_ATTRIBUTES.contains(&name.as_str());
+    // Counted before they are copied.
+    let kept = element.attributes.iter().filter(read);
+    let bytes = kept.clone().map(|(_, value)| value.len() as u64).sum();
+    copies.take(bytes)?;
+    let name = if element.name.len() <= LONGEST_PIECE_NAME {
+        element.name.clone()
+    } else {
+        String::new()
+    };
+    Ok(Element {
+        name,
+        attributes: kept.cloned().collect(),
         children: Vec::new(),
-    }
+    })
 }
 
-fn flush<'a>(parts: &mut Vec<Part<'a>>, current: &mut Element, like: &Element) {
+fn flush<'a>(
+    parts: &mut Vec<Part<'a>>,
+    current: &mut Element,
+    like: &Element,
+    copies: &Copies,
+) -> Result<(), ReadError> {
     if current.children.is_empty() {
-        return;
+        return Ok(());
     }
-    parts.push(Part::Content(std::mem::replace(current, empty_like(like))));
+    let next = empty_like(like, copies)?;
+    parts.push(Part::Content(std::mem::replace(current, next)));
+    Ok(())
 }
 
 /// The blocks a frame stands for: its text box, or its picture.
@@ -212,4 +265,72 @@ fn alt_of(frame: &Element) -> String {
     let text = |name: &str| frame.child(name).map(Element::text);
     let described = text("desc").filter(|alt| !alt.trim().is_empty());
     described.or_else(|| text("title")).unwrap_or_default()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::readers::parse_with_entities;
+
+    /// A paragraph with `attributes`, cut by `frames` frames.
+    fn paragraph(attributes: &str, frames: usize) -> Element {
+        let body = "x<frame/>".repeat(frames);
+        let document = format!("<d><p {attributes}>{body}</p></d>");
+        let document = parse_with_entities(&document, |_| None).unwrap();
+        document.child("p").unwrap().clone()
+    }
+
+    #[test]
+    fn a_paragraph_split_by_many_frames_does_not_copy_its_attributes_each_time() {
+        let attributes = format!(r#"style-name="PB" junk="{}""#, "a".repeat(1000));
+
+        let paragraph = paragraph(&attributes, 50);
+
+        let parts = split(&paragraph, &Copies::default()).unwrap();
+
+        let copied: Vec<_> = parts.iter().filter_map(piece_attributes).collect();
+        assert_eq!(copied, vec![vec![("style-name", 2)]; 50]);
+    }
+
+    /// The attributes of a piece of text, by name and size.
+    fn piece_attributes<'a>(part: &'a Part) -> Option<Vec<(&'a str, usize)>> {
+        let Part::Content(piece) = part else {
+            return None;
+        };
+        let attributes = piece.attributes.iter();
+        Some(attributes.map(|(k, v)| (k.as_str(), v.len())).collect())
+    }
+
+    #[test]
+    fn a_link_split_into_too_much_text_is_refused() {
+        // 51 copies of the 1000 bytes of the target are made.
+        let paragraph = paragraph(&format!(r#"href="{}""#, "a".repeat(1000)), 50);
+
+        let split_within = |limit| split(&paragraph, &Copies::new(limit)).map(|p| p.len());
+
+        let refused = Err(ReadError::Failed("cut paragraphs repeat too much".into()));
+        assert_eq!(
+            [split_within(51_000), split_within(20_000)],
+            [Ok(100), refused]
+        );
+    }
+
+    #[test]
+    fn a_long_element_name_is_not_copied_into_each_piece() {
+        let name = "n".repeat(1000);
+        let document = format!("<d><{name}>x<frame/>y</{name}></d>");
+        let document = parse_with_entities(&document, |_| None).unwrap();
+        let element = document.child(&name).unwrap();
+
+        let parts = split(element, &Copies::default()).unwrap();
+
+        let names: Vec<usize> = parts
+            .iter()
+            .filter_map(|part| match part {
+                Part::Content(piece) => Some(piece.name.len()),
+                Part::Frame(_) => None,
+            })
+            .collect();
+        assert_eq!(names, [0, 0]);
+    }
 }

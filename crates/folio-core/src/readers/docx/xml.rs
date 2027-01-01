@@ -70,7 +70,12 @@ impl Element {
 
 /// The deepest element nesting accepted. Real parts stay far below it; past
 /// it the tree would overflow the stack when walked or dropped.
-const MAX_DEPTH: usize = 256;
+pub(super) const MAX_DEPTH: usize = 256;
+
+/// The most nodes (elements, attributes and texts) of a package part read as a
+/// tree under a limit: far past a real property or index part, and about
+/// 265 MB of tree at most.
+pub const MAX_PACKAGE_NODES: usize = 1_000_000;
 
 /// Resolves a named entity beyond the five of XML.
 pub type Entities = fn(&str) -> Option<&'static str>;
@@ -112,13 +117,13 @@ pub fn parse_with_entities(xml: &str, named: Entities) -> Result<Element, ReadEr
 }
 
 /// The nodes a tree may still take, and whether one more was asked for.
-struct Budget {
+pub(super) struct Budget {
     left: usize,
     spent: bool,
 }
 
 impl Budget {
-    fn new(max_nodes: usize) -> Self {
+    pub(super) fn new(max_nodes: usize) -> Self {
         Self {
             left: max_nodes,
             spent: false,
@@ -162,9 +167,9 @@ fn read_tree(
     let mut reader = Reader::from_str(xml);
     loop {
         match reader.read_event().map_err(failed)? {
-            Event::Start(start) => open(stack, element_of(&start, named, budget)?)?,
+            Event::Start(start) => open(stack, element_of(&start, named, budget, |_| true)?)?,
             Event::Empty(start) => {
-                let element = element_of(&start, named, budget)?;
+                let element = element_of(&start, named, budget, |_| true)?;
                 push_child(stack, Node::Element(element));
             }
             Event::End(_) => close(stack)?,
@@ -177,10 +182,13 @@ fn read_tree(
     }
 }
 
-fn element_of(
+/// The element `start` opens, without children. Every attribute is checked,
+/// and those whose local name `keeps` are kept.
+pub(super) fn element_of(
     start: &BytesStart,
     named: Option<Entities>,
     budget: &mut Budget,
+    mut keeps: impl FnMut(&str) -> bool,
 ) -> Result<Element, ReadError> {
     budget.take()?;
     let mut attributes = Vec::new();
@@ -193,7 +201,9 @@ fn element_of(
             })
             .map_err(failed)?;
         let key = attribute.key.local_name();
-        attributes.push((key.as_ref().to_string(), value.into_owned()));
+        if keeps(key.as_ref()) {
+            attributes.push((key.as_ref().to_string(), value.into_owned()));
+        }
     }
     Ok(Element {
         name: start.local_name().as_ref().to_string(),
@@ -238,7 +248,7 @@ fn close(stack: &mut Vec<Element>) -> Result<(), ReadError> {
     Ok(())
 }
 
-fn resolve(reference: &BytesRef, named: Option<Entities>) -> Result<String, ReadError> {
+pub(super) fn resolve(reference: &BytesRef, named: Option<Entities>) -> Result<String, ReadError> {
     if let Some(ch) = reference.resolve_char_ref().map_err(failed)? {
         return Ok(ch.to_string());
     }
@@ -266,7 +276,7 @@ fn root_of(mut stack: Vec<Element>) -> Result<Element, ReadError> {
     root.ok_or_else(|| ReadError::Failed("no root element".into()))
 }
 
-fn failed(error: impl std::fmt::Display) -> ReadError {
+pub(super) fn failed(error: impl std::fmt::Display) -> ReadError {
     ReadError::Failed(error.to_string())
 }
 

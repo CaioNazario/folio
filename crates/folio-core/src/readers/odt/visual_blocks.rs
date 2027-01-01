@@ -4,7 +4,7 @@
 use std::cell::Cell;
 
 use super::super::{Element, ReadError};
-use super::frames::Media;
+use super::frames::{Copies, Media};
 use super::inlines::is_left_out;
 use super::lists::list_style;
 use super::styles::Styles;
@@ -64,6 +64,8 @@ pub(super) struct Place<'a> {
     /// The cells of all the tables read so far.
     pub cells: &'a Cell<u64>,
     pub media: &'a Media,
+    /// What cut paragraphs may still copy.
+    pub(super) copies: &'a Copies,
 }
 
 /// The blocks of a body that holds no pictures.
@@ -78,12 +80,14 @@ pub(super) fn blocks_with(
     media: &Media,
 ) -> Result<Vec<VisualBlock>, ReadError> {
     let cells = Cell::new(0);
+    let copies = Copies::default();
     let place = Place {
         page_breaks: true,
         list_style: None,
         depth: 0,
         cells: &cells,
         media,
+        copies: &copies,
     };
     let mut blocks = Vec::new();
     collect(body, styles, place, &mut blocks)?;
@@ -98,7 +102,7 @@ fn collect<'a>(
 ) -> Result<(), ReadError> {
     for child in parent.elements() {
         match child.name.as_str() {
-            "p" => blocks.extend(visual_frames::paragraph_parts(child, styles, place)),
+            "p" => blocks.extend(visual_frames::paragraph_parts(child, styles, place)?),
             "h" => blocks.extend(visual_frames::heading_parts(child, styles, place)),
             "list" => blocks.extend(list(child, styles, place)?),
             "table" => blocks.extend(table(child, styles, place)?),
