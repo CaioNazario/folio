@@ -241,8 +241,10 @@ fn with_file_to_lock(workspace: &Workspace) -> Locked {
     let old = write_doc(workspace, "Velha.md", b"# um");
     workspace.index_file(&old).unwrap();
     workspace.hash_stale_documents().unwrap();
-    fs::remove_file(workspace.root().join("Velha.md")).unwrap();
+    // Created before the removal: ext4 would reuse the freed inode, and with the
+    // same size and date the new file would pass for a rename.
     write_doc(workspace, "Trancado.md", b"# um");
+    fs::remove_file(workspace.root().join("Velha.md")).unwrap();
     write_doc(workspace, "Livre.md", b"# livre");
     write_doc(workspace, "Sub/Dois.md", b"# dois");
     Locked::new(workspace.root().join("Trancado.md"))
