@@ -43,14 +43,19 @@ pub struct Fonts {
 }
 
 impl Fonts {
-    /// The fonts of the book whose OPF is `opf`.
-    pub fn read(package: &mut Package, opf: &Element) -> Self {
-        let encryption = optional_package_part(package, ENCRYPTION).ok().flatten();
+    /// The keys of the fonts of the book whose OPF is `opf`.
+    pub fn keys(opf: &Element) -> Self {
         Self {
             idpf: unique_identifier(opf).map(|id| Sha1::digest(id.as_bytes()).into()),
             adobe: uuid_identifier(opf),
-            obfuscated: encryption.map(|e| obfuscated(&e)).unwrap_or_default(),
+            obfuscated: HashMap::new(),
         }
+    }
+
+    /// Lists the obfuscated fonts the `encryption.xml` of `package` names.
+    pub fn list_obfuscated(&mut self, package: &mut Package) {
+        let encryption = optional_package_part(package, ENCRYPTION).ok().flatten();
+        self.obfuscated = encryption.map(|e| obfuscated(&e)).unwrap_or_default();
     }
 
     /// The font at `path`, stored as `bytes`, deobfuscated; `None` when its

@@ -13,6 +13,7 @@ mod layout;
 #[cfg(test)]
 mod limit_tests;
 mod links;
+mod manifest;
 mod metadata;
 mod package;
 mod reading;

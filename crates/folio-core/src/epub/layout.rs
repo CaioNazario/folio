@@ -1,7 +1,9 @@
 //! The layout of the chapters of an EPUB (spec 14, "Tipo de layout"):
 //! reflowable or fixed, and the size of a fixed page.
 
-use super::package::optional_package_head;
+use std::collections::HashMap;
+
+use super::package::{SpineChapter, optional_package_head};
 use crate::readers::{Element, Package};
 
 /// How a chapter is laid out (spec 14, "Tipo de layout").
@@ -12,6 +14,22 @@ pub enum Layout {
     Reflowable,
     /// Each page has a fixed size.
     Fixed,
+}
+
+/// Gives each fixed-layout chapter of `chapters` the page size `read` finds at
+/// its path, read once per path; one without a size it can be fitted by flows.
+pub fn set_page_sizes(
+    chapters: &mut [SpineChapter],
+    mut read: impl FnMut(&str) -> Option<(u32, u32)>,
+) {
+    let mut sizes = HashMap::new();
+    for chapter in chapters.iter_mut().filter(|c| c.layout == Layout::Fixed) {
+        let size = sizes.entry(chapter.path.clone());
+        chapter.page = *size.or_insert_with(|| read(&chapter.path));
+        if chapter.page.is_none() {
+            chapter.layout = Layout::Reflowable;
+        }
+    }
 }
 
 /// The page size of the fixed-layout chapter at `path`: the `width` and
@@ -189,5 +207,25 @@ mod tests {
             (opf.chapters[0].layout, opf.chapters[0].page),
             (Layout::Reflowable, None)
         );
+    }
+
+    #[test]
+    fn a_page_listed_many_times_is_read_once() {
+        let page = SpineChapter {
+            path: "OEBPS/p.xhtml".into(),
+            layout: Layout::Fixed,
+            page: None,
+        };
+        let mut chapters = vec![page; 3];
+        let mut reads = 0;
+
+        set_page_sizes(&mut chapters, |_| {
+            reads += 1;
+            Some((600, 800))
+        });
+
+        assert_eq!(reads, 1);
+        let sizes: Vec<_> = chapters.iter().map(|c| c.page).collect();
+        assert_eq!(sizes, [Some((600, 800)); 3]);
     }
 }

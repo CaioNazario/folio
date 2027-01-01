@@ -4,7 +4,8 @@
 use percent_encoding::percent_decode_str;
 
 use super::fonts::Fonts;
-use super::layout::{Layout, book_layout, itemref_layout, page_size};
+use super::layout::{Layout, book_layout, itemref_layout, page_size, set_page_sizes};
+use super::manifest::Manifest;
 use crate::readers::{Element, Package, ReadError};
 
 /// What the OPF says of a book: its chapters, in reading order.
@@ -82,25 +83,25 @@ pub const MAX_SPINE_PATH_BYTES: usize = 16 * 1024 * 1024;
 
 /// Reads the OPF at `path`.
 pub fn read_opf(package: &mut Package, path: &str) -> Result<Opf, ReadError> {
-    let opf = package_part(package, path)?;
-    let mut chapters = spine_chapters(&opf, path, MAX_SPINE_PATH_BYTES)?;
+    // The tree of the OPF is dropped here, before other parts are read.
+    let mut opf = outline(&package_part(package, path)?, path)?;
+    set_page_sizes(&mut opf.chapters, |path| page_size(package, path));
+    opf.fonts.list_obfuscated(package);
+    Ok(opf)
+}
+
+/// What the tree of the OPF at `path` says by itself.
+fn outline(opf: &Element, path: &str) -> Result<Opf, ReadError> {
+    let chapters = spine_chapters(opf, path, MAX_SPINE_PATH_BYTES)?;
     if chapters.is_empty() {
         return Err(ReadError::Failed("the spine has no chapter".into()));
     }
-    for chapter in chapters.iter_mut().filter(|c| c.layout == Layout::Fixed) {
-        chapter.page = page_size(package, &chapter.path);
-        // A fixed-layout page without a size it can be fitted by flows.
-        if chapter.page.is_none() {
-            chapter.layout = Layout::Reflowable;
-        }
-    }
-    let (nav, ncx) = navigation(&opf, path);
-    let fonts = Fonts::read(package, &opf);
+    let (nav, ncx) = navigation(opf, path);
     Ok(Opf {
         chapters,
         nav,
         ncx,
-        fonts,
+        fonts: Fonts::keys(opf),
     })
 }
 
@@ -125,15 +126,13 @@ pub(super) fn spine_chapters(
     path: &str,
     max_path_bytes: usize,
 ) -> Result<Vec<SpineChapter>, ReadError> {
-    let manifest = Manifest {
-        items: opf.descendants("item"),
-    };
+    let mut manifest = Manifest::new(&opf.descendants("item"), path);
     let book = book_layout(opf);
     let itemrefs = opf.descendants("itemref");
     let chapters = itemrefs.iter().filter_map(|itemref| {
-        let item = manifest.chapter(itemref.attribute("idref")?)?;
+        let chapter_path = manifest.chapter_path(itemref.attribute("idref")?)?;
         Some(SpineChapter {
-            path: resolve(path, item.attribute("href")?)?,
+            path: chapter_path.to_string(),
             layout: itemref_layout(itemref).unwrap_or(book),
             page: None,
         })
@@ -162,39 +161,6 @@ fn spine_too_long() -> ReadError {
     ReadError::Failed("spine paths too long".into())
 }
 
-/// The items of the OPF manifest.
-struct Manifest<'a> {
-    items: Vec<&'a Element>,
-}
-
-impl<'a> Manifest<'a> {
-    fn item(&self, id: &str) -> Option<&'a Element> {
-        self.items
-            .iter()
-            .copied()
-            .find(|item| item.attribute("id") == Some(id))
-    }
-
-    /// The item `id`, or the first of its `fallback` chain, that a chapter can
-    /// show: XHTML or SVG. The chain is followed at most once per item, so a
-    /// loop ends.
-    fn chapter(&self, id: &str) -> Option<&'a Element> {
-        let mut item = self.item(id)?;
-        for _ in 0..self.items.len() {
-            if item
-                .attribute("media-type")
-                .is_some_and(|t| CHAPTER_TYPES.contains(&t))
-            {
-                return Some(item);
-            }
-            item = self.item(item.attribute("fallback")?)?;
-        }
-        None
-    }
-}
-
-const CHAPTER_TYPES: [&str; 2] = ["application/xhtml+xml", "image/svg+xml"];
-
 /// `href`, relative to the file at `base`, as a path in the package: the
 /// `%` escapes decoded and the `.` and `..` segments applied. An absolute
 /// path, a scheme (`http:`) or a path above the root is not in the package.
@@ -203,8 +169,7 @@ pub fn resolve(base: &str, href: &str) -> Option<String> {
     if href.starts_with('/') || has_scheme(&href) {
         return None;
     }
-    let folder = base.rsplit_once('/').map_or("", |(folder, _)| folder);
-    let mut segments: Vec<&str> = folder.split('/').filter(|s| !s.is_empty()).collect();
+    let mut segments: Vec<&str> = folder_segments(base).collect();
     for segment in href.split('/') {
         match segment {
             "" | "." => {}
@@ -215,6 +180,12 @@ pub fn resolve(base: &str, href: &str) -> Option<String> {
         }
     }
     Some(segments.join("/"))
+}
+
+/// The segments of the folder of the file at `base`, without the empty ones.
+pub(super) fn folder_segments(base: &str) -> impl Iterator<Item = &str> {
+    let folder = base.rsplit_once('/').map_or("", |(folder, _)| folder);
+    folder.split('/').filter(|s| !s.is_empty())
 }
 
 /// `href` starts with a URL scheme (`http:`, `data:`...).
@@ -246,6 +217,7 @@ const NCX_MEDIA_TYPE: &str = "application/x-dtbncx+xml";
 pub(crate) mod tests {
     use super::*;
     use crate::epub::test_books::{Book, Chapter, epub, xhtml};
+    use crate::readers::test_docx::zip_of;
 
     #[test]
     fn container_gives_the_opf_path() {
@@ -301,6 +273,22 @@ pub(crate) mod tests {
             "OEBPS/Text/dois.xhtml",
         ];
         assert_eq!(paths_of(&opf), paths);
+    }
+
+    #[test]
+    fn a_repeated_id_in_the_manifest_keeps_the_first_item() {
+        let item =
+            |href| format!(r#"<item id="a" href="{href}" media-type="application/xhtml+xml"/>"#);
+        let manifest = item("first.xhtml") + &item("second.xhtml");
+        let opf = format!(
+            r#"<package><manifest>{manifest}</manifest><spine><itemref idref="a"/></spine></package>"#
+        );
+        let bytes = zip_of(&[("content.opf", opf.as_bytes())]);
+
+        let opf = read_opf(&mut Package::open(&bytes).unwrap(), "content.opf").unwrap();
+
+        let paths: Vec<_> = opf.chapters.iter().map(|c| c.path.as_str()).collect();
+        assert_eq!(paths, ["first.xhtml"]);
     }
 
     #[test]
