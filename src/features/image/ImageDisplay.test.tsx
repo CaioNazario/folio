@@ -19,9 +19,9 @@ afterEach(() => {
   vi.clearAllMocks()
 })
 
-function Harness({ size = { width: 800, height: 600 }, initial = 100 }: { size?: { width: number; height: number } | null; initial?: number }) {
+function Harness({ size = { width: 800, height: 600 }, initial = 100, room }: { size?: { width: number; height: number } | null; initial?: number; room?: number }) {
   const [zoom, setZoom] = useState(initial)
-  return <ImageDisplay bytes={new ArrayBuffer(4)} format="jpeg" size={size} zoom={zoom} onZoom={setZoom} invalid={<p>inválida</p>} />
+  return <ImageDisplay bytes={new ArrayBuffer(4)} format="jpeg" size={size} zoom={zoom} onZoom={setZoom} invalid={<p>inválida</p>} room={room} />
 }
 
 const picture = () => screen.getByRole('img', { name: pt.document.stage.imageLabel })
@@ -127,6 +127,16 @@ test('the drag stops at the edge of the image', () => {
   fireEvent.pointerMove(area, { clientX: -900, clientY: 150, pointerId: 1 })
 
   expect(picture().style.transform).toBe('translate(-200px)')
+})
+
+test('a zoomed image can be dragged up from behind the floating buttons', () => {
+  render(<Harness initial={200} room={178} />)
+  const area = picture().parentElement as HTMLElement
+
+  fireEvent.pointerDown(area, { button: 0, isPrimary: true, clientX: 200, clientY: 150, pointerId: 1 })
+  fireEvent.pointerMove(area, { clientX: 200, clientY: -900, pointerId: 1 })
+
+  expect(picture().style.transform).toBe('translate(0px, -328px)')
 })
 
 test('shows the invalid state when the webview cannot decode the image', () => {

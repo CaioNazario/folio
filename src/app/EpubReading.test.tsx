@@ -339,3 +339,52 @@ test('toc_marks_the_current_chapter_and_follows_the_reading', async () => {
 
   expect(marked()).toEqual(['Final'])
 })
+
+test('the next page key at the end of the text goes to the next chapter at once', async () => {
+  vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(function (this: HTMLElement) {
+    return this.hasAttribute('data-stage-end') ? 178 : 0
+  })
+  const { user } = await openBook({ book: reflowable(), reading: { flow: 'scrolled' } })
+  await toolbar('Capítulo 1 de 3 · 100%')
+  // 2000px of text, then the room of the floating buttons.
+  Object.defineProperty(stageElement(), 'scrollHeight', { configurable: true, value: 2178 })
+  stageElement().scrollTop = 2000 - stage.height
+
+  await user.keyboard('{PageDown}')
+
+  expect(await toolbar('Capítulo 2 de 3 · 100%')).toBeInTheDocument()
+})
+
+test('a zoom at the end of a chapter keeps the last lines above the buttons', async () => {
+  vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(function (this: HTMLElement) {
+    return this.hasAttribute('data-stage-end') ? 178 : 0
+  })
+  const { user } = await openBook({ book: reflowable(), reading: { flow: 'scrolled' } })
+  await toolbar('Capítulo 1 de 3 · 100%')
+  Object.defineProperty(stageElement(), 'scrollHeight', { configurable: true, value: 2178 })
+  // The last line at the bottom of the stage, behind the buttons' corner.
+  stageElement().scrollTop = 2000 - stage.height
+  fireEvent.scroll(stageElement())
+
+  await user.click(screen.getByRole('button', { name: pt.document.stage.zoomIn }))
+  await toolbar('Capítulo 1 de 3 · 110%')
+
+  expect(stageElement().scrollTop).toBe(2178 - stage.height)
+})
+
+test('a short chapter entered in scrolled flow is saved', async () => {
+  const { calls, user } = await openBook({ book: reflowable(), reading: { flow: 'scrolled' } })
+  await toolbar('Capítulo 1 de 3 · 100%')
+  await user.keyboard('{PageDown}')
+  await toolbar('Capítulo 2 de 3 · 100%')
+  // 500px of text: only the room of the buttons would scroll.
+  Object.defineProperty(stageElement(), 'scrollHeight', { configurable: true, value: 678 })
+  vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(function (this: HTMLElement) {
+    return this.hasAttribute('data-stage-end') ? 178 : 0
+  })
+
+  fireEvent.scroll(stageElement())
+  fireEvent(window, new Event('pagehide'))
+
+  await vi.waitFor(() => expect(callsOf(calls, 'save_position').at(-1)?.args).toMatchObject({ position: { kind: 'Chapter', chapter: 2, fraction: 0 } }))
+})

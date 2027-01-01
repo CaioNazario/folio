@@ -1,18 +1,30 @@
 import { type RefObject, type UIEvent, useCallback, useLayoutEffect, useRef, useState } from 'react'
+import { fitStageEnd } from '@/features/document/useOverflows'
 import { FALLBACK_VIEWPORT } from './tableLayout'
 import { type ScrollGeometry, isScaled, lastTopRow, rowAtScroll, scrollForRow, spacerHeight } from './scrollMapping'
 
-// The height of the element, kept up to date as the stage resizes.
-function useViewportHeight(ref: RefObject<HTMLElement | null>): number {
-  const [height, setHeight] = useState(FALLBACK_VIEWPORT)
+// The height of the element and the room of the floating buttons at its end,
+// kept up to date as the stage resizes.
+function useViewport(ref: RefObject<HTMLElement | null>) {
+  const [viewport, setViewport] = useState({ height: FALLBACK_VIEWPORT, room: 0 })
   useLayoutEffect(() => {
     const node = ref.current
     if (!node || typeof ResizeObserver === 'undefined') return
-    const observer = new ResizeObserver(() => setHeight(node.clientHeight || FALLBACK_VIEWPORT))
+    const room = () => node.querySelector<HTMLElement>(':scope > [data-stage-end]')?.offsetHeight ?? 0
+    const observer = new ResizeObserver(() => setViewport({ height: node.clientHeight || FALLBACK_VIEWPORT, room: room() }))
     observer.observe(node)
+    const end = node.querySelector(':scope > [data-stage-end]')
+    if (end) observer.observe(end) // it shows once the rows are there
     return () => observer.disconnect()
   }, [ref])
-  return height
+  return viewport
+}
+
+// In the proportional scroll the last row is where the mapping ends, so it
+// ends above the buttons; in real pixels the room after the rows does that.
+function geometryOf(total: number, rowHeight: number, { height, room }: { height: number; room: number }): ScrollGeometry {
+  const whole = { total, rowHeight, viewportHeight: height }
+  return isScaled(whole) ? { ...whole, viewportHeight: height - room } : whole
 }
 
 type MoveTo = (row: number) => boolean
@@ -25,6 +37,7 @@ function useMoveTo(ref: RefObject<HTMLElement | null>, geometry: ScrollGeometry,
   const moveTo: MoveTo = (row) => {
     const node = ref.current
     if (!node) return false
+    fitStageEnd(node) // the rows may have just arrived
     node.scrollTop = scrollForRow(row, geometry)
     if (!isScaled(geometry)) return true
     expectedRef.current = node.scrollTop
@@ -71,8 +84,8 @@ type Scroll = { rowHeight: number; startRow: number; total: number; complete: bo
 // how many rows fit, and whether the scroll is proportional.
 export function useGridScroll(ref: RefObject<HTMLElement | null>, { rowHeight, startRow, total, complete, onTop }: Scroll) {
   const [topRow, setTopRow] = useState(startRow)
-  const viewportHeight = useViewportHeight(ref)
-  const geometry = { total, rowHeight, viewportHeight }
+  const viewport = useViewport(ref)
+  const geometry = geometryOf(total, rowHeight, viewport)
   const { moveTo, expectedRef } = useMoveTo(ref, geometry, setTopRow)
   const cancelPending = usePendingRow(moveTo, startRow, total, complete)
   useKeepTopRow(moveTo, topRow, geometry)
@@ -85,6 +98,6 @@ export function useGridScroll(ref: RefObject<HTMLElement | null>, { rowHeight, s
     setTopRow(row)
     onTop(row)
   }
-  const viewportRows = Math.ceil(geometry.viewportHeight / rowHeight)
+  const viewportRows = Math.ceil(viewport.height / rowHeight)
   return { topRow, viewportRows, scaled: isScaled(geometry), spacer: spacerHeight(geometry), onScroll, cancelPending }
 }

@@ -1,23 +1,19 @@
+import { scrollRange, scrollTopFor } from '@/features/document/stageRoom'
+import { fitStageEnd } from '@/features/document/useOverflows'
 import { findAnchor } from './pagedView'
 
-const range = (scroller: HTMLElement) => Math.max(0, scroller.scrollHeight - scroller.clientHeight)
-
-export function scrollFraction(scroller: HTMLElement): number {
-  const total = range(scroller)
-  return total === 0 ? 0 : Math.min(1, Math.max(0, scroller.scrollTop / total))
-}
-
 export function scrollToFraction(scroller: HTMLElement, fraction: number) {
-  scroller.scrollTop = fraction * range(scroller)
+  scroller.scrollTop = scrollTopFor(scroller, fraction)
 }
 
 export function scrollToAnchor(scroller: HTMLElement, content: HTMLElement, id: string) {
   const element = findAnchor(content, id)
   if (!element) return
+  fitStageEnd(scroller)
   scroller.scrollTop += element.getBoundingClientRect().top - scroller.getBoundingClientRect().top
 }
 
-export const atBottom = (scroller: HTMLElement) => scroller.scrollTop >= range(scroller) - 1
+export const atBottom = (scroller: HTMLElement) => scroller.scrollTop >= scrollRange(scroller) - 1
 
 // One screen down or up.
 export function scrollScreen(scroller: HTMLElement, direction: 1 | -1) {

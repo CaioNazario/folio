@@ -19,7 +19,8 @@ const buttonVariants = cva(
         primary: `${SHAPE} bg-link text-accent-tx`,
         danger: `${SHAPE} ${FILL} text-danger`,
         icon: 'size-[38px] android:size-11 rounded-9 text-tx-2 hover:bg-surf-3 active:bg-surf-3 disabled:opacity-35 data-[state=open]:bg-surf-4 data-[state=open]:text-tx-1',
-        floating: 'size-11 rounded-12 border border-bar bg-surf-2 text-tx-2 shadow-page hover:bg-surf-3 active:bg-surf-3',
+        floating:
+          'size-11 rounded-12 border border-bar bg-surf-2 text-tx-2 shadow-page hover:bg-surf-3 active:bg-surf-3 aria-disabled:cursor-default aria-disabled:[&_svg]:opacity-35 aria-disabled:hover:bg-surf-2 aria-disabled:active:bg-surf-2 [&_svg]:size-[18px]',
         text: 'min-h-[38px] android:min-h-11 rounded-8 px-3 text-ui text-tx-2 hover:bg-surf-3 active:bg-surf-3 data-[state=open]:bg-surf-3',
       },
     },

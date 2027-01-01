@@ -2,6 +2,7 @@ import { PDFJS_OPTIONS, pdfjs } from './pdfjs'
 import 'pdfjs-dist/web/pdf_viewer.css'
 import { EventBus, PDFLinkService, PDFViewer } from 'pdfjs-dist/web/pdf_viewer.mjs'
 import type { PageMove } from '../pageScroll'
+import { fitStageEnd } from '../useOverflows'
 import { fillsStage } from '../paged/fill'
 import { resolvePageStart } from '../paged/pageStart'
 import type { OpenPaged, PagedEvents, PagedStart } from '../paged/types'
@@ -43,10 +44,11 @@ function turnPage(viewer: PDFViewer, move: PageMove) {
 }
 
 // Opens on the saved page, or on the last one if the PDF has fewer now.
-function watchPages({ eventBus, viewer }: Viewer, start: PagedStart, applyNow: () => void, events: PagedEvents) {
+function watchPages({ eventBus, viewer, container }: Viewer & { container: HTMLElement }, start: PagedStart, applyNow: () => void, events: PagedEvents) {
   const report = () => events.onPages({ current: viewer.currentPageNumber, total: viewer.pagesCount })
   eventBus.on('pagesinit', () => {
     applyNow()
+    fitStageEnd(container) // or the scroll stops short of the last page
     const page = resolvePageStart(start.page, viewer.pagesCount)
     if (page) viewer.currentPageNumber = page
     report()
@@ -122,7 +124,7 @@ function scaleState(viewer: PDFViewer, initial: number) {
 export const openPdf: OpenPaged = (container, bytes, start, events) => {
   const parts = createViewer(container)
   const scale = scaleState(parts.viewer, start.zoom)
-  watchPages(parts, start, scale.apply, events)
+  watchPages({ ...parts, container }, start, scale.apply, events)
   const task = loadDocument(bytes, parts, events)
   const stops = [interceptLinks(container, events.onLink), watchSize(container, scale.apply)]
   const close = () => closeViewer(parts, task, stops)

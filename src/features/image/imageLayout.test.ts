@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { fitScale } from './imageLayout'
+import { clampPan, fitScale } from './imageLayout'
 
 // The fit of Design/specs/16-imagem.md: the whole image in the stage, never enlarged.
 const STAGE = { width: 1200, height: 800 }
@@ -32,4 +32,13 @@ test('the fit follows the stage when it changes size', () => {
   const image = { width: 3000, height: 4000 }
 
   expect(fitScale(image, { width: 600, height: 400 })).toBeCloseTo(0.1)
+})
+
+test('a fitted image whose size rounds past the box stays put', () => {
+  const box = { width: 510, height: 900 }
+  const image = { width: 3024, height: 4032 }
+  const scale = fitScale(image, box)
+  const shown = { width: image.width * scale, height: image.height * scale }
+
+  expect(clampPan({ x: 0, y: -999 }, shown, box, 178)).toEqual({ x: 0, y: 0 })
 })

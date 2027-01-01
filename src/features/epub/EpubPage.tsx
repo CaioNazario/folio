@@ -5,7 +5,10 @@ import { useDelayedFlag } from '@/features/document/useDelayedFlag'
 import type { EpubBook } from '@/lib/bindings/EpubBook'
 import { cn } from '@/lib/utils'
 import { ChapterButton } from './ChapterButtons'
-import { scrollFraction } from './scrolledView'
+import { StageEnd } from '@/features/document/components/StageEnd'
+import { scrollFraction } from '@/features/document/stageRoom'
+import { fitPage } from './fixedFit'
+import type { Size } from './geometry'
 import { stageStyle } from './stageStyle'
 import { useChapterClicks } from './useChapterClicks'
 import type { EpubReader } from './useEpubReader'
@@ -18,6 +21,13 @@ const LOADING_DELAY_MS = 300
 function pageLook(dark: boolean, fullscreen: boolean): string {
   const frame = fullscreen ? 'size-full' : 'h-[97%] w-[97%] rounded-7 border border-paper-edge shadow-page'
   return cn('overflow-hidden', dark ? 'bg-surf-2' : 'bg-paper', frame, 'drawer:size-full drawer:rounded-none drawer:border-0')
+}
+
+// A zoomed fixed page is scaled by a transform, which takes no layout: the room
+// of the floating buttons is placed where the page ends on screen.
+function FixedStageEnd({ page, frame, zoom }: { page: Size; frame: Size; zoom: number }) {
+  const { y, scale } = fitPage(frame, page, zoom)
+  return <StageEnd className="absolute left-0 w-px" style={{ top: y + page.height * scale }} />
 }
 
 type EpubPageProps = { epub: EpubReader; book: EpubBook; fullscreen: boolean; zoom: number }
@@ -45,7 +55,7 @@ export function EpubPage({ epub, book, fullscreen, zoom }: EpubPageProps) {
         {...swipe}
         {...wheel}
         className={cn(
-          'flex flex-col items-center',
+          'relative flex flex-col items-center',
           fixed ? 'size-full items-start overflow-auto bg-surf-1' : pageLook(settings.dark, fullscreen),
         )}
       >
@@ -62,7 +72,9 @@ export function EpubPage({ epub, book, fullscreen, zoom }: EpubPageProps) {
           {!paginated && !fixed && <ChapterButton direction="previous" {...buttons} onClick={navigation.previous} />}
           <div ref={onHost} className="epub-host" />
           {!paginated && !fixed && <ChapterButton direction="next" {...buttons} onClick={navigation.next} />}
+          {!paginated && !fixed && <StageEnd />}
         </div>
+        {page && !waiting && !failed && <FixedStageEnd page={page} frame={frame} zoom={zoom} />}
         {failed && !waiting && (
           <div className="flex gap-3">
             <ChapterButton direction="previous" {...buttons} onClick={navigation.previous} />

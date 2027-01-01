@@ -8,6 +8,7 @@ import { openPdf } from '../pdf/pdfEngine'
 import type { DocumentActions, Reading } from '../types'
 import { useDelayedFlag } from '../useDelayedFlag'
 import { PasswordPrompt } from './PasswordPrompt'
+import { StageEnd } from './StageEnd'
 import { StageFailed } from './StageFailed'
 import { StageMessage } from './StageMessage'
 
@@ -41,6 +42,7 @@ export function PdfDisplay({ bytes, zoom, wholePage, reading, onPages, actions, 
     <div className="relative flex-1 self-stretch">
       <div ref={container} className={cn('absolute inset-0 overflow-auto', PAGES, phase.kind !== 'ready' && 'invisible')}>
         <div className="pdfViewer" />
+        <StageEnd />
       </div>
       <div className="absolute inset-0 flex empty:hidden">
         {phase.kind === 'password' && <PasswordPrompt wrong={phase.wrong} onSubmit={submitPassword} />}

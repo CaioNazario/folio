@@ -13,13 +13,22 @@ export function fitScale(image: Size, box: Size): number {
 }
 
 const limit = (shown: number, box: number) => Math.max(0, (shown - box) / 2)
-const within = (value: number, max: number) => Math.min(max, Math.max(-max, value))
+const within = (value: number, max: number, min = -max) => Math.min(max, Math.max(min, value))
 
-/** The pan kept so the image never leaves the box: only an image larger than it moves. */
-export function clampPan(pan: Point, shown: Size, box: Size): Point {
+/** Larger than the box by more than what rounding the fit leaves over. */
+export const overflowsBox = (shown: Size, box: Size) => shown.width > box.width + 0.5 || shown.height > box.height + 0.5
+
+// How far up the image may go: its bottom edge, `room` above the box's.
+const lift = (shown: number, box: number, room: number) => Math.max(limit(shown, box), (shown - box) / 2 + room)
+
+/**
+ * The pan kept so the image never leaves the box: only an image larger than it
+ * moves, and then it may also go up by `room`, out from behind the buttons.
+ */
+export function clampPan(pan: Point, shown: Size, box: Size, room = 0): Point {
   return {
     x: within(pan.x, limit(shown.width, box.width)),
-    y: within(pan.y, limit(shown.height, box.height)),
+    y: within(pan.y, limit(shown.height, box.height), overflowsBox(shown, box) ? -lift(shown.height, box.height, room) : 0),
   }
 }
 

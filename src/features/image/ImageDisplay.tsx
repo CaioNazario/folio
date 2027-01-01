@@ -16,6 +16,8 @@ type ImageDisplayProps = {
   onZoom: (zoom: number) => void
   /** Shown instead when the WebView cannot decode the bytes. */
   invalid: ReactNode
+  /** The height the floating buttons take at the bottom of the stage. */
+  room?: number
 }
 
 const MIME: Partial<Record<DocumentFormat, string>> = {
@@ -25,13 +27,13 @@ const MIME: Partial<Record<DocumentFormat, string>> = {
 
 // A JPEG or PNG in the stage (Design/specs/16-imagem.md): centered, fitted to
 // the stage and zoomed from the fit. The WebView applies the EXIF orientation.
-export function ImageDisplay({ bytes, format, size, zoom, onZoom, invalid }: ImageDisplayProps) {
+export function ImageDisplay({ bytes, format, size, zoom, onZoom, invalid, room = 0 }: ImageDisplayProps) {
   const { t } = useTranslation()
   const area = useRef<HTMLDivElement>(null)
   const box = useElementSize(area)
   const picture = useBlobImage(bytes, MIME[format] ?? 'application/octet-stream')
   const [natural, setNatural] = useState<Size | null>(null)
-  const view = useImageView(size ?? natural, box, zoom, onZoom, area)
+  const view = useImageView({ image: size ?? natural, box, zoom, onZoom, room }, area)
   const [failed, setFailed] = useState(false)
   const known = (size ?? natural) !== null
   if (failed) return invalid

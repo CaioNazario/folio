@@ -1,5 +1,7 @@
 import { type CSSProperties, type ReactNode, type RefObject, type UIEvent, useRef } from 'react'
-import { scrollFraction, useKeptScroll } from '../useKeptScroll'
+import { scrollFraction } from '../stageRoom'
+import { useKeptScroll } from '../useKeptScroll'
+import { StageEnd } from './StageEnd'
 
 type PageProps = {
   zoom: number
@@ -32,6 +34,8 @@ export function Page({ zoom, children, initialScroll, onScrollFraction, pageRef 
       className="@container flex h-[97%] w-[97%] flex-col overflow-y-auto rounded-7 border border-paper-edge drawer:size-full drawer:rounded-none drawer:border-0 bg-paper px-[4.6cqw] py-[3.6cqw] font-serif text-paper-tx shadow-page"
     >
       {children}
+      {/* The padding under the text already is part of the room. */}
+      <StageEnd className="h-[max(0px,calc(var(--stage-end,0px)-3.6cqw))]" />
     </article>
   )
 }

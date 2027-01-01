@@ -1,7 +1,6 @@
 import { List } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
-import { ToolbarControls } from '@/features/document/components/StageToolbar'
 import type { ReaderState } from '@/features/document/useReaderState'
 import type { TocEntry } from '@/lib/bindings/TocEntry'
 import { useFormat } from '@/lib/i18n/useFormat'
@@ -27,7 +26,7 @@ type EpubToolbarProps = {
 }
 
 // Stage toolbar of a book (Design/specs/17-epub.md, "Toolbar"): where the
-// reader is, the table of contents, zoom and fullscreen.
+// reader is, the reading options and the table of contents.
 export function EpubToolbar({ reader, chapter, total, page, toc, allFixed, fixed, reading, onReading, onGo }: EpubToolbarProps) {
   const { t } = useTranslation()
   const format = useFormat()
@@ -40,14 +39,14 @@ export function EpubToolbar({ reader, chapter, total, page, toc, allFixed, fixed
   return (
     <div className="flex items-center gap-2.5 border-b border-line-3 bg-surf-2 px-3 py-2">
       <span className="tabular-nums text-micro text-tx-5">{where.join(' · ')}</span>
-      <ToolbarControls reader={reader}>
+      <div className="ml-auto flex gap-1.5">
         <EpubReadingOptions reading={reading} onChange={onReading} fixed={fixed} />
         <EpubToc toc={toc} chapter={chapter} onGo={onGo}>
           <Button variant="icon" title={t('epub.toc')} aria-label={t('epub.toc')}>
             <List />
           </Button>
         </EpubToc>
-      </ToolbarControls>
+      </div>
     </div>
   )
 }

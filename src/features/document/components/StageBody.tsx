@@ -3,6 +3,7 @@ import { errorMessage } from '@/lib/i18n/errors'
 import { useTranslation } from 'react-i18next'
 import { ImageDisplay } from '@/features/image/ImageDisplay'
 import type { Pages } from '../paged/types'
+import { STAGE_END } from '../stageRoom'
 import type { DocumentActions, DocumentFormat, Reading, StageContent } from '../types'
 import { imageSize } from '../documentData'
 import { useDelayedFlag } from '../useDelayedFlag'
@@ -53,7 +54,7 @@ export function StageBody({ content, format, zoom, onZoom, wholePage, reading, o
     case 'imageTooLarge':
       return <StageMessage actions={showInFolder}>{errorMessage({ kind: 'ImageTooLarge', maxMegapixels: content.maxMegapixels })}</StageMessage>
     case 'image':
-      return <ImageDisplay bytes={content.bytes} format={format} size={imageSize(content)} zoom={zoom} onZoom={onZoom} invalid={invalidMessage} />
+      return <ImageDisplay bytes={content.bytes} format={format} size={imageSize(content)} zoom={zoom} onZoom={onZoom} invalid={invalidMessage} room={wholePage ? 0 : STAGE_END} />
     case 'drm':
       return <StageMessage actions={showInFolder}>{t('epub.drm')}</StageMessage>
     case 'table':

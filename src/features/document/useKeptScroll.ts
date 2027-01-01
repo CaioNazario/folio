@@ -1,10 +1,6 @@
 import { type RefObject, useCallback, useLayoutEffect, useRef, useSyncExternalStore } from 'react'
 import { fontsInUse, subscribeBeforeFontChange, subscribeFontChoices } from '@/features/preferences/fonts'
-
-export function scrollFraction(element: HTMLElement): number {
-  const range = element.scrollHeight - element.clientHeight
-  return range > 0 ? Math.min(1, element.scrollTop / range) : 0
-}
+import { scrollFraction, scrollTopFor } from './stageRoom'
 
 // The text can grow without scrolling (a zoom, a resize, an image that
 // arrives): what a change of fonts has to keep is read from the screen.
@@ -28,7 +24,7 @@ function useRestore(pageRef: RefObject<HTMLElement | null>, read: RefObject<numb
     let current = true
     const restore = () => {
       const page = pageRef.current
-      if (current && page && read.current) page.scrollTop = read.current * (page.scrollHeight - page.clientHeight)
+      if (current && page && read.current) page.scrollTop = scrollTopFor(page, read.current)
     }
     restore()
     // A web font the new choice asks for arrives after that first pass.

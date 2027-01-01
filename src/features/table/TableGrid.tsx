@@ -5,6 +5,7 @@ import type { TableInfo } from '@/lib/bindings/TableInfo'
 import { GridHeader } from './GridHeader'
 import { GridRows } from './GridRows'
 import type { RowStore } from './RowStore'
+import { StageEnd } from '@/features/document/components/StageEnd'
 import { renderRange, totalWidth } from './tableLayout'
 import { useColumnWidths, useGridLayout } from './useColumnWidths'
 import { useColumnWindow } from './useColumnWindow'
@@ -54,6 +55,7 @@ export function TableGrid({ store, info, startRow, zoom, onZoom, onTop, scroller
         <GridHeader names={info.columns} named={info.hasHeader} layout={layout} columns={columns.range} onResize={setWidth} metadata={info.headerCellMetadata} styles={info.sheetLook?.styles} />
         <GridRows store={store} layout={layout} columns={columns.range} range={range} scaled={scroll.scaled} topRow={scroll.topRow} width={totalWidth(layout)} styles={info.sheetLook?.styles} headerRows={info.sheetLook?.headerRows} numbering={info.sheet !== null && info.hasHeader ? 1 : 0} />
       </div>
+      <StageEnd />
     </div>
   )
 }

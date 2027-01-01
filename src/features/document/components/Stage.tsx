@@ -10,6 +10,8 @@ import { imageSize } from '../documentData'
 import { showInFolderAction } from './showInFolderAction'
 import { EpubDisplay } from '@/features/epub/EpubDisplay'
 import { TableDisplay } from '@/features/table/TableDisplay'
+import { STAGE_END_CLASS } from '../stageRoom'
+import { FloatingControls } from './FloatingControls'
 import { StageBody } from './StageBody'
 import { StageToolbar } from './StageToolbar'
 
@@ -45,7 +47,11 @@ export function Stage({ content, format, reading, reader, actions, bars }: Stage
       <section
         aria-label={t('document.stage.label')}
         className={cn(
-          'flex flex-1 flex-col overflow-hidden bg-surf-1',
+          'relative flex flex-1 flex-col overflow-hidden bg-surf-1',
+          // The floating buttons sit above the sheet tabs of a workbook.
+          '[--sheet-tabs:30px] has-data-sheet-tabs:[--stage-foot:var(--sheet-tabs)] drawer:[--sheet-tabs:44px]',
+          // What scrolls leaves this room at its end, clear of the buttons.
+          !reader.fullscreen && STAGE_END_CLASS,
           MOTION,
           reader.fullscreen ? 'rounded-none border-none' : 'rounded-14 border border-line-3',
           'drawer:rounded-none drawer:border-none',
@@ -54,6 +60,7 @@ export function Stage({ content, format, reading, reader, actions, bars }: Stage
         {ownStage(content, reader, reading, actions) ?? (
           <ReadingArea {...{ content, format, reading, reader, actions, bars, pages, area, onPages }} />
         )}
+        {!reader.fullscreen && <FloatingControls reader={reader} />}
       </section>
     </div>
   )

@@ -61,6 +61,7 @@ No canto inferior direito do palco, empilhados: "Mais zoom" (`zoom-in`), "Menos 
 
 - O zoom atual aparece ao lado por um instante quando muda, e fica no title: "Mais zoom · 100%".
 - Não cobrem a barra de abas das planilhas nem a barra de rolagem.
+- O que já passa do palco ganha no fim uma folga da altura dos botões; o que cabe não rola. A folga não conta na posição de leitura: o fim do texto é 100%, e dali Page Down vai ao capítulo seguinte; ir a 100% mostra as últimas linhas acima dos botões.
 - Somem no fullscreen (`14-fullscreen.md`).
 
 ### Área de leitura

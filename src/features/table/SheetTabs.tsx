@@ -17,10 +17,11 @@ export function SheetTabs({ sheets, current, onSelect }: SheetTabsProps) {
     <div
       ref={list}
       role="tablist"
+      data-sheet-tabs
       aria-label={t('table.sheets')}
       onKeyDown={onKeyDown}
       style={fade}
-      className="flex h-[30px] shrink-0 overflow-x-auto border-t border-line-3 bg-surf-2 no-scrollbar drawer:h-11"
+      className="flex h-(--sheet-tabs) shrink-0 overflow-x-auto border-t border-line-3 bg-surf-2 no-scrollbar"
     >
       {sheets.map(({ number, name }) => (
         <button

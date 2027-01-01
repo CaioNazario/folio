@@ -1,13 +1,8 @@
-import { Minus, Plus } from 'lucide-react'
 import type { TFunction } from 'i18next'
-import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Button } from '@/components/ui/button'
 import { useFormat } from '@/lib/i18n/useFormat'
 import type { Pages } from '../paged/types'
 import type { ReaderState } from '../useReaderState'
-import { MAX_ZOOM, MIN_ZOOM } from '../zoom'
-import { FullscreenButton } from './FullscreenButton'
 
 type StageToolbarProps = { reader: ReaderState; pages: Pages | null; image: { width: number; height: number } | null }
 type Status = { mode: string; zoom: string; pages: Pages | null; image: StageToolbarProps['image'] }
@@ -24,7 +19,6 @@ function statusText(t: TFunction, format: ReturnType<typeof useFormat>, { mode, 
 
 // Stage toolbar (Design/specs/05-document-view.md). MD and TXT scroll
 // continuously, so only the zoom shows; a PDF also shows its current page.
-// In Android's drawer layout the buttons are touch sized (12-android.md).
 export function StageToolbar({ reader, pages, image }: StageToolbarProps) {
   const { t } = useTranslation()
   const format = useFormat()
@@ -33,40 +27,8 @@ export function StageToolbar({ reader, pages, image }: StageToolbarProps) {
   const status = statusText(t, format, { mode, zoom, pages, image })
   return (
     <div className="flex items-center gap-2.5 border-b border-line-3 bg-surf-2 px-3 py-2">
-      <span className="tabular-nums text-micro text-tx-5">
-        {status}
-      </span>
-      <ToolbarControls reader={reader} />
+      <span className="tabular-nums text-micro text-tx-5">{status}</span>
     </div>
   )
 }
 
-// The zoom buttons and the fullscreen toggle, shared with the table toolbar.
-export function ToolbarControls({ reader, children }: { reader: ReaderState; children?: ReactNode }) {
-  const { t } = useTranslation()
-  return (
-    <div className="ml-auto flex gap-1.5">
-      {children}
-      <Button
-        variant="icon"
-        title={t('document.stage.zoomOut')}
-        aria-label={t('document.stage.zoomOut')}
-        disabled={reader.zoom <= MIN_ZOOM}
-        onClick={reader.zoomOut}
-       
-      >
-        <Minus />
-      </Button>
-      <Button
-        variant="icon"
-        title={t('document.stage.zoomIn')}
-        aria-label={t('document.stage.zoomIn')}
-        disabled={reader.zoom >= MAX_ZOOM}
-        onClick={reader.zoomIn}
-      >
-        <Plus />
-      </Button>
-      <FullscreenButton fullscreen={reader.fullscreen} onToggle={reader.toggleFullscreen} />
-    </div>
-  )
-}
