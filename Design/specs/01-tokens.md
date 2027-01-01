@@ -183,3 +183,22 @@ Iguais nos dois temas (`18-anotacoes.md`). Aparecem só nas marcas, nos cartões
 | --ann-green | #46b46a |
 | --ann-blue | #3b82f6 |
 | --ann-purple | #a15bd6 |
+
+## Cores dos modelos de capa
+
+Iguais nos dois temas: são o desenho da prévia de um documento (`04-home.md`, "Capa"; `Design/v9/specs/04-previas.md`).
+
+| Token | Valor | Uso |
+|---|---|---|
+| --cover-paper | #f5f2eb | Papel |
+| --cover-ink | #22242a | Título e primeira linha da planilha |
+| --cover-line | #c9c5bb | Linhas de texto |
+| --cover-section | #6c6960 | Barra de seção do DOCX |
+| --cover-bullet | #957bf5 | Marcadores do MD |
+| --cover-odt | #33415c | Faixa do ODT |
+| --cover-odt-title | #ffffff | Título sobre a faixa do ODT |
+| --cover-xlsx | #2c8f57 | Faixa do XLSX |
+| --cover-csv | #33b3a5 | Faixa do CSV e TSV |
+| --cover-ods | #6fa83a | Faixa do ODS |
+| --cover-grid | #d3cfc4 | Linhas da grade da planilha |
+| --cover-cell | #b4b0a6 | Barras das células da planilha |

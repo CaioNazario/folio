@@ -60,6 +60,15 @@ A prévia do documento, igual na Home, na sidebar, no leitor de livros e na jane
 - A imagem só é pedida quando a capa chega perto da área visível, no máximo 4 por vez. Enquanto não chega, a caixa fica vazia, com o tamanho reservado. Se não houver imagem, entra o modelo.
 - É decorativa para o leitor de tela: o nome do documento já está ao lado.
 
+Regras do Folio para o que a referência não mostra:
+
+1. O título do modelo ocupa até 160 de largura.
+2. RTF é como `ata.svg` (sem barra, linhas contínuas); DOCX, como `trab.svg`. EPUB, PDF e imagem sem capa usam o de DOCX.
+3. No ODT, o passo do título é 20, com a primeira base em 58; com 3 linhas, em 38.
+4. No MD, cada linha extra do título desce o resto em 15, e o que passa da página é cortado. A seção fica em uma linha, com reticências.
+5. MD sem seção: linhas contínuas a cada 10, a partir de y=52 (21 linhas).
+6. Imagem ou página mais alta que a caixa encolhe até a altura dela, inteira e centralizada, com raio e sombra na imagem. A capa de EPUB continua cortada em 2:3.
+
 ## Estados
 
 - **Carregando:** "Carregando documentos…", só depois de 300 ms.

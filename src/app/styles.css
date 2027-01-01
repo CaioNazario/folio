@@ -167,6 +167,19 @@
   --ann-green: #46b46a;
   --ann-blue: #3b82f6;
   --ann-purple: #a15bd6;
+  /* The templates of the document covers: the same in both themes. */
+  --cover-paper: #f5f2eb;
+  --cover-ink: #22242a;
+  --cover-line: #c9c5bb;
+  --cover-section: #6c6960;
+  --cover-bullet: #957bf5;
+  --cover-odt: #33415c;
+  --cover-odt-title: #ffffff;
+  --cover-xlsx: #2c8f57;
+  --cover-csv: #33b3a5;
+  --cover-ods: #6fa83a;
+  --cover-grid: #d3cfc4;
+  --cover-cell: #b4b0a6;
 }
 
 [data-theme='light'] {
@@ -305,6 +318,18 @@
   --color-ann-green: var(--ann-green);
   --color-ann-blue: var(--ann-blue);
   --color-ann-purple: var(--ann-purple);
+  --color-cover-paper: var(--cover-paper);
+  --color-cover-ink: var(--cover-ink);
+  --color-cover-line: var(--cover-line);
+  --color-cover-section: var(--cover-section);
+  --color-cover-bullet: var(--cover-bullet);
+  --color-cover-odt: var(--cover-odt);
+  --color-cover-odt-title: var(--cover-odt-title);
+  --color-cover-xlsx: var(--cover-xlsx);
+  --color-cover-csv: var(--cover-csv);
+  --color-cover-ods: var(--cover-ods);
+  --color-cover-grid: var(--cover-grid);
+  --color-cover-cell: var(--cover-cell);
   --color-card-line: var(--card-line);
   --color-fmt-pdf: var(--fmt-pdf);
   --color-fmt-docx: var(--fmt-docx);
