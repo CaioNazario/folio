@@ -40,7 +40,8 @@ export function useReaderShortcuts(reader: ReaderState, menuOpen: boolean, turnP
   const drawer = useDrawer()
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (inTextField(event.target) || (menuOpen && event.key === 'Escape')) return
+      // A menu or dialog that closed on this Esc already prevented its default.
+      if (inTextField(event.target) || (event.key === 'Escape' && (menuOpen || event.defaultPrevented))) return
       // Under the sidebar of a narrow window the document only takes F11.
       if (sidebarOver() && event.key !== 'F11') return
       const action = shortcut(event, reader, menuOpen ? null : turnPage, drawer)

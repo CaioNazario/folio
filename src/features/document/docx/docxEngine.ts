@@ -21,7 +21,10 @@ export const DOCX_GUTTER = 12
 /** The gutter around pages: none where a page fills the stage. */
 const gutter = () => (fillsStage() ? 0 : DOCX_GUTTER)
 
-type View = { container: HTMLDivElement; host: HTMLElement; pages: HTMLElement[]; zoom: number; wholePage: boolean; current: number; held: number | null; stage: string }
+/** A point of a page, as a fraction of it. */
+type Point = { page: number; into: number }
+
+type View = { container: HTMLDivElement; host: HTMLElement; pages: HTMLElement[]; zoom: number; wholePage: boolean; current: number; point: Point; placed: number | null; held: number | null; stage: string }
 
 async function renderPages(host: HTMLElement, bytes: ArrayBuffer): Promise<HTMLElement[]> {
   await renderAsync(bytes, host, host, OPTIONS)
@@ -41,27 +44,52 @@ const sizeNow = (container: HTMLElement) => `${container.clientWidth}x${containe
 // left them (a short page may not reach the line pageAt looks at).
 const pageNow = (view: View) => (view.container.scrollTop === view.held ? view.current : pageAt(view.container, view.pages))
 
+// Where the top of the stage is: its page and how far into it.
+function notePoint(view: View) {
+  const index = pageNow(view)
+  const page = view.pages[index]
+  if (!page) return
+  const { top, height } = page.getBoundingClientRect()
+  view.point = { page: index, into: height ? (view.container.getBoundingClientRect().top - top) / height : 0 }
+}
+
+// The point read back at the top of the stage.
+function scrollToPoint(view: View) {
+  const page = view.pages[view.point.page]
+  const { top, height } = page.getBoundingClientRect()
+  // In one step: a scroll clamped halfway would be kept.
+  view.container.scrollTop += top - view.container.getBoundingClientRect().top + view.point.into * height
+}
+
+// A page gone to is wanted at the top, even where the end of the document
+// stopped short of it; else the point read, both of the last scroll heard of.
+function scrollBack(view: View) {
+  if (view.held === null) return scrollToPoint(view)
+  scrollToPage(view.container, view.pages[view.current], gutter())
+  view.held = view.container.scrollTop
+}
+
 // 100% is the page filling the stage width, or the whole declared page in
-// the stage in fullscreen; the reader stays on its page.
-function applyZoom(view: View, index = pageNow(view)) {
+// the stage in fullscreen; the reader stays where they were.
+function applyZoom(view: View) {
   const [first] = view.pages
   if (!first) return
-  const page = view.pages[index]
   const fit = baseScale(declaredSize(first), stageSize(view.container), gutter(), view.wholePage)
   view.host.style.zoom = String((fit * view.zoom) / 100)
   fitStageEnd(view.container) // or the scroll stops short of the last page
   view.stage = sizeNow(view.container)
-  scrollToPage(view.container, page, gutter())
-  if (view.held === null) return
-  view.held = view.container.scrollTop
-  view.current = index
+  scrollBack(view)
+  view.placed = view.container.scrollTop
 }
 
-// The stage changed before this and may have clamped the scroll: the reader
-// stays on the page seen before.
+// Entering or leaving fullscreen puts the page the reader is on at the top, as
+// one gone to, so the window's own resize that follows keeps it there. The
+// stage changed before this and may have clamped the scroll: the page is the
+// one seen before.
 function showWholePage(view: View, wholePage: boolean) {
   view.wholePage = wholePage
-  applyZoom(view, view.current)
+  if (view.pages.length) view.held = view.container.scrollTop
+  applyZoom(view)
 }
 
 function goTo(view: View, index: number) {
@@ -90,6 +118,11 @@ function trackPage(view: View) {
   if (sizeNow(view.container) !== view.stage) return
   view.current = pageNow(view)
   if (view.container.scrollTop !== view.held) view.held = null
+  // Not the scroll of a fit: cut short by the end, it would lose the point.
+  if (view.container.scrollTop === view.placed) return
+  // Gone elsewhere: coming back to where a fit left them is a scroll like any other.
+  view.placed = null
+  notePoint(view)
 }
 
 function reportPages(view: View, events: PagedEvents) {
@@ -132,6 +165,7 @@ function openOn(view: View, page: PageStart, events: PagedEvents) {
   if (saved !== null) return holdPage(view, saved - 1, events)
   goTo(view, 0)
   view.current = pageAt(view.container, view.pages)
+  notePoint(view)
   reportPages(view, events)
 }
 
@@ -140,7 +174,7 @@ function openOn(view: View, page: PageStart, events: PagedEvents) {
 function show(view: View, page: PageStart, events: PagedEvents) {
   applyZoom(view)
   openOn(view, page, events)
-  return [watchScroll(view, events), interceptLinks(view, events.onLink), watchSize(view.container, () => applyZoom(view, view.current))]
+  return [watchScroll(view, events), interceptLinks(view, events.onLink), watchSize(view.container, () => applyZoom(view))]
 }
 
 function closeSession(session: { closed: boolean; stops: (() => void)[] }, host: HTMLElement) {
@@ -157,7 +191,7 @@ const addHost = (container: HTMLElement) => container.insertBefore(document.crea
 // rendering never mixes its pages with the next one's.
 export const openDocx: OpenPaged = (container, bytes, start, events) => {
   const host = addHost(container)
-  const view: View = { container, host, pages: [], zoom: start.zoom, wholePage: false, current: 0, held: null, stage: '' }
+  const view: View = { container, host, pages: [], zoom: start.zoom, wholePage: false, current: 0, point: { page: 0, into: 0 }, placed: null, held: null, stage: '' }
   const session = { closed: false, stops: [] as (() => void)[] }
   renderPages(host, bytes).then((pages) => {
     // Closed while rendering: the URLs created since the close are freed here.

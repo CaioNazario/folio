@@ -26,12 +26,14 @@ type StageProps = {
   bars: FullscreenBars
   /** Where the paged displays report their page. */
   pages: PageStore
+  /** The stage, which takes the focus that fullscreen would lose. */
+  stageRef: RefObject<HTMLElement | null>
 }
 
 // Stage (Design/specs/05-document-view.md, 5.4): all the room under the header,
 // the document straight on the window background. In Android's drawer layout a
 // pinch zooms (12-android.md).
-export function Stage({ content, format, reading, reader, actions, bars, pages }: StageProps) {
+export function Stage({ content, format, reading, reader, actions, bars, pages, stageRef }: StageProps) {
   const { t } = useTranslation()
   const area = useRef<HTMLDivElement>(null)
   usePinchZoom(area, reader.zoom, reader.setZoom)
@@ -40,14 +42,17 @@ export function Stage({ content, format, reading, reader, actions, bars, pages }
     if (value) reading.onPosition({ kind: 'Page', page: value.current })
   }
   return (
-    <div className="flex min-w-0 flex-1 flex-col overflow-hidden p-0">
+    <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
       {/* In Android's fullscreen a band as tall as the camera cutout stays at
           the top, so no text of any format scrolls under it (14-fullscreen.md). */}
       {reader.fullscreen && <div aria-hidden="true" className="hidden h-[env(safe-area-inset-top)] shrink-0 bg-bg android:block" />}
+      {/* A click on the document, of any format, hides the header of fullscreen. */}
       <section
+        ref={stageRef}
+        onClick={bars.hide}
         aria-label={t('document.stage.label')}
         className={cn(
-          'relative flex flex-1 flex-col overflow-hidden',
+          'relative flex flex-1 flex-col overflow-hidden outline-none',
           // The floating buttons sit above the sheet tabs of a workbook.
           '[--sheet-tabs:30px] has-data-sheet-tabs:[--stage-foot:var(--sheet-tabs)] drawer:[--sheet-tabs:44px]',
           // What scrolls leaves this room at its end, clear of the buttons.
@@ -55,7 +60,7 @@ export function Stage({ content, format, reading, reader, actions, bars, pages }
         )}
       >
         {ownStage(content, reader, reading, actions) ?? (
-          <ReadingArea {...{ content, format, reading, reader, actions, bars, pages, area, onPages }} />
+          <ReadingArea {...{ content, format, reading, reader, actions, pages, area, onPages }} />
         )}
         {!reader.fullscreen && <FloatingControls reader={reader} />}
       </section>
@@ -70,7 +75,7 @@ function ownStage(content: StageContent, reader: ReaderState, reading: Reading, 
   return <TableDisplay id={content.id} info={content.info} reader={reader} reading={reading} onReload={actions.onRetry} showInFolder={showInFolderAction(actions.onShowInFolder)} />
 }
 
-type ReadingAreaProps = StageProps & {
+type ReadingAreaProps = Omit<StageProps, 'bars' | 'stageRef'> & {
   area: RefObject<HTMLDivElement | null>
   onPages: (pages: Pages | null) => void
 }
@@ -83,7 +88,7 @@ function ImageControls({ content }: { content: Extract<StageContent, { status: '
 
 // Truncation note and the centered reading area of every format but tables and
 // books.
-function ReadingArea({ content, format, reading, reader, actions, bars, pages, area, onPages }: ReadingAreaProps) {
+function ReadingArea({ content, format, reading, reader, actions, pages, area, onPages }: ReadingAreaProps) {
   const { t } = useTranslation()
   const truncated = (content.status === 'text' || content.status === 'html') && content.truncated
   return (
@@ -94,11 +99,7 @@ function ReadingArea({ content, format, reading, reader, actions, bars, pages, a
           {t('document.stage.truncated')}
         </p>
       )}
-      <div
-        ref={area}
-        onClick={bars.hide}
-        className="flex min-h-0 flex-1 touch-pan-x touch-pan-y items-center justify-center overflow-hidden p-0"
-      >
+      <div ref={area} className="flex min-h-0 flex-1 touch-pan-x touch-pan-y items-center justify-center overflow-hidden">
         <StageBody
           content={content}
           format={format}

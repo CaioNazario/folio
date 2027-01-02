@@ -78,8 +78,9 @@ test('in fullscreen the toolbar goes away and the photo stays in a stage without
 
   expect(screen.queryByText(/4\.032 × 3\.024/)).toBeNull()
   expect(picture).toBeInTheDocument()
-  expect(stage.parentElement).toHaveClass('p-0')
-  expect(picture.parentElement?.parentElement).toHaveClass('p-0')
+  expect(stage.children).toHaveLength(1)
+  expect(within(stage.parentElement as HTMLElement).queryByRole('button')).toBeNull()
+  expect(stage.parentElement).toHaveTextContent(/^$/)
 })
 
 test('in fullscreen the photo still zooms with ctrl and the wheel', async () => {

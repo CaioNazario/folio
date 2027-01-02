@@ -31,6 +31,11 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 
 ### Fixed
 
+- In full screen, a click on a table or a book now hides the header, like on the other formats.
+- `Esc` that closes a dialog, or a menu of an Inbox preview, no longer leaves full screen too, and the header stays while one of those menus is open.
+- Entering or leaving full screen no longer loses the keyboard focus: it goes to the document.
+- In full screen on Android, the tap on the top of the screen no longer hides the header it has just shown, and the back button with a dialog open closes only the dialog.
+- A Word document keeps the point you were reading inside the page when you zoom or resize the window, instead of jumping to the top of the page.
 - On Android, the back button in the trash goes to the Home instead of minimizing the app.
 - The page keys pressed in the open table of contents of an EPUB book no longer turn the page behind it.
 - Turning the "First row is header" button of a table on or off from the keyboard no longer loses the focus.

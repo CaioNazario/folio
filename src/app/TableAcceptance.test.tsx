@@ -1,3 +1,4 @@
+import { mockWindows } from '@tauri-apps/api/mocks'
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
@@ -38,6 +39,7 @@ function infoOf(hasHeader: boolean, rows: TableRows, position: TableInfo['positi
 type Overrides = Parameters<typeof workspaceCommands>[0]
 
 async function openSheet(overrides: Overrides) {
+  mockWindows('main')
   const calls = mockCommands(
     workspaceCommands({
       list_dir: () => ({ folders: [], documents: [SHEET] }),
@@ -213,4 +215,20 @@ test('on Android the rows are 44px tall and a pinch changes the row height with 
   fireEvent.touchMove(table, touches(200, 0))
 
   await waitFor(() => expect(Number.parseInt(rowHeights()[0])).toBeGreaterThan(44))
+})
+
+test('a click on the table hides the header shown in fullscreen', async () => {
+  const { user } = await openSheet({
+    open_table: () => infoOf(true, rowsOf(true, 0, 200, 3)),
+    table_rows: () => rowsOf(true, 0, 200, 3),
+    'plugin:window|set_fullscreen': () => null,
+    'plugin:window|is_fullscreen': () => true,
+  })
+  const table = await grid()
+  await user.keyboard('{F11}')
+  fireEvent.click(screen.getByTestId('top-strip'))
+
+  fireEvent.click(table)
+
+  expect(screen.getByTestId('header-bar')).toHaveAttribute('inert')
 })

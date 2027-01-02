@@ -5,7 +5,7 @@ import { DEFAULT_PREFERENCES } from '@/features/preferences/api'
 import { pt } from '@/lib/i18n/pt'
 import { mockCommands } from '@/test-utils'
 import { App } from './App'
-import { workspaceCommands } from './fixtures'
+import { ROOT, workspaceCommands } from './fixtures'
 
 // The drawer layout of Android (Design/specs/12-android.md).
 
@@ -206,4 +206,27 @@ test('the back button leaves the trash for the home', async () => {
   act(() => presses.at(-1)!.onmessage({}))
 
   expect(await screen.findByRole('heading', { name: pt.home.title })).toBeInTheDocument()
+})
+
+test('the back button closes only a dialog open over the document in fullscreen', async () => {
+  const presses: { onmessage: (event: unknown) => void }[] = []
+  const metadata = { title: null, author: null, subject: null, keywords: [], createdAt: null, modifiedAt: null, pages: null, extra: {} }
+  const user = await renderApp({
+    'plugin:app|register_listener': (args) => void presses.push((args as { handler: (typeof presses)[number] }).handler),
+    get_properties: () => ({ document: { ...ROOT.documents[0], id: 'd-readme' }, location: [], metadata, convertedFrom: null, derivatives: [] }),
+  })
+  await user.click(menuButton())
+  await user.click(within(projects()).getByRole('button', { name: 'Leia-me.txt' }))
+  await screen.findByText('Conteúdo do trabalho')
+  await user.click(screen.getByRole('button', { name: pt.document.stage.enterFullscreen }))
+  await user.click(screen.getByTestId('top-strip'))
+  await user.click(screen.getByRole('button', { name: pt.document.more }))
+  await user.click(screen.getByRole('menuitem', { name: pt.document.properties }))
+  await screen.findByRole('dialog', { name: pt.document.properties })
+  await vi.waitFor(() => expect(presses.length).toBeGreaterThan(0))
+
+  act(() => presses.at(-1)!.onmessage({}))
+
+  await vi.waitFor(() => expect(screen.queryByRole('dialog', { name: pt.document.properties })).toBeNull())
+  expect(screen.queryByRole('button', { name: pt.document.stage.enterFullscreen })).toBeNull()
 })

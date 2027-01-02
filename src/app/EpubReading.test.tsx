@@ -1,3 +1,4 @@
+import { mockWindows } from '@tauri-apps/api/mocks'
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
@@ -388,4 +389,33 @@ test('a short chapter entered in scrolled flow is saved', async () => {
   fireEvent(window, new Event('pagehide'))
 
   await vi.waitFor(() => expect(callsOf(calls, 'save_position').at(-1)?.args).toMatchObject({ position: { kind: 'Chapter', chapter: 2, fraction: 0 } }))
+})
+
+test('in fullscreen a click on the book hides the header and still turns the page', async () => {
+  mockWindows('main')
+  const { user } = await openBook({ book: reflowable() })
+  await toolbar('Capítulo 1 de 3 · página 1 de 3 · 100%')
+  await user.keyboard('{F11}')
+  fireEvent.click(screen.getByTestId('top-strip'))
+
+  fireEvent.click(pageElement(), { clientX: 780 })
+
+  expect(screen.getByTestId('header-bar')).toHaveAttribute('inert')
+  await user.keyboard('{F11}')
+  expect(await toolbar('Capítulo 1 de 3 · página 2 de 3 · 100%')).toBeInTheDocument()
+})
+
+test('after leaving fullscreen with Esc, space turns the page of the book', async () => {
+  mockWindows('main')
+  const { user } = await openBook({ book: reflowable() })
+  await toolbar('Capítulo 1 de 3 · página 1 de 3 · 100%')
+  const stage = screen.getByRole('region', { name: pt.document.stage.label })
+  await user.keyboard('{F11}')
+  await vi.waitFor(() => expect(stage).toHaveFocus())
+
+  await user.keyboard('{Escape}')
+  await new Promise((resolve) => setTimeout(resolve, 100)) // the focus settles two frames later
+  await user.keyboard(' ')
+
+  expect(await toolbar('Capítulo 1 de 3 · página 2 de 3 · 100%')).toBeInTheDocument()
 })

@@ -142,3 +142,94 @@ test('a stage that grows keeps the page the person scrolled to', async () => {
   expect(onPages).toHaveBeenLastCalledWith({ current: 2, total: 2 })
   session.close()
 })
+
+test('a zoom keeps where in the page the person is, not only the page', async () => {
+  const { container, session, scrolled } = await openOn(null)
+  container.scrollTop = 500
+  await scrolled()
+
+  session.setZoom(120)
+
+  expect(container.scrollTop).toBe(500)
+  session.close()
+})
+
+const sections = (container: HTMLElement) => [...container.querySelectorAll<HTMLElement>('section.docx')]
+
+// A zoom in jsdom moves nothing: the pages are given their new height.
+const zoomOutByHalf = (container: HTMLElement) => sections(container).forEach((page) => (page.dataset.height = String(Number(page.dataset.height) / 2)))
+
+test('a zoom keeps a page gone to at the top, though the end of the document stopped short of it', async () => {
+  const { container, session } = await openOn(2)
+  expect(container.scrollTop).toBe(878)
+  zoomOutByHalf(container)
+
+  session.setZoom(50)
+
+  expect(container.scrollTop).toBe(488)
+  session.close()
+})
+
+test('two zooms before the scroll is reported keep the same point of the same page', async () => {
+  const { container, session, scrolled } = await openOn(null)
+  container.scrollTop = 500
+  await scrolled()
+  container.scrollTop = 878
+
+  session.setZoom(120)
+  expect(container.scrollTop).toBe(500)
+  session.setZoom(150)
+
+  expect(container.scrollTop).toBe(500)
+  session.close()
+})
+
+test('entering fullscreen at 80% of a long page shows that page from the top, and it stays the one reported', async () => {
+  stageHeight.value = 300
+  const { container, session, onPages, scrolled } = await openOn(null)
+  container.scrollTop = 800
+  await scrolled()
+  expect(onPages).toHaveBeenLastCalledWith({ current: 1, total: 2 })
+
+  session.setWholePage(true)
+  await scrolled()
+  expect(container.scrollTop).toBe(0)
+  // The window's own resize, which comes after.
+  stageHeight.value = 400
+  observers.forEach((resized) => resized())
+  await scrolled()
+
+  expect(container.scrollTop).toBe(0)
+  expect(onPages).toHaveBeenLastCalledWith({ current: 1, total: 2 })
+  session.close()
+})
+
+const zoomInTwice = (container: HTMLElement) => sections(container).forEach((page) => (page.dataset.height = String(Number(page.dataset.height) * 2)))
+
+test('a zoom cut short by the end of the document does not lose the point of the page', async () => {
+  const { container, session, scrolled } = await openOn(null)
+  container.scrollTop = 878
+  await scrolled()
+  zoomInTwice(container)
+  session.setZoom(200)
+  await scrolled()
+  zoomOutByHalf(container)
+
+  session.setZoom(100)
+
+  expect(container.scrollTop).toBe(878)
+  session.close()
+})
+
+test('a zoom after going back to the top stays at the top', async () => {
+  const { container, session, scrolled } = await openOn(null)
+  container.scrollTop = 500
+  await scrolled()
+  container.scrollTop = 0
+  await scrolled()
+
+  session.setZoom(120)
+
+  expect(container.scrollTop).toBe(0)
+  session.close()
+})

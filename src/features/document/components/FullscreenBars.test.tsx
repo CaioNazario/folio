@@ -4,6 +4,7 @@ import { DrawerContext } from '@/components/ui/drawer-context'
 import { pt } from '@/lib/i18n/pt'
 import type { DocumentActions, OpenDocument, StageContent } from '../types'
 import { useReaderState } from '../useReaderState'
+import { stubStage } from '@/test-utils'
 import { DocumentView } from './DocumentView'
 
 const DOC: OpenDocument = {
@@ -23,9 +24,9 @@ function actions(): DocumentActions {
   return Object.fromEntries(names.map((name) => [name, vi.fn()])) as unknown as DocumentActions
 }
 
-function View() {
+function View({ document = DOC, content = TEXT }: { document?: OpenDocument; content?: StageContent }) {
   const reader = useReaderState()
-  return <DocumentView document={DOC} content={TEXT} reader={reader} actions={actions()} />
+  return <DocumentView document={document} content={content} reader={reader} actions={actions()} />
 }
 
 const header = () => screen.getByTestId('header-bar')
@@ -38,7 +39,10 @@ function enterFullscreen() {
 }
 
 beforeEach(() => vi.useFakeTimers())
-afterEach(() => vi.useRealTimers())
+afterEach(() => {
+  vi.useRealTimers()
+  vi.unstubAllGlobals()
+})
 
 test('the header is hidden and the toolbar is gone in fullscreen', () => {
   enterFullscreen()
@@ -142,4 +146,96 @@ test('the header over the document has the drawer button on the desktop too', ()
   fireEvent.click(within(header()).getByRole('button', { name: pt.shell.openMenu }))
 
   expect(drawer.show).toHaveBeenCalled()
+})
+
+const button = (name: string) => screen.getByRole('button', { name })
+
+test('the header over the document has the drawer and the exit buttons', () => {
+  showBars()
+
+  const names = within(header()).getAllByRole('button').map((node) => node.getAttribute('aria-label') ?? node.textContent)
+  expect(names).toEqual([pt.shell.openMenu, pt.document.convert, pt.document.more, pt.document.stage.exitFullscreen])
+  expect(within(header()).getByRole('heading', { name: DOC.name })).toBeInTheDocument()
+  expect(within(header()).queryByRole('textbox')).toBeNull()
+})
+
+const PHOTO: StageContent = { status: 'image', bytes: new ArrayBuffer(8), width: 4032, height: 3024 } as unknown as StageContent
+
+test.each([
+  ['txt', TEXT],
+  ['md', { status: 'html', html: '<p>Primeiro parágrafo</p>', truncated: false } as StageContent],
+  ['jpeg', PHOTO],
+])('nothing of Folio stays over the document while the header is hidden (%s)', (format, content) => {
+  stubStage({ width: 400, height: 300 })
+  render(<View document={{ ...DOC, format } as OpenDocument} content={content} />)
+
+  fireEvent.click(button(pt.document.stage.enterFullscreen))
+
+  const stage = screen.getByRole('region', { name: pt.document.stage.label })
+  expect(header()).toHaveAttribute('inert')
+  expect(stage.children).toHaveLength(1)
+  expect(within(stage.parentElement as HTMLElement).queryByRole('button')).toBeNull()
+  expect(screen.queryByText(/4\.032 × 3\.024/)).toBeNull()
+})
+
+test('entering fullscreen by the button leaves the focus on the document', () => {
+  render(<View />)
+  button(pt.document.stage.enterFullscreen).focus()
+
+  fireEvent.click(button(pt.document.stage.enterFullscreen))
+  wait(50)
+
+  expect(screen.getByRole('region', { name: pt.document.stage.label })).toHaveFocus()
+})
+
+test('leaving by the button of the header leaves the focus on the document', () => {
+  showBars()
+  const exit = button(pt.document.stage.exitFullscreen)
+  exit.focus()
+
+  fireEvent.click(exit)
+  wait(50)
+
+  expect(screen.getByRole('region', { name: pt.document.stage.label })).toHaveFocus()
+})
+
+test('a press on the focused document gives the focus up, so the keys scroll what was pressed', () => {
+  render(<View />)
+  button(pt.document.stage.enterFullscreen).focus()
+  fireEvent.click(button(pt.document.stage.enterFullscreen))
+  wait(50)
+  const stage = screen.getByRole('region', { name: pt.document.stage.label })
+
+  fireEvent.pointerDown(screen.getByText('Primeiro parágrafo'))
+
+  expect(stage).not.toHaveAttribute('tabindex')
+})
+
+// A finger: the strip is entered, and the click of the same tap falls on the document.
+function tap(target: HTMLElement, pointerId: number) {
+  const finger = { pointerType: 'touch', pointerId }
+  fireEvent.pointerDown(target, finger)
+  fireEvent.pointerUp(target, finger)
+  fireEvent.click(target, finger)
+}
+
+test('the click of the tap that showed the header does not hide it, and the next tap does', () => {
+  enterFullscreen()
+  const text = screen.getByText('Primeiro parágrafo')
+
+  fireEvent.pointerEnter(screen.getByTestId('top-strip'), { pointerType: 'touch', pointerId: 7 })
+  tap(text, 7)
+  expect(header()).not.toHaveAttribute('inert')
+  tap(text, 8)
+
+  expect(header()).toHaveAttribute('inert')
+})
+
+test('a tap on the document hides the header after a showing tap that never clicked', () => {
+  enterFullscreen()
+  fireEvent.pointerEnter(screen.getByTestId('top-strip'), { pointerType: 'touch', pointerId: 7 })
+
+  tap(screen.getByText('Primeiro parágrafo'), 8)
+
+  expect(header()).toHaveAttribute('inert')
 })

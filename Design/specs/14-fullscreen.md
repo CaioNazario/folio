@@ -8,6 +8,9 @@ O documento ocupa a tela inteira, sem nada do sistema nem do Folio em volta, com
 - **Sai** pelo botão "Sair do fullscreen" do cabeçalho (com ele à mostra, ver "Cabeçalho por cima"), por `F11`, por `Esc` (sem menu aberto e com a gaveta fechada) e, no Android, pelo voltar do sistema (`12-android.md`, "Voltar do sistema").
 - Trocar para uma view que não é de documento (Home, Entrada, Lixeira) também sai. Abrir outro documento, não.
 - Entrar ou sair fecha os menus abertos.
+- Com um diálogo aberto, o `Esc` só o fecha.
+- O PDF e o DOCX mantêm a página em que a leitura estava.
+- O foco do teclado não se perde: se o controle que o tinha some, ao entrar ou ao sair, ele vai para o documento.
 - Não é lembrado entre aberturas do app.
 
 ## Sistema

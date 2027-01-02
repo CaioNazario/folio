@@ -1,5 +1,8 @@
 import { type ReactNode, useCallback, useRef, useState } from 'react'
+import { menuOpen } from '@/lib/overlays'
+import { useShownInBody } from '@/lib/useShownInBody'
 import { type PageMove, scrollPage } from '../pageScroll'
+import { useFocusKept } from '../useFocusKept'
 import { FormatSlotContext } from '../formatSlot'
 import { createPageStore } from '../paged/pageStore'
 import type { Pager } from '../paged/types'
@@ -29,6 +32,8 @@ const SHOWN: StageContent['status'][] = ['text', 'html', 'pdf', 'docx', 'table',
 // fullscreen closes the menus.
 export function DocumentView({ document, content, reader, actions, preview }: DocumentViewProps) {
   const [openMenu, setOpenMenu] = useState<OpenMenu>(null)
+  const stage = useRef<HTMLElement>(null)
+  useFocusKept(reader.fullscreen, stage)
   const withMenusClosed: ReaderState = {
     ...reader,
     toggleFullscreen: () => {
@@ -36,7 +41,9 @@ export function DocumentView({ document, content, reader, actions, preview }: Do
       reader.toggleFullscreen()
     },
   }
-  const bars = useFullscreenBars(reader.fullscreen, openMenu !== null)
+  // Not only Converter and Mais: a preview of the inbox has menus of its own.
+  const otherMenu = useShownInBody(reader.fullscreen, menuOpen)
+  const bars = useFullscreenBars(reader.fullscreen, openMenu !== null || otherMenu)
   const [pageStore] = useState(createPageStore)
   const [formatSlot, setFormatSlot] = useState<HTMLElement | null>(null)
   const page = useRef<HTMLElement>(null)
@@ -65,6 +72,7 @@ export function DocumentView({ document, content, reader, actions, preview }: Do
       <FormatSlotContext value={formatSlot}>
         <Stage
           key={`${document.id}:${content.status}`}
+          stageRef={stage}
           content={content}
           format={document.format}
           reading={reading}
