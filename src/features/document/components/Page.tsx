@@ -13,9 +13,28 @@ type PageProps = {
   pageRef?: RefObject<HTMLElement | null>
 }
 
-// Paper page (Design/specs/05-document-view.md, 5.5). Typography scales with
-// the page width (container queries) times the zoom (--zoom). MD and TXT
-// scroll inside the page.
+// Paper sheet (Design/specs/05-document-view.md, 5.5), for MD, TXT and RTF.
+// The article is what scrolls; the sheet in it has the height of its text, and
+// at least the reference's, unless the stage is shorter. Every size of the sheet
+// is times the zoom; its side margins stop growing once the sheet does.
+const SHEET = [
+  'mx-auto w-[calc(100%-52px)] max-w-[calc(780px*var(--zoom))] min-h-[min(calc(940px*var(--zoom)),calc(100%-22px))] shrink-0',
+  'rounded-10 bg-paper px-[min(calc(74px*var(--zoom)),9.5cqw)] py-[calc(66px*var(--zoom))] text-[calc(17px*var(--zoom))] leading-[1.65] break-words',
+  // A narrow stage.
+  '@max-[681px]:w-[calc(100%-24px)] @max-[681px]:px-[min(calc(26px*var(--zoom)),9.5cqw)] @max-[681px]:py-[calc(34px*var(--zoom))]',
+  // Android's drawer layout: the sheet is the whole stage (12-android.md).
+  'drawer:w-full drawer:max-w-none drawer:min-h-full drawer:rounded-none drawer:px-[min(calc(26px*var(--zoom)),9.5cqw)] drawer:py-[calc(34px*var(--zoom))]',
+].join(' ')
+
+// All the room under the sheet, there only when the sheet passes the stage, so
+// it is not part of the text: the reference's 122px, or what keeps the last line
+// above the buttons. Without buttons (fullscreen), the reference's 22px.
+const SHEET_END = [
+  'h-[max(22px,min(var(--stage-end,0px),122px),calc(var(--stage-end,0px)-66px*var(--zoom)))]',
+  '@max-[681px]:h-[max(22px,min(var(--stage-end,0px),122px),calc(var(--stage-end,0px)-34px*var(--zoom)))]',
+  'drawer:h-[max(0px,calc(var(--stage-end,0px)-34px*var(--zoom)))]',
+].join(' ')
+
 export function Page({ zoom, children, initialScroll, onScrollFraction, pageRef }: PageProps) {
   const own = useRef<HTMLElement>(null)
   const element = pageRef ?? own
@@ -31,11 +50,10 @@ export function Page({ zoom, children, initialScroll, onScrollFraction, pageRef 
       ref={element}
       style={style}
       onScroll={onScroll}
-      className="@container flex h-[97%] w-[97%] flex-col overflow-y-auto rounded-7 border border-paper-edge drawer:size-full drawer:rounded-none drawer:border-0 bg-paper px-[4.6cqw] py-[3.6cqw] font-serif text-paper-tx shadow-page"
+      className="@container flex size-full flex-col overflow-x-auto overflow-y-auto pt-[26px] font-serif text-paper-tx drawer:bg-paper drawer:pt-0"
     >
-      {children}
-      {/* The padding under the text already is part of the room. */}
-      <StageEnd className="h-[max(0px,calc(var(--stage-end,0px)-3.6cqw))]" />
+      <div className={SHEET}>{children}</div>
+      <StageEnd className={SHEET_END} />
     </article>
   )
 }

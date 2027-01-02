@@ -102,7 +102,7 @@ No layout de gaveta, todo menu (Mais, Converter, menu de contexto, idioma) abre 
 - "Converter" vira o primeiro item do menu Mais, "Converter para…". Ele fecha o Mais e abre a folha do Converter (5.2), com o cabeçalho e a nota de rodapé. Sem formatos disponíveis, o item aparece desabilitado.
 - O palco fica sempre sem padding, borda nem raio, como no fullscreen (5.4).
 - **Fullscreen:** o botão é o flutuante de 05, 5.4, e o app entra no modo imersivo (`14-fullscreen.md`).
-- **A página enche o palco:** em 100%, o documento tem a largura inteira do palco, sem margem, calha nem borda em volta, e o ajuste acompanha o tamanho da janela (rotação, tela dividida). PDF: o pdf.js sem bordas de página (`removePageBorders`), com 4px entre páginas, e um documento mais baixo que o palco fica centralizado na vertical, como no visualizador de arquivos do Android. DOCX: sem a calha de 12px. MD e TXT: a página ocupa o palco inteiro, sem raio nem borda.
+- **A página enche o palco:** em 100%, o documento tem a largura inteira do palco, sem margem, calha nem borda em volta, e o ajuste acompanha o tamanho da janela (rotação, tela dividida). PDF: o pdf.js sem bordas de página (`removePageBorders`), com 4px entre páginas, e um documento mais baixo que o palco fica centralizado na vertical, como no visualizador de arquivos do Android. DOCX: sem a calha de 12px. MD, TXT e RTF: a folha ocupa o palco inteiro, sem raio nem borda, com as margens internas da folha estreita (05, 5.5).
 - O campo de página fica na barra superior, e o zoom, nos botões flutuantes de 44×44.
 - **Pinça:** o gesto de pinça ajusta o zoom do leitor, dentro dos mesmos limites dos botões (50% a 300%). O zoom de página do WebView fica desligado, para a pinça não ampliar a interface inteira.
 

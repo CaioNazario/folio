@@ -75,10 +75,10 @@ O documento ocupa a tela inteira: janela, sidebar, cabeçalho e botões flutuant
 
 **MD, TXT e RTF** numa folha, como na tela `documento`:
 
-- Folha `--paper` centralizada, com até 780px de largura, raio 10 e a altura do conteúdo. Quem rola é a área de leitura, não a folha.
+- Folha `--paper` centralizada, com até 780px de largura, raio 10, sem borda nem sombra, e a altura do conteúdo. A altura mínima é a menor entre a da tela `documento` e a do palco menos as margens: uma nota curta não rola. O espaço abaixo de uma folha que passa do palco não conta na posição de leitura: o fim da folha no fundo do palco é 100%. Quem rola é a área de leitura, não a folha, e a barra de rolagem fica na borda do palco. Num palco estreito, as margens são as menores da tela `documento-estreito`.
 - Texto em `--font-serif` (Literata), 17px, linha 1,65, na cor `--paper-tx`. Os títulos, as margens e a régua seguem `Design/v9/specs/telas/documento.md`; os níveis de título abaixo do segundo usam o estilo do segundo.
-- O zoom multiplica a folha inteira: largura, texto e margens.
-- Código em `--font-mono`, sobre `--paper-alt`. Tabelas, citações e listas usam `--paper-rule` e `--paper-mut`.
+- O zoom multiplica a folha inteira: largura máxima, texto, margens e altura mínima. A margem lateral só cresce enquanto a folha cresce: no máximo 74/780 da largura do palco. O recuo de cada nível de lista e de citação também tem um teto proporcional ao palco. O espaço em volta da folha não muda. Acima da largura do palco, a folha ocupa o que há e o texto continua quebrando nela; uma tabela ou um bloco de código largo rola dentro de si.
+- Código em `--font-mono`, sobre `--paper-alt`, em bloco e em linha. Tabelas, citações e listas usam `--paper-rule` e `--paper-mut`.
 
 **PDF, DOCX e ODT** mostram as páginas do próprio documento, com a tipografia, as margens e o papel dele, direto sobre `--bg`. Em 100%, a página tem a largura do palco (`specs/07-reader.md`). O ODT usa as páginas e os controles do PDF (spec 16).
 

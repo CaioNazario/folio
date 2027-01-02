@@ -46,7 +46,7 @@ O documento ocupa a tela inteira, sem nada do sistema nem do Folio em volta, com
 - O zoom multiplica a partir daí, e o ajuste acompanha o tamanho da tela (rotação, janela).
 - No DOCX, a página inteira vem da largura e da altura que o próprio DOCX declara.
 - No Android, o palco guarda no topo uma faixa fixa da altura do recorte da câmera (`safe-area-inset-top`), no fundo `--bg`, em todos os formatos (PDF, DOCX, ODT, EPUB, MD, TXT, RTF, tabelas, imagens). A faixa não rola: o texto nunca passa por baixo da câmera. O resto da leitura usa a tela inteira; em paisagem, as margens laterais do shell já tiram o recorte do caminho.
-- MD, TXT e RTF rolam continuamente e continuam ajustados pela largura.
+- MD, TXT e RTF rolam continuamente e continuam ajustados pela largura: é a mesma folha de 05, 5.5, que acompanha a largura do palco até o máximo dela, com o texto do mesmo tamanho de fora do fullscreen.
 - EPUB: o reflowable ocupa o palco sem a moldura da página; o fixed-layout, a página inteira cabendo na tela (`17-epub.md`).
 
 ## Atalhos
