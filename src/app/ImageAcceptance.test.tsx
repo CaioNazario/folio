@@ -44,6 +44,12 @@ const fingers = (gap: number) => [
   { identifier: 2, clientX: 100 + gap, clientY: 100 },
 ]
 
+// The dimensions are in the bar, the zoom in the title of the floating buttons.
+function expectPhotoStatus(zoom: string) {
+  expect(within(screen.getByTestId('header-bar')).getByText('4.032 × 3.024')).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: pt.document.stage.zoomIn })).toHaveAttribute('title', `${pt.document.stage.zoomIn} · ${zoom}`)
+}
+
 test('a two-finger pinch zooms the photo', async () => {
   const { picture } = await openPhoto()
   const area = picture.parentElement?.parentElement as HTMLElement
@@ -51,7 +57,7 @@ test('a two-finger pinch zooms the photo', async () => {
   fireEvent.touchStart(area, { touches: fingers(100) })
   fireEvent.touchMove(area, { touches: fingers(150) })
 
-  expect(screen.getByText('Preview · 4.032 × 3.024 · 150%')).toBeInTheDocument()
+  expectPhotoStatus('150%')
 })
 
 test('a pinch that closes the fingers zooms the photo out', async () => {
@@ -61,7 +67,7 @@ test('a pinch that closes the fingers zooms the photo out', async () => {
   fireEvent.touchStart(area, { touches: fingers(200) })
   fireEvent.touchMove(area, { touches: fingers(100) })
 
-  expect(screen.getByText('Preview · 4.032 × 3.024 · 50%')).toBeInTheDocument()
+  expectPhotoStatus('50%')
 })
 
 test('in fullscreen the toolbar goes away and the photo stays in a stage without padding', async () => {

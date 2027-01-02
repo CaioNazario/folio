@@ -17,7 +17,7 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 
 ### Changed
 
-- The bar over a PDF, Word, ODT, Markdown, text or RTF document is a single one: a new "Back" button, the name in the middle instead of the folder path, and the "Convert" and "More" menus, with "Convert" as an icon in a narrow window. PDF, Word and ODT documents have a page field in it: type a page to go there. The toolbar over the document is gone, and the document takes the whole area under the bar, without the card around it.
+- The bar over a document is a single one: a new "Back" button, the name in the middle instead of the folder path, and the "Convert" and "More" menus, with "Convert" as an icon in a narrow window. PDF, Word and ODT documents have a page field in it: type a page to go there. Books show the chapter, a page field for the pages of the chapter, the reading options and the table of contents there; tables show the row count and the "First row is header" button, and images their dimensions. The toolbars over the document are gone, and the document takes the whole area under the bar, without the card around PDF, Word, ODT, Markdown and text.
 - The zoom and full screen buttons now float over the bottom right corner of the document instead of sitting in its toolbar, and the zoom level shows for a moment when it changes.
 - The Home is now the library: a grid with every document of the workspace, with cover, author, format and reading progress or year, opened from the new All documents row of the sidebar. It switches between the grid and a list with the subjects, and the choice is remembered; it is ordered by recents, title, author or year. The last three documents you opened come first, under Continue reading, with their progress and when you opened them. It replaces the action cards, the project cards, the previous list of recent documents and the Recents page. In the sidebar, favorites, recent documents and search results show the cover of each document, and switching between grid and list no longer loads the covers again.
 - The interface is set in Cantarell and the reading in Literata, both shipped with the app, with a new type scale. The monospaced font is used only for code inside documents.
@@ -31,6 +31,8 @@ All notable changes to Folio. Format based on [Keep a Changelog](https://keepach
 ### Fixed
 
 - On Android, the back button in the trash goes to the Home instead of minimizing the app.
+- The page keys pressed in the open table of contents of an EPUB book no longer turn the page behind it.
+- Turning the "First row is header" button of a table on or off from the keyboard no longer loses the focus.
 - Files and folders added, changed or removed outside Folio while it is open now show up in the sidebar tree when you come back to the window or expand a folder, instead of only after reopening the workspace.
 - A deleted folder now leaves the favorites at once, and a new folder with the same name no longer inherits its favorite or icon. Restoring the folder from the trash brings both back.
 - An image that cannot be opened at that moment is no longer recorded as having no details: the library and Properties read it again later.

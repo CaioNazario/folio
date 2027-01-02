@@ -52,7 +52,7 @@ Só nas planilhas, e só com mais de uma aba visível: com uma aba só, a barra 
 
 No cabeçalho (05, 5.1), no lugar do campo de página:
 
-- **Linhas:** Cantarell com algarismos tabulares 11px `--tx-5`, "{N} linhas" quando a contagem terminou; "{N} linhas até agora" enquanto conta. N pelo `Intl`. Na planilha, as linhas da aba aberta, sempre exatas.
+- **Linhas:** Cantarell com algarismos tabulares 11px `--tx-5`, "{N} linhas" quando a contagem terminou; "{N} linhas até agora" enquanto conta. N pelo `Intl`. Na planilha, as linhas da aba aberta, sempre exatas. Numa barra estreita a contagem some, ficando só para o leitor de tela.
 - **Primeira linha é cabeçalho:** botão de ícone de alternância, ícone Lucide `heading`, `aria-pressed`, title "Primeira linha é cabeçalho". Mudar recarrega a grade mantendo a linha do topo. Na planilha, vale para a aba aberta.
 - **Zoom:** os botões flutuantes (05, 5.4), acima da barra de abas; o zoom escala o tamanho da fonte e a altura das linhas (50% a 300%).
 - Fullscreen, como nos outros formatos.

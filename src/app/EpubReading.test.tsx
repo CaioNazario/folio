@@ -9,6 +9,7 @@ import type { ReadingPosition } from '@/lib/bindings/ReadingPosition'
 import { pt } from '@/lib/i18n/pt'
 import { mockCommands } from '@/test-utils'
 import { App } from './App'
+import { barStatus, waitForBar } from './barStatus'
 import { ROOT, workspaceCommands } from './fixtures'
 
 // Fixed-layout pages, the reading options and the touch and space turns of an
@@ -106,7 +107,7 @@ function placement() {
 }
 const callsOf = <T extends { cmd: string }>(calls: T[], cmd: string) => calls.filter((call) => call.cmd === cmd)
 const savedReadings = (calls: { cmd: string; args: unknown }[]) => callsOf(calls, 'set_epub_reading').map((call) => (call.args as { reading: EpubReading }).reading)
-const toolbar = (text: string) => screen.findByText(text)
+const toolbar = waitForBar
 const reading = (patch: Partial<EpubReading>): EpubReading => ({ ...DEFAULT_PREFERENCES.epub_reading, ...patch })
 
 async function openOptions(user: ReturnType<typeof userEvent.setup>) {
@@ -210,7 +211,7 @@ test('custom_reading_controls_appear_only_with_personalize_and_save_through_set_
 
 test('size_steps_by_10_between_80_and_200', async () => {
   const { calls, user } = await openBook({ book: reflowable(), reading: { style: 'custom', font_size: 80 } })
-  await screen.findByText(/^Capítulo 1 de 3 · página 1 de \d · 100%$/) // the column width follows the size
+  await vi.waitFor(() => expect(barStatus()).toMatch(/^Capítulo 1 de 3 · página 1 de \d · 100%$/)) // the column width follows the size
   await openOptions(user)
   const menu = within(screen.getByRole('menu'))
   const less = menu.getByRole('button', { name: pt.epub.reading.less })
@@ -252,7 +253,7 @@ test('swipe_turns_the_page_on_android', async () => {
   expect(await toolbar('Capítulo 1 de 3 · página 1 de 3 · 100%')).toBeInTheDocument()
   fireEvent.touchStart(pageElement(), { touches: [touch(300, 300)] })
   fireEvent.touchEnd(pageElement(), { touches: [], changedTouches: [touch(280, 300)] })
-  expect(screen.getByText('Capítulo 1 de 3 · página 1 de 3 · 100%')).toBeInTheDocument()
+  expect(barStatus()).toBe('Capítulo 1 de 3 · página 1 de 3 · 100%')
 })
 
 test('swipe_turns_a_fixed_layout_page_on_android', async () => {
@@ -270,7 +271,7 @@ test('swipe_does_nothing_on_desktop', async () => {
 
   swipe(300, 100)
 
-  expect(screen.getByText('Capítulo 1 de 3 · página 1 de 3 · 100%')).toBeInTheDocument()
+  expect(barStatus()).toBe('Capítulo 1 de 3 · página 1 de 3 · 100%')
 })
 
 test('space_turns_to_the_next_page', async () => {
@@ -309,7 +310,7 @@ test('arrow_keys_inside_the_options_menu_do_not_turn_the_page', async () => {
 
   await user.keyboard('{ArrowRight}')
 
-  expect(screen.getByText('Capítulo 1 de 3 · página 1 de 3 · 100%')).toBeInTheDocument()
+  expect(barStatus()).toBe('Capítulo 1 de 3 · página 1 de 3 · 100%')
 })
 
 test('use_book_style_drops_the_custom_rules_and_saves_the_choice', async () => {

@@ -14,6 +14,8 @@ export type ChapterView = {
   pages: number
   /** Moves inside the chapter; at its ends, says which neighbour chapter is next. */
   move: (move: PageMove) => Edge | null
+  /** Shows a page (from 1) of a paginated chapter. */
+  goTo: (page: number) => void
   /** Applies the target again (an anchor of this chapter, a new size). */
   apply: () => void
   /** The scroller reported a new scroll fraction (scrolled flow). */
@@ -95,11 +97,21 @@ function useApply(options: ViewOptions, page: number, set: (view: { page: number
   }, [set])
 }
 
-function pagedMove(view: { page: number; pages: number }, move: PageMove, options: ViewOptions): Edge | null {
+// The page is kept as the fraction of the chapter where it starts.
+function wantPage(page: number, pages: number, { want }: ViewOptions, apply: () => void) {
+  want.set({ kind: 'fraction', fraction: page / pages })
+  apply()
+}
+
+function goToPage(page: number, pages: number, options: ViewOptions, apply: () => void) {
+  if (!stale(options)) wantPage(page - 1, pages, options, apply)
+}
+
+function pagedMove(view: { page: number; pages: number }, move: PageMove, options: ViewOptions, apply: () => void): Edge | null {
   const target = { next: view.page + 1, previous: view.page - 1, first: 0, last: view.pages - 1 }[move]
   if (target >= view.pages) return 'next'
   if (target < 0) return 'previous'
-  options.want.set({ kind: 'fraction', fraction: target / view.pages })
+  wantPage(target, view.pages, options, apply)
   return null
 }
 
@@ -121,12 +133,11 @@ function scrolledMove(scroller: HTMLElement | null, move: PageMove): Edge | null
 // Text opened or closed by the reader moves nothing before it: paginated, the
 // page stays; scrolled, the scroll stays and only its fraction changes.
 function keepPlace(page: number, options: ViewOptions, view: Pick<ChapterView, 'apply' | 'scrolled'>) {
-  const { fixed, paginated, mounted, geometry, scroller, want } = options
+  const { fixed, paginated, mounted, geometry, scroller } = options
   if (fixed || !mounted || stale(options)) return
   if (!paginated) return scroller && view.scrolled(scrollFraction(scroller))
   const pages = pageCount(mounted.content.scrollWidth, geometry)
-  want.set({ kind: 'fraction', fraction: Math.min(page, pages - 1) / pages })
-  view.apply()
+  wantPage(Math.min(page, pages - 1), pages, options, view.apply)
 }
 
 // A web font a new choice asks for arrives after the first pass. Leaving the
@@ -173,13 +184,11 @@ export function useChapterView(options: ViewOptions): ChapterView {
     if (stale(options)) return null // its ends are not the ends of the session's chapter
     if (options.fixed) return fixedMove(value)
     if (!options.paginated) return scrolledMove(options.scroller, value)
-    const edge = pagedMove(view, value, options)
-    if (!edge) apply()
-    return edge
+    return pagedMove(view, value, options, apply)
   }
   const scrolled = (fraction: number) => {
     if (!stale(options)) options.want.set({ kind: 'fraction', fraction })
     options.report(fraction)
   }
-  return { ...view, move, apply, scrolled, keepPlace: () => keepPlace(view.page, options, { apply, scrolled }) }
+  return { ...view, move, goTo: (target) => goToPage(target, view.pages, options, apply), apply, scrolled, keepPlace: () => keepPlace(view.page, options, { apply, scrolled }) }
 }

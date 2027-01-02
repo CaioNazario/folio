@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, expect, test, vi } from 'vitest'
 import { DEFAULT_PREFERENCES } from '@/features/preferences/api'
@@ -154,6 +154,52 @@ test('marks a cut field with an ellipsis and a title', async () => {
 
   const cut = await screen.findByText('começo longo…')
   expect(cut).toHaveAttribute('title', pt.table.fieldCut)
+})
+
+const SHEETS = [{ number: 0, name: 'Receitas' }, { number: 1, name: 'Despesas' }]
+
+test('a repeated answer for the same sheet keeps the rows on screen', async () => {
+  const answers: (() => void)[] = []
+  // From the second answer on, no row comes again: only the ones at hand show.
+  let repeated = false
+  const sheetOf = (sheet: number) => info({ sheets: SHEETS, sheet })
+  const { calls, user } = await openSheet({
+    open_table: (args: unknown) => {
+      const { sheet } = args as { sheet?: number }
+      return sheet === undefined ? sheetOf(0) : new Promise((done) => answers.push(() => done(sheetOf(sheet))))
+    },
+    table_rows: (args: unknown) => {
+      const { start, count } = args as { start: number; count: number }
+      return repeated ? new Promise(() => {}) : rows(start, count)
+    },
+  })
+  await grid()
+  await user.dblClick(screen.getByRole('tab', { name: 'Despesas' }))
+  await waitFor(() => expect(answers).toHaveLength(2))
+  act(() => answers[0]())
+  await waitFor(() => expect(screen.getByRole('tab', { name: 'Despesas' })).toHaveAttribute('aria-selected', 'true'))
+  fireEvent.scroll(await grid(), { target: { scrollTop: 28 * 500 } })
+  expect(await screen.findByText('nome 501')).toBeInTheDocument()
+
+  repeated = true
+  await act(async () => answers[1]())
+
+  expect(screen.getByText('nome 501')).toBeInTheDocument()
+  expect(callsOf(calls, 'open_table')).toHaveLength(3)
+})
+
+test('a reloaded document starts its rows over', async () => {
+  let opened = 0
+  await openSheet({
+    open_table: () => info({ counting: opened++ === 0 ? {} : { counted: 5 } }),
+    table_rows: () => {
+      throw { kind: 'DocumentChanged', id: 'd-sheet' }
+    },
+  })
+
+  fireEvent.scroll(await grid(), { target: { scrollTop: 28 * 500 } })
+
+  expect(await screen.findByText('5 linhas')).toBeInTheDocument()
 })
 
 test('saves the position and reopens the document when the file changed', async () => {

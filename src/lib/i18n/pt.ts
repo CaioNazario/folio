@@ -303,9 +303,6 @@ export const pt = {
     },
     stage: {
       label: 'Leitor',
-      preview: 'Preview',
-      status: '{{mode}} · {{zoom}}',
-      statusImage: '{{mode}} · {{dimensions}} · {{zoom}}',
       imageDimensions: '{{width}} × {{height}}',
       imageLabel: 'Imagem',
       enterFullscreen: 'Tela cheia',
@@ -346,7 +343,6 @@ export const pt = {
   },
   epub: {
     chapterOf: 'Capítulo {{chapter}} de {{total}}',
-    pageOf: 'página {{page}} de {{total}}',
     toc: 'Sumário',
     untitledChapter: 'Capítulo {{chapter}}',
     nextChapter: 'Próximo capítulo',

@@ -10,6 +10,7 @@ import type { ReadingPosition } from '@/lib/bindings/ReadingPosition'
 import { pt } from '@/lib/i18n/pt'
 import { mockCommands } from '@/test-utils'
 import { App } from './App'
+import { barStatus, waitForBar } from './barStatus'
 import { ROOT, workspaceCommands } from './fixtures'
 
 // A reflowable EPUB in the stage (Design/specs/17-epub.md). jsdom has no
@@ -87,7 +88,7 @@ const content = () => shadow().querySelector('.folio-book') as HTMLElement
 const sheet = () => shadow().querySelector('style')?.textContent ?? ''
 const pageElement = () => host().parentElement?.parentElement as HTMLElement
 const callsOf = (calls: { cmd: string }[], cmd: string) => calls.filter((call) => call.cmd === cmd)
-const toolbar = (text: string) => screen.findByText(text)
+const toolbar = waitForBar
 
 test('epub opens in the epub reader', async () => {
   const { calls } = await openBook()
@@ -124,7 +125,7 @@ test('pagination counts pages and turns with keys and edge clicks', async () => 
   fireEvent.click(pageElement(), { clientX: 10 })
   expect(await toolbar('Capítulo 1 de 3 · página 2 de 3 · 100%')).toBeInTheDocument()
   fireEvent.click(pageElement(), { clientX: 400 })
-  expect(screen.getByText('Capítulo 1 de 3 · página 2 de 3 · 100%')).toBeInTheDocument()
+  expect(barStatus()).toBe('Capítulo 1 de 3 · página 2 de 3 · 100%')
   fireEvent.click(pageElement(), { clientX: 790 })
   expect(await toolbar('Capítulo 1 de 3 · página 3 de 3 · 100%')).toBeInTheDocument()
 })
@@ -319,7 +320,7 @@ test('a click on a summary at the edge of the page does not turn it', async () =
 
   fireEvent.click(summary, { clientX: 790 })
 
-  expect(screen.getByText('Capítulo 1 de 3 · página 1 de 3 · 100%')).toBeInTheDocument()
+  expect(barStatus()).toBe('Capítulo 1 de 3 · página 1 de 3 · 100%')
 })
 
 test('a click beside the summary still turns the page', async () => {
@@ -344,7 +345,7 @@ test('space and shift space on a focused summary do not turn the page', async ()
   const shiftSpace = fireEvent.keyDown(summary, { key: ' ', shiftKey: true })
 
   expect([space, shiftSpace]).toEqual([true, true]) // neither was taken from the summary
-  expect(screen.getByText('Capítulo 1 de 3 · página 2 de 3 · 100%')).toBeInTheDocument()
+  expect(barStatus()).toBe('Capítulo 1 de 3 · página 2 de 3 · 100%')
 })
 
 test('a book image fits the page without being stretched', async () => {

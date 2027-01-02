@@ -1,10 +1,12 @@
 import { useEffect } from 'react'
+import { FormatControls } from '@/features/document/components/FormatControls'
 import type { Reading } from '@/features/document/types'
 import type { ReaderState } from '@/features/document/useReaderState'
 import type { EpubBook } from '@/lib/bindings/EpubBook'
 import { closeEpub } from './api'
 import { EpubPage } from './EpubPage'
-import { EpubToolbar } from './EpubToolbar'
+import { EpubControls } from './EpubControls'
+import { useBookPages } from './useBookPages'
 import { useEpubReader } from './useEpubReader'
 
 type EpubDisplayProps = {
@@ -25,17 +27,15 @@ function useCloseOnExit(id: string) {
 export function EpubDisplay({ id, book, reader, reading, onLink }: EpubDisplayProps) {
   const epub = useEpubReader({ id, book, zoom: reader.zoom, reading, onLink })
   useCloseOnExit(id)
-  const paginated = epub.settings.reading.flow === 'paginated' && epub.page === null
-  const page = paginated && epub.loaded?.data ? { current: epub.view.page + 1, total: epub.view.pages } : null
   const allFixed = book.chapters.every(({ layout }) => layout === 'Fixed')
+  const pages = useBookPages(epub, book.chapters, allFixed)
   return (
     <>
-      {!reader.fullscreen && (
-        <EpubToolbar
-          reader={reader}
+      <FormatControls>
+        <EpubControls
           chapter={epub.session.chapter}
           total={book.chapters.length}
-          page={page}
+          pages={pages}
           toc={book.toc}
           allFixed={allFixed}
           fixed={epub.page !== null}
@@ -43,7 +43,7 @@ export function EpubDisplay({ id, book, reader, reading, onLink }: EpubDisplayPr
           onReading={epub.settings.setReading}
           onGo={epub.navigation.go}
         />
-      )}
+      </FormatControls>
       <EpubPage epub={epub} book={book} fullscreen={reader.fullscreen} zoom={reader.zoom} />
     </>
   )

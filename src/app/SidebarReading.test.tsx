@@ -64,7 +64,13 @@ async function open(document: Document) {
   return { calls, user }
 }
 
-const page = (number: number) => screen.findByText(new RegExp(`^Capítulo 1 de 2 · página ${number} de 3`))
+const page = (number: number) =>
+  vi.waitFor(() => {
+    expect(screen.getByText('Capítulo 1 de 2')).toBeInTheDocument()
+    expect(screen.getByRole('textbox', { name: /^Página/ })).toHaveValue(String(number))
+    expect(screen.getByText('de 3')).toBeInTheDocument()
+    return screen.getByTestId('header-bar')
+  })
 
 test('Space turns the page of a book with the focus back on the show button', async () => {
   const { user } = await open(BOOK)

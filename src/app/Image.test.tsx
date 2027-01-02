@@ -31,11 +31,17 @@ async function openPhoto(overrides: Parameters<typeof workspaceCommands>[0] = {}
   return { calls, user }
 }
 
+// The dimensions are in the bar, the zoom in the title of the floating buttons.
+function expectPhotoStatus(zoom: string) {
+  expect(within(screen.getByTestId('header-bar')).getByText('4.032 × 3.024')).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: pt.document.stage.zoomIn })).toHaveAttribute('title', `${pt.document.stage.zoomIn} · ${zoom}`)
+}
+
 test('shows the photo with its dimensions in the toolbar', async () => {
   const { calls } = await openPhoto()
 
   expect(await screen.findByRole('img', { name: pt.document.stage.imageLabel })).toHaveAttribute('src', 'blob:foto')
-  expect(screen.getByText('Preview · 4.032 × 3.024 · 100%')).toBeInTheDocument()
+  expectPhotoStatus('100%')
   expect(calls).toContainEqual({ cmd: 'get_document_bytes', args: { id: 'd-photo', password: null } })
 })
 
@@ -45,7 +51,7 @@ test('the zoom buttons zoom the photo', async () => {
 
   await user.click(screen.getByRole('button', { name: pt.document.stage.zoomIn }))
 
-  expect(screen.getByText('Preview · 4.032 × 3.024 · 110%')).toBeInTheDocument()
+  expectPhotoStatus('110%')
 })
 
 test('shows the pixel limit with show in folder when the image is too large', async () => {

@@ -302,9 +302,6 @@ export const en = {
     },
     stage: {
       label: 'Reader',
-      preview: 'Preview',
-      status: '{{mode}} · {{zoom}}',
-      statusImage: '{{mode}} · {{dimensions}} · {{zoom}}',
       imageDimensions: '{{width}} × {{height}}',
       imageLabel: 'Image',
       enterFullscreen: 'Full screen',
@@ -345,7 +342,6 @@ export const en = {
   },
   epub: {
     chapterOf: 'Chapter {{chapter}} of {{total}}',
-    pageOf: 'page {{page}} of {{total}}',
     toc: 'Table of contents',
     untitledChapter: 'Chapter {{chapter}}',
     nextChapter: 'Next chapter',

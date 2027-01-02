@@ -58,7 +58,7 @@ Com "Leitura" ou "Interface", o texto sai justificado e com hifenização.
 No cabeçalho (05, 5.1), antes de Converter:
 
 - **Capítulo:** "Capítulo N de T", discreto, à esquerda do campo de página. Some numa barra estreita.
-- **Página:** o campo do cabeçalho, com as páginas do capítulo no tamanho atual do palco. Em rolagem, não aparece. Num livro inteiro em fixed-layout, a página é a do livro.
+- **Página:** o campo do cabeçalho, com as páginas do capítulo no tamanho atual do palco. Em rolagem, não aparece. Num livro inteiro em fixed-layout, a página é a do livro. Enquanto o capítulo carrega, o campo fica vazio.
 - **Opções de leitura** (acima): botão "Aa".
 - **Sumário:** só no layout de gaveta e na pré-visualização; nos outros casos ele fica na sidebar do livro.
 
@@ -104,6 +104,8 @@ Os do Reader (`specs/07-reader.md`, "Atalhos de teclado"), com:
 
 Um trecho recolhido do livro (`<details>`, como o "Texto da imagem" dos EPUB convertidos de PDF) abre e fecha com um clique no título dele, em qualquer ponto da página, e com espaço ou `Enter` quando o título tem o foco: nada disso vira a página. O total de páginas acompanha, e a leitura continua na mesma página, ou no mesmo ponto da rolagem.
 
+O clique que sai do campo de página com algo digitado não vira a página.
+
 Na paginação, um clique no terço esquerdo ou direito da página vira para trás ou para a frente (sem interferir na seleção de texto: só um clique sem arrasto); no Android, deslizar um dedo para o lado (pelo menos 50px, mais na horizontal que na vertical) vira, e um toque no terço da borda também. No touchpad, deslizar dois dedos para o lado vira a página: para a esquerda avança, para a direita volta. Vira uma página por gesto, quando o movimento passa de 60px e é mais horizontal que vertical; uma pausa de 250ms entre os eventos encerra o gesto. Só na paginação: no livro de layout fixo, a roda e os dois dedos rolam a página ampliada
 
 ## Estados
@@ -116,7 +118,7 @@ Na paginação, um clique no terço esquerdo ou direito da página vira para tr�
 
 ## Textos (i18n)
 
-`epub.chapterOf`, `epub.pageOf`, `epub.toc`, `epub.untitledChapter`, `epub.nextChapter`, `epub.previousChapter`, `epub.chapterFailed`, `epub.drm`, `epub.reading.*` (título do dropdown, modos, estilos, tamanho, fontes, espaçamentos, larguras, aviso do fixed-layout), e os rótulos de Informações de `extra` (`publisher` "Editora", `language` "Idioma", `description` "Descrição", `chapters` "Capítulos", `layout` "Layout" e os valores "Reflowable", "Layout fixo", "Misto"). Tudo em pt-BR e en (`11-i18n.md`).
+`epub.chapterOf`, `epub.toc`, `epub.untitledChapter`, `epub.nextChapter`, `epub.previousChapter`, `epub.chapterFailed`, `epub.drm`, `epub.reading.*` (título do dropdown, modos, estilos, tamanho, fontes, espaçamentos, larguras, aviso do fixed-layout), e os rótulos de Informações de `extra` (`publisher` "Editora", `language` "Idioma", `description` "Descrição", `chapters` "Capítulos", `layout` "Layout" e os valores "Reflowable", "Layout fixo", "Misto"). Tudo em pt-BR e en (`11-i18n.md`).
 
 ## Critérios de aceite
 

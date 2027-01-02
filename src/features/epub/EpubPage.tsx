@@ -44,14 +44,14 @@ export function EpubPage({ epub, book, fullscreen, zoom }: EpubPageProps) {
   const failed = loaded !== null && loaded.data === null
   const waiting = useDelayedFlag(epub.loading, LOADING_DELAY_MS) || loaded === null
   const buttons = { chapter: session.chapter, total: book.chapters.length, toc: book.toc }
-  const onClick = useChapterClicks(navigation, paginated || fixed)
+  const clicks = useChapterClicks(navigation, paginated || fixed)
   const swipe = useSwipe(navigation.turn, paginated || fixed)
   const wheel = useWheelTurn(navigation.turn, paginated)
   return (
     <div className="flex min-h-0 flex-1 items-center justify-center overflow-hidden">
       <div
         ref={onPage}
-        onClick={onClick}
+        {...clicks}
         {...swipe}
         {...wheel}
         className={cn(

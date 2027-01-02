@@ -23,6 +23,8 @@ function nextMenu(current: OpenMenu, menu: Exclude<OpenMenu, null>, open: boolea
 type DocumentHeaderProps = {
   document: OpenDocument
   pages: PageStore
+  /** Takes the element where the controls of the format are drawn. */
+  formatSlot: (element: HTMLElement | null) => void
   actions: DocumentActions
   openMenu: OpenMenu
   onOpenMenu: Dispatch<SetStateAction<OpenMenu>>
@@ -38,7 +40,7 @@ type DocumentHeaderProps = {
 // Converter and Mais are mutually exclusive: opening one closes the other.
 // Closing a menu only clears the state while it is still the open one, since
 // the outside click that closes it may land after the other menu opened.
-export function DocumentHeader({ document, pages, actions, openMenu, onOpenMenu, controls, onExitFullscreen }: DocumentHeaderProps) {
+export function DocumentHeader({ document, pages, formatSlot, actions, openMenu, onOpenMenu, controls, onExitFullscreen }: DocumentHeaderProps) {
   const overlay = onExitFullscreen !== undefined
   return (
     <header
@@ -57,6 +59,7 @@ export function DocumentHeader({ document, pages, actions, openMenu, onOpenMenu,
       <div className="flex items-center justify-end gap-1.5 drawer:ml-auto drawer:shrink-0">
         {/* The controls of the format; fullscreen has none (14-fullscreen.md). */}
         {!overlay && <PageField store={pages} />}
+        {!overlay && <div ref={formatSlot} className="contents" />}
         {controls ?? <DocumentMenus document={document} actions={actions} openMenu={openMenu} onOpenMenu={onOpenMenu} />}
         {onExitFullscreen && <FullscreenButton fullscreen onToggle={onExitFullscreen} />}
       </div>

@@ -23,7 +23,7 @@ function useCloseOnExit(id: string) {
 }
 
 // A CSV, TSV or spreadsheet in the stage (Design/specs/15-tabela.md). Toggling the header
-// or switching the sheet builds a new view.
+// or switching the sheet builds a new grid.
 export function TableDisplay({ id, info, reader, reading, onReload, showInFolder }: TableDisplayProps) {
   const session = useTableSession(id, info, reading, onReload)
   useCloseOnExit(id)
@@ -32,7 +32,6 @@ export function TableDisplay({ id, info, reader, reading, onReload, showInFolder
     <>
       {session.failed === null ? (
         <TableView
-          key={`${shown.sheet}-${shown.hasHeader}`}
           id={id}
           info={shown}
           startRow={session.startRow}

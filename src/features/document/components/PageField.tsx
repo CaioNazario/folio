@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useDrawer } from '@/components/ui/drawer-context'
 import { Input } from '@/components/ui/input'
 import { useFormat } from '@/lib/i18n/useFormat'
+import { cn } from '@/lib/utils'
 import type { PageStore } from '../paged/pageStore'
 import type { Pages } from '../paged/types'
 import { useKeptSelection } from '../useKeptSelection'
@@ -27,6 +28,7 @@ function PageInput({ pages, onGoTo }: PageInputProps) {
   const input = useKeptSelection(pages.current, draft.text !== null)
   const touch = useDrawer().enabled
   const total = format.number(pages.total)
+  const coming = pages.total === 0
   // Enter and Esc leave the field: the reader's keys work again, and Android's
   // keyboard closes.
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
@@ -42,11 +44,13 @@ function PageInput({ pages, onGoTo }: PageInputProps) {
     <label className="flex shrink-0 cursor-default items-center gap-2 whitespace-nowrap text-ui tabular-nums text-tx-8">
       <Input
         ref={input}
+        // The book reads it: a click that leaves something typed turns no page.
+        data-typed-page={draft.text === null ? undefined : true}
         inputMode="numeric"
         enterKeyHint="go"
         // A narrow drawer hides the total: the name keeps it.
-        aria-label={touch ? t('document.pageOfTotal', { total }) : t('document.page')}
-        value={draft.text ?? format.number(pages.current)}
+        aria-label={touch && !coming ? t('document.pageOfTotal', { total }) : t('document.page')}
+        value={draft.text ?? (coming ? '' : format.number(pages.current))}
         onChange={(event) => draft.type(event.target.value)}
         onFocus={(event) => event.currentTarget.select()}
         // WebKit would drop the selection made on focus.
@@ -56,7 +60,7 @@ function PageInput({ pages, onGoTo }: PageInputProps) {
         className="h-9 w-[50px] rounded-7! border-0 bg-surf-3 px-0.5 py-px text-center android:h-11"
       />
       {/* As the prototype does at 680px of main area, less the padding of the bar. */}
-      <span className="drawer:@max-[665px]/bar:hidden">{t('document.pageTotal', { total })}</span>
+      <span className={cn('drawer:@max-[665px]/bar:hidden', coming && 'invisible')}>{t('document.pageTotal', { total })}</span>
     </label>
   )
 }

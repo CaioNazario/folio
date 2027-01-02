@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import type { TocEntry } from '@/lib/bindings/TocEntry'
 import { cn } from '@/lib/utils'
+import { keepPageKeys } from './keepPageKeys'
 import { currentEntry } from './toc'
 import type { Target } from './target'
 
@@ -25,7 +26,7 @@ export function EpubToc({ toc, chapter, onGo, children }: EpubTocProps) {
   return (
     <DropdownMenu modal={false}>
       <DropdownMenuTrigger asChild>{children}</DropdownMenuTrigger>
-      <DropdownMenuContent className={cn('max-h-[60vh] w-80 overflow-y-auto')} aria-label={t('epub.toc')}>
+      <DropdownMenuContent className={cn('max-h-[60vh] w-80 overflow-y-auto')} aria-label={t('epub.toc')} onKeyDown={keepPageKeys}>
         {render(toc, 0)}
       </DropdownMenuContent>
     </DropdownMenu>

@@ -6,7 +6,8 @@ import type { GoToPage, Pages } from './types'
 export type PageStore = {
   read: () => Pages | null
   subscribe: (listener: () => void) => () => void
-  /** Null while there is no total to show (closed, loading, failed). */
+  /** Null while there is no total to show (closed, loading, failed); a total
+   * of 0 keeps the place of the field while the pages are coming. */
   publish: (pages: Pages | null) => void
   goToRef: RefObject<GoToPage | null>
 }

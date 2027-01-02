@@ -1,16 +1,12 @@
-import { Type } from 'lucide-react'
-import type { KeyboardEvent } from 'react'
+import { ALargeSmall } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import type { EpubReading } from '@/lib/bindings/EpubReading'
-import { pageMove } from '@/features/document/pageScroll'
 import { CustomReading } from './CustomReading'
+import { keepPageKeys } from './keepPageKeys'
 import { ReadingSegmented } from './ReadingSegmented'
 import { flowChoices, styleChoices } from './readingChoices'
-
-// The page keys belong to the dropdown while it is open, not to the book behind it.
-const keepPageKeys = (event: KeyboardEvent<HTMLElement>) => pageMove(event.key) && event.stopPropagation()
 
 type EpubReadingOptionsProps = { reading: EpubReading; onChange: (reading: EpubReading) => void; fixed: boolean }
 
@@ -21,8 +17,8 @@ export function EpubReadingOptions({ reading, onChange, fixed }: EpubReadingOpti
   return (
     <DropdownMenu modal={false}>
       <DropdownMenuTrigger asChild>
-        <Button variant="icon" title={t('epub.reading.title')} aria-label={t('epub.reading.title')}>
-          <Type />
+        <Button variant="icon" title={t('epub.reading.title')} aria-label={t('epub.reading.title')} className="[&_svg]:size-[18px]">
+          <ALargeSmall aria-hidden="true" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-[280px] pb-2" aria-label={t('epub.reading.title')} onKeyDown={keepPageKeys}>

@@ -9,12 +9,13 @@ import type { ReaderState } from '../useReaderState'
 import type { FullscreenBars } from '../useFullscreenBars'
 import { imageSize } from '../documentData'
 import { showInFolderAction } from './showInFolderAction'
+import { ImageDimensions } from '@/features/image/ImageDimensions'
 import { EpubDisplay } from '@/features/epub/EpubDisplay'
 import { TableDisplay } from '@/features/table/TableDisplay'
 import { STAGE_END_CLASS } from '../stageRoom'
 import { FloatingControls } from './FloatingControls'
 import { StageBody } from './StageBody'
-import { StageToolbar } from './StageToolbar'
+import { FormatControls } from './FormatControls'
 
 type StageProps = {
   content: StageContent
@@ -26,9 +27,6 @@ type StageProps = {
   /** Where the paged displays report their page. */
   pages: PageStore
 }
-
-// The formats whose controls are all in the bar and the floating buttons.
-const BARLESS: DocumentFormat[] = ['pdf', 'docx', 'odt', 'md', 'txt', 'rtf']
 
 // Stage (Design/specs/05-document-view.md, 5.4): all the room under the header,
 // the document straight on the window background. In Android's drawer layout a
@@ -65,7 +63,7 @@ export function Stage({ content, format, reading, reader, actions, bars, pages }
   )
 }
 
-// Tables and books fill the stage with their own toolbar and page.
+// Tables and books fill the stage with their own page.
 function ownStage(content: StageContent, reader: ReaderState, reading: Reading, actions: DocumentActions): ReactNode {
   if (content.status === 'epub') return <EpubDisplay id={content.id} book={content.book} reader={reader} reading={reading} onLink={actions.onLink} />
   if (content.status !== 'table') return null
@@ -77,16 +75,20 @@ type ReadingAreaProps = StageProps & {
   onPages: (pages: Pages | null) => void
 }
 
+// An image whose size is unknown has nothing of its own in the bar.
+function ImageControls({ content }: { content: Extract<StageContent, { status: 'image' }> }) {
+  const size = imageSize(content)
+  return <FormatControls>{size && <ImageDimensions {...size} />}</FormatControls>
+}
+
 // Truncation note and the centered reading area of every format but tables and
-// books, under the toolbar of an image.
+// books.
 function ReadingArea({ content, format, reading, reader, actions, bars, pages, area, onPages }: ReadingAreaProps) {
   const { t } = useTranslation()
   const truncated = (content.status === 'text' || content.status === 'html') && content.truncated
   return (
     <>
-      {!reader.fullscreen && !BARLESS.includes(format) && (
-        <StageToolbar reader={reader} image={content.status === 'image' ? imageSize(content) : null} />
-      )}
+      {content.status === 'image' && <ImageControls content={content} />}
       {truncated && (
         <p role="note" className="m-0 border-b border-line-3 px-3 py-1.5 text-meta text-tx-8">
           {t('document.stage.truncated')}

@@ -44,7 +44,9 @@ function useDrawing({ id, book, zoom }: ReaderOptions, settings: EpubSettings, s
   const page = fixedPage(book.chapters, loaded?.chapter ?? session.chapter)
   const sheet = bookSheet({ geometry, zoom, reading: settings.reading, dark: settings.dark, page })
   const shadow = { ...useBookShadow(elements.host, loaded, sheet), fonts: settings.fonts, chapter: session.chapter }
-  return { loaded, loading, elements, frame, geometry, page, shadow }
+  /** The chapter of the session is the one on the page. */
+  const shown = shadow.mounted?.chapter === session.chapter
+  return { loaded, loading, shown, elements, frame, geometry, page, shadow }
 }
 
 // Everything the EPUB display needs: the open chapter, its pagination and the
@@ -53,7 +55,7 @@ export function useEpubReader(options: ReaderOptions) {
   const { book, reading, onLink } = options
   const settings = useEpubSettings()
   const session = useEpubSession(book)
-  const { loaded, loading, elements, frame, geometry, page, shadow } = useDrawing(options, settings, session)
+  const { loaded, loading, shown, elements, frame, geometry, page, shadow } = useDrawing(options, settings, session)
   const view = useChapterView({
     paginated: settings.reading.flow === 'paginated',
     fixed: page !== null,
@@ -67,7 +69,7 @@ export function useEpubReader(options: ReaderOptions) {
   const navigation = useEpubNavigation(session, view, book.chapters.length, onLink)
   useTurnKeys(reading, navigation.turn)
   useSpaceKeys(navigation.turn)
-  return { settings, session, loaded, loading, mount: elements.mount, geometry, view, navigation, frame, page }
+  return { settings, session, loaded, loading, shown, mount: elements.mount, geometry, view, navigation, frame, page }
 }
 
 export type EpubReader = ReturnType<typeof useEpubReader>

@@ -1,5 +1,6 @@
 import { type ReactNode, useCallback, useRef, useState } from 'react'
 import { type PageMove, scrollPage } from '../pageScroll'
+import { FormatSlotContext } from '../formatSlot'
 import { createPageStore } from '../paged/pageStore'
 import type { Pager } from '../paged/types'
 import type { DocumentActions, OpenDocument, Reading, StageContent } from '../types'
@@ -37,6 +38,7 @@ export function DocumentView({ document, content, reader, actions, preview }: Do
   }
   const bars = useFullscreenBars(reader.fullscreen, openMenu !== null)
   const [pageStore] = useState(createPageStore)
+  const [formatSlot, setFormatSlot] = useState<HTMLElement | null>(null)
   const page = useRef<HTMLElement>(null)
   const pager = useRef<Pager>(null)
   // A PDF turns its pages; MD and TXT scroll a screen.
@@ -52,6 +54,7 @@ export function DocumentView({ document, content, reader, actions, preview }: Do
         <DocumentHeader
           document={document}
           pages={pageStore}
+          formatSlot={setFormatSlot}
           actions={actions}
           openMenu={openMenu}
           onOpenMenu={setOpenMenu}
@@ -59,16 +62,18 @@ export function DocumentView({ document, content, reader, actions, preview }: Do
           onExitFullscreen={reader.fullscreen ? withMenusClosed.toggleFullscreen : undefined}
         />
       </BarSlot>
-      <Stage
-        key={`${document.id}:${content.status}`}
-        content={content}
-        format={document.format}
-        reading={reading}
-        reader={withMenusClosed}
-        actions={actions}
-        bars={bars}
-        pages={pageStore}
-      />
+      <FormatSlotContext value={formatSlot}>
+        <Stage
+          key={`${document.id}:${content.status}`}
+          content={content}
+          format={document.format}
+          reading={reading}
+          reader={withMenusClosed}
+          actions={actions}
+          bars={bars}
+          pages={pageStore}
+        />
+      </FormatSlotContext>
     </div>
   )
 }
