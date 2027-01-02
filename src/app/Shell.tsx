@@ -105,7 +105,7 @@ export function Shell() {
   const inboxRow = inbox.hidden ? null : { count: inboxCount(inbox.listing), active: view.inbox !== null }
   let idle = <LibraryHome library={library} documentMenu={documentMenu} actions={libraryActions} />
   if (view.trash) idle = <TrashArea items={trash.items} actions={trash.actions} now={now} />
-  if (view.inbox) idle = <InboxArea inbox={inbox} preview={view.inbox.preview} reader={reader} actions={inboxActions} now={now} />
+  if (view.inbox) idle = <InboxArea inbox={inbox} preview={view.inbox.preview} reader={reader} actions={inboxActions} onBack={openInbox} now={now} />
   return (
     <ShellContexts drawer={drawer} sidebar={sidebarToggle} fullscreen={reader.fullscreen} library={library} search={library.search}>
       <div className={cn(SHELL, !reader.fullscreen && SYSTEM_BARS)}>
@@ -113,7 +113,7 @@ export function Shell() {
       <main inert={sidebarToggle.overlay} className="relative flex min-w-0 flex-1 flex-col">
         {!document && !view.inbox?.preview && <TopBar inbox={view.inbox !== null} trash={view.trash} />}
         {document ? (
-          <DocumentView document={document} content={content} reader={reader} actions={{ onCopyFile: forDocument(document, files.onCopyFile), onRename: forDocument(document, files.onRename), onTrash: forDocument(document, files.onTrash), onShowInFolder: forDocument(document, files.onShowInFolder), onConvert: conversion.onConvert, onRetry: retry, onLink, onPassword: submitPassword, onProperties: forDocument(document, ({ id }) => properties.open(id)) }} />
+          <DocumentView document={document} content={content} reader={reader} actions={{ onBack: goHome, onCopyFile: forDocument(document, files.onCopyFile), onRename: forDocument(document, files.onRename), onTrash: forDocument(document, files.onTrash), onShowInFolder: forDocument(document, files.onShowInFolder), onConvert: conversion.onConvert, onRetry: retry, onLink, onPassword: submitPassword, onProperties: forDocument(document, ({ id }) => properties.open(id)) }} />
         ) : (
           idle
         )}

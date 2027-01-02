@@ -1,12 +1,17 @@
 import type { Dispatch, ReactNode, SetStateAction } from 'react'
 import { useTranslation } from 'react-i18next'
+import { ArrowLeft } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { useDrawer } from '@/components/ui/drawer-context'
 import { MenuButton } from '@/components/ui/menu-button'
 import { SidebarButton } from '@/components/ui/sidebar-button'
+import type { PageStore } from '../paged/pageStore'
 import { cn } from '@/lib/utils'
 import type { DocumentActions, OpenDocument } from '../types'
 import { ConvertMenu } from './ConvertMenu'
 import { MoreMenu } from './MoreMenu'
 import { FullscreenButton } from './FullscreenButton'
+import { PageField } from './PageField'
 
 export type OpenMenu = 'convert' | 'more' | null
 
@@ -17,6 +22,7 @@ function nextMenu(current: OpenMenu, menu: Exclude<OpenMenu, null>, open: boolea
 
 type DocumentHeaderProps = {
   document: OpenDocument
+  pages: PageStore
   actions: DocumentActions
   openMenu: OpenMenu
   onOpenMenu: Dispatch<SetStateAction<OpenMenu>>
@@ -27,42 +33,30 @@ type DocumentHeaderProps = {
 }
 
 // Header (Design/specs/05-document-view.md, 5.1), which is also the top bar
-// of Android's drawer layout (12-android.md, "Visualização de documento"). Converter and Mais are
-// mutually exclusive: opening one closes the other. Closing a menu only clears
-// the state while it is still the open one, since the outside click that
-// closes it may land after the other menu opened.
-export function DocumentHeader({ document, actions, openMenu, onOpenMenu, controls, onExitFullscreen }: DocumentHeaderProps) {
-  const { t } = useTranslation()
+// of Android's drawer layout (12-android.md, "Visualização de documento"). The
+// name sits in the middle of the bar, and shrinks before anything else.
+// Converter and Mais are mutually exclusive: opening one closes the other.
+// Closing a menu only clears the state while it is still the open one, since
+// the outside click that closes it may land after the other menu opened.
+export function DocumentHeader({ document, pages, actions, openMenu, onOpenMenu, controls, onExitFullscreen }: DocumentHeaderProps) {
   const overlay = onExitFullscreen !== undefined
   return (
     <header
       className={cn(
-        'flex h-14 shrink-0 items-center gap-[14px] border-b border-line-3 px-[18px] drawer:gap-1 drawer:px-2',
-        overlay && 'bg-bg pl-2',
+        '@container/bar grid h-[58px] shrink-0 grid-cols-[1fr_minmax(0,auto)_1fr] items-center gap-3 border-b border-line-3 px-3 drawer:flex drawer:h-14 drawer:gap-1 drawer:px-2',
+        // Over the document, the drawer button sits where Android's top bar has it.
+        overlay && 'pl-2',
       )}
     >
-      <MenuButton always={overlay} />
-      <SidebarButton always />
-      <div className="min-w-0">
-        <nav aria-label={t('document.breadcrumb')} className="flex gap-[7px] truncate text-micro text-tx-6 drawer:hidden">
-          {document.folders.map((folder, index) => (
-            <span key={`${index}:${folder}`} className="flex gap-[7px]">
-              {folder}
-              <span aria-hidden="true">/</span>
-            </span>
-          ))}
-          <span className="truncate text-tx-4">{document.name}</span>
-        </nav>
-        <div className="mt-0.5 flex min-w-0 items-center gap-[9px] drawer:mt-0">
-          <h1 className="m-0 truncate text-heading font-semibold tracking-[-0.005em] text-tx-1">{document.name}</h1>
-          {document.derived && (
-            <span className="shrink-0 rounded-8 bg-surf-4 px-[5px] py-0.5 text-micro text-tx-1 drawer:hidden">
-              {t('document.derived')}
-            </span>
-          )}
-        </div>
+      <div className="flex items-center gap-1.5 drawer:gap-1">
+        <MenuButton always={overlay} />
+        <SidebarButton always />
+        {!overlay && <BackButton onBack={actions.onBack} />}
       </div>
-      <div className="ml-auto flex shrink-0 gap-1.5">
+      <DocumentTitle document={document} />
+      <div className="flex items-center justify-end gap-1.5 drawer:ml-auto drawer:shrink-0">
+        {/* The controls of the format; fullscreen has none (14-fullscreen.md). */}
+        {!overlay && <PageField store={pages} />}
         {controls ?? <DocumentMenus document={document} actions={actions} openMenu={openMenu} onOpenMenu={onOpenMenu} />}
         {onExitFullscreen && <FullscreenButton fullscreen onToggle={onExitFullscreen} />}
       </div>
@@ -70,8 +64,34 @@ export function DocumentHeader({ document, actions, openMenu, onOpenMenu, contro
   )
 }
 
+// "Voltar"; in Android's drawer layout the system's back does it (12-android.md).
+function BackButton({ onBack }: { onBack: () => void }) {
+  const { t } = useTranslation()
+  if (useDrawer().enabled) return null
+  return (
+    <Button variant="icon" data-leaves-document aria-label={t('document.back')} title={t('document.back')} onClick={onBack} className="[&_svg]:size-[18px]">
+      <ArrowLeft aria-hidden="true" />
+    </Button>
+  )
+}
+
+// The name, centred by an empty column that mirrors the badge beside it.
+function DocumentTitle({ document }: { document: OpenDocument }) {
+  const { t } = useTranslation()
+  return (
+    <div className="grid min-w-0 grid-cols-[1fr_minmax(0,auto)_1fr] items-center drawer:flex drawer:flex-1">
+      <h1 className="col-start-2 m-0 truncate text-ui leading-[21px] font-bold text-tx-1">{document.name}</h1>
+      {document.derived && (
+        <span className="ml-1.5 justify-self-start rounded-8 bg-surf-4 px-[5px] py-0.5 text-micro text-tx-1 drawer:hidden">
+          {t('document.derived')}
+        </span>
+      )}
+    </div>
+  )
+}
+
 // Converter and Mais of a document of the workspace.
-function DocumentMenus({ document, actions, openMenu, onOpenMenu }: Omit<DocumentHeaderProps, 'controls' | 'onExitFullscreen'>) {
+function DocumentMenus({ document, actions, openMenu, onOpenMenu }: Pick<DocumentHeaderProps, 'document' | 'actions' | 'openMenu' | 'onOpenMenu'>) {
   const toggle = (menu: Exclude<OpenMenu, null>) => (open: boolean) =>
     onOpenMenu((current) => nextMenu(current, menu, open))
   return (

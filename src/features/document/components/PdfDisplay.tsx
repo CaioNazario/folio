@@ -1,8 +1,8 @@
-import type { ReactNode } from 'react'
+import type { ReactNode, RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
 import { startOfPosition } from '../paged/pageStart'
-import type { Pages } from '../paged/types'
+import type { GoToPage, Pages } from '../paged/types'
 import { usePagedView } from '../paged/usePagedView'
 import { openPdf } from '../pdf/pdfEngine'
 import type { DocumentActions, Reading } from '../types'
@@ -19,7 +19,8 @@ type PdfDisplayProps = {
   zoom: number
   wholePage: boolean
   reading: Reading
-  onPages: (pages: Pages) => void
+  onPages: (pages: Pages | null) => void
+  goToRef: RefObject<GoToPage | null>
   actions: Pick<DocumentActions, 'onRetry' | 'onLink'>
   showInFolder: ReactNode
 }
@@ -32,10 +33,10 @@ const PAGES = '[--page-border:1px_solid_var(--paper-edge)] [--page-margin:12px_a
 
 // PDF on the stage (specs/07-reader.md, "PDF"): pdf.js pages in continuous
 // scroll, with the password, loading and failure states over them.
-export function PdfDisplay({ bytes, zoom, wholePage, reading, onPages, actions, showInFolder }: PdfDisplayProps) {
+export function PdfDisplay({ bytes, zoom, wholePage, reading, onPages, goToRef, actions, showInFolder }: PdfDisplayProps) {
   const { t } = useTranslation()
   const initialPage = startOfPosition(reading.start)
-  const options = { zoom, wholePage, initialPage, onPages, onLink: actions.onLink, pagerRef: reading.pagerRef }
+  const options = { zoom, wholePage, initialPage, onPages, onLink: actions.onLink, pagerRef: reading.pagerRef, goToRef }
   const { container, phase, submitPassword } = usePagedView(openPdf, bytes, options)
   const showLoading = useDelayedFlag(phase.kind === 'loading', LOADING_DELAY_MS)
   return (

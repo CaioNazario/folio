@@ -1,4 +1,4 @@
-import { ChevronDown, FileText } from 'lucide-react'
+import { ArrowLeftRight, FileText } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import {
@@ -25,9 +25,11 @@ export function ConvertMenu({ conversions, open, onOpenChange, onConvert }: Conv
   return (
     <DropdownMenu open={open} onOpenChange={onOpenChange} modal={false}>
       <DropdownMenuTrigger asChild disabled={conversions.length === 0}>
-        <Button className="drawer:hidden">
-          {t('document.convert')}
-          <ChevronDown />
+        {/* In a narrow bar, the icon alone: the reference's 1000px of main
+            area, less the 24px of padding of the bar. */}
+        <Button title={t('document.convert')} aria-label={t('document.convert')} className="font-bold drawer:hidden [&_svg]:size-[18px]">
+          <ArrowLeftRight aria-hidden="true" />
+          <span className="@max-[977px]/bar:hidden">{t('document.convert')}</span>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-[230px]">

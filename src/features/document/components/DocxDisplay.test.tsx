@@ -67,8 +67,6 @@ async function renderDocx(document: OpenDocument = DOC) {
   return { ...utils, acts, events, user: userEvent.setup({ pointerEventsCheck: 0 }) }
 }
 
-const statusText = () => screen.getByText(/Preview|Fullscreen/, { selector: 'span' })
-
 test('shows the failed state when docx-preview cannot render', async () => {
   vi.spyOn(console, 'error').mockImplementation(() => {})
   const { events, user, acts } = await renderDocx()
@@ -79,11 +77,12 @@ test('shows the failed state when docx-preview cannot render', async () => {
   expect(acts.onRetry).toHaveBeenCalled()
 })
 
-test('shows the current page and the total in the toolbar', async () => {
+test('shows the current page and the total in the bar', async () => {
   const { events } = await renderDocx()
   act(() => events.onPages({ current: 2, total: 35 }))
 
-  expect(statusText()).toHaveTextContent('Preview · página 2 de 35 · 100%')
+  expect(screen.getByRole('textbox', { name: pt.document.page })).toHaveValue('2')
+  expect(screen.getByText('de 35')).toBeInTheDocument()
 })
 
 test('opens on the saved page', async () => {

@@ -21,7 +21,7 @@ export const DOCX_GUTTER = 12
 /** The gutter around pages: none where a page fills the stage. */
 const gutter = () => (fillsStage() ? 0 : DOCX_GUTTER)
 
-type View = { container: HTMLDivElement; host: HTMLElement; pages: HTMLElement[]; zoom: number; wholePage: boolean; current: number }
+type View = { container: HTMLDivElement; host: HTMLElement; pages: HTMLElement[]; zoom: number; wholePage: boolean; current: number; held: number | null; stage: string }
 
 async function renderPages(host: HTMLElement, bytes: ArrayBuffer): Promise<HTMLElement[]> {
   await renderAsync(bytes, host, host, OPTIONS)
@@ -34,16 +34,27 @@ async function renderPages(host: HTMLElement, bytes: ArrayBuffer): Promise<HTMLE
 const declaredSize = (page: HTMLElement) => ({ width: declaredWidth(page), height: declaredHeight(page) })
 const stageSize = (container: HTMLElement) => ({ width: container.clientWidth, height: container.clientHeight })
 
+// The size the pages were last fitted to.
+const sizeNow = (container: HTMLElement) => `${container.clientWidth}x${container.clientHeight}`
+
+// The page the reader is on: the one gone to, until they scroll from where it
+// left them (a short page may not reach the line pageAt looks at).
+const pageNow = (view: View) => (view.container.scrollTop === view.held ? view.current : pageAt(view.container, view.pages))
+
 // 100% is the page filling the stage width, or the whole declared page in
 // the stage in fullscreen; the reader stays on its page.
-function applyZoom(view: View, index = pageAt(view.container, view.pages)) {
+function applyZoom(view: View, index = pageNow(view)) {
   const [first] = view.pages
   if (!first) return
   const page = view.pages[index]
   const fit = baseScale(declaredSize(first), stageSize(view.container), gutter(), view.wholePage)
   view.host.style.zoom = String((fit * view.zoom) / 100)
   fitStageEnd(view.container) // or the scroll stops short of the last page
+  view.stage = sizeNow(view.container)
   scrollToPage(view.container, page, gutter())
+  if (view.held === null) return
+  view.held = view.container.scrollTop
+  view.current = index
 }
 
 // The stage changed before this and may have clamped the scroll: the reader
@@ -58,20 +69,37 @@ function goTo(view: View, index: number) {
   if (page) scrollToPage(view.container, page, gutter())
 }
 
-function turnPage(view: View, move: PageMove) {
-  const current = pageAt(view.container, view.pages)
+// Goes to a page the person asked for, which is then the one reported.
+function holdPage(view: View, index: number, events: PagedEvents) {
+  if (!view.pages.length) return
+  goTo(view, index)
+  view.held = view.container.scrollTop
+  view.current = Math.min(Math.max(index, 0), view.pages.length - 1)
+  events.onPages({ current: view.current + 1, total: view.pages.length })
+}
+
+function turnPage(view: View, move: PageMove, events: PagedEvents) {
+  const current = pageNow(view)
   const targets = { next: current + 1, previous: current - 1, first: 0, last: view.pages.length - 1 }
-  goTo(view, targets[move])
+  holdPage(view, targets[move], events)
+}
+
+// Follows the person's scroll at once, ahead of any resize. A scroll of a
+// stage that changed size is the browser clamping it: the new fit comes next.
+function trackPage(view: View) {
+  if (sizeNow(view.container) !== view.stage) return
+  view.current = pageNow(view)
+  if (view.container.scrollTop !== view.held) view.held = null
 }
 
 function reportPages(view: View, events: PagedEvents) {
-  view.current = pageAt(view.container, view.pages)
   events.onPages({ current: view.current + 1, total: view.pages.length })
 }
 
 function watchScroll(view: View, events: PagedEvents) {
   let frame = 0
   const onScroll = () => {
+    trackPage(view)
     cancelAnimationFrame(frame)
     frame = requestAnimationFrame(() => reportPages(view, events))
   }
@@ -97,12 +125,22 @@ function interceptLinks(view: View, onLink: (href: string) => void) {
   return () => view.container.removeEventListener('click', onClick, true)
 }
 
-// Shows the rendered pages: zoom, saved page, then the watchers.
+// A saved page is held like one gone to: a short one would move on at every
+// opening.
+function openOn(view: View, page: PageStart, events: PagedEvents) {
+  const saved = resolvePageStart(page, view.pages.length)
+  if (saved !== null) return holdPage(view, saved - 1, events)
+  goTo(view, 0)
+  view.current = pageAt(view.container, view.pages)
+  reportPages(view, events)
+}
+
+// Shows the rendered pages: zoom, saved page, then the watchers. A new stage
+// size may have clamped the scroll: the fit keeps the page seen before.
 function show(view: View, page: PageStart, events: PagedEvents) {
   applyZoom(view)
-  goTo(view, (resolvePageStart(page, view.pages.length) ?? 1) - 1)
-  reportPages(view, events)
-  return [watchScroll(view, events), interceptLinks(view, events.onLink), watchSize(view.container, () => applyZoom(view))]
+  openOn(view, page, events)
+  return [watchScroll(view, events), interceptLinks(view, events.onLink), watchSize(view.container, () => applyZoom(view, view.current))]
 }
 
 function closeSession(session: { closed: boolean; stops: (() => void)[] }, host: HTMLElement) {
@@ -119,7 +157,7 @@ const addHost = (container: HTMLElement) => container.insertBefore(document.crea
 // rendering never mixes its pages with the next one's.
 export const openDocx: OpenPaged = (container, bytes, start, events) => {
   const host = addHost(container)
-  const view: View = { container, host, pages: [], zoom: start.zoom, wholePage: false, current: 0 }
+  const view: View = { container, host, pages: [], zoom: start.zoom, wholePage: false, current: 0, held: null, stage: '' }
   const session = { closed: false, stops: [] as (() => void)[] }
   renderPages(host, bytes).then((pages) => {
     // Closed while rendering: the URLs created since the close are freed here.
@@ -131,5 +169,5 @@ export const openDocx: OpenPaged = (container, bytes, start, events) => {
     view.zoom = zoom
     applyZoom(view)
   }
-  return { turn: (move) => turnPage(view, move), setZoom, setWholePage: (wholePage) => showWholePage(view, wholePage), close: () => closeSession(session, host) }
+  return { turn: (move) => turnPage(view, move, events), goTo: (page) => holdPage(view, page - 1, events), setZoom, setWholePage: (wholePage) => showWholePage(view, wholePage), close: () => closeSession(session, host) }
 }

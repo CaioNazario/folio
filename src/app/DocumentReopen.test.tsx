@@ -26,7 +26,7 @@ beforeEach(() => {
   vi.mocked(openPdf).mockImplementation((_container, bytes) => {
     received.push(new Uint8Array(bytes).byteLength)
     structuredClone(bytes, { transfer: [bytes] })
-    return { turn: vi.fn(), setZoom: vi.fn(), setWholePage: vi.fn(), close: vi.fn() }
+    return { turn: vi.fn(), goTo: vi.fn(), setZoom: vi.fn(), setWholePage: vi.fn(), close: vi.fn() }
   })
   // The development build copies the bytes, which hides the transfer.
   vi.stubEnv('DEV', false)

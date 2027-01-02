@@ -1,6 +1,7 @@
-import { type ReactNode, type RefObject, useRef, useState } from 'react'
+import { type ReactNode, type RefObject, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
+import type { PageStore } from '../paged/pageStore'
 import type { Pages } from '../paged/types'
 import type { DocumentActions, DocumentFormat, Reading, StageContent } from '../types'
 import { usePinchZoom } from '../usePinchZoom'
@@ -22,39 +23,37 @@ type StageProps = {
   reader: ReaderState
   actions: DocumentActions
   bars: FullscreenBars
+  /** Where the paged displays report their page. */
+  pages: PageStore
 }
 
-const MOTION = 'transition-[padding,border-radius] duration-200 ease-in-out'
+// The formats whose controls are all in the bar and the floating buttons.
+const BARLESS: DocumentFormat[] = ['pdf', 'docx', 'odt', 'md', 'txt', 'rtf']
 
-// Stage (Design/specs/05-document-view.md, 5.4). In fullscreen
-// (14-fullscreen.md) it drops the padding, border and radius and fills the
-// screen. In Android's drawer layout the stage is always like that, and a
+// Stage (Design/specs/05-document-view.md, 5.4): all the room under the header,
+// the document straight on the window background. In Android's drawer layout a
 // pinch zooms (12-android.md).
-export function Stage({ content, format, reading, reader, actions, bars }: StageProps) {
+export function Stage({ content, format, reading, reader, actions, bars, pages }: StageProps) {
   const { t } = useTranslation()
-  const [pages, setPages] = useState<Pages | null>(null)
   const area = useRef<HTMLDivElement>(null)
   usePinchZoom(area, reader.zoom, reader.setZoom)
-  const onPages = (value: Pages) => {
-    setPages(value)
-    reading.onPosition({ kind: 'Page', page: value.current })
+  const onPages = (value: Pages | null) => {
+    pages.publish(value)
+    if (value) reading.onPosition({ kind: 'Page', page: value.current })
   }
   return (
-    <div className={cn('flex min-w-0 flex-1 flex-col overflow-hidden', MOTION, reader.fullscreen ? 'p-0' : 'p-5', 'drawer:p-0')}>
+    <div className="flex min-w-0 flex-1 flex-col overflow-hidden p-0">
       {/* In Android's fullscreen a band as tall as the camera cutout stays at
           the top, so no text of any format scrolls under it (14-fullscreen.md). */}
       {reader.fullscreen && <div aria-hidden="true" className="hidden h-[env(safe-area-inset-top)] shrink-0 bg-bg android:block" />}
       <section
         aria-label={t('document.stage.label')}
         className={cn(
-          'relative flex flex-1 flex-col overflow-hidden bg-surf-1',
+          'relative flex flex-1 flex-col overflow-hidden',
           // The floating buttons sit above the sheet tabs of a workbook.
           '[--sheet-tabs:30px] has-data-sheet-tabs:[--stage-foot:var(--sheet-tabs)] drawer:[--sheet-tabs:44px]',
           // What scrolls leaves this room at its end, clear of the buttons.
           !reader.fullscreen && STAGE_END_CLASS,
-          MOTION,
-          reader.fullscreen ? 'rounded-none border-none' : 'rounded-14 border border-line-3',
-          'drawer:rounded-none drawer:border-none',
         )}
       >
         {ownStage(content, reader, reading, actions) ?? (
@@ -74,19 +73,19 @@ function ownStage(content: StageContent, reader: ReaderState, reading: Reading, 
 }
 
 type ReadingAreaProps = StageProps & {
-  pages: Pages | null
   area: RefObject<HTMLDivElement | null>
-  onPages: (pages: Pages) => void
+  onPages: (pages: Pages | null) => void
 }
 
-// Toolbar, truncation note and the centered reading area of every format but tables.
+// Truncation note and the centered reading area of every format but tables and
+// books, under the toolbar of an image.
 function ReadingArea({ content, format, reading, reader, actions, bars, pages, area, onPages }: ReadingAreaProps) {
   const { t } = useTranslation()
   const truncated = (content.status === 'text' || content.status === 'html') && content.truncated
   return (
     <>
-      {!reader.fullscreen && (
-        <StageToolbar reader={reader} pages={pages} image={content.status === 'image' ? imageSize(content) : null} />
+      {!reader.fullscreen && !BARLESS.includes(format) && (
+        <StageToolbar reader={reader} image={content.status === 'image' ? imageSize(content) : null} />
       )}
       {truncated && (
         <p role="note" className="m-0 border-b border-line-3 px-3 py-1.5 text-meta text-tx-8">
@@ -96,7 +95,7 @@ function ReadingArea({ content, format, reading, reader, actions, bars, pages, a
       <div
         ref={area}
         onClick={bars.hide}
-        className={cn('flex min-h-0 flex-1 touch-pan-x touch-pan-y items-center justify-center overflow-hidden', MOTION, reader.fullscreen ? 'p-0' : 'p-2', 'drawer:p-0')}
+        className="flex min-h-0 flex-1 touch-pan-x touch-pan-y items-center justify-center overflow-hidden p-0"
       >
         <StageBody
           content={content}
@@ -106,6 +105,7 @@ function ReadingArea({ content, format, reading, reader, actions, bars, pages, a
           wholePage={reader.fullscreen}
           reading={reading}
           onPages={onPages}
+          goToRef={pages.goToRef}
           actions={actions}
         />
       </div>

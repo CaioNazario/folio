@@ -118,7 +118,9 @@ test('opening a file of the inbox previews it without recording anything', async
   await user.click(main().getByRole('button', { name: /Notas\.txt/ }))
 
   expect(await main().findByText('Notas da aula')).toBeInTheDocument()
-  expect(main().getByRole('navigation', { name: pt.document.breadcrumb })).toHaveTextContent(pt.inbox.title)
+  const header = within(main().getByTestId('header-bar'))
+  expect(header.getByRole('heading', { name: 'Notas.txt' })).toBeInTheDocument()
+  expect(header.queryByText(pt.inbox.title)).not.toBeInTheDocument()
   expect(calls).toContainEqual({ cmd: 'get_inbox_text_content', args: { fileName: NOTAS.fileName } })
   expect(calls.map(({ cmd }) => cmd)).not.toContain('record_opened')
 })

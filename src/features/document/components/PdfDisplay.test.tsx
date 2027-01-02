@@ -68,13 +68,12 @@ async function renderPdf(document: OpenDocument = DOC, touch = false) {
   return { ...utils, acts, events, user: userEvent.setup({ pointerEventsCheck: 0 }) }
 }
 
-const statusText = () => screen.getByText(/Preview|Fullscreen/, { selector: 'span' })
-
-test('shows the current page and the total in the toolbar', async () => {
+test('shows the current page and the total in the bar', async () => {
   const { events } = await renderPdf()
   act(() => events.onPages({ current: 3, total: 12 }))
 
-  expect(statusText()).toHaveTextContent('Preview · página 3 de 12 · 100%')
+  expect(screen.getByRole('textbox', { name: pt.document.page })).toHaveValue('3')
+  expect(screen.getByText('de 12')).toBeInTheDocument()
 })
 
 test('asks for the password on the stage when the pdf is protected', async () => {

@@ -1,8 +1,8 @@
-import { lazy, Suspense } from 'react'
+import { lazy, type RefObject, Suspense } from 'react'
 import { errorMessage } from '@/lib/i18n/errors'
 import { useTranslation } from 'react-i18next'
 import { ImageDisplay } from '@/features/image/ImageDisplay'
-import type { Pages } from '../paged/types'
+import type { GoToPage, Pages } from '../paged/types'
 import { STAGE_END } from '../stageRoom'
 import type { DocumentActions, DocumentFormat, Reading, StageContent } from '../types'
 import { imageSize } from '../documentData'
@@ -28,12 +28,13 @@ type StageBodyProps = {
   onZoom: (zoom: number) => void
   wholePage: boolean
   reading: Reading
-  onPages: (pages: Pages) => void
+  onPages: (pages: Pages | null) => void
+  goToRef: RefObject<GoToPage | null>
   actions: Pick<DocumentActions, 'onRetry' | 'onShowInFolder' | 'onLink' | 'onPassword'>
 }
 
 // What the reading area shows for each stage state.
-export function StageBody({ content, format, zoom, onZoom, wholePage, reading, onPages, actions }: StageBodyProps) {
+export function StageBody({ content, format, zoom, onZoom, wholePage, reading, onPages, goToRef, actions }: StageBodyProps) {
   const { t } = useTranslation()
   const showLoading = useDelayedFlag(content.status === 'loading', LOADING_DELAY_MS)
   const showInFolder = showInFolderAction(actions.onShowInFolder)
@@ -73,7 +74,7 @@ export function StageBody({ content, format, zoom, onZoom, wholePage, reading, o
       const Display = content.status === 'pdf' ? PdfDisplay : DocxDisplay
       return (
         <Suspense>
-          <Display bytes={content.bytes} zoom={zoom} wholePage={wholePage} reading={reading} onPages={onPages} actions={actions} showInFolder={showInFolder} />
+          <Display bytes={content.bytes} zoom={zoom} wholePage={wholePage} reading={reading} onPages={onPages} goToRef={goToRef} actions={actions} showInFolder={showInFolder} />
         </Suspense>
       )
     }

@@ -1,9 +1,9 @@
-import { type ReactNode, useLayoutEffect } from 'react'
+import { type ReactNode, type RefObject, useLayoutEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
 import { openDocx } from '../docx/docxEngine'
 import { startOfPosition } from '../paged/pageStart'
-import type { Pages } from '../paged/types'
+import type { GoToPage, Pages } from '../paged/types'
 import { usePagedView } from '../paged/usePagedView'
 import type { DocumentActions, Reading } from '../types'
 import { useDelayedFlag } from '../useDelayedFlag'
@@ -19,7 +19,8 @@ type DocxDisplayProps = {
   zoom: number
   wholePage: boolean
   reading: Reading
-  onPages: (pages: Pages) => void
+  onPages: (pages: Pages | null) => void
+  goToRef: RefObject<GoToPage | null>
   actions: Pick<DocumentActions, 'onRetry' | 'onLink'>
   showInFolder: ReactNode
 }
@@ -35,10 +36,10 @@ const PLACEHOLDER_FONT = '[&_[data-folio-image]]:font-default-sans'
 
 // DOCX on the stage (specs/07-reader.md, "DOCX"): docx-preview pages in
 // continuous scroll, with the loading and failure states over them.
-export function DocxDisplay({ bytes, zoom, wholePage, reading, onPages, actions, showInFolder }: DocxDisplayProps) {
+export function DocxDisplay({ bytes, zoom, wholePage, reading, onPages, goToRef, actions, showInFolder }: DocxDisplayProps) {
   const { t, i18n } = useTranslation()
   const initialPage = startOfPosition(reading.start)
-  const options = { zoom, wholePage, initialPage, onPages, onLink: actions.onLink, pagerRef: reading.pagerRef }
+  const options = { zoom, wholePage, initialPage, onPages, onLink: actions.onLink, pagerRef: reading.pagerRef, goToRef }
   const { container, phase } = usePagedView(openDocx, bytes, options)
   const showLoading = useDelayedFlag(phase.kind === 'loading', LOADING_DELAY_MS)
   useLayoutEffect(() => {

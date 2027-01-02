@@ -43,6 +43,10 @@ function turnPage(viewer: PDFViewer, move: PageMove) {
   else viewer.currentPageNumber = move === 'first' ? 1 : viewer.pagesCount
 }
 
+function goToPage(viewer: PDFViewer, page: number) {
+  viewer.currentPageNumber = page
+}
+
 // Opens on the saved page, or on the last one if the PDF has fewer now.
 function watchPages({ eventBus, viewer, container }: Viewer & { container: HTMLElement }, start: PagedStart, applyNow: () => void, events: PagedEvents) {
   const report = () => events.onPages({ current: viewer.currentPageNumber, total: viewer.pagesCount })
@@ -129,5 +133,5 @@ export const openPdf: OpenPaged = (container, bytes, start, events) => {
   const stops = [interceptLinks(container, events.onLink), watchSize(container, scale.apply)]
   const close = () => closeViewer(parts, task, stops)
   const { setWholePage } = scale
-  return { turn: (move) => turnPage(parts.viewer, move), setZoom: scale.setZoom, setWholePage, close }
+  return { turn: (move) => turnPage(parts.viewer, move), goTo: (page) => goToPage(parts.viewer, page), setZoom: scale.setZoom, setWholePage, close }
 }

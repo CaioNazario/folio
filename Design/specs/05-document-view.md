@@ -9,10 +9,10 @@ Aparência e medidas: `Design/v9/specs/telas/`, arquivos `documento`, `menu-conv
 Uma barra só, inspirada no GNOME Papers. Três áreas:
 
 - **Esquerda:** botões de ícone "Voltar" (`arrow-left`), que volta para a Home ou, numa pré-visualização, para a Entrada, e "Mostrar/Recolher barra lateral" (`panel-left`).
-- **Centro:** o nome do documento, uma linha com ellipsis. O caminho fica em Informações.
+- **Centro:** o nome do documento, uma linha com ellipsis. O caminho fica em Informações. Um derivado tem a etiqueta "derivado" ao lado do nome, que não o tira do centro (some no Android).
 - **Direita:** os controles do formato (abaixo), "Converter" (5.2) e "Mais" (5.3).
 
-**Página** (PDF, DOCX, ODT e EPUB paginado): campo numérico com a página atual e "de N". `Enter` ou sair do campo vai para a página; um valor inválido volta à atual; `Esc` cancela. MD, TXT e RTF rolam e não têm o campo.
+**Página** (PDF, DOCX, ODT e EPUB paginado): campo numérico com a página atual e "de N". `Enter` ou sair do campo vai para a página; um valor inválido volta à atual; `Esc` cancela. `Enter` e `Esc` tiram o foco do campo. O que foi digitado é descartado, sem mudar a página, quando a janela perde o foco ou o clique deixa o documento ("Voltar" e a sidebar) ou cai num link dele. MD, TXT e RTF rolam e não têm o campo.
 
 Os dois menus fecham com clique fora e com `Esc`, e abrir um fecha o outro. Numa barra estreita, "Converter" vira só o ícone e o título encolhe primeiro. A pré-visualização da Entrada põe os controles dela no lugar de Converter e Mais.
 

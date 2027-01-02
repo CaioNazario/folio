@@ -1,6 +1,6 @@
 import { type Dispatch, type RefObject, type SetStateAction, useEffect, useRef, useState } from 'react'
 import type { PageStart } from './pageStart'
-import type { OpenPaged, Pager, Pages, PagedEvents, PagedSession } from './types'
+import type { GoToPage, OpenPaged, Pager, Pages, PagedEvents, PagedSession } from './types'
 
 export type PagedPhase =
   | { kind: 'loading' }
@@ -14,9 +14,11 @@ export type PagedViewOptions = {
   wholePage: boolean
   /** Page to open on, where the reader stopped. */
   initialPage: PageStart
-  onPages: (pages: Pages) => void
+  /** Null once the session closes: its pages are gone. */
+  onPages: (pages: Pages | null) => void
   onLink: (href: string) => void
   pagerRef: RefObject<Pager | null>
+  goToRef: RefObject<GoToPage | null>
 }
 
 type SetPhase = Dispatch<SetStateAction<PagedPhase>>
@@ -54,9 +56,17 @@ function whileActive(events: PagedEvents, active: () => boolean): PagedEvents {
   return { onPassword: guard(events.onPassword), onPages: guard(events.onPages), onFailed: guard(events.onFailed), onLink: guard(events.onLink) }
 }
 
-// Hands the stage what it can ask of the session: turning pages.
-function expose({ pagerRef }: PagedViewOptions, session: PagedSession | null) {
+// Hands the stage what it can ask of the session: turning and going to pages.
+function expose({ pagerRef, goToRef }: PagedViewOptions, session: PagedSession | null) {
   pagerRef.current = session?.turn ?? null
+  goToRef.current = session?.goTo ?? null
+}
+
+// The display is going away, or its bytes are: so are the pages it reported.
+function release(latest: RefObject<PagedViewOptions>, session: PagedSession) {
+  latest.current.onPages(null)
+  session.close()
+  expose(latest.current, null)
 }
 
 // One engine session per byte buffer, closed when the display goes away.
@@ -73,9 +83,8 @@ function useSession(open: OpenPaged, container: RefObject<HTMLDivElement | null>
     expose(options, opened)
     return () => {
       active = false
-      opened.close()
+      release(latest, opened)
       session.current = null
-      expose(options, null)
     }
   }, [open, container, bytes, latest, setPhase])
   return session

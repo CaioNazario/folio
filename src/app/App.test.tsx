@@ -139,11 +139,13 @@ async function openReferences(user: ReturnType<typeof userEvent.setup>) {
   return screen.findByRole('heading', { name: 'Referências', level: 1 })
 }
 
-test('a markdown document shows its html with the folder in the breadcrumb', async () => {
+test('a markdown document shows its html under its name, without the folder', async () => {
   const { user } = await renderApp()
   await openReferences(user)
 
-  expect(screen.getByRole('navigation', { name: pt.document.breadcrumb })).toHaveTextContent('Faculdade/Referências.md')
+  const header = within(screen.getByTestId('header-bar'))
+  expect(header.getByRole('heading', { name: 'Referências.md' })).toBeInTheDocument()
+  expect(header.queryByText(/Faculdade/)).not.toBeInTheDocument()
 })
 
 test('an image the core could not show gets a label in the active language', async () => {
@@ -408,7 +410,7 @@ test('an odt saved with a scroll position first saves the page that fraction fal
   vi.mocked(openPdf).mockImplementationOnce((_container, _bytes, start, events) => {
     const current = resolvePageStart(start.page, 4) ?? 1
     setTimeout(() => events.onPages({ current, total: 4 }))
-    return { turn: vi.fn(), setZoom: vi.fn(), setWholePage: vi.fn(), close: vi.fn() }
+    return { turn: vi.fn(), goTo: vi.fn(), setZoom: vi.fn(), setWholePage: vi.fn(), close: vi.fn() }
   })
   const { calls, user } = await renderApp(odtCommands({ kind: 'Scroll', fraction: 0.5 }))
   await user.click(within(projects()).getByRole('button', { name: 'Carta.odt' }))

@@ -36,13 +36,14 @@ function renderView(props: { document?: OpenDocument; content?: StageContent } =
   return { ...utils, acts, user: userEvent.setup({ pointerEventsCheck: 0 }) }
 }
 
-const statusText = () => screen.getByText(/Preview|Fullscreen/, { selector: 'span' })
+// The zoom shows on the floating buttons, in their title.
+const zoomTitle = () => screen.getByRole('button', { name: pt.document.stage.zoomIn }).title
 
-test('shows the breadcrumb and the title', () => {
+test('shows the name in the bar, without the folders', () => {
   renderView()
 
-  expect(screen.getByRole('navigation', { name: pt.document.breadcrumb })).toHaveTextContent('Faculdade/Fichamento.md')
   expect(screen.getByRole('heading', { name: 'Fichamento.md' })).toBeInTheDocument()
+  expect(screen.queryByText(/Faculdade/)).not.toBeInTheDocument()
 })
 
 test('marks a derived document with the badge', () => {
@@ -86,13 +87,13 @@ test('the fullscreen button removes the toolbar and puts the exit in the header'
 test('keyboard shortcuts zoom and toggle fullscreen', async () => {
   const { user } = renderView()
   await user.keyboard('{Control>}={/Control}{Control>}={/Control}')
-  expect(statusText()).toHaveTextContent('120%')
+  expect(zoomTitle()).toBe('Mais zoom · 120%')
 
   await user.keyboard('{Control>}0{/Control}{F11}')
   expect(screen.queryByRole('button', { name: pt.document.stage.zoomIn })).toBeNull()
 
   await user.keyboard('{Escape}')
-  expect(statusText()).toHaveTextContent('Preview · 100%')
+  expect(zoomTitle()).toBe('Mais zoom · 100%')
 })
 
 test('shortcuts are ignored inside text fields', async () => {
@@ -101,7 +102,7 @@ test('shortcuts are ignored inside text fields', async () => {
   input.focus()
   await user.keyboard('{Control>}={/Control}')
 
-  expect(statusText()).toHaveTextContent('100%')
+  expect(zoomTitle()).toBe('Mais zoom · 100%')
   input.remove()
 })
 

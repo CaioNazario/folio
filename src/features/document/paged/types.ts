@@ -20,6 +20,8 @@ export type PagedStart = { page: PageStart; zoom: number }
 
 export type PagedSession = {
   turn: (move: PageMove) => void
+  /** Goes to a page, counted from 1. */
+  goTo: (page: number) => void
   setZoom: (zoom: number) => void
   /** 100% becomes the whole page in the stage (fullscreen), not the width. */
   setWholePage: (wholePage: boolean) => void
@@ -28,6 +30,9 @@ export type PagedSession = {
 
 /** Shows `bytes` in `container`; the engine may take the buffer. */
 export type OpenPaged = (container: HTMLDivElement, bytes: ArrayBuffer, start: PagedStart, events: PagedEvents) => PagedSession
+
+/** Goes to a page of the document on the stage (the page field of the bar). */
+export type GoToPage = PagedSession['goTo']
 
 /** Turns the pages of the document on the stage (the page keys). */
 export type Pager = (move: PageMove) => void

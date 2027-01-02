@@ -1,3 +1,4 @@
+import { FolderInput } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import {
@@ -26,7 +27,11 @@ export function MoveMenu({ onMove }: MoveMenuProps) {
   return (
     <DropdownMenu modal={false} onOpenChange={(open) => open && void load()}>
       <DropdownMenuTrigger asChild>
-        <Button variant="text">{t('inbox.move')}</Button>
+        {/* In a narrow drawer bar, the icon alone, as "de N" leaves the page field. */}
+        <Button variant="text" title={t('inbox.move')} aria-label={t('inbox.move')} className="drawer:@max-[665px]/bar:size-11 drawer:@max-[665px]/bar:px-0">
+          <FolderInput aria-hidden="true" className="hidden size-5 drawer:@max-[665px]/bar:block" />
+          <span className="drawer:@max-[665px]/bar:hidden">{t('inbox.move')}</span>
+        </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent className="max-h-80 w-60 overflow-y-auto">
         {last && <DropdownMenuLabel>{t('inbox.lastDestination')}</DropdownMenuLabel>}

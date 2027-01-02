@@ -14,7 +14,7 @@ export type OpenDocument = {
   id: string
   name: string
   format: DocumentFormat
-  /** Project and folders for the breadcrumb, outermost first; empty at the root. */
+  /** Project and folders, outermost first; empty at the root. */
   folders: string[]
   /** Created by a conversion (badge "derivado"). */
   derived: boolean
@@ -64,6 +64,8 @@ export type StageContent =
   | { status: 'failed' }
 
 export type DocumentActions = {
+  /** Leaves the document: for the Home, or for the inbox from a preview. */
+  onBack: () => void
   onConvert: (format: DocumentFormat) => void
   onRename: () => void
   onShowInFolder: () => void
